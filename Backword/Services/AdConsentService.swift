@@ -4,13 +4,22 @@ import UserMessagingPlatform
 
 protocol AdConsentPreparing {
     @MainActor
+    func canRequestAdsAfterStatusUpdate() async -> Bool
+
+    @MainActor
     func prepareForAds() async -> Bool
 }
 
 struct GoogleAdConsentService: AdConsentPreparing {
     @MainActor
-    func prepareForAds() async -> Bool {
+    func canRequestAdsAfterStatusUpdate() async -> Bool {
         await requestConsentInfoUpdate()
+        return ConsentInformation.shared.canRequestAds
+    }
+
+    @MainActor
+    func prepareForAds() async -> Bool {
+        _ = await canRequestAdsAfterStatusUpdate()
         await presentConsentFormIfRequired()
 
         guard ConsentInformation.shared.canRequestAds else {

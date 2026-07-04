@@ -6,14 +6,12 @@ enum SettingsTipPresentationReadiness {
     static func canPresent(
         launchSplashDidComplete: Bool,
         navigationBarDidAppear: Bool,
-        adStartupDidComplete: Bool,
         isPresentingFullScreenAd: Bool,
         isHomeNavigationActive: Bool,
         didReturnFromDailyGame: Bool
     ) -> Bool {
         launchSplashDidComplete
             && navigationBarDidAppear
-            && adStartupDidComplete
             && !isPresentingFullScreenAd
             && !isHomeNavigationActive
             && didReturnFromDailyGame

@@ -171,9 +171,6 @@ struct HomeView: View {
             .onChange(of: launchSplashDidComplete) { _, _ in
                 updateSettingsTipReadiness()
             }
-            .onChange(of: adService.adStartupDidComplete) { _, _ in
-                updateSettingsTipReadiness()
-            }
             .onChange(of: adService.isPresentingFullScreenAd) { _, _ in
                 updateSettingsTipReadiness()
             }
@@ -423,7 +420,6 @@ struct HomeView: View {
         SettingsTipPresentationReadiness.canPresent(
             launchSplashDidComplete: launchSplashDidComplete,
             navigationBarDidAppear: navigationBarDidAppear,
-            adStartupDidComplete: adService.adStartupDidComplete,
             isPresentingFullScreenAd: adService.isPresentingFullScreenAd,
             isHomeNavigationActive: homeHasActivePresentation,
             didReturnFromDailyGame: didReturnFromDailyGame

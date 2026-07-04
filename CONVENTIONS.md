@@ -240,6 +240,8 @@ Debug entitlement dumps may inspect `Transaction.currentEntitlements` and print 
 
 Ads are served via Google AdMob and managed by `AdService`. Free-tier users only.
 
+Ad startup is split into silent warmup and form-capable preparation. App launch may call `AdService.warmUpAdsIfConsentAllows()` to refresh Google UMP status and prefetch ads only when `canRequestAds` is already true, but launch must not present the consent form. Calls that may present consent must go through `AdService.prepareAdsIfNeeded()` from ad-backed entry points such as free-user interstitials or rewarded-ad actions. Pro users should not encounter the ad consent flow unless they explicitly use an ad-backed feature.
+
 ### Ad formats
 
 | Format | Type | Purpose |

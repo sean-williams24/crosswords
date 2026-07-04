@@ -79,6 +79,7 @@ final class AdService: NSObject, ObservableObject {
     private let interstitialGate: InterstitialPresentationGate
     private let adConsentService: AdConsentPreparing
     private var startupTask: Task<Bool, Never>?
+    private var warmupTask: Task<Bool, Never>?
     private var adsHaveStarted = false
 
     // MARK: - Init
@@ -100,6 +101,12 @@ final class AdService: NSObject, ObservableObject {
 
         if let startupTask {
             return await awaitStartupTask(startupTask)
+        }
+
+        if let warmupTask {
+            if await awaitStartupTask(warmupTask) {
+                return true
+            }
         }
 
         let task = Task { @MainActor [self] in
@@ -129,6 +136,47 @@ final class AdService: NSObject, ObservableObject {
         return await awaitStartupTask(task)
     }
 
+    @discardableResult
+    func warmUpAdsIfConsentAllows() async -> Bool {
+        if adsHaveStarted {
+            return true
+        }
+
+        if let startupTask {
+            return await awaitStartupTask(startupTask)
+        }
+
+        if let warmupTask {
+            return await awaitStartupTask(warmupTask)
+        }
+
+        let task = Task { @MainActor [self] in
+            adStartupDidComplete = false
+            guard await adConsentService.canRequestAdsAfterStatusUpdate() else {
+                warmupTask = nil
+                adStartupDidComplete = true
+                return false
+            }
+
+            guard !adsHaveStarted else {
+                warmupTask = nil
+                adStartupDidComplete = true
+                return true
+            }
+
+            await MobileAds.shared.start()
+            adsHaveStarted = true
+            warmupTask = nil
+
+            await loadAd()
+            await loadRewardedAd()
+            adStartupDidComplete = true
+            return true
+        }
+        warmupTask = task
+        return await awaitStartupTask(task)
+    }
+
     private func awaitStartupTask(_ task: Task<Bool, Never>) async -> Bool {
         await withTaskGroup(of: Bool.self) { group in
             group.addTask {
@@ -145,6 +193,7 @@ final class AdService: NSObject, ObservableObject {
             if !result {
                 task.cancel()
                 startupTask = nil
+                warmupTask = nil
                 adStartupDidComplete = true
             }
 
@@ -208,8 +257,13 @@ final class AdService: NSObject, ObservableObject {
         }
         #endif
         guard adsHaveStarted else {
-            Task { await prepareAdsIfNeeded() }
-            logger.interstitialUnavailableForDirectPresentation()
+            Task { @MainActor [self] in
+                guard await prepareAdsIfNeeded() else {
+                    logger.interstitialUnavailableForDirectPresentation()
+                    return
+                }
+                showInterstitial()
+            }
             return
         }
         guard let ad = interstitial else {
@@ -244,8 +298,13 @@ final class AdService: NSObject, ObservableObject {
         #endif
 
         guard adsHaveStarted else {
-            Task { await prepareAdsIfNeeded() }
-            onDismiss()
+            Task { @MainActor [self] in
+                guard await prepareAdsIfNeeded() else {
+                    onDismiss()
+                    return
+                }
+                showInterstitialOnce(for: type, onDismiss: onDismiss)
+            }
             return
         }
 

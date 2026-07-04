@@ -35,7 +35,7 @@ struct BackwordApp: App {
                 .environmentObject(adService)
                 .environmentObject(ratingService)
                 .task {
-                    await adService.prepareAdsIfNeeded()
+                    await adService.warmUpAdsIfConsentAllows()
                 }
         }
     }

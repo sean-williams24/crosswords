@@ -7,7 +7,7 @@ struct AdConsentServiceTests {
     @Test("Ad startup stops when consent preparation cannot request ads")
     @MainActor
     func adStartupStopsWhenConsentPreparationFails() async {
-        let consentService = FakeAdConsentService(canRequestAds: false)
+        let consentService = FakeAdConsentService(canRequestAdsAfterPrepare: false)
         let adService = AdService(adConsentService: consentService)
 
         let canRequestAds = await adService.prepareAdsIfNeeded()
@@ -18,10 +18,41 @@ struct AdConsentServiceTests {
         #expect(!adService.isPresentingFullScreenAd)
     }
 
-    @Test("Interstitial gate continues when consent startup is not ready")
+    @Test("Silent ad warmup stops before presenting consent when ads cannot be requested")
     @MainActor
-    func interstitialGateContinuesWhenConsentStartupIsNotReady() {
-        let consentService = FakeAdConsentService(canRequestAds: false)
+    func silentAdWarmupStopsBeforePresentingConsentWhenAdsCannotBeRequested() async {
+        let consentService = FakeAdConsentService(canRequestAdsAfterStatusUpdate: false)
+        let adService = AdService(adConsentService: consentService)
+
+        let canRequestAds = await adService.warmUpAdsIfConsentAllows()
+
+        #expect(!canRequestAds)
+        #expect(consentService.statusUpdateCallCount == 1)
+        #expect(consentService.prepareCallCount == 0)
+        #expect(adService.adStartupDidComplete)
+        #expect(!adService.isPresentingFullScreenAd)
+    }
+
+    @Test("Interstitial gate continues after consent startup is not ready")
+    @MainActor
+    func interstitialGateContinuesAfterConsentStartupIsNotReady() async {
+        let consentService = FakeAdConsentService(canRequestAdsAfterPrepare: false)
+        let adService = AdService(adConsentService: consentService)
+
+        let didContinue = await withCheckedContinuation { continuation in
+            adService.showInterstitialOnce(for: .dailyPuzzleOpen) {
+                continuation.resume(returning: true)
+            }
+        }
+
+        #expect(didContinue)
+        #expect(consentService.prepareCallCount == 1)
+    }
+
+    @Test("Interstitial gate waits for consent startup before continuing")
+    @MainActor
+    func interstitialGateWaitsForConsentStartupBeforeContinuing() async {
+        let consentService = FakeAdConsentService(canRequestAdsAfterPrepare: false)
         let adService = AdService(adConsentService: consentService)
         var didContinue = false
 
@@ -29,7 +60,7 @@ struct AdConsentServiceTests {
             didContinue = true
         }
 
-        #expect(didContinue)
+        #expect(!didContinue)
     }
 
     @Test("Info plist includes ATT and SKAdNetwork privacy configuration")
@@ -48,15 +79,26 @@ struct AdConsentServiceTests {
 
 @MainActor
 private final class FakeAdConsentService: AdConsentPreparing {
-    private let canRequestAds: Bool
+    private let canRequestAdsAfterStatusUpdate: Bool
+    private let canRequestAdsAfterPrepare: Bool
+    private(set) var statusUpdateCallCount = 0
     private(set) var prepareCallCount = 0
 
-    init(canRequestAds: Bool) {
-        self.canRequestAds = canRequestAds
+    init(
+        canRequestAdsAfterStatusUpdate: Bool = false,
+        canRequestAdsAfterPrepare: Bool = false
+    ) {
+        self.canRequestAdsAfterStatusUpdate = canRequestAdsAfterStatusUpdate
+        self.canRequestAdsAfterPrepare = canRequestAdsAfterPrepare
+    }
+
+    func canRequestAdsAfterStatusUpdate() async -> Bool {
+        statusUpdateCallCount += 1
+        return canRequestAdsAfterStatusUpdate
     }
 
     func prepareForAds() async -> Bool {
         prepareCallCount += 1
-        return canRequestAds
+        return canRequestAdsAfterPrepare
     }
 }
