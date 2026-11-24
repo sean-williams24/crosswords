@@ -1067,6 +1067,9 @@ without a colour filter. iOS cards share `HomeGameCardContent`,
 
 Pro Crossword retains its gold gradient and border, Pro navigation, and non-Pro
 paywall behaviour.
+The web Quick Crossword Home card uses a coral glow toward the upper right
+over a charcoal-to-brick gradient in both themes. It uses light metadata and
+dark translucent status and streak badges for contrast against the red surface.
 The iOS Pro Crossword Home card resolves its surface and content in Dark Mode
 in both app themes, preserving its existing dark palette and white Pro Only
 text and padlock. Its border continues to use `AppGradient.pro`; the web Home
@@ -1118,8 +1121,8 @@ They have a one-point white outline in Light Mode; other Backword statuses
 retain the shared status-label background.
 
 The same iOS Light Mode white outline applies to the Backword success badge
-and the status and streak badges on both crossword home cards. Web status
-badges retain their outline; web streak pills use the borderless style above.
+and the status and streak badges on both crossword home cards. On web, the
+status and streak pills are borderless, and status icons retain their outlines.
 
 Won Backword cells on the Light Mode home card use a white surface fill with
 the Backword game's Correct-green outline and dark primary text. Dark Mode
@@ -1700,9 +1703,9 @@ Backword archive rows keep the guess-count status label after a win. On-time win
 
 ### Backword home-card appearance
 
-The home-screen Backword card always resolves its semantic colours in Dark Mode. Its dark crossword-colour backing is retained beneath the translucent Backword background, so the card background, logo, status, score, streak, loading/error, and completed-word states remain visually identical in Light and Dark Mode without changing the rest of the Home screen's appearance. The web card has no visible border at rest in either appearance; its shared focus border remains available for keyboard navigation. Status labels keep their status-coloured icon and chip, while the label text uses the primary semantic colour for legibility. In Light Mode only, both daily-game card backgrounds receive a 10% primary-text-colour overlay; the contents retain the fixed Dark Mode palette.
+The home-screen Backword card always resolves its semantic colours in Dark Mode. Its dark crossword-colour backing is retained beneath the translucent Backword background, so the card background, logo, status, score, streak, loading/error, and completed-word states remain visually identical in Light and Dark Mode without changing the rest of the Home screen's appearance. The web card has no visible border at rest in either appearance; its shared focus border remains available for keyboard navigation. Status labels keep their status-coloured icon and chip, while the label text uses the primary semantic colour for legibility.
 
-The Daily Crossword card keeps its content in the fixed Dark Mode palette, while its background follows the system appearance independently. In Light Mode the background uses the Display P3 daily-card asset (`1.000` alpha, `0.289` red, `0.397` green, `0.544` blue) beneath a 10% white overlay, matching the web Home card exactly. Its `9×9` description uses the fixed sRGB web colour `#B4B4B8` in both appearances so it remains legible against either card background. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
+On iOS, the Daily Crossword card keeps its content in the fixed Dark Mode palette, while its background follows the system appearance independently. In Light Mode the background uses the Display P3 daily-card asset (`1.000` alpha, `0.289` red, `0.397` green, `0.544` blue) beneath a 10% white overlay. Its `9×9` description uses `#B4B4B8` in both appearances so it remains legible against either card background. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
 
 ## Backword Letter Reveals
 

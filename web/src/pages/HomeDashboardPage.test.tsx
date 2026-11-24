@@ -735,13 +735,33 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/html\[data-theme="light"\] \.home-game-card__streak\s*\{[^}]*border:\s*1px/);
   });
 
-  it("matches the iOS light home-card surfaces", () => {
+  it("matches the iOS light Backword card surface", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toContain('html[data-theme="light"] .home-game-card--backword {\n  background: color(display-p3 0.670 0.655 0.845);');
-    expect(styles).toContain('background: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 10%)), color(display-p3 0.289 0.397 0.544);');
-    expect(styles).toContain('html[data-theme="light"] .home-game-card--backword .home-game-card__score small,\nhtml[data-theme="light"] .home-game-card--crossword .home-game-card__score small { color: rgb(255 255 255 / 58%); }');
+    expect(styles).toContain('html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }');
     expect(styles).toContain('html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }');
+  });
+
+  it("keeps Home status pills borderless and outlines their status icons", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+
+    expect(styles).not.toMatch(/\.home-status\s*\{[^}]*\bborder:\s*1px/);
+    expect(styles).toMatch(/\.home-status__icon\s*\{[^}]*\bborder:\s*1\.5px solid currentColor/);
+  });
+
+  it("uses the coral gradient and light text on the Quick Crossword card in both themes", () => {
+    renderDashboard();
+    const card = screen.getByRole("link", { name: /^Quick Crossword(?:, issue #\d+)?$/ });
+    expect(card).toHaveClass("home-game-card--crossword");
+
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    const cardRule = styles.match(/^\.home-game-card--crossword\s*\{([^}]+)\}/m)![1];
+    expect(cardRule).toContain("radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%");
+    expect(cardRule).toContain("linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%)");
+    expect(cardRule).toContain("--app-text-primary: #fff6f3;");
+    expect(cardRule).toContain("--app-text-secondary: #ffe8e3;");
+    expect(styles).not.toMatch(/html\[data-theme="(?:light|dark)"\] \.home-game-card--crossword\s*\{[^}]*background:/);
   });
 
   it.each([false, true])("gives the web Pro card a metallic fill and gradient border (Pro: %s)", (isPro) => {

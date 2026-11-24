@@ -1732,7 +1732,16 @@ body {
 .home-game-card:focus-visible { transform: translateY(-4px); outline: none; box-shadow: 0 20px 48px rgb(0 0 0 / 28%); }
 .home-game-card:focus-visible::after { border-color: var(--app-text-primary); }
 .home-game-card--backword { row-gap: 4px; background: linear-gradient(150deg, #34417c, #29356d); }
-.home-game-card--crossword { row-gap: 0; background: linear-gradient(145deg, #30445e, #24364d); }
+.home-game-card--crossword {
+  --app-text-primary: #fff6f3;
+  --app-text-secondary: #ffe8e3;
+  --app-accent: #ffd1bf;
+  --app-correct: #c6f6b5;
+  row-gap: 0;
+  background:
+    radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%, rgb(239 61 49 / 85%) 45%, transparent 100%),
+    linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
+}
 .home-game-card--archive { row-gap: 0; background: var(--app-surface); }
 .home-game-card--archive::after,
 .home-game-card--archive:focus-visible::after { border-color: #fff; }
@@ -1792,6 +1801,13 @@ body {
 .home-status--progress { color: #bcd9ef; }
 .home-status--solved { color: #d6be87; }
 .home-status--failed { color: #f17a7a; }
+
+.home-game-card--crossword .home-game-card__description,
+.home-game-card--crossword .home-game-card__issue { color: var(--app-text-secondary); }
+.home-game-card--crossword .home-game-card__streak,
+.home-game-card--crossword .home-status { background: rgb(36 16 15 / 56%); }
+.home-game-card--crossword .home-game-card__streak-icon { color: var(--app-accent); }
+.home-game-card--crossword .home-status--failed { color: #ffb6b6; }
 
 .wotd-widget { margin-top: 0; }
 .wotd-widget--preloading { display: none; }
@@ -2180,29 +2196,15 @@ html[data-theme="light"] .home-dashboard-loading-card--weekly {
 html[data-theme="light"] .home-dashboard-loading-card::before { background: linear-gradient(105deg, transparent 28%, rgb(99 164 222 / 14%) 48%, transparent 68%); }
 html[data-theme="light"] .home-dashboard-loading-card__line { background: rgb(99 164 222 / 18%); }
 
-/* Backword and Quick Crossword retain their iOS Light Mode surfaces.
-   Pro Crossword keeps its dark metallic treatment in both themes. */
+/* Backword retains its iOS Light Mode surface. */
 html[data-theme="light"] .home-game-card--backword {
   background: color(display-p3 0.670 0.655 0.845);
 }
 html[data-theme="light"] .home-game-card--backword .home-game-card__streak-icon { color: #fff; }
-html[data-theme="light"] .home-game-card--crossword {
-  color: #eeeeee;
-  background: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 10%)), color(display-p3 0.289 0.397 0.544);
-}
+html[data-theme="light"] .home-game-card--backword .home-status { color: #eeeeee; background: rgb(255 255 255 / 10%); }
+html[data-theme="light"] .home-game-card--backword .home-status--progress { color: #bcd9ef; }
 html[data-theme="light"] .home-game-card--backword .home-game-card__issue,
-html[data-theme="light"] .home-game-card--crossword .home-game-card__issue { color: rgb(255 255 255 / 58%); }
-html[data-theme="light"] .home-game-card--backword .home-status,
-html[data-theme="light"] .home-game-card--crossword .home-status { border: 1px solid #fff; color: #eeeeee; background: rgb(255 255 255 / 10%); }
-html[data-theme="light"] .home-game-card--backword .home-status--progress,
-html[data-theme="light"] .home-game-card--crossword .home-status--progress { color: #bcd9ef; }
-html[data-theme="light"] .home-game-card--crossword .home-game-card__title { color: #f6f6f6; }
-html[data-theme="light"] .home-game-card--crossword .home-game-card__description,
-html[data-theme="light"] .home-game-card--crossword .home-game-card__stats { color: #b4b4b8; }
-/* Keep the score denominator aligned with the issue number on these coloured
-   cards, so their secondary metadata has one consistent contrast level. */
-html[data-theme="light"] .home-game-card--backword .home-game-card__score small,
-html[data-theme="light"] .home-game-card--crossword .home-game-card__score small { color: rgb(255 255 255 / 58%); }
+html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }
 html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }
 
 html[data-theme="light"] .weekly-card small { color: var(--app-text-secondary); }
