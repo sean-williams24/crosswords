@@ -104,6 +104,7 @@
 		860A8F3C2FCEBA5100C2BE38 /* TipFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860A8F3B2FCEBA5100C2BE38 /* TipFactory.swift */; };
 		86123BEA2FC900E5008A929E /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 86123BE92FC900E5008A929E /* StoreKit.framework */; };
 		864905432FCE0720006A38A3 /* AppBackgroundGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */; };
+		C00420261128000000000002 /* QuickCrosswordCardBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00420261128000000000001 /* QuickCrosswordCardBackground.swift */; };
 		86728124E533B5942EADAB51 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FDCCDB6369D4F6CDBBED8C /* HomeView.swift */; };
 		867281262FE2D39C00000001 /* HomeTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867281252FE2D39C00000001 /* HomeTabBarView.swift */; };
 		869FCBE22F9986FA00A280F2 /* BackwordStatsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 869FCBE12F9986FA00A280F2 /* BackwordStatsService.swift */; };
@@ -404,6 +405,7 @@
 		86123BC82FC6529F008A929E /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		86123BE92FC900E5008A929E /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundGradient.swift; sourceTree = "<group>"; };
+		C00420261128000000000001 /* QuickCrosswordCardBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCrosswordCardBackground.swift; sourceTree = "<group>"; };
 		867281252FE2D39C00000001 /* HomeTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTabBarView.swift; sourceTree = "<group>"; };
 		869FCBE12F9986FA00A280F2 /* BackwordStatsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsService.swift; sourceTree = "<group>"; };
 		869FCBE32F99871800A280F2 /* BackwordStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsView.swift; sourceTree = "<group>"; };
@@ -825,6 +827,7 @@
 			children = (
 				8820C57EC2BCBADADEC4006C /* AppTheme.swift */,
 				864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */,
+				C00420261128000000000001 /* QuickCrosswordCardBackground.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -1431,6 +1434,7 @@
 				21618E85BCB44C8BE6735598 /* DebugSettingsView.swift in Sources */,
 				9344322FC4BD6682AB74BE2A /* GameViewModel.swift in Sources */,
 				864905432FCE0720006A38A3 /* AppBackgroundGradient.swift in Sources */,
+				C00420261128000000000002 /* QuickCrosswordCardBackground.swift in Sources */,
 				8EF7F8087FF836F1BFC62151 /* HapticsEngine.swift in Sources */,
 				869FCBE22F9986FA00A280F2 /* BackwordStatsService.swift in Sources */,
 				86FAA14F2FB4F8C00022EFF6 /* CustomKeyboardView.swift in Sources */,

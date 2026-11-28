@@ -10,6 +10,36 @@ import AppKit
 
 @Suite("Home card identity alignment")
 struct HomeGameCardLayoutTests {
+    @MainActor
+    @Test("Quick Crossword has a charcoal upper left and coral upper right in both appearances",
+          arguments: [ColorScheme.light, .dark])
+    func quickCrosswordGradient(appearance: ColorScheme) throws {
+        let renderer = ImageRenderer(content: QuickCrosswordCardBackground()
+            .frame(width: 200, height: 120)
+            .environment(\.colorScheme, appearance))
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+
+        func rgb(x: Int, y: Int) throws -> [Int] {
+            let sample = try #require(image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)))
+            let context = try #require(CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+            return (0..<3).map { Int(bytes[$0]) }
+        }
+
+        let charcoal = try rgb(x: 10, y: 10)
+        let coral = try rgb(x: 195, y: 31)
+        let brick = try rgb(x: 180, y: 113)
+        #expect(abs(charcoal[0] - 52) < 8 && abs(charcoal[1] - 39) < 8 && abs(charcoal[2] - 39) < 8)
+        #expect(abs(coral[0] - 255) < 4 && abs(coral[1] - 75) < 4 && abs(coral[2] - 61) < 4)
+        #expect(brick[0] > charcoal[0] && brick[0] < coral[0])
+    }
+
     @Test("The final Home card has the same gap above the tab bar as between cards")
     func bottomScrollSpacing() {
         #expect(HomeGamesLayout.spacing == 20)

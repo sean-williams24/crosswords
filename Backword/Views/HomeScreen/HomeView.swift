@@ -594,11 +594,9 @@ struct HomeView: View {
 
     private var twoColumnGamesGrid: some View {
         HomeGameCardsGrid(spacing: HomeGamesLayout.spacing) {
-            backwordCard
-            dailyCrosswordCard
-            anagramCard
-            midwordCard
-            gameCard(for: .proCrossword)
+            ForEach(HomeGamesLayout.games, id: \.self) { game in
+                gameCard(for: game)
+            }
             HomeArchiveCard(isProUser: storeService.isProUser, openArchive: openArchive)
         }
         .padding(.horizontal, appLayout.homeHorizontalPadding)
@@ -1016,14 +1014,14 @@ enum HomeGamesLayout {
     enum Game: CaseIterable, Hashable, Sendable {
         case backword
         case quickCrossword
-        case anagram
         case midword
+        case anagram
         case proCrossword
     }
 
     static let games = Game.allCases
-    static let gamesBeforeArchiveButton = Array(games.prefix { $0 != .anagram })
-    static let gamesAfterArchiveButton = Array(games.drop { $0 != .anagram })
+    static let gamesBeforeArchiveButton = Array(games.prefix { $0 != .midword })
+    static let gamesAfterArchiveButton = Array(games.drop { $0 != .midword })
     static let spacing: CGFloat = 20
     // The safe-area inset already reserves the tab bar, including its top padding.
     static let scrollBottomPadding = spacing - AppLayout.homeTabBarTopPadding

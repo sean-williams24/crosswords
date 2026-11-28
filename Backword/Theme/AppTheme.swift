@@ -30,7 +30,6 @@ extension Color {
     static let appTextPrimary = Color("TextPrimary")
     static let appTextHeading = Color("TextHeading")
     static let appTextSecondary = Color("TextSecondary")
-    static let dailyCardBackground = Color("DailyCardBackground")
     static let dailyCardTitle = Color("DailyCardTitle")
     static let dailyCardDescription = Color("DailyCardDescription")
     static let homeCardBrightnessOverlay = Color.white
@@ -76,6 +75,18 @@ extension DailyChallengeGame {
 }
 
 enum AppGradient {
+    static let quickCardBase = Gradient(stops: [
+        .init(color: Color(red: 52/255, green: 39/255, blue: 39/255), location: 0.04),
+        .init(color: Color(red: 117/255, green: 51/255, blue: 45/255), location: 0.51),
+        .init(color: Color(red: 161/255, green: 52/255, blue: 45/255), location: 1)
+    ])
+
+    static let quickCardGlow = Gradient(stops: [
+        .init(color: Color(red: 1, green: 75/255, blue: 61/255), location: 0.20),
+        .init(color: Color(red: 239/255, green: 61/255, blue: 49/255, opacity: 0.85), location: 0.45),
+        .init(color: .clear, location: 1)
+    ])
+
     // The stacked gameplay wordmark uses the same hard colour split as the web.
     static let midwordLogo = LinearGradient(
         stops: [

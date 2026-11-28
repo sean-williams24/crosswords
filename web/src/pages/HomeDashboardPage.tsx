@@ -245,8 +245,8 @@ export function HomeDashboardPage() {
                 <HomeDashboardLoadingCard variant="backword" />
                 <HomeDashboardLoadingCard variant="crossword" />
                 <HomeDashboardLoadingCard variant="archive" />
-                <HomeDashboardLoadingCard variant="anagram" />
                 <HomeDashboardLoadingCard variant="midword" />
+                <HomeDashboardLoadingCard variant="anagram" />
                 <HomeDashboardLoadingCard variant="weekly" />
               </>
             ) : (
@@ -279,13 +279,13 @@ export function HomeDashboardPage() {
                 <div className="home-dashboard__game home-dashboard__game--archive">
                   <HomeArchiveCard />
                 </div>
+                <div className={`home-dashboard__game home-dashboard__game--midword daily-midword${daily.games.find(g => g.game === "midword")?.state === "finished" ? " is-daily-finished" : ""}`}>
+                  <MidwordHomeCard issueNumber={issueNumbers.midword ?? null} progress={midwordProgress} streak={midwordStreak} />
+                </div>
                 <div className={`home-dashboard__game home-dashboard__game--anagram daily-anagram${daily.games.find(g => g.game === "anagram")?.state === "finished" ? " is-daily-finished" : ""}`}>
                   <AnagramHomeCard issueNumber={issueNumbers.anagram}
                     score={anagramProgress?.outcome ? anagramProgress.releaseDateScore : null}
                     status={anagramStatus} streak={anagramStreak} />
-                </div>
-                <div className={`home-dashboard__game home-dashboard__game--midword daily-midword${daily.games.find(g => g.game === "midword")?.state === "finished" ? " is-daily-finished" : ""}`}>
-                  <MidwordHomeCard issueNumber={issueNumbers.midword ?? null} progress={midwordProgress} streak={midwordStreak} />
                 </div>
                 <div className="home-dashboard__game home-dashboard__game--weekly">
                   {entitlement?.isPro ? (

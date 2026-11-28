@@ -2266,10 +2266,10 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .home-dashboard__games-grid { order: -1; }
   .home-dashboard__game--backword,
   .home-dashboard-loading-card--backword { order: 0; }
-  .home-dashboard__game--anagram,
-  .home-dashboard-loading-card--anagram { order: 1; }
   .home-dashboard__game--midword,
-  .home-dashboard-loading-card--midword { order: 2; }
+  .home-dashboard-loading-card--midword { order: 1; }
+  .home-dashboard__game--anagram,
+  .home-dashboard-loading-card--anagram { order: 2; }
   .home-dashboard__game--crossword,
   .home-dashboard-loading-card--crossword { order: 3; }
   .home-dashboard__game--archive,

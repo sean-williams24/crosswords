@@ -54,12 +54,7 @@ struct DailyCrosswordCard: View {
                 StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle)
             }
         }
-        .background(
-            cardBackground.environment(
-                \.colorScheme,
-                HomeCardAppearance.backgroundColorScheme(for: systemColorScheme)
-            )
-        )
+        .background(QuickCrosswordCardBackground())
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .onAppear {
             viewModel.refreshProgressFromDisk()
@@ -109,18 +104,6 @@ struct DailyCrosswordCard: View {
             }
         } issue: {
             issueLabel
-        }
-    }
-
-    private var cardBackground: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius)
-                .fill(Color.dailyCardBackground)
-
-            if HomeCardAppearance.shouldBrightenBackground(for: systemColorScheme) {
-                RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius)
-                    .fill(Color.homeCardBrightnessOverlay.opacity(HomeCardAppearance.lightModeBrightnessOverlayOpacity))
-            }
         }
     }
 

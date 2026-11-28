@@ -966,11 +966,11 @@ clear it, and an ordinary progress refresh or cloud sync never re-arms it.
 
 ## Home Card Appearance
 
-iOS Home presents Backword, Quick Crossword, Anagram, Midword, and Pro Crossword
+iOS Home presents Backword, Quick Crossword, Midword, Anagram, and Pro Crossword
 in that order, with the same grid spacing between every game card and no extra
 Midword padding. Regular-width iPad layouts use two equal columns, while compact layouts
 use one column. In the single-column layout, the archive upsell sits between
-Quick Crossword and Anagram when visible. The two game grids retain the same
+Quick Crossword and Midword when visible. The two game grids retain the same
 spacing when the upsell is hidden for Pro users. In the compact dashboard, Word
 of the Day precedes the games. The compact archive upsell uses the semantic
 surface colour at 50% opacity in Light Mode for a lighter background, retaining
@@ -989,21 +989,21 @@ height, including when the current logo, cells, and footer exceed the minimum;
 smaller text or
 wider columns can reduce it again. Cards fill the proposed height only inside
 this grid, keeping centred branding and bottom-aligned footers. The compact
-archive upsell between Quick Crossword and Anagram retains its own height and
+archive upsell between Quick Crossword and Midword retains its own height and
 does not affect game-card sizing; hiding it removes its slot and extra spacing.
 
 At maximum scroll, the last iOS Home card sits one game-card spacing (20 points)
 above the visible tab bar. The bottom safe-area inset already reserves the bar,
 so scroll-content bottom padding subtracts the bar's top padding from that gap.
 
-Web Home uses three equal columns and two rows: Backword, Anagram, Midword;
+Web Home uses three equal columns and two rows: Backword, Midword, Anagram;
 then Quick Crossword, Archive, Pro Crossword. Grid rows share the same height,
 including when larger content needs extra space; loading reserves all six
 positions. The Anagram card stays present while its issue number is unavailable.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
 At mobile widths up to 680px, Word of the Day comes first, followed by Backword,
-Quick Crossword, Archive, Anagram, Midword, and Pro Crossword. Archive matches
+Quick Crossword, Archive, Midword, Anagram, and Pro Crossword. Archive matches
 the compact Word of the Day card’s 95px height; mobile grid rows size to their
 content so Archive stays compact. Loading placeholders follow the same order
 and heights. The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
@@ -1068,8 +1068,8 @@ without a colour filter. iOS cards share `HomeGameCardContent`,
 
 Pro Crossword retains its gold gradient and border, Pro navigation, and non-Pro
 paywall behaviour.
-The web Quick Crossword Home card uses a coral glow toward the upper right
-over a charcoal-to-brick gradient in both themes. It uses light metadata and
+The iOS and web Quick Crossword Home cards use a coral glow toward the upper right
+over a charcoal-to-brick gradient in both themes. The web card uses light metadata and
 dark translucent status and streak badges for contrast against the red surface.
 The iOS Pro Crossword Home card resolves its surface and content in Dark Mode
 in both app themes, preserving its existing dark palette and white Pro Only
@@ -1267,8 +1267,8 @@ outlined skeletons until account startup and the WOTD request settle. When the
 row is unavailable, its place becomes an informational unavailable card while
 the five playable game cards remain available.
 
-On wide browser dashboards, a three-column grid shows Backword, Anagram, and
-Midword above Quick Crossword, Archive, and Pro Crossword. All six cards share
+On wide browser dashboards, a three-column grid shows Backword, Midword, and
+Anagram above Quick Crossword, Archive, and Pro Crossword. All six cards share
 equal widths and row heights above the full-width Word of the Day panel. This
 content uses a 1440-point desktop cap and stacks into one column on mobile.
 Archive is one shared card for all games, full-size on desktop and compact on
@@ -1706,7 +1706,7 @@ Backword archive rows keep the guess-count status label after a win. On-time win
 
 The home-screen Backword card always resolves its semantic colours in Dark Mode. Its dark crossword-colour backing is retained beneath the translucent Backword background, so the card background, logo, status, score, streak, loading/error, and completed-word states remain visually identical in Light and Dark Mode without changing the rest of the Home screen's appearance. The web card has no visible border at rest in either appearance; its shared focus border remains available for keyboard navigation. Status labels keep their status-coloured icon and chip, while the label text uses the primary semantic colour for legibility.
 
-On iOS, the Daily Crossword card keeps its content in the fixed Dark Mode palette, while its background follows the system appearance independently. In Light Mode the background uses the Display P3 daily-card asset (`1.000` alpha, `0.289` red, `0.397` green, `0.544` blue) beneath a 10% white overlay. Its `9×9` description uses `#B4B4B8` in both appearances so it remains legible against either card background. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
+On iOS, the Quick Crossword card retains its Dark Mode content palette and its `#B4B4B8` dimensions label over the gradient in both appearances. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
 
 ## Backword Letter Reveals
 

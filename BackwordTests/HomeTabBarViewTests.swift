@@ -31,10 +31,10 @@ struct HomeGamesLayoutTests {
         }
     }
 
-    @Test("Archive button follows Quick Crossword and sits above Anagram")
+    @Test("Archive button follows Quick Crossword and sits above Midword")
     func archiveButtonPosition() {
         #expect(HomeGamesLayout.gamesBeforeArchiveButton == [.backword, .quickCrossword])
-        #expect(HomeGamesLayout.gamesAfterArchiveButton == [.anagram, .midword, .proCrossword])
+        #expect(HomeGamesLayout.gamesAfterArchiveButton == [.midword, .anagram, .proCrossword])
         #expect(HomeGamesLayout.gamesBeforeArchiveButton + HomeGamesLayout.gamesAfterArchiveButton
                 == HomeGamesLayout.games)
     }
@@ -46,8 +46,8 @@ struct HomeGamesLayoutTests {
         #expect(HomeGamesLayout.games == [
             .backword,
             .quickCrossword,
-            .anagram,
             .midword,
+            .anagram,
             .proCrossword
         ])
     }

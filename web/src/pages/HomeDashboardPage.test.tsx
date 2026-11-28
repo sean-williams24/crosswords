@@ -397,7 +397,7 @@ describe("web home dashboard", () => {
     expect(gridSkeletons).toHaveLength(6);
     expect(Array.from(gridSkeletons).map((card) => card.className.split(" ")[1])).toEqual([
       "home-dashboard-loading-card--backword", "home-dashboard-loading-card--crossword", "home-dashboard-loading-card--archive",
-      "home-dashboard-loading-card--anagram", "home-dashboard-loading-card--midword", "home-dashboard-loading-card--weekly"
+      "home-dashboard-loading-card--midword", "home-dashboard-loading-card--anagram", "home-dashboard-loading-card--weekly"
     ]);
     expect(screen.queryByRole("link", { name: "Quick Crossword" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pro Crossword/i })).not.toBeInTheDocument();
@@ -520,7 +520,7 @@ describe("web home dashboard", () => {
     expect(layout?.children[1]).toBe(gamesGrid);
     const desktopStyles = styles.split("@media (min-width: 681px) {")[1].split("\n}")[0];
     expect(desktopStyles).toContain(".home-dashboard__games-grid { order: -1; }");
-    for (const [order, variant] of ["backword", "anagram", "midword", "crossword", "archive", "weekly"].entries()) {
+    for (const [order, variant] of ["backword", "midword", "anagram", "crossword", "archive", "weekly"].entries()) {
       expect(desktopStyles).toContain(`.home-dashboard__game--${variant},\n  .home-dashboard-loading-card--${variant} { order: ${order}; }`);
       expect(gamesGrid?.querySelector(`.home-dashboard__game--${variant}`)).toBeInTheDocument();
     }
@@ -545,7 +545,7 @@ describe("web home dashboard", () => {
       : state === "unavailable" ? "wotd-unavailable-card" : "wotd-widget";
     expect(panels[0]).toHaveClass(wotdClass);
     expect(panels[1]).toHaveClass("home-dashboard__games-grid");
-    const expectedOrder = ["backword", "crossword", "archive", "anagram", "midword", "weekly"];
+    const expectedOrder = ["backword", "crossword", "archive", "midword", "anagram", "weekly"];
     for (const [index, variant] of expectedOrder.entries()) {
       expect(panels[1].children[index]).toHaveClass(state === "loading"
         ? `home-dashboard-loading-card--${variant}` : `home-dashboard__game--${variant}`);
