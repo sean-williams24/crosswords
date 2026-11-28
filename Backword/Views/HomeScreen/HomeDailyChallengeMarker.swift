@@ -21,10 +21,9 @@ struct HomeDailyChallengeMarker: View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 if progress.isFinished {
-                    RoundedRectangle(cornerRadius: cornerRadius).fill(progress.game.homeProgressColor)
+                    markerFill
                 } else if progress.state == .inProgress, let fraction = progress.fillFraction {
-                    Rectangle()
-                        .fill(progress.game.homeProgressColor)
+                    markerFill
                         .frame(width: Self.partialFillWidth(
                             availableWidth: geometry.size.width,
                             fraction: fraction,
@@ -57,6 +56,15 @@ struct HomeDailyChallengeMarker: View {
             } catch {
                 scale = 1
             }
+        }
+    }
+
+    @ViewBuilder
+    private var markerFill: some View {
+        if progress.game == .crossword {
+            QuickCrosswordCardBackground(cornerRadius: 0)
+        } else {
+            progress.game.homeProgressColor
         }
     }
 

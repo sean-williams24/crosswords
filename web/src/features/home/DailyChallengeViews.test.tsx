@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DailyChallengeCelebration, DailyChallengeSummary } from './DailyChallengeViews';
+import { DailyIntervlsLineup } from './DailyIntervlsLineup';
 import { dailyChallenge } from './dailyChallenge';
 
 const snapshot = dailyChallenge('2026-11-10', { backword: null, crossword: null, puzzle: null, anagram: null, midword: null });
@@ -9,6 +10,32 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 it('labels all four markers in the correct order', () => {
   render(<DailyChallengeSummary snapshot={snapshot} celebration={0} />);
   expect(screen.getAllByRole('img').map(e => e.getAttribute('aria-label'))).toEqual(['Backword: Not started', 'Quick Crossword: Not started', 'Anagram: Not started', 'Midword: Not started']);
+});
+it('uses the Quick Crossword card gradient for its daily marker and themed reds for its labels', () => {
+  render(<DailyChallengeSummary snapshot={snapshot} celebration={0} />);
+  const marker = screen.getByRole('img', { name: 'Quick Crossword: Not started' });
+  expect(marker).toHaveClass('daily-marker', 'daily-crossword');
+  const css = readFileSync('src/features/home/dailyChallenge.css', 'utf8');
+  expect(css).toMatch(/\.daily-crossword \{[^}]*--daily-color: #ff4b3d;[^}]*--daily-marker-fill: var\(--quick-crossword-gradient\)/);
+  expect(css).toMatch(/html\[data-theme="light"\] \.daily-crossword \{[^}]*--daily-color: #a1342d/);
+  expect(css).toMatch(/\.daily-marker > span \{[^}]*background: var\(--daily-marker-fill, var\(--daily-color\)\)/);
+});
+it('clips the card gradient to Quick Crossword lettering in the guide, profile and celebration', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  render(<>
+    <DailyIntervlsLineup />
+    <DailyIntervlsLineup snapshot={snapshot} />
+    <DailyChallengeCelebration snapshot={snapshot} dismiss={() => {}} openArchive={() => {}} />
+  </>);
+  const selector = '.daily-celebration__row.daily-crossword > strong';
+  const titles = screen.getAllByText('QUICK CROSSWORD');
+  expect(titles).toHaveLength(3);
+  for (const title of titles) expect(title.matches(selector)).toBe(true);
+  const css = readFileSync('src/features/home/dailyChallenge.css', 'utf8');
+  const rule = css.split(selector + ' {')[1].split('}')[0];
+  expect(rule).toContain('var(--quick-crossword-gradient)');
+  expect(rule).toContain('background-clip: text');
+  expect(rule).toContain('color: transparent');
 });
 it('reveals each result and total in sequence and closes on escape', () => {
   vi.useFakeTimers();

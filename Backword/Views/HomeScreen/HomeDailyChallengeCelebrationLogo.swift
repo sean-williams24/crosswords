@@ -26,13 +26,18 @@ struct HomeDailyChallengeCelebrationLogo: View {
                     : AppLayout.homeDailyCelebrationBackwordDarkArtworkBounds
             )
         case .crossword:
-            Text("QUICK CROSSWORD")
+            let title = Text("QUICK CROSSWORD")
                 .font(AppFont.clueLabel())
                 .tracking(2)
-                .foregroundStyle(game.homeProgressColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)
                 .fixedSize(horizontal: false, vertical: true)
+            title.foregroundStyle(.clear).overlay {
+                QuickCrosswordCardBackground(cornerRadius: 0)
+                    .overlay(Color.appTextPrimary.opacity(colorScheme == .dark ? 0.52 : 0.31))
+                    .mask(title)
+                    .accessibilityHidden(true)
+            }
         case .anagram:
             let titleSize = compact ? AppLayout.profileDailyGameTitleSize : AppLayout.homeDailyCelebrationGameTitleSize
             Text("ANAGRAM")

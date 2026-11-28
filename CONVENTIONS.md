@@ -865,6 +865,11 @@ Home's rating label row also shows `TODAY n/20 PTS` and four markers, in fixed o
 Backword, Quick Crossword, Anagram, Midword. The rating tier is left-aligned on
 Home; other rating bars retain their marker-following tier label. The daily
 summary is display-only and shares the existing rating-details tap action.
+On iOS and web, Quick Crossword's Daily Intervls markers use the Home card's
+charcoal-to-coral gradient for both partial and finished fills. The guide,
+profile, and completion rows use the same gradient inside the Quick Crossword
+lettering, lightened in Dark Mode and darkened in Light Mode for contrast.
+Scores and outlines use brick red in Light Mode and coral in Dark Mode.
 Normal text sizes use the existing row; narrow widths and accessibility text
 can wrap rather than clip. Finished daily cards gain an inset outline without
 changing their measured size, existing status, or spacing.

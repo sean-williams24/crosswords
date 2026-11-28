@@ -2,11 +2,11 @@
 .daily-summary__points { font-size: 10px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .daily-summary__points.is-complete { color: #d4a939; }
 .daily-summary__markers { display: flex; gap: 4px; }
-.daily-backword { --daily-color: #9eacee; }.daily-crossword { --daily-color: #9cbfdf; }.daily-anagram { --daily-color: #ffbc7d; }.daily-midword { --daily-color: #b1e9b9; }
-html[data-theme="light"] .daily-backword { --daily-color: #5668aa; } html[data-theme="light"] .daily-crossword { --daily-color: #416c94; } html[data-theme="light"] .daily-anagram { --daily-color: #9e4e08; } html[data-theme="light"] .daily-midword { --daily-color: #28613a; }
+.daily-backword { --daily-color: #9eacee; }.daily-crossword { --daily-color: #ff4b3d; --daily-marker-fill: var(--quick-crossword-gradient); }.daily-anagram { --daily-color: #ffbc7d; }.daily-midword { --daily-color: #b1e9b9; }
+html[data-theme="light"] .daily-backword { --daily-color: #5668aa; } html[data-theme="light"] .daily-crossword { --daily-color: #a1342d; } html[data-theme="light"] .daily-anagram { --daily-color: #9e4e08; } html[data-theme="light"] .daily-midword { --daily-color: #28613a; }
 .daily-marker { display: block; width: 22px; height: 8px; overflow: hidden; border: 1px solid var(--daily-color); border-radius: 3px; }
 .daily-marker.is-notStarted { border-color: var(--app-text-secondary); }
-.daily-marker > span { display: block; height: 100%; background: var(--daily-color); transition: width .25s ease-out; }
+.daily-marker > span { display: block; height: 100%; background: var(--daily-marker-fill, var(--daily-color)); transition: width .25s ease-out; }
 .daily-marker.is-celebrating { animation: daily-ripple .53s ease-in-out calc(var(--index) * 90ms) both; }
 @keyframes daily-ripple { 40% { transform: translateY(-3px) scaleY(1.7); box-shadow: 0 0 5px var(--daily-color); } }
 .home-dashboard__game.is-daily-finished .home-game-card::after { border-color: var(--daily-color); }
@@ -18,6 +18,18 @@ html[data-theme="light"] .daily-backword { --daily-color: #5668aa; } html[data-t
 .daily-celebration__row { min-height: 44px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-radius: 12px; background: color-mix(in srgb, var(--daily-color) 10%, transparent); color: var(--daily-color); opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .4s; }
 .daily-celebration__row.is-visible { opacity: 1; transform: none; }
 .daily-celebration__row strong { font-size: clamp(11px, 3vw, 16px); letter-spacing: .1em; white-space: nowrap; }
+@media (forced-colors: none) {
+  .daily-celebration__row.daily-crossword > strong {
+    --title-tint: rgb(var(--app-primary-rgb) / 52%);
+    background-image: linear-gradient(var(--title-tint), var(--title-tint)), var(--quick-crossword-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  html[data-theme="light"] .daily-celebration__row.daily-crossword > strong {
+    --title-tint: rgb(var(--app-primary-rgb) / 31%);
+  }
+}
 .daily-celebration__row img { width: auto; max-width: 55%; height: 32px; object-fit: contain; }
 .daily-celebration__midword-logo { position: relative; display: block; flex: 0 1 auto; min-width: 0; }
 .daily-celebration__row .daily-celebration__midword-logo img { display: block; max-width: 100%; }

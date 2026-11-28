@@ -757,8 +757,10 @@ describe("web home dashboard", () => {
 
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const cardRule = styles.match(/^\.home-game-card--crossword\s*\{([^}]+)\}/m)![1];
-    expect(cardRule).toContain("radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%");
-    expect(cardRule).toContain("linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%)");
+    expect(cardRule).toContain("background: var(--quick-crossword-gradient)");
+    const gradient = styles.match(/--quick-crossword-gradient:([^;]+);/)![1];
+    expect(gradient).toContain("radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%");
+    expect(gradient).toContain("linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%)");
     expect(cardRule).toContain("--app-text-primary: #fff6f3;");
     expect(cardRule).toContain("--app-text-secondary: #ffe8e3;");
     expect(styles).not.toMatch(/html\[data-theme="(?:light|dark)"\] \.home-game-card--crossword\s*\{[^}]*background:/);

@@ -6,6 +6,31 @@ import UIKit
 @MainActor
 @Suite("Home daily challenge layout")
 struct HomeDailyChallengeLayoutTests {
+    @Test("Quick Crossword markers fill with the card gradient as progress advances",
+          arguments: [ColorScheme.light, .dark], [DailyChallengeGameProgress.State.inProgress, .finished(won: true)])
+    func crosswordMarkerPalette(appearance: ColorScheme, state: DailyChallengeGameProgress.State) throws {
+        let progress = DailyChallengeGameProgress(game: .crossword, state: state, fillFraction: 0.5)
+        let renderer = ImageRenderer(content: HomeDailyChallengeMarker(progress: progress, width: 80)
+            .environment(\.colorScheme, appearance)
+            .environment(\.dynamicTypeSize, .large))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let pixels = try rgbaPixels(image)
+        let fillWidth = progress.isFinished ? image.width : image.width / 2
+        func sample(_ x: Int) -> [Int] {
+            let offset = (image.height / 2 * image.width + x) * 4
+            return pixels[offset..<(offset + 4)].map(Int.init)
+        }
+        let start = sample(4)
+        let end = sample(fillWidth - 5)
+        #expect(start[0] > start[2])
+        #expect(end[0] > start[0] + 80)
+        #expect(end[0] > end[2] * 2)
+        if !progress.isFinished {
+            #expect(sample(image.width * 3 / 4)[3] == 0)
+        }
+    }
+
     @Test("Profile rows fit narrow widths and reserve the same space throughout the reveal",
           arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5])
     func profileRowAdaptsToTextSize(size: DynamicTypeSize) {
@@ -301,6 +326,32 @@ struct HomeDailyChallengeLayoutTests {
             .sizeThatFits(in: CGSize(width: 220, height: 10_000))
         #expect(measured.height >= labelSize.height + 2 * AppLayout.homeDailyCelebrationPadding
                 + AppLayout.minimumTouchTarget + AppLayout.homeDailyCelebrationRowSpacing)
+    }
+
+    @Test("Quick Crossword lettering moves from charcoal to coral across the glyphs",
+          arguments: [ColorScheme.light, .dark])
+    func crosswordTitleGradient(appearance: ColorScheme) throws {
+        let title = HomeDailyChallengeCelebrationLogo(game: .crossword)
+            .environment(\.colorScheme, appearance)
+        let renderer = ImageRenderer(content: title)
+        renderer.scale = 3
+        let image = try #require(renderer.cgImage)
+        let pixels = try rgbaPixels(image)
+
+        func averageRed(in columns: Range<Int>) throws -> Int {
+            let ink = columns.flatMap { x in
+                (0..<image.height).compactMap { y -> Int? in
+                    let offset = (y * image.width + x) * 4
+                    return pixels[offset + 3] > 245 ? Int(pixels[offset]) : nil
+                }
+            }
+            try #require(!ink.isEmpty)
+            return ink.reduce(0, +) / ink.count
+        }
+
+        let leading = try averageRed(in: 0..<image.width / 4)
+        let trailing = try averageRed(in: (image.width * 3 / 4)..<image.width)
+        #expect(trailing > leading + 40)
     }
 
     @Test("Celebration text titles render as one line at narrow widths and every text size",

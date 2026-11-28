@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct QuickCrosswordCardBackground: View {
+    var cornerRadius = AppLayout.cardCornerRadius
+
     var body: some View {
         Canvas { context, size in
             guard size.width > 0, size.height > 0 else { return }
@@ -23,6 +25,6 @@ struct QuickCrosswordCardBackground: View {
                 startRadius: 0, endRadius: 1
             ))
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
     }
 }

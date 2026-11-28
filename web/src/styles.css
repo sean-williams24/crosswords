@@ -47,6 +47,9 @@
 @tailwind utilities;
 
 :root {
+  --quick-crossword-gradient:
+    radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%, rgb(239 61 49 / 85%) 45%, transparent 100%),
+    linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
   --home-compact-card-height: 95px;
   --app-background: #111111;
   --app-elevated: #171717;
@@ -1751,9 +1754,7 @@ body {
   --app-accent: #ffd1bf;
   --app-correct: #c6f6b5;
   row-gap: 0;
-  background:
-    radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%, rgb(239 61 49 / 85%) 45%, transparent 100%),
-    linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
+  background: var(--quick-crossword-gradient);
 }
 .home-game-card--archive { row-gap: 0; background: var(--app-surface); }
 .home-game-card--archive::after,
