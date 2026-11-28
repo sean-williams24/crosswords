@@ -5,24 +5,12 @@ import { BackwordLogo } from "./BackwordLogo";
 import { ThemeProvider } from "../../theme/ThemeProvider";
 
 describe("BackwordLogo", () => {
-  it("adds the Pro mark to the logo lockup for active Pro users", () => {
-    render(<BackwordLogo isPro large />);
+  it.each([true, false])("renders only the game wordmark with large=%s", (large) => {
+    render(<BackwordLogo large={large} />);
 
-    expect(screen.getByRole("img", { name: "Backword" })).toHaveAttribute(
-      "src",
-      "/brand/backword-logo.png"
-    );
-    expect(screen.getByRole("img", { name: "Pro" })).toHaveAttribute(
-      "src",
-      "/brand/backword-pro.png"
-    );
-    expect(screen.getByRole("img", { name: "Pro" })).toHaveClass("bw-logo__pro");
-  });
-
-  it("does not show the Pro mark for non-Pro users", () => {
-    render(<BackwordLogo />);
-
-    expect(screen.queryByRole("img", { name: "Pro" })).not.toBeInTheDocument();
+    const logo = screen.getByRole("img", { name: "Backword" });
+    expect(logo).toHaveAttribute("src", "/brand/backword-logo.png");
+    expect(screen.getAllByRole("img")).toEqual([logo]);
   });
 
   it("uses the iOS light logo artwork in Light mode", () => {
@@ -33,12 +21,6 @@ describe("BackwordLogo", () => {
       "src",
       "/brand/backword-logo-light.png"
     );
-  });
-
-  it("keeps space between the Backword and Pro artwork", () => {
-    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
-
-    expect(styles).toMatch(/\.bw-logo__pro\s*\{[^}]*\btop:\s*41%/);
   });
 
   it("centers the header lockup independently of menu and action widths", () => {

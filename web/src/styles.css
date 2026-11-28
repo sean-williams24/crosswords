@@ -535,16 +535,6 @@ a {
   object-fit: contain;
 }
 
-.bw-logo__pro {
-  position: absolute;
-  top: 41%;
-  left: 26%;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-  transform: scale(.64);
-}
-
 .bw-icon-button {
   display: inline-grid;
   width: 42px;

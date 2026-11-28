@@ -358,7 +358,7 @@ export function BackwordPage() {
             onClose={() => setIsMenuOpen(false)}
             onOpen={() => setIsMenuOpen(true)}
           />
-          <BackwordLogo isPro={entitlement?.isPro === true} large />
+          <BackwordLogo large />
           <nav aria-label="Backword actions" className="bw-game-actions--top bw-game-actions--logo-header">
             {!loading && word && progress.outcome === "inProgress" ? <GameGiveUpButton onClick={() => { setShowInstructionsTip(false); setSheet("giveUp"); }} /> : null}
             <button

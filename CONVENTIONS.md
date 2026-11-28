@@ -21,7 +21,8 @@ Keep domains, email addresses, social handles, asset paths, and supplied logo
 lettering unchanged.
 Backword remains an individual game. Use `IntervlsLogo` / `BrandLogo` for Home,
 account, paywall, and overall share branding; retain the game-specific Backword
-logo. The public origin is `https://intervls.com` and confirmed support is
+logo. On the web, the Backword wordmark stands alone for every subscription tier.
+The public origin is `https://intervls.com` and confirmed support is
 `support@intervls.com`. Use this address for all public support contacts,
 feedback recipients, legal copy, and release materials. Legacy inboxes are
 inbound forwarding only, not published contact addresses.
