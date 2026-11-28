@@ -156,7 +156,7 @@ describe("Midword browser gameplay", () => {
       expect(main).not.toContainElement(keyboard);
       expect(shell).toContainElement(keyboard);
       const fade = Array.from(styles.sheet!.cssRules).find(rule =>
-        rule instanceof CSSStyleRule && rule.selectorText === ".midword-page--game .midword-controls::before") as CSSStyleRule;
+        rule instanceof CSSStyleRule && rule.selectorText === ".bw-game-controls--fade::before") as CSSStyleRule;
       expect(fade.style.getPropertyValue("pointer-events")).toBe("none");
       expect(fade.style.getPropertyValue("background")).toContain("linear-gradient");
       expect(fade.style.getPropertyValue("height")).toBe("32px");

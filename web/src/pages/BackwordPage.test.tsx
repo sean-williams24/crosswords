@@ -267,19 +267,21 @@ describe("Backword browser game", () => {
     expect(shell.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
 
     // JSDOM has no layout engine; check the effective flex sizing rules instead.
-    const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
     const style = document.createElement("style");
-    styles.walkRules((rule) => {
-      if (rule.parent?.type === "root" && [".bw-shell", ".bw-shell--backword", ".bw-game-main"].includes(rule.selector)) {
-        style.textContent += rule.toString();
-      }
-    });
+    style.textContent = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     document.head.append(style);
     try {
-      expect(getComputedStyle(shell).minHeight).toBe("0");
-      expect(getComputedStyle(shell).flexShrink).toBe("0");
-      expect(getComputedStyle(shell).height).toBe("");
-      expect(getComputedStyle(main!).flexGrow).toBe("1");
+      expect(getComputedStyle(shell.parentElement!).height).toBe("100dvh");
+      expect(getComputedStyle(shell).flexShrink).toBe("1");
+      expect(getComputedStyle(main!).overflowY).toBe("auto");
+      expect(getComputedStyle(main!).paddingBottom).toBe("40px");
+      const fade = Array.from(style.sheet!.cssRules).find(rule =>
+        rule instanceof CSSStyleRule && rule.selectorText === ".bw-game-controls--fade::before"
+      ) as CSSStyleRule;
+      expect(main!.nextElementSibling).toHaveClass("bw-game-controls--fade");
+      expect(fade.style.getPropertyValue("height")).toBe("32px");
+      expect(fade.style.getPropertyValue("background")).toContain("linear-gradient");
+      expect(fade.style.getPropertyValue("pointer-events")).toBe("none");
     } finally {
       style.remove();
     }

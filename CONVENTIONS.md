@@ -61,9 +61,9 @@ The current app icon source is `docs/intervls-brand/intervls-icon.png`.
 `import-icon.swift` preserves that source, removes only its unused alpha channel,
 verifies identical visible pixels, and updates the iOS AppIcon catalog and
 `web/public/brand/intervls-icon.png`. Earlier icon drafts remain for comparison.
-The browser-tab favicon is a separate SVG at `web/public/brand/intervls-tab-icon.svg`,
-with the IV mark on a rounded charcoal tile. The supplied `Web tab icon.png`
-remains as the original artwork.
+The browser-tab favicon uses the six coral bars on black from
+`docs/intervls-brand/Coral Intervls Waveform Icon.png`. A tighter square crop
+keeps the bars legible at tab sizes.
 The same importer resizes the opaque icon to 180 × 180 at
 `web/public/apple-touch-icon.png` for Home Screen shortcuts.
 
@@ -1227,10 +1227,10 @@ Validation and guess counts stay unchanged. Reduce Motion also skips the shake.
 
 ## Website Backword Parity
 
-Backword's game and site footer share the available viewport height. The main
-game content grows into the remaining space above the score bar and keyboard;
-long guess histories, the expanded Submit control, or a wrapped footer can
-extend the page when they need more room.
+Backword and Midword fade the bottom 32 points of the iOS gameplay scroll view
+and 32 pixels above the web score bar. Both leave room to scroll the final
+guess fully above the fade. On the web, the game and site footer share the
+viewport height while guess history scrolls above the keyboard.
 
 The browser Backword game lives at `/backword` as an immersive route outside the
 marketing site's header and footer. Its game dashboard lives at `/`, while

@@ -35,7 +35,7 @@ struct BackwordView: View {
                     .padding(.top, 4)
                     .padding(.bottom, 8)
 
-                ScrollView(showsIndicators: false) {
+                BottomFadingScrollView {
                     VStack(alignment: .center, spacing: 24) {
                         if isIpad {
                             Spacer()
@@ -78,6 +78,7 @@ struct BackwordView: View {
                     }
                     .padding([.top, .bottom], 16)
                 }
+                .scrollIndicators(.hidden)
                 .overlay(alignment: .bottomTrailing) {
                     if let completionShareResult {
                         PuzzleResultShareButton(result: completionShareResult, compact: true)

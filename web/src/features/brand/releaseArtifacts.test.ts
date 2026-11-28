@@ -188,15 +188,16 @@ describe("Intervls release artifacts", () => {
     expect(original.readUInt32BE(16)).toBe(1024);
     expect(original.readUInt32BE(20)).toBe(1024);
   });
-  it("uses a rounded charcoal favicon with the IV mark", () => {
+  it("links the browser tab to the 64px waveform PNG", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");
     const favicon = html.querySelector('link[rel="icon"]');
-    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.svg");
-    expect(favicon?.getAttribute("type")).toBe("image/svg+xml");
-    const svg = new DOMParser().parseFromString(read(`web/public${favicon?.getAttribute("href")}`).toString(), "image/svg+xml");
-    expect(svg.querySelector("rect")?.getAttribute("rx")).toBe("230");
-    expect(svg.querySelector("rect")?.getAttribute("fill")).toBe("#424244");
-    expect(svg.querySelectorAll("path")).toHaveLength(1);
+    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.png");
+    expect(favicon?.getAttribute("type")).toBe("image/png");
+    expect(favicon?.getAttribute("sizes")).toBe("64x64");
+    const png = read(`web/public${favicon?.getAttribute("href")}`);
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(png.readUInt32BE(16)).toBe(64);
+    expect(png.readUInt32BE(20)).toBe(64);
   });
   it.runIf(process.platform === "darwin")("uses a 180px export of the supplied Intervls icon for Apple Home Screen shortcuts", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");

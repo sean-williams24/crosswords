@@ -73,16 +73,6 @@ html[data-theme="dark"] .midword-header h1::after {
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
 }
-.midword-page--game .midword-controls { position: relative; }
-.midword-page--game .midword-controls::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  inset-inline: 0;
-  height: 32px;
-  background: linear-gradient(to bottom, transparent, var(--midword-background));
-  pointer-events: none;
-}
 .midword-issue { margin: 8px 0 0; color: var(--midword-muted); font-size: clamp(15px, 1.5vw, 18px); font-weight: 400; line-height: 1.2; text-align: center; }
 .midword-explainer, .midword-board { width: min(100%, 520px); }
 .midword-explainer { margin: 0; color: var(--midword-muted); font-size: 16px; line-height: 1.5; text-align: center; }
@@ -124,7 +114,7 @@ html[data-theme="dark"] .midword-header h1::after {
 @media (min-width: 700px) {
   .midword-game-actions > .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 54px); right: clamp(20px, 5vw, 80px); bottom: auto; }
 }
-.midword-controls { padding-top: 4px; background: var(--midword-background); }
+.midword-controls { --game-fade-background: var(--midword-background); padding-top: 4px; background: var(--midword-background); }
 .midword-controls .bw-submit { max-width: none; }
 .midword-controls .bw-key { color: var(--midword-text); background: color-mix(in srgb, var(--midword-text) 12%, var(--midword-background)); }
 .midword-controls .bw-key-delete, .midword-page .bw-submit, .midword-page .bw-primary-button { color: var(--midword-on-accent); background: var(--midword-accent); }

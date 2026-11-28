@@ -350,7 +350,7 @@ export function BackwordPage() {
   }
 
   return (
-    <div className="bw-page">
+    <div className={word && !loading ? "bw-page bw-page--backword-game" : "bw-page"}>
       <div className="bw-shell bw-shell--backword">
         <header className="bw-game-header bw-game-header--offset">
           <GameMenu
@@ -471,7 +471,7 @@ export function BackwordPage() {
               {shareResult && sheet === null ? <PuzzleResultShare compact result={shareResult} showPreview={false} /> : null}
             </main>
 
-            <footer className="bw-game-controls">
+            <footer className="bw-game-controls bw-game-controls--fade">
               <div aria-label={`${stats.rollingScore} of 70 Backword points`} className="bw-game-score bw-game-score--keyboard-width">
                 <span style={{ clipPath: `inset(0 ${100 - Math.max(1, (stats.rollingScore / 70) * 100)}% 0 0)` }} />
               </div>

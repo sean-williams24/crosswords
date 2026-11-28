@@ -214,8 +214,6 @@ a {
   background: var(--app-background);
 }
 
-.bw-shell--backword { min-height: 0; }
-
 .bw-game-header {
   position: relative;
   z-index: 3;
@@ -656,6 +654,31 @@ a {
   align-items: center;
   gap: 22px;
   overflow-y: auto;
+}
+
+.bw-page--backword-game {
+  height: 100svh;
+  height: 100dvh;
+}
+.bw-page--backword-game .bw-shell { flex: 1 1 0; }
+.bw-page--backword-game .bw-game-main {
+  overscroll-behavior-y: contain;
+  padding-bottom: 40px;
+  scroll-padding-bottom: 40px;
+}
+.bw-page--backword-game > .site-footer,
+.bw-page--backword-game .bw-game-header,
+.bw-page--backword-game .bw-game-main > * { flex-shrink: 0; }
+
+.bw-game-controls--fade { position: relative; }
+.bw-game-controls--fade::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 0;
+  height: 32px;
+  background: linear-gradient(to bottom, transparent, var(--game-fade-background, var(--app-background)));
+  pointer-events: none;
 }
 
 .bw-game-explainer {

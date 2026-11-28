@@ -100,10 +100,11 @@ struct GameDynamicTypeContainerTests {
 
     @Test("Fading scroll content keeps a bounded viewport and space to reveal the final guess", arguments: [1, 20])
     func fadingScrollKeepsHistoryReachable(count: Int) throws {
-        let fadeHeight = AppLayout.midwordScrollFadeHeight
+        let fadeHeight = AppLayout.gameScrollFadeHeight
+        #expect(fadeHeight == 32)
         let rowHeight = AppLayout.midwordGuessCellSize
         let host = UIHostingController(rootView:
-            BottomFadingScrollView(fadeHeight: fadeHeight) {
+            BottomFadingScrollView {
                 VStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { index in
                         Text("Guess \(index)").frame(height: rowHeight)
