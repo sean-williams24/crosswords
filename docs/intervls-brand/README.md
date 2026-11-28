@@ -25,10 +25,10 @@ swift docs/intervls-brand/import-icon.swift "$PWD"
 
 ## Outputs
 
-The browser-tab favicon uses `web/public/brand/intervls-tab-icon.svg`, linked
-from `web/index.html`. `Web tab icon.png` remains the original supplied artwork.
-It is separate from the iOS app icon and Apple touch icon; edit the SVG to
-update the favicon.
+The browser-tab favicon uses `web/public/brand/intervls-tab-icon.png`, linked
+from `web/index.html`. It is a 64 × 64 export of `Coral Intervls Waveform Icon.png`.
+The 900 × 900 source crop begins 180 pixels from the left and 147 from the top
+to center the six coral bars with a narrow margin on either side.
 
 The Apple touch icon uses `intervls-icon.png`, resized to 180 × 180 for Home
 Screen shortcuts by `import-icon.swift` above, after removing its unused alpha channel.
