@@ -680,9 +680,9 @@ green accent, using the app background and primary text like native instructions
 
 ## Backword Onboarding
 
-Below the gameplay logo, iOS Backword shows “Guess the six-letter word.” until
-the player has submitted an accepted guess on seven distinct local calendar
-days. The app stores those dates on the device and credits saved completions
+Below the gameplay logo, iOS Backword shows “Guess the six-letter word in 5 tries”
+until the player has submitted an accepted guess on seven distinct local
+calendar days. The app stores those dates on the device and credits saved completions
 with guesses using their completion dates. Archive guesses count on the day
 they are played. The all-letters-revealed instruction and result messages are
 always available when applicable. Web Backword keeps its backwards-reveal prompt.
@@ -693,9 +693,9 @@ remains. Each card is dismissed independently and the remaining cards persist
 across launches; onboarding is complete only after all five have been
 acknowledged.
 The deck starts with the clue explanation and its decorative lightbulb, followed
-by “Letters in the right spot stay on the board.” How to Play uses the same line.
-The clue explanation no longer appears above the
-keyboard. The former “Guess the 6 letter word...” card is retired.
+by “Get a letter in the right spot and it stays locked in”. How to Play uses the
+same line. The clue explanation no longer appears above the keyboard. The
+former “Guess the 6 letter word...” card is retired.
 Saved acknowledgements for that card are ignored
 without resetting the remaining acknowledgements or other preferences.
 The one-time info-button TipKit popover is triggered as soon as that first-launch
@@ -1748,8 +1748,8 @@ that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
 
 On iOS, the stuck prompt appears after 30 seconds once onboarding is complete
-and the player has yet to make a guess. It suggests using the clue to try a
-six-letter word. The first accepted guess hides it, and the give-up reminder
+and the player has yet to make a guess. It says “If you're stuck, try any
+six-letter word”. The first accepted guess hides it, and the give-up reminder
 takes precedence whenever it appears.
 
 The iOS history appears below the guess row and any feedback without a heading.

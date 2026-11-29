@@ -15,23 +15,33 @@ struct HomeDashboardViewTests {
     func completionScrollsToTop() async throws {
         let request = ScrollRequest()
         let host = UIHostingController(rootView: ScrollableDashboard(request: request))
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previousKeyWindow = scene.keyWindow
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 600)
         host.safeAreaRegions = []
         window.rootViewController = host
-        window.isHidden = false
+        window.makeKeyAndVisible()
         defer {
             window.isHidden = true
             window.rootViewController = nil
+            previousKeyWindow?.makeKey()
         }
         host.view.frame = window.bounds
         window.layoutIfNeeded()
         host.view.layoutIfNeeded()
         let scroll = try #require(scrollView(in: host.view))
+        try #require(scroll.contentSize.height > scroll.bounds.height + 400)
         scroll.setContentOffset(CGPoint(x: 0, y: 400), animated: false)
         #expect(scroll.contentOffset.y > 0)
         request.value += 1
-        try await Task.sleep(for: .milliseconds(50))
-        host.view.layoutIfNeeded()
+        let deadline = ContinuousClock.now + .seconds(1)
+        while abs(scroll.contentOffset.y + scroll.adjustedContentInset.top) >= 0.5,
+              ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+            window.layoutIfNeeded()
+            host.view.layoutIfNeeded()
+        }
         #expect(abs(scroll.contentOffset.y + scroll.adjustedContentInset.top) < 0.5)
     }
 

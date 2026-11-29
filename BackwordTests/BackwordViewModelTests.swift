@@ -89,7 +89,7 @@ struct BackwordViewModelTests {
         let vm = makeViewModel(mode: mode)
         vm.dismissOnboardingStep(.clue)
 
-        #expect(vm.onboardingSteps.first?.text(for: mode) == "Letters in the right spot stay on the board.")
+        #expect(vm.onboardingSteps.first?.text(for: mode) == "Get a letter in the right spot and it stays locked in")
     }
 
     @Test("The intro disappears after the seventh distinct play day and stays hidden on reopening")
@@ -117,11 +117,11 @@ struct BackwordViewModelTests {
             savedProgress: savedCompletions + [savedCompletions[0], gaveUpWithoutGuessing]
         )
 
-        #expect(vm.gameExplainer == "Guess the six-letter word.")
+        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
         vm.wordValidator = { _ in false }
         vm.currentInput = "XXXXXX"
         vm.submitGuess()
-        #expect(vm.gameExplainer == "Guess the six-letter word.")
+        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
 
         vm.wordValidator = { _ in true }
         vm.submitGuess()
@@ -210,7 +210,7 @@ struct BackwordViewModelTests {
         #expect(!vm.shouldShowExplainerBanner)
         vm.markExplainerDelayElapsed()
         #expect(vm.shouldShowExplainerBanner)
-        #expect(vm.explainerText == "If you're stuck, use the clue to try a six-letter word.")
+        #expect(vm.explainerText == "If you're stuck, try any six-letter word")
     }
 
     @Test("Give-up reminder replaces the stuck message")
@@ -274,7 +274,7 @@ struct BackwordViewModelTests {
         vm.markExplainerDelayElapsed()
 
         #expect(vm.shouldShowExplainerBanner)
-        #expect(vm.explainerText == "If you're stuck, use the clue to try a six-letter word.")
+        #expect(vm.explainerText == "If you're stuck, try any six-letter word")
     }
 
     @Test("New player receives five inline onboarding cards instead of a sheet")
@@ -333,7 +333,7 @@ struct BackwordViewModelTests {
     func onboardingDeckUsesClueAndStuckHint() {
         #expect(BackwordOnboardingStep.allCases.first == .clue)
         #expect(BackwordOnboardingStep(rawValue: "initialGuess") == nil)
-        #expect(BackwordOnboardingStep.stuckHint.text(for: .easy) == "If you're stuck, use the clue to try a six-letter word.")
+        #expect(BackwordOnboardingStep.stuckHint.text(for: .easy) == "If you're stuck, try any six-letter word")
     }
 
     @Test("Dismissing an onboarding card preserves the remaining cards")
@@ -929,7 +929,7 @@ struct BackwordViewModelTests {
         let vm = makeViewModel("CASTLE", haptics: haptics)
         defer { BackwordProgress.delete(date: vm.word.date) }
 
-        #expect(vm.gameExplainer == "Guess the six-letter word.")
+        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
         #expect(!vm.explainerBelowClue)
         vm.currentInput = "CA"
         vm.giveUp()

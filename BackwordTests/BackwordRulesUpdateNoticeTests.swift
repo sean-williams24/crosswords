@@ -27,11 +27,11 @@ struct BackwordRulesUpdateNoticeTests {
 @MainActor
 @Suite("Backword instructions layout")
 struct BackwordInstructionsLayoutTests {
-    @Test("Profile shares the five-guess scoring guide for Backword and Midword")
-    func profileSharesGuessScoringGuide() {
+    @Test("Profile gives Backword its own five-guess scoring guide")
+    func profileShowsBackwordGuessScoringGuide() {
         let rule = ScoringRuleView.backword()
 
-        #expect(rule.title == "Backword & Midword")
+        #expect(rule.title == "Backword")
         #expect(rule.rows.count == 6)
         for guessCount in 1...5 {
             let row = rule.rows[guessCount - 1]

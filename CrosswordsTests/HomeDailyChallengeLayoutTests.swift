@@ -406,16 +406,11 @@ struct HomeDailyChallengeLayoutTests {
                 .environment(\.colorScheme, scheme)
                 .environment(\.dynamicTypeSize, size)
                 .environment(\.displayScale, displayScale)
-            let measured = UIHostingController(rootView: logo)
-                .sizeThatFits(in: CGSize(width: 1_000, height: 1_000))
-            let bounds = AppLayout.homeDailyCelebrationMidwordArtworkBounds
-            let canvas = AppLayout.homeDailyCelebrationMidwordCanvasSize
-            // Compare ink coverage with the complete, uncropped asset at the
-            // same scale. Padding captures any artwork outside the layout frame.
-            let reference = Image("MidwordLogo")
-                .resizable()
-                .frame(width: measured.width * canvas.width / bounds.width,
-                       height: measured.height * canvas.height / bounds.height)
+            // Use the same scale and pixel placement for both renders so
+            // resampling cannot look like missing artwork.
+            let reference = FullMidwordArtwork()
+                .environment(\.colorScheme, scheme)
+                .environment(\.dynamicTypeSize, size)
                 .environment(\.displayScale, displayScale)
             let originalRenderer = ImageRenderer(content: reference.padding(AppLayout.homeDailyCelebrationPadding))
             let logoRenderer = ImageRenderer(content: logo.padding(AppLayout.homeDailyCelebrationPadding))
@@ -428,6 +423,27 @@ struct HomeDailyChallengeLayoutTests {
             #expect(originalInk > 0)
             // Allow subpixel resampling, but not cropped letters.
             #expect(abs(renderedInk - originalInk) / originalInk < 0.0025)
+        }
+    }
+
+    private struct FullMidwordArtwork: View {
+        @Environment(\.colorScheme) private var colorScheme
+        @ScaledMetric private var height = AppLayout.homeDailyCelebrationLogoHeight
+
+        var body: some View {
+            let canvas = AppLayout.homeDailyCelebrationMidwordCanvasSize
+            let bounds = AppLayout.homeDailyCelebrationMidwordArtworkBounds
+            let scale = height / bounds.height
+            Color.clear
+                .frame(width: bounds.width * scale, height: height)
+                .overlay(alignment: .topLeading) {
+                    Image("MidwordLogo")
+                        .renderingMode(colorScheme == .dark ? .template : .original)
+                        .resizable()
+                        .frame(width: canvas.width * scale, height: canvas.height * scale)
+                        .offset(x: -bounds.minX * scale, y: -bounds.minY * scale)
+                        .foregroundStyle(AppGradient.midwordLogo)
+                }
         }
     }
 
