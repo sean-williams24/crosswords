@@ -25,18 +25,18 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
         case .clue:
             return "The clue is a word associated with the answer, or something connected to it"
         case .connectedLetters:
-            return "Correctly placed letters reveal when they form an unbroken chain from the back of the word."
+            return "Every correctly placed letter stays revealed. Type your next guess in the remaining blanks."
         case .freeReveals:
             switch mode {
             case .normal:
-                return "If your guesses do not extend that chain, the second and third wrong guesses each reveal one more letter from the end."
-            case .easy:
-                return "If your guesses do not extend that chain, each wrong guess reveals one more letter from the back of the word."
+                return "In Hard Mode, each letter you reveal comes from a correct guess at that position."
+            case .easy: 
+                return "On your third and fourth wrong guesses, a blank from the end of the word fills in if fewer than three letters are showing."
             }
         case .scoring:
             return "The fewer guesses you need, the more points you score."
         case .stuckHint:
-            return "If you're stuck, guess any word to reveal a letter."
+            return "If you're stuck, use the clue to try a six-letter word."
         }
     }
 }
@@ -44,7 +44,7 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
 /// App-wide user preferences, persisted in UserDefaults.
 final class AppSettings: ObservableObject {
     static let shared = AppSettings()
-    static let currentBackwordRulesVersion = 4
+    static let currentBackwordRulesVersion = 5
 
     private enum Keys {
         static let backwordLetterFeedback = "backwordLetterFeedback"

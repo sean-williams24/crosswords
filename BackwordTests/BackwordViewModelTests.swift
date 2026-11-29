@@ -91,8 +91,9 @@ struct BackwordViewModelTests {
         #expect(vm.onboardingSteps.contains(.clue))
         vm.dismissOnboardingStep(.clue)
         #expect(!vm.onboardingSteps.contains(.clue))
-        vm.currentInput = "YYYYY"
+        vm.currentInput = "YYYYYY"
         vm.submitGuess()
+        #expect(vm.guessCount == 2)
         #expect(!vm.onboardingSteps.contains(.clue))
     }
 
@@ -130,7 +131,7 @@ struct BackwordViewModelTests {
         #expect(!vm.shouldShowExplainerBanner)
         vm.markExplainerDelayElapsed()
         #expect(vm.shouldShowExplainerBanner)
-        #expect(vm.explainerText == "If you're stuck, guess any word to reveal a letter")
+        #expect(vm.explainerText == "If you're stuck, use the clue to try a six-letter word.")
     }
 
     @Test("Give-up reminder replaces the stuck message")
@@ -194,7 +195,7 @@ struct BackwordViewModelTests {
         vm.markExplainerDelayElapsed()
 
         #expect(vm.shouldShowExplainerBanner)
-        #expect(vm.explainerText == "If you're stuck, guess any word to reveal a letter")
+        #expect(vm.explainerText == "If you're stuck, use the clue to try a six-letter word.")
     }
 
     @Test("New player receives five inline onboarding cards instead of a sheet")
@@ -253,7 +254,7 @@ struct BackwordViewModelTests {
     func onboardingDeckUsesClueAndStuckHint() {
         #expect(BackwordOnboardingStep.allCases.first == .clue)
         #expect(BackwordOnboardingStep(rawValue: "initialGuess") == nil)
-        #expect(BackwordOnboardingStep.stuckHint.text(for: .easy) == "If you're stuck, guess any word to reveal a letter.")
+        #expect(BackwordOnboardingStep.stuckHint.text(for: .easy) == "If you're stuck, use the clue to try a six-letter word.")
     }
 
     @Test("Dismissing an onboarding card preserves the remaining cards")
@@ -336,9 +337,9 @@ struct BackwordViewModelTests {
     func returningPlayerReceivesRulesUpdate() {
         withIsolatedSettings { settings in
             settings.hasSeenBackwordOnboarding = true
-            settings.lastSeenBackwordRulesVersion = 3
+            settings.lastSeenBackwordRulesVersion = 4
 
-            #expect(AppSettings.currentBackwordRulesVersion == 4)
+            #expect(AppSettings.currentBackwordRulesVersion == 5)
             #expect(settings.automaticBackwordInstructionsPresentation == .rulesUpdate)
         }
     }
@@ -394,25 +395,25 @@ struct BackwordViewModelTests {
         }
     }
 
-    @Test("Guess history identifies the connected correct suffix")
-    func guessHistoryIdentifiesConnectedCorrectSuffix() {
+    @Test("Guess history identifies exact matches in each position")
+    func guessHistoryIdentifiesExactMatches() {
         let vm = makeViewModel()
 
-        #expect(vm.correctlyPositionedSuffixIndices(for: "XAXTLE") == Set([3, 4, 5]))
+        #expect(vm.correctlyPositionedIndices(for: "xaxTLE") == [1, 3, 4, 5])
     }
 
-    @Test("Guess history does not highlight disconnected correct letters")
-    func guessHistoryDoesNotHighlightDisconnectedCorrectLetters() {
+    @Test("Guess history highlights matches even with a wrong ending")
+    func guessHistoryHighlightsMatchesWithWrongEnding() {
         let vm = makeViewModel()
 
-        #expect(vm.correctlyPositionedSuffixIndices(for: "CXXXXE") == Set([5]))
+        #expect(vm.correctlyPositionedIndices(for: "CASTLY") == [0, 1, 2, 3, 4])
     }
 
-    @Test("Guess history highlights no cells when the ending is incorrect")
-    func guessHistoryHighlightsNoCellsForIncorrectEnding() {
+    @Test("Misplaced letters do not count as exact matches")
+    func misplacedLettersDoNotCountAsExactMatches() {
         let vm = makeViewModel()
 
-        #expect(vm.correctlyPositionedSuffixIndices(for: "CASTLY").isEmpty)
+        #expect(vm.correctlyPositionedIndices(for: "ASTLEC").isEmpty)
     }
 
     @Test("Guess history keeps every guess after a completed win")
@@ -527,250 +528,194 @@ struct BackwordViewModelTests {
 
     // MARK: - Reveal Logic
 
-    @Test("First wrong guess reveals the final letter")
-    func firstWrongGuessRevealsFinalLetter() {
-        let vm = makeViewModel("CASTLE")
-        vm.currentInput = "XXXXXX"
-
-        vm.submitGuess()
-
-        #expect(vm.revealedLetters == [nil, nil, nil, nil, nil, Character("E")])
-        #expect(vm.unrevealedCount == 5)
-        #expect(vm.newlyRevealedIndex == 5)
-    }
-
-    @Test("Correctly positioned suffix reveals immediately in the main letter row")
-    func correctlyPositionedSuffixRevealsImmediately() {
-        let vm = makeViewModel("CHEESY")
-        vm.currentInput = "DREESY"
-
-        vm.submitGuess()
-
-        #expect(vm.progress.guesses == ["DREESY"])
-        #expect(vm.revealedLetters == [nil, nil, Character("E"), Character("E"), Character("S"), Character("Y")])
-        #expect(vm.unrevealedCount == 2)
-        #expect(vm.newlyRevealedIndex == 2)
-    }
-
-    @Test("Wrong guess plays incorrect feedback")
-    func wrongGuessPlaysIncorrectFeedback() {
+    @Test("Separated exact matches lock in place for the next guess", arguments: BackwordMode.allCases)
+    func separatedMatchesLockInPlace(mode: BackwordMode) {
         let haptics = BackwordHapticsSpy()
-        let vm = makeViewModel(haptics: haptics)
-        vm.currentInput = "XXXXXX"
+        let vm = makeViewModel("BUNDLE", mode: mode, haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
 
+        vm.currentInput = "BANTER"
         vm.submitGuess()
 
-        #expect(haptics.playedTypes == [.backwordGuessIncorrect])
-    }
+        #expect(vm.revealedLetters == ["B", nil, "N", nil, nil, nil])
+        #expect(vm.unrevealedIndices == [1, 3, 4, 5])
+        #expect(vm.newlyRevealedIndices == [0, 2])
 
-    @Test("Guess extending the correct suffix plays progress feedback")
-    func correctSuffixProgressPlaysSuccessFeedback() {
-        let haptics = BackwordHapticsSpy()
-        let vm = makeViewModel("CHEESY", haptics: haptics)
-        vm.currentInput = "DREESY"
-
+        vm.onInputChange("OBONX")
+        #expect(vm.currentInput == "OBON")
         vm.submitGuess()
 
-        #expect(haptics.playedTypes == [.backwordGuessProgress])
+        #expect(vm.progress.guesses == ["BANTER", "BONBON"])
+        #expect(vm.revealedLetters == ["B", nil, "N", nil, nil, nil])
+        #expect(vm.newlyRevealedIndices.isEmpty)
+        #expect(haptics.playedTypes == [.backwordGuessProgress, .backwordGuessIncorrect])
     }
 
-    @Test("Automatic reveal without a matching guessed letter stays incorrect feedback")
-    func automaticRevealStaysIncorrectFeedback() {
+    @Test("Default mode grants a bonus on misses three and four when fewer than three letters are visible")
+    func defaultModeRevealsRightmostBlankOnThirdAndFourthMisses() {
         let haptics = BackwordHapticsSpy()
-        let vm = makeViewModel(haptics: haptics)
+        let vm = makeViewModel(mode: .easy, haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+        let expectedReveals: [[Character?]] = [
+            [nil, nil, nil, nil, nil, nil],
+            [nil, nil, nil, nil, nil, nil],
+            [nil, nil, nil, nil, nil, "E"],
+            [nil, nil, nil, nil, "L", "E"]
+        ]
 
-        for _ in 0..<2 {
+        let expectedNewIndices: [Set<Int>] = [[], [], [5], [4]]
+        let expectedBonusIndices: [Set<Int>] = [[], [], [5], [4, 5]]
+        let expectedMessages: [BackwordInfoMessage?] = [nil, nil, .bonusLetter(index: 5, letter: "E"), .bonusLetter(index: 4, letter: "L")]
+        for turn in expectedReveals.indices {
             vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
             vm.submitGuess()
+
+            #expect(vm.revealedLetters == expectedReveals[turn])
+            #expect(vm.newlyRevealedIndices == expectedNewIndices[turn])
+            #expect(vm.bonusRevealedIndices == expectedBonusIndices[turn])
+            #expect(vm.infoMessage == expectedMessages[turn])
         }
 
-        #expect(vm.newlyRevealedIndex == 4)
-        #expect(haptics.playedTypes == [
-            .backwordGuessIncorrect,
-            .backwordGuessIncorrect
-        ])
-    }
-
-    @Test("Second wrong guess reveals the penultimate letter")
-    func secondWrongGuessRevealsPenultimateLetter() {
-        let vm = makeViewModel("CASTLE")
-        for _ in 0..<2 {
-            vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
-            vm.submitGuess()
-        }
-
-        #expect(vm.revealedLetters == [nil, nil, nil, nil, Character("L"), Character("E")])
         #expect(vm.unrevealedCount == 4)
-        #expect(vm.newlyRevealedIndex == 4)
+        #expect(haptics.playedTypes == Array(repeating: .backwordGuessIncorrect, count: 4))
     }
 
-    @Test("Third wrong guess reveals the next letter from the end")
-    func thirdWrongGuessRevealsNextLetterFromEnd() {
-        let vm = makeViewModel("CASTLE")
-        for _ in 0..<3 {
-            vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
+    @Test("Two exact matches allow a bonus and the bonus counts toward the next guess's cutoff")
+    func twoExactMatchesAllowBonus() {
+        let haptics = BackwordHapticsSpy()
+        let vm = makeViewModel(mode: .easy, haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+
+        for guess in ["XXXXXX", "YYYYYY", "JUNGLE"] {
+            vm.currentInput = guess
             vm.submitGuess()
         }
 
-        #expect(vm.revealedLetters == [nil, nil, nil, Character("T"), Character("L"), Character("E")])
-        #expect(vm.unrevealedCount == 3)
-        #expect(vm.newlyRevealedIndex == 3)
-    }
-
-    @Test("Fourth wrong guess reveals no new letter")
-    func fourthWrongGuessRevealsNothing() {
-        let vm = makeViewModel("CASTLE")
-        for _ in 0..<3 {
-            vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
-            vm.submitGuess()
-        }
-        let revealedAfterThirdGuess = vm.revealedLetters
+        #expect(vm.revealedLetters == [nil, nil, nil, "T", "L", "E"])
+        #expect(vm.newlyRevealedIndices == [3, 4, 5])
+        #expect(vm.bonusRevealedIndices == [3])
+        #expect(vm.infoMessage == .bonusLetter(index: 3, letter: "T"))
+        #expect(haptics.playedTypes.last == .backwordGuessProgress)
 
         vm.currentInput = "XXX"
         vm.submitGuess()
 
-        #expect(vm.revealedLetters == [nil, nil, nil, Character("T"), Character("L"), Character("E")])
-        #expect(vm.revealedLetters == revealedAfterThirdGuess)
-        #expect(vm.unrevealedCount == 3)
+        #expect(vm.guessCount == 4)
+        #expect(vm.revealedLetters == [nil, nil, nil, "T", "L", "E"])
+        #expect(vm.newlyRevealedIndices.isEmpty)
+        #expect(vm.bonusRevealedIndices == [3])
+        #expect(vm.infoMessage == nil)
     }
 
-    @Test("Correct letters disconnected from the ending remain hidden")
-    func disconnectedCorrectLettersRemainHidden() {
-        let vm = makeViewModel("CASTLE")
-        vm.currentInput = "CXXXXX"
+    @Test("Three exact matches on the third guess prevent a bonus")
+    func thirdGuessMatchesCountBeforeBonus() {
+        let vm = makeViewModel(mode: .easy)
+        defer { BackwordProgress.delete(date: vm.word.date) }
 
-        vm.submitGuess()
-
-        #expect(vm.progress.guesses == ["CXXXXX"])
-        #expect(vm.revealedLetters == [nil, nil, nil, nil, nil, Character("E")])
-    }
-
-    @Test("Saved progress with two wrong guesses reveals the final two letters")
-    func savedProgressWithTwoWrongGuessesRevealsFinalTwoLetters() {
-        let word = makeWord("CASTLE")
-        var progress = BackwordProgress(date: word.date)
-        progress.guesses = ["XXXXXX", "BXXXXX"]
-
-        let vm = BackwordViewModel(
-            word: word,
-            progress: progress,
-            settings: makeSettings(mode: .normal)
-        )
-
-        #expect(vm.revealedLetters == [nil, nil, nil, nil, Character("L"), Character("E")])
-        #expect(vm.unrevealedCount == 4)
-    }
-
-    @Test("Saved progress applies the same reveal after third and fourth wrong guesses")
-    func savedProgressAppliesScheduledReveals() {
-        let word = makeWord("CASTLE")
-        var progress = BackwordProgress(date: word.date)
-        progress.guesses = ["XXXXXX", "CXXXXX", "BXXXXX"]
-
-        let settings = makeSettings(mode: .normal)
-        var vm = BackwordViewModel(word: word, progress: progress, settings: settings)
-
-        #expect(vm.revealedLetters == [nil, nil, nil, Character("T"), Character("L"), Character("E")])
-        #expect(vm.unrevealedCount == 3)
-
-        progress.guesses.append("XXXXXX")
-        vm = BackwordViewModel(word: word, progress: progress, settings: settings)
-
-        #expect(vm.revealedLetters == [nil, nil, nil, Character("T"), Character("L"), Character("E")])
-        #expect(vm.unrevealedCount == 3)
-    }
-
-    @Test("Easy mode reveals one additional letter after every wrong guess")
-    func easyModeRevealsAfterEveryWrongGuess() {
-        let vm = makeViewModel("CASTLE", mode: .easy)
-        let expectedReveals: [[Character?]] = [
-            [nil, nil, nil, nil, nil, Character("E")],
-            [nil, nil, nil, nil, Character("L"), Character("E")],
-            [nil, nil, nil, Character("T"), Character("L"), Character("E")],
-            [nil, nil, Character("S"), Character("T"), Character("L"), Character("E")]
-        ]
-
-        for expected in expectedReveals {
-            vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
+        for guess in ["XXXXXX", "YYYYYY", "CRADLE"] {
+            vm.currentInput = guess
             vm.submitGuess()
-            #expect(vm.revealedLetters == expected)
         }
 
-        #expect(vm.unrevealedCount == 2)
+        #expect(vm.guessCount == 3)
+        #expect(vm.revealedLetters == ["C", nil, nil, nil, "L", "E"])
+        #expect(vm.newlyRevealedIndices == [0, 4, 5])
+        #expect(vm.bonusRevealedIndices.isEmpty)
+        #expect(vm.infoMessage == nil)
     }
 
-    @Test("Easy mode reveals a longer correctly positioned suffix immediately")
-    func easyModeRevealsLongerCorrectSuffix() {
-        let vm = makeViewModel("CHEESY", mode: .easy)
-        vm.currentInput = "DREESY"
+    @Test("Hard Mode never reveals a bonus letter")
+    func hardModeNeverRevealsBonusLetter() {
+        let vm = makeViewModel("BUNDLE", mode: .normal)
+        defer { BackwordProgress.delete(date: vm.word.date) }
 
-        vm.submitGuess()
+        for input in ["BANTER", "OBON", "ANER", "AGOR"] {
+            vm.currentInput = input
+            vm.submitGuess()
 
-        #expect(vm.revealedLetters == [
-            nil,
-            nil,
-            Character("E"),
-            Character("E"),
-            Character("S"),
-            Character("Y")
-        ])
+            #expect(vm.revealedLetters == ["B", nil, "N", nil, nil, nil])
+            #expect(vm.bonusRevealedIndices.isEmpty)
+            #expect(vm.infoMessage == nil)
+        }
+
+        #expect(vm.guessCount == 4)
     }
 
-    @Test("Easy mode derives reveals from saved progress")
-    func easyModeDerivesRevealsFromSavedProgress() {
+    @Test("The game and Home card apply the bonus cutoff when replaying older saved guesses")
+    func savedProgressReplaysWithBonusCutoff() {
         let word = makeWord("CASTLE")
         var progress = BackwordProgress(date: word.date)
-        progress.guesses = ["XXXXXX", "XXXXXE", "XXXXLE", "XXXTLE"]
-        let settings = makeSettings(mode: .easy)
+        progress.guesses = ["XXXXXX", "CXXXXE", "YYYYLE", "ZZZTLE"]
 
-        let vm = BackwordViewModel(word: word, progress: progress, settings: settings)
+        let vm = BackwordViewModel(word: word, progress: progress, settings: makeSettings(mode: .easy))
 
-        #expect(vm.revealedLetters == [
-            nil,
-            nil,
-            Character("S"),
-            Character("T"),
-            Character("L"),
-            Character("E")
-        ])
+        #expect(vm.revealedLetters == ["C", nil, nil, "T", "L", "E"])
+        #expect(vm.newlyRevealedIndices.isEmpty)
+        #expect(vm.bonusRevealedIndices.isEmpty)
+        #expect(BackwordViewModel.revealedIndices(for: progress, word: word.word, mode: .easy) == [0, 3, 4, 5])
     }
 
-    @Test("Changing mode recalculates reveals, persists the setting, and clears input")
+    @Test("Restoring a game keeps its bonus markers without replaying the feedback")
+    func restoredBonusesKeepTheirMarkers() {
+        let word = makeWord()
+        var progress = BackwordProgress(date: word.date)
+        progress.guesses = ["XXXXXX", "YYYYYY", "JUNGLE", "XXXTLE"]
+        let vm = BackwordViewModel(word: word, progress: progress, settings: makeSettings(mode: .easy))
+
+        #expect(vm.bonusRevealedIndices == [3])
+        #expect(vm.newlyRevealedIndices.isEmpty)
+        #expect(vm.infoMessage == nil)
+
+        vm.setMode(.normal)
+
+        #expect(vm.revealedLetters[3] == "T")
+        #expect(vm.bonusRevealedIndices.isEmpty)
+    }
+
+    @Test("Give-up reminder replaces the bonus message and completion removes the marker")
+    func bonusFeedbackLifecycle() {
+        let vm = makeViewModel(mode: .easy)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+
+        for guess in ["XXXXXX", "YYYYYY", "ZZZZZZ"] {
+            vm.currentInput = guess
+            vm.submitGuess()
+        }
+
+        #expect(vm.infoMessage == .bonusLetter(index: 5, letter: "E"))
+        vm.showGiveUpReminder()
+        #expect(vm.infoMessage == .giveUp)
+        #expect(vm.bonusRevealedIndices == [5])
+        vm.stopGiveUpReminderCountdown()
+        #expect(vm.infoMessage == nil)
+
+        vm.giveUp()
+        #expect(vm.infoMessage == nil)
+        #expect(vm.bonusRevealedIndices.isEmpty)
+    }
+
+    @Test("Changing mode keeps exact matches, recalculates bonuses, and clears input")
     func changingModeUpdatesActiveGame() {
         let word = makeWord("CASTLE")
         var progress = BackwordProgress(date: word.date)
-        progress.guesses = ["XXXXXX", "BXXXXX", "CXXXXX", "DXXXXX"]
+        progress.guesses = ["XXXXXX", "CXXXXX", "BXXXXX", "DXXXXX"]
         let settings = makeSettings()
         let vm = BackwordViewModel(word: word, progress: progress, settings: settings)
-        vm.currentInput = "CA"
+        vm.currentInput = "AA"
 
         vm.setMode(.easy)
 
         #expect(settings.backwordMode == .easy)
         #expect(vm.mode == .easy)
         #expect(vm.currentInput.isEmpty)
-        #expect(vm.revealedLetters == [
-            nil,
-            nil,
-            Character("S"),
-            Character("T"),
-            Character("L"),
-            Character("E")
-        ])
+        #expect(vm.revealedLetters == ["C", nil, nil, nil, "L", "E"])
 
-        vm.currentInput = "C"
+        vm.currentInput = "A"
         vm.setMode(.normal)
 
         #expect(settings.backwordMode == .normal)
         #expect(vm.currentInput.isEmpty)
-        #expect(vm.revealedLetters == [
-            nil,
-            nil,
-            nil,
-            Character("T"),
-            Character("L"),
-            Character("E")
-        ])
+        #expect(vm.revealedLetters == ["C", nil, nil, nil, nil, nil])
     }
 
     // MARK: - Win Condition
@@ -795,19 +740,60 @@ struct BackwordViewModelTests {
     @Test("Correct guess after wrong guesses wins")
     func correctGuessAfterWrongGuesses() async throws {
         let vm = makeViewModel("CASTLE")
-        vm.wordValidator = { _ in true }
-        for _ in 0..<3 {
-            vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+        for input in ["BATTLE", "CS"] {
+            vm.currentInput = input
             vm.submitGuess()
         }
-        // After three wrong guesses, TLE is supplied by the revealed cells.
-        vm.currentInput = "CAS"
-        vm.submitGuess()
 
         #expect(vm.isWon == true)
         #expect(vm.isComplete == true)
-        #expect(vm.guessCount == 4)
-        #expect(vm.gameExplainer == "Solved in 4 guesses...")
+        #expect(vm.progress.guesses == ["BATTLE", "CASTLE"])
+        #expect(vm.gameExplainer == "Solved in 2 guesses...")
+    }
+
+    @Test("A fourth guess with five visible letters leaves the final blank for the player")
+    func fourthGuessLeavesFinalBlank() {
+        let vm = makeViewModel("CARTON", mode: .easy)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+        for input in ["BRIDGE", "PUZZLE", "SHIELD", "CARBO"] {
+            vm.currentInput = input
+            vm.submitGuess()
+        }
+
+        #expect(vm.progress.guesses == ["BRIDGE", "PUZZLE", "SHIELD", "CARBON"])
+        #expect(!vm.isComplete)
+        #expect(!vm.canSubmitGuess)
+        #expect(vm.revealedLetters == ["C", "A", "R", nil, "O", "N"])
+
+        let haptics = BackwordHapticsSpy()
+        let restored = BackwordViewModel(word: vm.word, settings: makeSettings(mode: .easy), haptics: haptics)
+        #expect(!restored.canSubmitGuess)
+        #expect(restored.unrevealedIndices == [3])
+        #expect(restored.currentInput.isEmpty)
+        restored.currentInput = "T"
+        restored.submitGuess()
+
+        #expect(restored.isWon)
+        #expect(!restored.canSubmitGuess)
+        #expect(restored.guessCount == 5)
+        #expect(restored.progress.guesses.last == "CARTON")
+        #expect(haptics.playedTypes == [.backwordGameWon])
+    }
+
+    @Test("Older guesses that collectively reveal every letter can still be submitted")
+    func fullyRevealedSavedBoardCanBeSubmitted() {
+        let word = makeWord("MARKET")
+        var progress = BackwordProgress(date: word.date)
+        progress.guesses = ["MARKER", "TARGET"]
+        let vm = BackwordViewModel(word: word, progress: progress, settings: makeSettings(mode: .easy))
+        defer { BackwordProgress.delete(date: word.date) }
+
+        #expect(vm.canSubmitGuess)
+        vm.submitGuess()
+
+        #expect(vm.isWon)
+        #expect(vm.progress.guesses == ["MARKER", "TARGET", "MARKET"])
     }
 
     // MARK: - Fail Condition
@@ -818,7 +804,7 @@ struct BackwordViewModelTests {
         let vm = makeViewModel("CASTLE", haptics: haptics)
         defer { BackwordProgress.delete(date: vm.word.date) }
 
-        #expect(vm.gameExplainer.hasPrefix("Guess the six letter word."))
+        #expect(vm.gameExplainer.hasPrefix("Guess the six-letter word."))
         #expect(!vm.explainerBelowClue)
         vm.currentInput = "CA"
         vm.giveUp()
@@ -861,11 +847,11 @@ struct BackwordViewModelTests {
         #expect(vm.progress.completedScore == 0)
     }
 
-    @Test("Five wrong guesses causes failure")
-    func fiveWrongGuesessFail() async throws {
+    @Test("Five wrong guesses cause failure", arguments: BackwordMode.allCases)
+    func fiveWrongGuessesFail(mode: BackwordMode) {
         let haptics = BackwordHapticsSpy()
-        let vm = makeViewModel("CASTLE", haptics: haptics)
-        vm.wordValidator = { _ in true }
+        let vm = makeViewModel("CASTLE", mode: mode, haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
         for _ in 0..<5 {
             vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
             vm.submitGuess()
@@ -876,6 +862,9 @@ struct BackwordViewModelTests {
         #expect(vm.isComplete == true)
         #expect(vm.didComplete == true)
         #expect(vm.guessCount == 5)
+        #expect(!vm.canSubmitGuess)
+        #expect(vm.progress.completedScore == 0)
+        #expect(vm.revealedLetters == Array("CASTLE").map { Optional($0) })
         #expect(vm.gameExplainer == "Not this time, the answer was...")
         #expect(vm.explainerBelowClue)
         #expect(haptics.playedTypes == [
@@ -1041,20 +1030,26 @@ struct BackwordViewModelTests {
         #expect(matching.isEmpty)
     }
 
-    @Test("Invalid guess preserves input and does not advance progress")
+    @Test("Invalid guess preserves input without triggering the third-guess bonus")
     func invalidGuessIsRejected() async throws {
         let haptics = BackwordHapticsSpy()
-        let vm = makeViewModel("CASTLE", haptics: haptics)
+        let vm = makeViewModel("CASTLE", mode: .easy, haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
+        for guess in ["XXXXXX", "YYYYYY"] {
+            vm.currentInput = guess
+            vm.submitGuess()
+        }
         vm.wordValidator = { _ in false }
         vm.currentInput = "XYZQBE"
         vm.submitGuess()
 
-        #expect(vm.guessCount == 0)
-        #expect(vm.progress.guesses.isEmpty)
+        #expect(vm.guessCount == 2)
+        #expect(vm.progress.guesses == ["XXXXXX", "YYYYYY"])
         #expect(vm.currentInput == "XYZQBE")
         #expect(vm.revealedLetters == [nil, nil, nil, nil, nil, nil])
+        #expect(vm.newlyRevealedIndices.isEmpty)
         #expect(vm.invalidWordMessage != nil)
-        #expect(haptics.playedTypes == [.backwordGuessIncorrect])
+        #expect(haptics.playedTypes == Array(repeating: .backwordGuessIncorrect, count: 3))
     }
 
     @Test("Target answer is accepted when the validator rejects it")

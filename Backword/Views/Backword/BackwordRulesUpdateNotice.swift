@@ -16,8 +16,8 @@ struct BackwordRulesUpdateNotice: View {
                     .foregroundColor(.appAccent)
             }
 
-            updateRow("The final letter is no longer shown at the start. Your first wrong guess reveals it.")
-            updateRow("Guesses must be real English words.")
+            updateRow("Correctly placed letters now stay revealed anywhere in the word.")
+            updateRow("With Hard Mode off, wrong guesses three and four reveal a letter from the end if fewer than three letters are showing.")
         }
         .padding(Self.contentPadding)
         .frame(maxWidth: .infinity, alignment: .leading)

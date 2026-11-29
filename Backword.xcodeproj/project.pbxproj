@@ -137,6 +137,7 @@
 		86FAA14F2FB4F8C00022EFF6 /* CustomKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FAA14E2FB4F8C00022EFF6 /* CustomKeyboardView.swift */; };
 		86FAA1592FB9B9150022EFF6 /* SupabaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FAA1582FB9B9150022EFF6 /* SupabaseClient.swift */; };
 		87051E8136E314CB2A272A91 /* BackwordLetterCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2259B66045D006E89462572C /* BackwordLetterCell.swift */; };
+		872AD1701EF373864230B1C9 /* BackwordInfoBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D9E654AE3BD07361B401A4 /* BackwordInfoBanner.swift */; };
 		8EF7F8087FF836F1BFC62151 /* HapticsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D1AA88826DBFDA8FE8ECE12 /* HapticsEngine.swift */; };
 		8F92754416251062C7FCA46E /* CrosswordStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922354966A899721DF1CF25C /* CrosswordStatsView.swift */; };
 		8FB170C4A0F5A06EC9069AF6 /* BackwordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A476BC6A4DF0107699E2A1FD /* BackwordService.swift */; };
@@ -380,6 +381,7 @@
 		40ACCF7B840800AA52BD9ED7 /* BackwordGuessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordGuessRow.swift; sourceTree = "<group>"; };
 		41BD8C5299844A6BAF87B504 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		464EFF9C497E2B1F8674F3B7 /* BackwordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordView.swift; sourceTree = "<group>"; };
+		73D9E654AE3BD07361B401A4 /* BackwordInfoBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordInfoBanner.swift; sourceTree = "<group>"; };
 		47B091EBD64E55AE0AB83F4B /* StatsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsService.swift; sourceTree = "<group>"; };
 		4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeStore.swift; sourceTree = "<group>"; };
 		55B46805492E4408883CBB14 /* RatingBreakdownTableLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingBreakdownTableLayout.swift; sourceTree = "<group>"; };
@@ -987,6 +989,7 @@
 				E7143C2570D23B983CD7AF74 /* BackwordCard.swift */,
 				40ACCF7B840800AA52BD9ED7 /* BackwordGuessRow.swift */,
 				2259B66045D006E89462572C /* BackwordLetterCell.swift */,
+				73D9E654AE3BD07361B401A4 /* BackwordInfoBanner.swift */,
 				464EFF9C497E2B1F8674F3B7 /* BackwordView.swift */,
 				B77DC0900000000000000002 /* BackwordClueView.swift */,
 				86AFC3D22FC20460007623C3 /* BackwordInstructionsContentView.swift */,
@@ -1406,6 +1409,7 @@
 				05C0B0033006000000000001 /* BackwordCompletionWordView.swift in Sources */,
 				7D3636249D4EA1ACE0D6916C /* BackwordGuessRow.swift in Sources */,
 				87051E8136E314CB2A272A91 /* BackwordLetterCell.swift in Sources */,
+				872AD1701EF373864230B1C9 /* BackwordInfoBanner.swift in Sources */,
 				F4F0000E3020000000000001 /* RatingScoringGuideView.swift in Sources */,
 				86AFC3D12FBFC367007623C3 /* ScoringRuleView.swift in Sources */,
 				DDA73F76F25BD250D7119DEA /* BackwordProgress.swift in Sources */,

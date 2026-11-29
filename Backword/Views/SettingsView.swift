@@ -70,7 +70,7 @@ struct SettingsView: View {
                         .tracking(2)
                         .textCase(nil)
                 } footer: {
-                    Text("Hard Mode reveals fewer letters after wrong guesses. Turn it off to reveal another letter from the end after every wrong guess.")
+                    Text("With Hard Mode off, wrong guesses three and four fill a blank at the end of the word if fewer than three letters are showing.")
                         .font(AppFont.caption())
                         .foregroundColor(.appTextSecondary)
                 }

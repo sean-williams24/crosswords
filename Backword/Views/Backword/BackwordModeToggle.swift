@@ -10,7 +10,7 @@ struct BackwordModeToggle: View {
                     .font(AppFont.body(15))
                     .foregroundColor(.appTextPrimary)
 
-                Text("Reveal fewer letters after wrong guesses when enabled")
+                Text("Turn on to play without bonus letters")
                     .font(AppFont.caption())
                     .foregroundColor(.appTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)

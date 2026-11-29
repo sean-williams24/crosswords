@@ -3,6 +3,7 @@ import SwiftUI
 enum BackwordInfoMessage: Hashable {
     case stuck
     case giveUp
+    case bonusLetter(index: Int, letter: Character)
 }
 
 @MainActor
@@ -14,7 +15,8 @@ final class BackwordViewModel: ObservableObject {
     @Published var progress: BackwordProgress
     @Published var clueRevealed: Bool
     @Published var currentInput: String = ""
-    @Published var newlyRevealedIndex: Int? = nil
+    @Published private(set) var newlyRevealedIndices: Set<Int> = []
+    @Published private var latestBonusIndex: Int?
     @Published var inputError: Bool = false
     @Published var invalidWordMessage: String? = nil
     @Published private(set) var isDetailedExplainerVisible = false
@@ -24,6 +26,7 @@ final class BackwordViewModel: ObservableObject {
     private let haptics: HapticsPlaying
     private var explainerTask: Task<Void, Never>?
     private var giveUpReminderTask: Task<Void, Never>?
+    private var revealAnimationTask: Task<Void, Never>?
     @Published private(set) var showsGiveUpReminder = false
     static let giveUpReminderDelay: UInt64 = 60_000_000_000
 
@@ -62,12 +65,21 @@ final class BackwordViewModel: ObservableObject {
 
     // MARK: - Reveal Sequence
 
+    private struct RevealState {
+        var indices: Set<Int> = []
+        var bonusIndices: Set<Int> = []
+    }
+
+    private var revealState: RevealState {
+        Self.replayReveals(for: progress, word: word.word, mode: mode)
+    }
+
     private var revealedIndices: Set<Int> {
-        BackwordViewModel.calculatedRevealedIndices(
-            progress: progress,
-            word: word.word,
-            mode: mode
-        )
+        revealState.indices
+    }
+
+    var bonusRevealedIndices: Set<Int> {
+        isComplete ? [] : revealState.bonusIndices
     }
 
     /// Exposed for views that display letter cells without a full ViewModel (e.g. BackwordCard).
@@ -76,54 +88,35 @@ final class BackwordViewModel: ObservableObject {
         word: String,
         mode: BackwordMode
     ) -> Set<Int> {
-        calculatedRevealedIndices(progress: progress, word: word, mode: mode)
-    }
-
-    /// Correctly positioned letters that form an unbroken suffix for one guess.
-    func correctlyPositionedSuffixIndices(for guess: String) -> Set<Int> {
-        let suffixLength = Self.matchingSuffixLength(guess: guess, word: word.word)
-        guard suffixLength > 0 else { return [] }
-        return Set((6 - suffixLength)..<6)
-    }
-
-    private static func calculatedRevealedIndices(
-        progress: BackwordProgress?,
-        word: String,
-        mode: BackwordMode
-    ) -> Set<Int> {
         guard let progress else { return [] }
-        if progress.isFailed { return Set(0..<6) }
-        let wrongGuesses = progress.isWon ? Array(progress.guesses.dropLast()) : progress.guesses
-        var revealedSuffixLength: Int
-        switch mode {
-        case .normal:
-            revealedSuffixLength = min(wrongGuesses.count, 3)
-        case .easy:
-            revealedSuffixLength = min(wrongGuesses.count, 5)
-        }
-        for guess in wrongGuesses {
-            revealedSuffixLength = max(
-                revealedSuffixLength,
-                matchingSuffixLength(guess: guess, word: word)
-            )
-        }
-        return Set((6 - revealedSuffixLength)..<6)
+        return replayReveals(for: progress, word: word, mode: mode).indices
     }
 
-    private static func matchingSuffixLength(guess: String, word: String) -> Int {
-        let guessLetters = Array(guess.uppercased())
-        let targetLetters = Array(word.uppercased())
-        guard guessLetters.count == 6, targetLetters.count == 6 else { return 0 }
-
-        var match = 0
-        for index in stride(from: 5, through: 0, by: -1) {
-            if guessLetters[index] == targetLetters[index] {
-                match += 1
-            } else {
-                break
+    private static func replayReveals(for progress: BackwordProgress, word: String, mode: BackwordMode) -> RevealState {
+        if progress.isFailed { return RevealState(indices: Set(0..<6)) }
+        let wrongGuesses = progress.guesses.dropLast(progress.isWon ? 1 : 0)
+        var revealed = RevealState()
+        for (index, guess) in wrongGuesses.enumerated() {
+            let guessNumber = index + 1
+            revealed.indices.formUnion(exactMatchIndices(guess: guess, word: word))
+            if mode == .easy, (3...4).contains(guessNumber), revealed.indices.count < 3,
+               let rightmostBlank = (0..<6).last(where: { !revealed.indices.contains($0) }) {
+                revealed.indices.insert(rightmostBlank)
+                revealed.bonusIndices.insert(rightmostBlank)
             }
         }
-        return match
+        return revealed
+    }
+
+    func correctlyPositionedIndices(for guess: String) -> Set<Int> {
+        Self.exactMatchIndices(guess: guess, word: word.word)
+    }
+
+    private static func exactMatchIndices(guess: String, word: String) -> Set<Int> {
+        let guessLetters = Array(guess.uppercased())
+        let targetLetters = Array(word.uppercased())
+        guard guessLetters.count == 6, targetLetters.count == 6 else { return [] }
+        return Set(targetLetters.indices.filter { guessLetters[$0] == targetLetters[$0] })
     }
 
     // MARK: - Computed
@@ -137,7 +130,8 @@ final class BackwordViewModel: ObservableObject {
 
     /// Sorted indices of cells the user still needs to type into.
     var unrevealedIndices: [Int] {
-        (0..<6).filter { !revealedIndices.contains($0) }
+        let revealed = revealedIndices
+        return (0..<6).filter { !revealed.contains($0) }
     }
 
     var isComplete: Bool { progress.isComplete }
@@ -146,8 +140,10 @@ final class BackwordViewModel: ObservableObject {
     var explainerBelowClue: Bool { progress.isComplete }
     var gameExplainer: String {
         if progress.isWon { return "Solved in \(guessCount) \(guessCount == 1 ? "guess" : "guesses")..." }
-        if progress.isFailed && !progress.isGaveUp { return "Not this time, the answer was..." }
-        return progress.isGaveUp ? "You gave up,\nthe answer was..." : "Guess the six letter word.\nSpell it forwards - letters reveal backwards."
+        if progress.isGaveUp { return "You gave up,\nthe answer was..." }
+        if progress.isFailed { return "Not this time, the answer was..." }
+        if unrevealedCount == 0 { return "All letters are revealed.\nTap Submit to finish." }
+        return "Guess the six-letter word.\nCorrectly placed letters stay locked in."
     }
     var guessCount: Int { progress.guesses.count }
     var guessesForHistory: [String] { progress.guesses.reversed() }
@@ -159,6 +155,9 @@ final class BackwordViewModel: ObservableObject {
 
     var infoMessage: BackwordInfoMessage? {
         if showsGiveUpReminder { return .giveUp }
+        if let index = latestBonusIndex {
+            return .bonusLetter(index: index, letter: Array(word.word.uppercased())[index])
+        }
         return shouldShowExplainerBanner ? .stuck : nil
     }
 
@@ -167,11 +166,12 @@ final class BackwordViewModel: ObservableObject {
     }
 
     var explainerText: String {
-        "If you're stuck, guess any word to reveal a letter"
+        BackwordOnboardingStep.stuckHint.text(for: mode)
     }
 
     /// Number of cells the user types into.
     var unrevealedCount: Int { unrevealedIndices.count }
+    var canSubmitGuess: Bool { !isComplete && currentInput.count == unrevealedCount }
     var didComplete = false
 
     var showLetterFeedback: Bool {
@@ -182,7 +182,7 @@ final class BackwordViewModel: ObservableObject {
         guard mode != newMode else { return }
         settings.backwordMode = newMode
         mode = newMode
-        newlyRevealedIndex = nil
+        animateReveals([])
         if !progress.isComplete {
             currentInput = ""
         }
@@ -251,6 +251,7 @@ final class BackwordViewModel: ObservableObject {
 
     func showGiveUpReminder() {
         guard !progress.isComplete else { return }
+        latestBonusIndex = nil
         showsGiveUpReminder = true
     }
 
@@ -273,6 +274,7 @@ final class BackwordViewModel: ObservableObject {
         let mockGuesses = ["PLANET", "STREAM", "BRIDGE", "MARKET", "SILVER", "GARDEN"]
             .filter { $0 != target }
 
+        animateReveals([])
         progress.guesses = Array(mockGuesses.prefix(maxGuesses))
         progress.wonFlag = false
         didComplete = true
@@ -290,7 +292,7 @@ final class BackwordViewModel: ObservableObject {
         stopGiveUpReminderCountdown()
         currentInput = ""
         invalidWordMessage = nil
-        newlyRevealedIndex = nil
+        animateReveals([])
         progress.wonFlag = false
         didComplete = true
         progress.completedAt = Date()
@@ -329,13 +331,8 @@ final class BackwordViewModel: ObservableObject {
         stopGiveUpReminderCountdown()
         currentInput = ""
 
-        let isCorrect = isTarget
-        let madeCorrectLetterProgress = Self.matchingSuffixLength(
-            guess: guess,
-            word: word.word
-        ) > prevRevealed.count
-
-        if isCorrect {
+        if isTarget {
+            animateReveals([])
             progress.wonFlag = true
             didComplete = true
             progress.completedAt = Date()
@@ -344,6 +341,7 @@ final class BackwordViewModel: ObservableObject {
             logGameCompletion(outcome: .won)
             haptics.play(.backwordGameWon)
         } else if progress.guesses.count >= maxGuesses {
+            animateReveals([])
             progress.wonFlag = false
             didComplete = true
             progress.completedAt = Date()
@@ -353,20 +351,37 @@ final class BackwordViewModel: ObservableObject {
             haptics.play(.backwordGameLost)
         } else {
             startGiveUpReminderCountdown()
-            let justRevealed = revealedIndices.subtracting(prevRevealed)
+            let reveals = revealState
+            let justRevealed = reveals.indices.subtracting(prevRevealed)
+            let bonusIndex = justRevealed.intersection(reveals.bonusIndices).first
+            let madeCorrectLetterProgress = !correctlyPositionedIndices(for: guess).isSubset(of: prevRevealed)
             progress.save()
             haptics.play(
                 madeCorrectLetterProgress
                     ? .backwordGuessProgress
                     : .backwordGuessIncorrect
             )
-            if !justRevealed.isEmpty {
-                newlyRevealedIndex = justRevealed.min()
-                Task {
-                    try? await Task.sleep(nanoseconds: 800_000_000)
-                    newlyRevealedIndex = nil
-                }
-            }
+            animateReveals(justRevealed, bonusIndex: bonusIndex)
+        }
+    }
+
+    func clearRevealFeedback() {
+        animateReveals([])
+    }
+
+    private func animateReveals(_ indices: Set<Int>, bonusIndex: Int? = nil) {
+        revealAnimationTask?.cancel()
+        newlyRevealedIndices = indices
+        latestBonusIndex = bonusIndex
+        guard !indices.isEmpty else {
+            revealAnimationTask = nil
+            return
+        }
+        revealAnimationTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled else { return }
+            self?.newlyRevealedIndices = []
+            self?.revealAnimationTask = nil
         }
     }
 
@@ -432,7 +447,7 @@ final class BackwordViewModel: ObservableObject {
     }
 
     func enterLetter(_ letter: Character) {
-        guard !progress.isComplete else { return }
+        guard !progress.isComplete, unrevealedCount > 0 else { return }
         haptics.play(.letterEntered)
         onInputChange(currentInput + String(letter))
     }

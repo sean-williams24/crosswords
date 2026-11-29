@@ -6,7 +6,6 @@ struct BackwordInstructionsContentView: View {
     @Binding var mode: BackwordMode
     var showsRulesUpdateNotice = false
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric private var iconFrame: CGFloat = 20
     private let cellFrame: CGFloat = 30
 
@@ -39,25 +38,7 @@ struct BackwordInstructionsContentView: View {
                 Divider()
                     .background(Color.appGridLine)
 
-                Text(exampleCaption)
-                    .font(AppFont.caption())
-                    .foregroundColor(.appTextSecondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-
-                Text("Answer: BUNDLE")
-                    .font(AppFont.clueLabel(12))
-                    .foregroundColor(.appTextSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(revealExamples.enumerated()), id: \.offset) { example in
-                        revealExampleRow(
-                            label: Self.wrongGuessLabels[example.offset],
-                            revealedSuffix: example.element
-                        )
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
+                revealExample
 
                 Divider()
                     .background(Color.appGridLine)
@@ -71,68 +52,24 @@ struct BackwordInstructionsContentView: View {
         .background(Color.appBackground)
     }
 
-    private static let wrongGuessLabels = [
-        "1st wrong guess",
-        "2nd wrong guess",
-        "3rd wrong guess",
-        "4th wrong guess"
-    ]
+    private var revealExample: some View {
+        let revealedLetters = ["B", "", "N", "", "", ""]
+        return VStack(spacing: 10) {
+            Text("If the answer is BUNDLE, a guess of BANTER reveals B and N.")
+                .font(AppFont.caption())
+                .foregroundColor(.appTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
-    private var revealExamples: [String] {
-        switch mode {
-        case .normal:
-            return ["E", "LE", "DLE", "DLE"]
-        case .easy:
-            return ["E", "LE", "DLE", "NDLE"]
-        }
-    }
-
-    private var exampleCaption: String {
-        "Example of free reveals after each wrong guess"
-    }
-
-    private func revealExampleRow(label: String, revealedSuffix: String) -> some View {
-        let suffix = Array(revealedSuffix)
-        let hiddenCount = 6 - suffix.count
-
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 10) {
-                    revealExampleLabel(label)
-                    HStack {
-                        Spacer()
-                        revealExampleCells(suffix: suffix, hiddenCount: hiddenCount)
-                    }
-                }
-            } else {
-                HStack(spacing: 8) {
-                    revealExampleLabel(label)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    revealExampleCells(suffix: suffix, hiddenCount: hiddenCount)
+            HStack(spacing: 4) {
+                ForEach(revealedLetters.indices, id: \.self) { index in
+                    exampleCell(letter: revealedLetters[index])
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func revealExampleLabel(_ label: String) -> some View {
-        Text(label)
-            .font(AppFont.clueLabel(12))
-            .foregroundColor(.appTextSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func revealExampleCells(suffix: [Character], hiddenCount: Int) -> some View {
-        HStack(spacing: 4) {
-            ForEach(0..<6, id: \.self) { index in
-                let suffixIndex = index - hiddenCount
-                exampleCell(
-                    letter: suffixIndex >= 0 ? String(suffix[suffixIndex]) : "",
-                    isRevealed: suffixIndex >= 0
-                )
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity)
     }
 
     private func instructionRow(number: String?, text: String) -> some View {
@@ -156,18 +93,18 @@ struct BackwordInstructionsContentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func exampleCell(letter: String, isRevealed: Bool) -> some View {
+    private func exampleCell(letter: String) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 6)
                 .fill(Color.appSurface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(
-                            isRevealed ? Color.appAccent.opacity(0.5) : Color.appGridLine,
+                            letter.isEmpty ? Color.appGridLine : Color.appAccent.opacity(0.5),
                             lineWidth: 1.5
                         )
                 )
-            Text(isRevealed ? letter : "")
+            Text(letter)
                 .font(AppFont.gridLetter(16))
                 .foregroundColor(.appTextPrimary)
         }

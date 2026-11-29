@@ -680,8 +680,9 @@ green accent, using the app background and primary text like native instructions
 
 ## Backword Onboarding
 
-Backword shows “Guess the six letter word” on its own line above “Spell the word
-forwards, letters reveal backwards.” below the gameplay logo on iOS and web.
+Below the gameplay logo, iOS Backword shows “Guess the six-letter word” above
+“Correctly placed letters stay revealed.” Web Backword keeps its backwards-reveal
+prompt.
 New players receive five instructions inline, beneath the revealed letter row.
 The instructions render as a staggered card deck: only the front
 card is interactive, while the faded cards behind it indicate more guidance
@@ -689,7 +690,7 @@ remains. Each card is dismissed independently and the remaining cards persist
 across launches; onboarding is complete only after all five have been
 acknowledged.
 The deck starts with the clue explanation and its decorative lightbulb, followed
-by the connected-letter rule. The clue explanation no longer appears above the
+by the letter-matching rule. The clue explanation no longer appears above the
 keyboard. The former “Guess the 6 letter word...” card is retired.
 Saved acknowledgements for that card are ignored
 without resetting the remaining acknowledgements or other preferences.
@@ -763,16 +764,16 @@ On iOS and web, the clue label and clue are centred together above the answer
 tiles. At larger iOS accessibility text sizes, they stack vertically with
 centred alignment.
 
-The Backword clue is always readable. No answer letters are supplied at the
-start: the first accepted wrong guess reveals the final letter. Hard Mode is
-off by default and uses the existing easier schedule, revealing one additional
-final letter after every wrong guess, up to five letters. With Hard Mode on,
-the second and third wrong guesses reveal one additional final letter; no later
-automatic reveals occur. The persisted `easy` and `normal` values retain their
-existing meanings so saved settings remain compatible: `easy` is Hard Mode off
-and `normal` is Hard Mode on. In either mode, a correctly positioned unbroken
-suffix reveals immediately. Reveal state is derived from saved accepted guesses
-so an unfinished game uses the current rules when resumed on another device.
+The Backword clue is always readable and all answer cells start blank. On iOS,
+each accepted guess reveals every correctly placed letter. With Hard Mode off,
+the third and fourth wrong guesses can also fill in the rightmost blank if fewer
+than three letters are showing. See Backword Letter Reveals for iOS replay and
+input behaviour. On the web, each guess reveals
+its correctly positioned unbroken suffix, and the first wrong guess guarantees
+the final letter. With Hard Mode off, each later wrong guess guarantees one more
+final letter. With Hard Mode on, only the second and third wrong guesses add
+those guarantees. The persisted `easy` and `normal` values map to Hard Mode off
+and on, respectively.
 
 Guesses must be recognised English words. The target answer remains valid even
 when the system dictionary does not recognise it; rejected guesses leave the
@@ -1715,15 +1716,41 @@ On iOS, the Quick Crossword card retains its Dark Mode content palette and its `
 
 ## Backword Letter Reveals
 
-Backword starts with no letters revealed. After every accepted wrong guess, reveal the longest correctly positioned suffix connected to the end of the answer. The guess-count schedule supplies a minimum suffix length: the first wrong guess reveals the final letter, the second guarantees the final two letters, and the third guarantees the final three letters. A correctly guessed suffix can advance beyond that minimum at any point, and revealed letters never disappear on later guesses. Reveal state is derived from saved guesses, so unfinished games always use the current rule without a persistence migration.
+iOS Backword starts with no letters revealed. An accepted guess locks every
+exact match in place. With Hard Mode off, the third and fourth wrong guesses
+fill the rightmost remaining blank only if zero, one, or two letters are visible
+after applying that guess's matches. This includes letters revealed on previous
+guesses. Hard Mode uses exact matches alone. A fifth wrong guess reveals the full
+answer as a loss. If replaying saved guesses fills every cell, submitting the
+filled word counts as the next guess and wins with that attempt's score.
 
-Players can choose a persistent Backword mode in How to Play or Settings. Easy is the default: every wrong guess grows the revealed suffix by one letter, so the final one, two, three, and four letters are visible after the first through fourth wrong guesses. Normal uses the schedule above. In either mode, a longer correctly positioned suffix can reveal earlier.
+iOS replays accepted guesses in order for both the board and the Home card.
+Previously supplied letters can already appear in those stored guesses and count
+as exact matches on replay. This works with existing local and synced records
+without a migration. The web uses its existing suffix rules for the same saves.
 
-Changing mode during an unfinished game applies immediately by deriving the new reveal state from its saved guesses. Switching back to Normal may therefore hide letters revealed only by Easy. Any partially typed guess is cleared when the mode changes so its characters are not remapped to different cells. Mode remains a global preference rather than part of saved puzzle progress, and scoring and statistics are identical in both modes.
+The unfinished iOS game board marks bonus letters with a gold outline and
+sparkle. It keeps the marker when later guesses include that letter and restores
+markers from replay. A newly awarded bonus tile bounces and shows a `Free letter`
+message beneath the board. VoiceOver announces the message. The next accepted
+guess, a mode change, leaving the board, or the give-up reminder clears the
+message. Reduce Motion keeps the marker and message and skips the bounce.
 
-The clue explainer banner is shown only while the player has made no guesses. After one minute in the game with no guess, its short prompt changes to clarify that the clue may be an associated word or another connection to the answer. Making the first guess hides the banner and cancels its countdown. The white clue explainer container fills the available game width above the keyboard.
+Players can choose a persistent Backword mode in How to Play or Settings.
+Changing mode during an unfinished iOS game immediately replays the saved guesses
+and clears any partially typed guess. Turning Hard Mode on can hide bonus letters
+that appear in none of the saved guesses at the correct position. Both modes use
+the same scoring and statistics rules.
 
-Each row in the previous-guesses history independently highlights its correctly positioned suffix. Those connected cells use semantic correct green for the letter and the same semantic accent blue as the main cells for a stronger border; disconnected correct letters do not receive this progress highlight. The optional Pro letter-feedback setting may also highlight letters that occur anywhere in the answer.
+On iOS, the stuck prompt appears after 30 seconds once onboarding is complete
+and the player has yet to make a guess. It suggests using the clue to try a
+six-letter word. The first accepted guess hides it, and the give-up reminder
+takes precedence whenever it appears.
+
+Each iOS history row highlights all exact matches in that guess, using semantic
+correct green for the letter and accent blue for its border. The optional Pro
+letter-feedback setting may also highlight letters that occur anywhere in the
+answer.
 
 The previous-guesses history always lists every submitted guess after completion, including the winning guess even though the solved word is also displayed in the main letter row.
 
@@ -1752,7 +1779,7 @@ Returning to a persisted completed Backword reopens that same completion sheet, 
 
 On iOS, the Backword flag confirms a give-up before ending the attempt. Give-up uses the failed terminal result: it preserves earlier guesses, reveals every answer letter in the game and completion sheet, records zero points, and cannot accept more input.
 
-Backword keyboard letter entry and deletion use the same light impact as crossword letter input. Guess haptics reflect the result of each accepted submission. A non-winning guess gets a full-strength (`1.0`) impact only when it extends the correctly positioned suffix; automatic scheduled reveals alone retain the incorrect-guess feedback. Wins and final failures use distinct terminal patterns instead of also playing the intermediate guess pattern. During the completion animation, each right-to-left letter reveal plays one quick impact; Reduce Motion skips both the staged reveals and their per-letter impacts.
+Backword keyboard letter entry and deletion use the same light impact as crossword letter input. An accepted, non-terminal guess gets a full-strength (`1.0`) impact when it correctly places a previously hidden letter. A bonus reveal alone uses the incorrect-guess feedback. Newly revealed exact matches flash and bonus tiles use their own bounce. Wins and final failures use their terminal patterns. During the completion animation, each right-to-left letter reveal plays one quick impact. Reduce Motion skips both the staged reveals and their per-letter impacts.
 
 The completion sheet also shows a live `NEXT BACKWORD IN` countdown. It must derive the next release from `ContentReleaseCalendar` on every tick so it follows local midnight and remains correct across timezone and daylight-saving transitions.
 

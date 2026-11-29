@@ -7,6 +7,7 @@ struct BackwordView: View {
     @EnvironmentObject var ratingService: OverallRatingService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showInstructions = false
     @State private var instructionsPresentation: BackwordInstructionsPresentation?
@@ -60,9 +61,9 @@ struct BackwordView: View {
                                 .transition(.opacity)
                         }
                         if let message = viewModel.infoMessage {
-                            explainerBanner
+                            BackwordInfoBanner(message: message, explainerText: viewModel.explainerText)
                                 .padding(.horizontal, AppLayout.screenPaddingLarge)
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                                 .id(message)
                         }
                         guessHistoryView
@@ -134,6 +135,7 @@ struct BackwordView: View {
         .onDisappear {
             viewModel.stopExplainerCountdown()
             viewModel.stopGiveUpReminderCountdown()
+            viewModel.clearRevealFeedback()
         }
         .animation(.easeInOut(duration: 0.2), value: shouldShowSubmitButton)
         .animation(.easeInOut(duration: 0.3), value: viewModel.invalidWordMessage != nil)
@@ -368,6 +370,8 @@ struct BackwordView: View {
     private var revealedLetterRow: some View {
         let inputChars = Array(viewModel.currentInput)
         let unrevealedIndices = viewModel.unrevealedIndices
+        let revealedLetters = viewModel.revealedLetters
+        let bonusRevealedIndices = viewModel.bonusRevealedIndices
         let wordChars = Array(viewModel.word.word.uppercased())
         let size: CGFloat = isIpad ? 84 : 44
 
@@ -382,7 +386,8 @@ struct BackwordView: View {
                     )
                     .animation(.spring(response: 0.4, dampingFraction: 0.6).delay(Double(i) * 0.06), value: viewModel.isWon)
                 } else {
-                    let revealed = viewModel.revealedLetters[i]
+                    let revealed = revealedLetters[i]
+                    let isBonus = bonusRevealedIndices.contains(i)
                     let inputIndex = unrevealedIndices.firstIndex(of: i)
                     let isInputCell = inputIndex != nil && !viewModel.isComplete
                     let inputChar: Character? = isInputCell ? (inputIndex! < inputChars.count ? inputChars[inputIndex!] : nil) : nil
@@ -392,11 +397,12 @@ struct BackwordView: View {
                         letter: revealed,
                         inputLetter: inputChar,
                         isCursor: showCursor,
-                        isNew: viewModel.newlyRevealedIndex == i,
+                        isNew: viewModel.newlyRevealedIndices.contains(i),
                         isFailed: viewModel.isFailed,
-                        size: size
+                        size: size,
+                        isBonus: isBonus
                     )
-                    .animation(.spring(response: 0.4, dampingFraction: 0.6), value: viewModel.revealedLetters[i] != nil)
+                    .animation(isBonus ? nil : .spring(response: 0.4, dampingFraction: 0.6), value: revealed != nil)
                 }
             }
         }
@@ -412,8 +418,7 @@ struct BackwordView: View {
     }
 
     private var shouldShowSubmitButton: Bool {
-        !viewModel.isComplete
-            && viewModel.currentInput.count == viewModel.unrevealedCount
+        viewModel.canSubmitGuess
     }
 
     // MARK: - Guess Counter
@@ -453,36 +458,13 @@ struct BackwordView: View {
                 BackwordGuessRow(
                     guess: guess,
                     matchingLetters: viewModel.lettersInWord(for: guess),
-                    correctlyPositionedIndices: viewModel.correctlyPositionedSuffixIndices(for: guess),
+                    correctlyPositionedIndices: viewModel.correctlyPositionedIndices(for: guess),
                     showFeedback: viewModel.showLetterFeedback && storeService.isProUser,
                     isWinningGuess: false
                 )
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
-    }
-
-    // MARK: - Explainer Banner
-
-    private var explainerBanner: some View {
-        HStack(alignment: .center, spacing: 8) {
-            if viewModel.showsGiveUpReminder {
-                Image(systemName: "arrowshape.up.fill")
-                    .font(AppFont.body(15))
-                    .foregroundColor(.appTextPrimary)
-                    .accessibilityHidden(true)
-            } else {
-                BackwordLightbulbIcon()
-            }
-
-            Text(viewModel.showsGiveUpReminder ? "Tap the flag to give up if you're out of ideas" : viewModel.explainerText)
-                .font(AppFont.body(15))
-                .foregroundColor(.appTextSecondary)
-        }
-        .padding(20)
-        .background(Color.appSurface)
-        .cornerRadius(AppLayout.cardCornerRadius)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var pulsatingCross: some View {
