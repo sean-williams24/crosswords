@@ -6,9 +6,10 @@ struct BackwordGuessRow: View {
     let correctlyPositionedIndices: Set<Int>
     let showFeedback: Bool
     let isWinningGuess: Bool
+    let cellSize: CGFloat
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppLayout.backwordLetterCellSpacing) {
             ForEach(Array(guess.uppercased().enumerated()), id: \.offset) { index, char in
                 chipView(char: char, isCorrectlyPositioned: correctlyPositionedIndices.contains(index))
             }
@@ -34,7 +35,7 @@ struct BackwordGuessRow: View {
                 .font(AppFont.gridLetter(16))
                 .foregroundColor(isWinningGuess || isCorrectlyPositioned ? .appCorrect : .appTextPrimary)
         }
-        .frame(width: 38, height: 38)
+        .frame(width: cellSize, height: cellSize)
     }
 
     private func chipBackground(isMatch: Bool) -> Color {

@@ -66,7 +66,7 @@ struct BackwordView: View {
                                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                                 .id(message)
                         }
-                        guessHistoryView
+                        guessHistory
 
                         if !viewModel.onboardingSteps.isEmpty {
                             BackwordOnboardingCardsView(
@@ -232,17 +232,6 @@ struct BackwordView: View {
         BackwordInstructionsTip.actionCompleted = viewModel.shouldShowInstructionsTip
     }
 
-    @ViewBuilder
-    private var guessHistoryView: some View {
-        if !viewModel.guessesForHistory.isEmpty {
-            Text("Previous Guesses")
-                .font(AppFont.caption(16))
-                .foregroundColor(.appTextSecondary)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            guessHistory
-        }
-    }
-
     // MARK: - Nav Bar
 
     private var navBar: some View {
@@ -373,9 +362,9 @@ struct BackwordView: View {
         let revealedLetters = viewModel.revealedLetters
         let bonusRevealedIndices = viewModel.bonusRevealedIndices
         let wordChars = Array(viewModel.word.word.uppercased())
-        let size: CGFloat = isIpad ? 84 : 44
+        let size = appLayout.backwordLetterCellSize
 
-        return HStack(spacing: 8) {
+        return HStack(spacing: AppLayout.backwordLetterCellSpacing) {
             ForEach(0..<6, id: \.self) { i in
                 if viewModel.isWon {
                     // Show full correct word in green
@@ -452,19 +441,24 @@ struct BackwordView: View {
 
     // MARK: - Guess History
 
+    @ViewBuilder
     private var guessHistory: some View {
-        VStack(alignment: .center, spacing: 8) {
-            ForEach(Array(viewModel.guessesForHistory.enumerated()), id: \.offset) { _, guess in
-                BackwordGuessRow(
-                    guess: guess,
-                    matchingLetters: viewModel.lettersInWord(for: guess),
-                    correctlyPositionedIndices: viewModel.correctlyPositionedIndices(for: guess),
-                    showFeedback: viewModel.showLetterFeedback && storeService.isProUser,
-                    isWinningGuess: false
-                )
+        let guesses = viewModel.guessesForHistory
+        if !guesses.isEmpty {
+            VStack(alignment: .center, spacing: AppLayout.backwordLetterCellSpacing) {
+                ForEach(Array(guesses.enumerated()), id: \.offset) { _, guess in
+                    BackwordGuessRow(
+                        guess: guess,
+                        matchingLetters: viewModel.lettersInWord(for: guess),
+                        correctlyPositionedIndices: viewModel.correctlyPositionedIndices(for: guess),
+                        showFeedback: viewModel.showLetterFeedback && storeService.isProUser,
+                        isWinningGuess: false,
+                        cellSize: appLayout.backwordLetterCellSize
+                    )
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .center)
         }
-        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private var pulsatingCross: some View {

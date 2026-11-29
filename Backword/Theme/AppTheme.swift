@@ -322,6 +322,7 @@ struct AppLayout {
     static let homeCardIssueNumberFontSize: CGFloat = 12
     static let sheetBackgroundBlurRadius: CGFloat = 4
     static let gameMaximumDynamicTypeSize: DynamicTypeSize = .xxxLarge
+    static let backwordLetterCellSpacing: CGFloat = 8
     static let midwordInputCellSize: CGFloat = 56
     static let midwordCompletionCellSize: CGFloat = 44
     static let midwordInputCellSpacing: CGFloat = 7
@@ -336,6 +337,10 @@ struct AppLayout {
 
     var isiPad: Bool {
         sizeClass == .regular
+    }
+
+    var backwordLetterCellSize: CGFloat {
+        isiPad ? 84 : 44
     }
 
     var cardHeight: CGFloat {

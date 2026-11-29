@@ -1,9 +1,31 @@
 import CoreGraphics
+import SwiftUI
 import Testing
+import UIKit
 @testable import Backword
 
 @Suite("Fitted letter rows")
 struct LetterRowSizingTests {
+    @MainActor
+    @Test("Backword history uses the live board's tile size and spacing",
+          arguments: [UserInterfaceSizeClass.compact, .regular])
+    func backwordHistoryMatchesLiveBoard(sizeClass: UserInterfaceSizeClass) {
+        let cellSize = AppLayout(sizeClass: sizeClass).backwordLetterCellSize
+        let row = BackwordGuessRow(
+            guess: "CASTLE",
+            matchingLetters: [],
+            correctlyPositionedIndices: [],
+            showFeedback: false,
+            isWinningGuess: false,
+            cellSize: cellSize
+        )
+        let fitted = UIHostingController(rootView: row)
+            .sizeThatFits(in: CGSize(width: 640, height: 200))
+
+        #expect(abs(fitted.width - (6 * cellSize + 5 * AppLayout.backwordLetterCellSpacing)) < 0.5)
+        #expect(abs(fitted.height - cellSize) < 0.5)
+    }
+
     @Test("All supported word lengths fit narrow screens and larger cell sizes", arguments: 3...6)
     func supportedLengthsFit(count: Int) {
         for width: CGFloat in [200, 280, 320, 350, 600] {

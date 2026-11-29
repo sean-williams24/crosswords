@@ -1747,10 +1747,11 @@ and the player has yet to make a guess. It suggests using the clue to try a
 six-letter word. The first accepted guess hides it, and the give-up reminder
 takes precedence whenever it appears.
 
-Each iOS history row highlights all exact matches in that guess, using semantic
-correct green for the letter and accent blue for its border. The optional Pro
-letter-feedback setting may also highlight letters that occur anywhere in the
-answer.
+The iOS history appears below the guess row and any feedback without a heading.
+Its tiles share the live row's cell size and spacing. Each history row highlights
+all exact matches in that guess, using semantic correct green for the letter and
+accent blue for its border. The optional Pro letter-feedback setting may also
+highlight letters that occur anywhere in the answer.
 
 The previous-guesses history always lists every submitted guess after completion, including the winning guess even though the solved word is also displayed in the main letter row.
 
