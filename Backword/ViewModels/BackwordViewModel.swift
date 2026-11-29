@@ -3,7 +3,7 @@ import SwiftUI
 enum BackwordInfoMessage: Hashable {
     case stuck
     case giveUp
-    case bonusLetter(index: Int, letter: Character)
+    case bonusLetter
 }
 
 @MainActor
@@ -16,7 +16,7 @@ final class BackwordViewModel: ObservableObject {
     @Published var clueRevealed: Bool
     @Published var currentInput: String = ""
     @Published private(set) var newlyRevealedIndices: Set<Int> = []
-    @Published private var latestBonusIndex: Int?
+    @Published private var showsBonusMessage = false
     @Published var inputError: Bool = false
     @Published var invalidWordMessage: String? = nil
     @Published private(set) var isDetailedExplainerVisible = false
@@ -24,38 +24,35 @@ final class BackwordViewModel: ObservableObject {
 
     private let settings: AppSettings
     private let haptics: HapticsPlaying
+    private let pause: @MainActor (Duration) async throws -> Void
     private var explainerTask: Task<Void, Never>?
     private var giveUpReminderTask: Task<Void, Never>?
+    private var bonusMessageTask: Task<Void, Never>?
     private var revealAnimationTask: Task<Void, Never>?
     @Published private(set) var showsGiveUpReminder = false
-    static let giveUpReminderDelay: UInt64 = 60_000_000_000
+    private static let giveUpReminderDelay: Duration = .seconds(60)
+    private static let infoMessageDuration: Duration = .seconds(6)
 
-    init(
+    convenience init(
         word: BackwordWord,
         settings: AppSettings = .shared,
         haptics: HapticsPlaying = HapticsEngine()
     ) {
-        self.word = word
-        self.settings = settings
-        self.haptics = haptics
-        self.mode = settings.backwordMode
-        self.stats = BackwordStats.load()
-        let prog = BackwordProgress.load(date: word.date) ?? BackwordProgress(date: word.date)
-        self.progress = prog
-        self.clueRevealed = prog.clueRevealed
-        self.didComplete = prog.isComplete
+        let progress = BackwordProgress.load(date: word.date) ?? BackwordProgress(date: word.date)
+        self.init(word: word, progress: progress, settings: settings, haptics: haptics)
     }
 
-    /// Preview-only initialiser — injects a pre-built progress state.
     init(
         word: BackwordWord,
         progress: BackwordProgress,
         settings: AppSettings = .shared,
-        haptics: HapticsPlaying = HapticsEngine()
+        haptics: HapticsPlaying = HapticsEngine(),
+        pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.word = word
         self.settings = settings
         self.haptics = haptics
+        self.pause = pause
         self.mode = settings.backwordMode
         self.stats = BackwordStats.load()
         self.progress = progress
@@ -146,7 +143,9 @@ final class BackwordViewModel: ObservableObject {
         return "Guess the six-letter word.\nCorrectly placed letters stay locked in."
     }
     var guessCount: Int { progress.guesses.count }
-    var guessesForHistory: [String] { progress.guesses.reversed() }
+    var guessesForHistory: [String] {
+        progress.guesses.dropLast(isWon ? 1 : 0).reversed()
+    }
     var maxGuesses: Int { 5 }
     var guessesRemaining: Int { maxGuesses - guessCount }
     var shouldShowExplainerBanner: Bool {
@@ -155,9 +154,7 @@ final class BackwordViewModel: ObservableObject {
 
     var infoMessage: BackwordInfoMessage? {
         if showsGiveUpReminder { return .giveUp }
-        if let index = latestBonusIndex {
-            return .bonusLetter(index: index, letter: Array(word.word.uppercased())[index])
-        }
+        if showsBonusMessage { return .bonusLetter }
         return shouldShowExplainerBanner ? .stuck : nil
     }
 
@@ -236,10 +233,15 @@ final class BackwordViewModel: ObservableObject {
     func startGiveUpReminderCountdown() {
         stopGiveUpReminderCountdown()
         guard !progress.isComplete else { return }
-        giveUpReminderTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: Self.giveUpReminderDelay)
+        giveUpReminderTask = Task { [weak self, pause] in
+            try? await pause(Self.giveUpReminderDelay)
             guard !Task.isCancelled else { return }
             self?.showGiveUpReminder()
+
+            try? await pause(Self.infoMessageDuration)
+            guard !Task.isCancelled else { return }
+            self?.showsGiveUpReminder = false
+            self?.giveUpReminderTask = nil
         }
     }
 
@@ -251,7 +253,7 @@ final class BackwordViewModel: ObservableObject {
 
     func showGiveUpReminder() {
         guard !progress.isComplete else { return }
-        latestBonusIndex = nil
+        setBonusMessageVisible(false)
         showsGiveUpReminder = true
     }
 
@@ -274,6 +276,7 @@ final class BackwordViewModel: ObservableObject {
         let mockGuesses = ["PLANET", "STREAM", "BRIDGE", "MARKET", "SILVER", "GARDEN"]
             .filter { $0 != target }
 
+        stopGiveUpReminderCountdown()
         animateReveals([])
         progress.guesses = Array(mockGuesses.prefix(maxGuesses))
         progress.wonFlag = false
@@ -353,7 +356,7 @@ final class BackwordViewModel: ObservableObject {
             startGiveUpReminderCountdown()
             let reveals = revealState
             let justRevealed = reveals.indices.subtracting(prevRevealed)
-            let bonusIndex = justRevealed.intersection(reveals.bonusIndices).first
+            let awardedBonus = !justRevealed.isDisjoint(with: reveals.bonusIndices)
             let madeCorrectLetterProgress = !correctlyPositionedIndices(for: guess).isSubset(of: prevRevealed)
             progress.save()
             haptics.play(
@@ -361,7 +364,7 @@ final class BackwordViewModel: ObservableObject {
                     ? .backwordGuessProgress
                     : .backwordGuessIncorrect
             )
-            animateReveals(justRevealed, bonusIndex: bonusIndex)
+            animateReveals(justRevealed, showsBonusMessage: awardedBonus)
         }
     }
 
@@ -369,10 +372,10 @@ final class BackwordViewModel: ObservableObject {
         animateReveals([])
     }
 
-    private func animateReveals(_ indices: Set<Int>, bonusIndex: Int? = nil) {
+    private func animateReveals(_ indices: Set<Int>, showsBonusMessage: Bool = false) {
         revealAnimationTask?.cancel()
         newlyRevealedIndices = indices
-        latestBonusIndex = bonusIndex
+        setBonusMessageVisible(showsBonusMessage)
         guard !indices.isEmpty else {
             revealAnimationTask = nil
             return
@@ -382,6 +385,20 @@ final class BackwordViewModel: ObservableObject {
             guard !Task.isCancelled else { return }
             self?.newlyRevealedIndices = []
             self?.revealAnimationTask = nil
+        }
+    }
+
+    private func setBonusMessageVisible(_ isVisible: Bool) {
+        bonusMessageTask?.cancel()
+        bonusMessageTask = nil
+        showsBonusMessage = isVisible
+        guard isVisible else { return }
+
+        bonusMessageTask = Task { [weak self, pause] in
+            try? await pause(Self.infoMessageDuration)
+            guard !Task.isCancelled else { return }
+            self?.showsBonusMessage = false
+            self?.bonusMessageTask = nil
         }
     }
 

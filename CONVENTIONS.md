@@ -1731,10 +1731,11 @@ without a migration. The web uses its existing suffix rules for the same saves.
 
 The unfinished iOS game board marks bonus letters with a gold outline and
 tinted fill. It keeps the marker when later guesses include that letter and restores
-markers from replay. A newly awarded bonus tile bounces and shows a `Free letter`
-message beneath the board. VoiceOver announces the message. The next accepted
-guess, a mode change, leaving the board, or the give-up reminder clears the
-message. Reduce Motion keeps the marker and message and skips the bounce.
+markers from replay. A newly awarded bonus tile bounces and shows “Free letter
+revealed” beneath the board for six seconds. VoiceOver announces each award.
+The next accepted guess, a mode change, leaving the board, or the give-up
+reminder clears the message early. Reduce Motion keeps the marker and message
+and skips the bounce.
 
 Players can choose a persistent Backword mode in How to Play or Settings.
 Changing mode during an unfinished iOS game immediately replays the saved guesses
@@ -1753,7 +1754,8 @@ all exact matches in that guess, using semantic correct green for the letter and
 accent blue for its border. The optional Pro letter-feedback setting may also
 highlight letters that occur anywhere in the answer.
 
-The previous-guesses history always lists every submitted guess after completion, including the winning guess even though the solved word is also displayed in the main letter row.
+The history shows misses in reverse order of submission. On a solve, the main
+letter row alone displays the winning guess. A first-guess solve has no history.
 
 Backword rule changes use an integer rules version stored separately from the app version. New players see the current rules through normal onboarding and record that version when onboarding is dismissed. Returning players whose stored version is older automatically receive a one-time `Rules Updated` callout in the How to Play sheet on their next Backword entry; the version is recorded only when that sheet is dismissed. Manually opening How to Play never changes announcement state. Debug settings keep first-time onboarding reset separate from replaying the returning-player rules update.
 
@@ -2719,7 +2721,7 @@ On iOS, Midword places the timer below the puzzle number and shows failed answer
 
 Home and archive game status labels show `Gave up` for revealed games and `Failed` for exhausted attempts. Both crossword home cards use the same primary text colour as Backword for the `Gave up` label. Backword and Midword give-ups are identified from terminal losses with fewer than five guesses, including older saved and synced progress.
 
-Backword animates the info card above previous guesses with wide horizontal screen margins, replacing the stuck message with an unfilled flag reminder after one minute in an unfinished game. Each accepted guess hides the reminder and restarts the one-minute countdown; leaving or completing the game cancels it.
+Backword animates the info card above previous guesses with wide horizontal screen margins. In an unfinished game, the flag reminder appears after one minute and dismisses itself six seconds later. An eligible stuck message returns after dismissal. Each accepted guess hides the reminder and restarts the one-minute countdown. Leaving or completing the game cancels the timer and hides the reminder.
 
 All five web games share `GameGiveUpDialog`: a centered rounded dialog
 with a circular close control, the game's scoring/replay explanation, and Give up

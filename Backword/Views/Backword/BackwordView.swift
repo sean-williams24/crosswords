@@ -61,10 +61,14 @@ struct BackwordView: View {
                                 .transition(.opacity)
                         }
                         if let message = viewModel.infoMessage {
-                            BackwordInfoBanner(message: message, explainerText: viewModel.explainerText)
-                                .padding(.horizontal, AppLayout.screenPaddingLarge)
-                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                                .id(message)
+                            BackwordInfoBanner(
+                                message: message,
+                                explainerText: viewModel.explainerText,
+                                guessCount: viewModel.guessCount
+                            )
+                            .padding(.horizontal, AppLayout.screenPaddingLarge)
+                            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                            .id(message)
                         }
                         guessHistory
 

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import Testing
 @testable import Backword
@@ -21,7 +22,8 @@ struct BackwordViewModelTests {
     private func makeViewModel(
         _ word: String = "CASTLE",
         mode: BackwordMode = .normal,
-        haptics: HapticsPlaying = BackwordHapticsSpy()
+        haptics: HapticsPlaying = BackwordHapticsSpy(),
+        pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) -> BackwordViewModel {
         let word = makeWord(word)
         let settings = makeSettings(mode: mode)
@@ -29,7 +31,8 @@ struct BackwordViewModelTests {
             word: word,
             progress: BackwordProgress(date: word.date),
             settings: settings,
-            haptics: haptics
+            haptics: haptics,
+            pause: pause
         )
         viewModel.wordValidator = { _ in true }
         return viewModel
@@ -101,7 +104,6 @@ struct BackwordViewModelTests {
     func giveUpReminderLifecycle() {
         let vm = makeViewModel()
         defer { BackwordProgress.delete(date: vm.word.date) }
-        #expect(BackwordViewModel.giveUpReminderDelay == 60_000_000_000)
         vm.startGiveUpReminderCountdown()
         #expect(!vm.showsGiveUpReminder)
         vm.showGiveUpReminder()
@@ -115,6 +117,30 @@ struct BackwordViewModelTests {
         #expect(!vm.showsGiveUpReminder)
         vm.showGiveUpReminder()
         #expect(!vm.showsGiveUpReminder)
+    }
+
+    @Test("Give-up reminder appears after one minute and dismisses six seconds later", .timeLimit(.minutes(1)))
+    func giveUpReminderDismissesAutomatically() async {
+        var pauses: [Duration] = []
+        let vm = makeViewModel { duration in
+            pauses.append(duration)
+        }
+        let (visibility, continuation) = AsyncStream<Bool>.makeStream()
+        let observation = vm.$showsGiveUpReminder.removeDuplicates().dropFirst().sink {
+            continuation.yield($0)
+        }
+        defer {
+            vm.stopGiveUpReminderCountdown()
+            observation.cancel()
+            continuation.finish()
+        }
+
+        vm.startGiveUpReminderCountdown()
+        var updates = visibility.makeAsyncIterator()
+        #expect(await updates.next() == true)
+        #expect(await updates.next() == false)
+        #expect(pauses == [.seconds(60), .seconds(6)])
+        #expect(vm.infoMessage == nil)
     }
 
     @Test("Explainer banner stays hidden after onboarding until the delay elapses")
@@ -416,11 +442,11 @@ struct BackwordViewModelTests {
         #expect(vm.correctlyPositionedIndices(for: "ASTLEC").isEmpty)
     }
 
-    @Test("Guess history keeps every guess after a completed win")
-    func guessHistoryKeepsEveryGuessAfterCompletedWin() {
+    @Test("Guess history shows only misses, newest first, in a restored win")
+    func guessHistoryShowsOnlyMissesInRestoredWin() {
         let word = makeWord()
         var progress = BackwordProgress(date: word.date)
-        progress.guesses = ["BRIDGX", "CASTLE"]
+        progress.guesses = ["BRIDGE", "PUZZLE", "CASTLE"]
         progress.wonFlag = true
         progress.completedAt = Date()
 
@@ -431,7 +457,7 @@ struct BackwordViewModelTests {
         )
 
         #expect(vm.isComplete)
-        #expect(vm.guessesForHistory == ["CASTLE", "BRIDGX"])
+        #expect(vm.guessesForHistory == ["PUZZLE", "BRIDGE"])
     }
 
     @Test("Backword progress has no score before completion")
@@ -565,7 +591,7 @@ struct BackwordViewModelTests {
 
         let expectedNewIndices: [Set<Int>] = [[], [], [5], [4]]
         let expectedBonusIndices: [Set<Int>] = [[], [], [5], [4, 5]]
-        let expectedMessages: [BackwordInfoMessage?] = [nil, nil, .bonusLetter(index: 5, letter: "E"), .bonusLetter(index: 4, letter: "L")]
+        let expectedMessages: [BackwordInfoMessage?] = [nil, nil, .bonusLetter, .bonusLetter]
         for turn in expectedReveals.indices {
             vm.currentInput = String(repeating: "X", count: vm.unrevealedCount)
             vm.submitGuess()
@@ -594,7 +620,7 @@ struct BackwordViewModelTests {
         #expect(vm.revealedLetters == [nil, nil, nil, "T", "L", "E"])
         #expect(vm.newlyRevealedIndices == [3, 4, 5])
         #expect(vm.bonusRevealedIndices == [3])
-        #expect(vm.infoMessage == .bonusLetter(index: 3, letter: "T"))
+        #expect(vm.infoMessage == .bonusLetter)
         #expect(haptics.playedTypes.last == .backwordGuessProgress)
 
         vm.currentInput = "XXX"
@@ -672,6 +698,44 @@ struct BackwordViewModelTests {
         #expect(vm.bonusRevealedIndices.isEmpty)
     }
 
+    @Test("Free-letter message dismisses after six seconds while its tile stays revealed", .timeLimit(.minutes(1)))
+    func bonusMessageDismissesAutomatically() async {
+        var messagePauses: [Duration] = []
+        let vm = makeViewModel(mode: .easy) { duration in
+            if duration == .seconds(60) {
+                try await Task.sleep(for: duration)
+            } else {
+                messagePauses.append(duration)
+            }
+        }
+        defer {
+            vm.stopGiveUpReminderCountdown()
+            vm.clearRevealFeedback()
+            BackwordProgress.delete(date: vm.word.date)
+        }
+
+        for guess in ["XXXXXX", "YYYYYY", "ZZZZZZ"] {
+            vm.currentInput = guess
+            vm.submitGuess()
+        }
+        #expect(vm.infoMessage == .bonusLetter)
+
+        let (changes, continuation) = AsyncStream<Void>.makeStream()
+        let observation = vm.objectWillChange.sink { continuation.yield() }
+        defer {
+            observation.cancel()
+            continuation.finish()
+        }
+        for await _ in changes {
+            if vm.infoMessage == nil { break }
+        }
+
+        #expect(messagePauses == [.seconds(6)])
+        #expect(vm.infoMessage == nil)
+        #expect(vm.bonusRevealedIndices == [5])
+        #expect(vm.revealedLetters[5] == "E")
+    }
+
     @Test("Give-up reminder replaces the bonus message and completion removes the marker")
     func bonusFeedbackLifecycle() {
         let vm = makeViewModel(mode: .easy)
@@ -682,7 +746,7 @@ struct BackwordViewModelTests {
             vm.submitGuess()
         }
 
-        #expect(vm.infoMessage == .bonusLetter(index: 5, letter: "E"))
+        #expect(vm.infoMessage == .bonusLetter)
         vm.showGiveUpReminder()
         #expect(vm.infoMessage == .giveUp)
         #expect(vm.bonusRevealedIndices == [5])
@@ -720,10 +784,11 @@ struct BackwordViewModelTests {
 
     // MARK: - Win Condition
 
-    @Test("Correct guess triggers win")
+    @Test("A first-guess win keeps the saved guess and hides the history row")
     func correctGuessTriggerWin() async throws {
         let haptics = BackwordHapticsSpy()
         let vm = makeViewModel("CASTLE", haptics: haptics)
+        defer { BackwordProgress.delete(date: vm.word.date) }
         // All six letters must be typed for a first-guess win.
         vm.currentInput = "CASTLE"
         vm.submitGuess()
@@ -732,9 +797,15 @@ struct BackwordViewModelTests {
         #expect(vm.isWon == true)
         #expect(vm.isFailed == false)
         #expect(vm.guessCount == 1)
+        #expect(vm.progress.guesses == ["CASTLE"])
+        #expect(vm.guessesForHistory.isEmpty)
         #expect(vm.gameExplainer == "Solved in 1 guess...")
         #expect(vm.explainerBelowClue)
         #expect(haptics.playedTypes == [.backwordGameWon])
+
+        let restored = BackwordViewModel(word: vm.word, settings: makeSettings())
+        #expect(restored.isWon && restored.guessCount == 1)
+        #expect(restored.guessesForHistory.isEmpty)
     }
 
     @Test("Correct guess after wrong guesses wins")
@@ -749,6 +820,7 @@ struct BackwordViewModelTests {
         #expect(vm.isWon == true)
         #expect(vm.isComplete == true)
         #expect(vm.progress.guesses == ["BATTLE", "CASTLE"])
+        #expect(vm.guessesForHistory == ["BATTLE"])
         #expect(vm.gameExplainer == "Solved in 2 guesses...")
     }
 

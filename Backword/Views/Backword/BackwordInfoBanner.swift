@@ -3,6 +3,7 @@ import SwiftUI
 struct BackwordInfoBanner: View {
     let message: BackwordInfoMessage
     let explainerText: String
+    let guessCount: Int
 
     var body: some View {
         HStack(spacing: 8) {
@@ -16,8 +17,8 @@ struct BackwordInfoBanner: View {
         .background(Color.appSurface)
         .cornerRadius(AppLayout.cardCornerRadius)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .onAppear {
-            if case .bonusLetter = message {
+        .onChange(of: guessCount, initial: true) {
+            if message == .bonusLetter {
                 AccessibilityNotification.Announcement(messageText).post()
             }
         }
@@ -45,7 +46,7 @@ struct BackwordInfoBanner: View {
         switch message {
         case .stuck: return explainerText
         case .giveUp: return "Tap the flag to give up if you're out of ideas"
-        case .bonusLetter(_, let letter): return "We filled a blank from the end of the word - \(letter)."
+        case .bonusLetter: return "Free letter revealed"
         }
     }
 }
