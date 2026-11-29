@@ -93,10 +93,7 @@ private struct BackwordOnboardingCard: View {
     let isTopCard: Bool
     let dismiss: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var isHovering = false
-    @State private var isOKButtonPulsing = false
     @ScaledMetric private var cardHeight: CGFloat = 80
 
     var body: some View {
@@ -110,22 +107,7 @@ private struct BackwordOnboardingCard: View {
 
             Spacer(minLength: 0)
 
-            Button(action: dismiss) {
-                Text("OK")
-                    .font(AppFont.clueLabel(12))
-                    .foregroundColor(.white)
-                    .frame(width: 32, height: 32)
-                    .background(Color.appAccent)
-                    .clipShape(Circle())
-            }
-            .buttonStyle(
-                BackwordOnboardingOKButtonStyle(
-                    isPulsing: isOKButtonPulsing,
-                    reduceMotion: reduceMotion
-                )
-            )
-            .accessibilityLabel("Dismiss instruction")
-            .accessibilityHint("Dismisses this Backword instruction")
+            BackwordOnboardingOKButton(isTopCard: isTopCard, action: dismiss)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
@@ -142,50 +124,6 @@ private struct BackwordOnboardingCard: View {
                 .strokeBorder(Color.appGridLine, lineWidth: 1)
         }
         .shadow(color: Color.appTextPrimary.opacity(0.08), radius: 6, y: 3)
-        .offset(y: isHovering ? -2 : 2)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
-                isHovering = true
-            }
-            animateOKButtonIfNeeded()
-        }
-        .onChange(of: isTopCard) { _, _ in
-            animateOKButtonIfNeeded()
-        }
-    }
-
-    private func animateOKButtonIfNeeded() {
-        guard isTopCard, !reduceMotion else {
-            isOKButtonPulsing = false
-            return
-        }
-
-        withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
-            isOKButtonPulsing = true
-        }
-    }
-}
-
-private struct BackwordOnboardingOKButtonStyle: ButtonStyle {
-    let isPulsing: Bool
-    let reduceMotion: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.88 : (isPulsing ? 1.07 : 1))
-            .shadow(
-                color: Color.appAccent.opacity(isPulsing ? 0.38 : 0.18),
-                radius: isPulsing ? 6 : 2
-            )
-            .animation(
-                reduceMotion ? nil : .easeOut(duration: 0.15),
-                value: configuration.isPressed
-            )
-            .animation(
-                reduceMotion ? nil : .easeInOut(duration: 0.85).repeatForever(autoreverses: true),
-                value: isPulsing
-            )
     }
 }
 

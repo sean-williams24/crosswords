@@ -47,8 +47,11 @@
 		07AA10013008000000000001 /* CrosswordStatsHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AA10003008000000000001 /* CrosswordStatsHistory.swift */; };
 		07AB00023008000000000001 /* BackwordRulesUpdateNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AB00013008000000000001 /* BackwordRulesUpdateNotice.swift */; };
 		07AB00043008000000000001 /* BackwordRulesUpdateNoticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AB00033008000000000001 /* BackwordRulesUpdateNoticeTests.swift */; };
+		07AB00063008000000000001 /* BackwordRevealExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AB00053008000000000001 /* BackwordRevealExamplesView.swift */; };
 		07AC00023009000000000001 /* BackwordModeToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AC00013009000000000001 /* BackwordModeToggle.swift */; };
 		07AD00023010000000000001 /* BackwordOnboardingCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD00013010000000000001 /* BackwordOnboardingCardsView.swift */; };
+		07AD00043010000000000001 /* BackwordOnboardingOKButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD00033010000000000001 /* BackwordOnboardingOKButton.swift */; };
+		07AD00063010000000000001 /* ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD00053010000000000001 /* ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift */; };
 		07AD10013010000000000001 /* BackwordStatsHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD10003010000000000001 /* BackwordStatsHistory.swift */; };
 		07AD10033010000000000001 /* BackwordStatsHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AD10023010000000000001 /* BackwordStatsHistoryTests.swift */; };
 		0838E5D52FE2D3A200000001 /* HomeTabBarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0838E5D42FE2D3A200000001 /* HomeTabBarViewTests.swift */; };
@@ -343,8 +346,11 @@
 		07AA10003008000000000001 /* CrosswordStatsHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrosswordStatsHistory.swift; sourceTree = "<group>"; };
 		07AB00013008000000000001 /* BackwordRulesUpdateNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordRulesUpdateNotice.swift; sourceTree = "<group>"; };
 		07AB00033008000000000001 /* BackwordRulesUpdateNoticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordRulesUpdateNoticeTests.swift; sourceTree = "<group>"; };
+		07AB00053008000000000001 /* BackwordRevealExamplesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordRevealExamplesView.swift; sourceTree = "<group>"; };
 		07AC00013009000000000001 /* BackwordModeToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordModeToggle.swift; sourceTree = "<group>"; };
 		07AD00013010000000000001 /* BackwordOnboardingCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordOnboardingCardsView.swift; sourceTree = "<group>"; };
+		07AD00033010000000000001 /* BackwordOnboardingOKButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordOnboardingOKButton.swift; sourceTree = "<group>"; };
+		07AD00053010000000000001 /* ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift; sourceTree = "<group>"; };
 		07AD10003010000000000001 /* BackwordStatsHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsHistory.swift; sourceTree = "<group>"; };
 		07AD10023010000000000001 /* BackwordStatsHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsHistoryTests.swift; sourceTree = "<group>"; };
 		07B0C8EE5084C41DFB4EB830 /* ../CrosswordsTests/DailyChallengeSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DailyChallengeSnapshotTests.swift; sourceTree = "<group>"; };
@@ -677,6 +683,7 @@
 				F4F000073020000000000001 /* ../CrosswordsTests/AnagramGameplayHapticsTests.swift */,
 				F4C000013016000000000001 /* ../CrosswordsTests/SettingsAccountRowLayoutTests.swift */,
 				B77DC0700000000000000002 /* ../CrosswordsTests/BackwordInstructionColorTests.swift */,
+				07AD00053010000000000001 /* ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift */,
 				B77DC0A00000000000000002 /* ../CrosswordsTests/BackwordClueViewTests.swift */,
 				B77DC0800000000000000002 /* ../CrosswordsTests/MidwordDebugResetTests.swift */,
 				B77DC0100000000000000002 /* ../CrosswordsTests/MidwordColorAssetTests.swift */,
@@ -993,9 +1000,11 @@
 				464EFF9C497E2B1F8674F3B7 /* BackwordView.swift */,
 				B77DC0900000000000000002 /* BackwordClueView.swift */,
 				86AFC3D22FC20460007623C3 /* BackwordInstructionsContentView.swift */,
+				07AB00053008000000000001 /* BackwordRevealExamplesView.swift */,
 				07AC00013009000000000001 /* BackwordModeToggle.swift */,
 				07AB00013008000000000001 /* BackwordRulesUpdateNotice.swift */,
 				07AD00013010000000000001 /* BackwordOnboardingCardsView.swift */,
+				07AD00033010000000000001 /* BackwordOnboardingOKButton.swift */,
 				86AE8C962F913EAB001D69EE /* BackwordLogo.swift */,
 				86AE8C982FE31F01001D69EE /* LaunchSplashView.swift */,
 				869FCBE32F99871800A280F2 /* BackwordStatsView.swift */,
@@ -1232,6 +1241,7 @@
 				F4F000083020000000000001 /* ../CrosswordsTests/AnagramGameplayHapticsTests.swift in Sources */,
 				F4C000023016000000000001 /* ../CrosswordsTests/SettingsAccountRowLayoutTests.swift in Sources */,
 				B77DC0700000000000000001 /* ../CrosswordsTests/BackwordInstructionColorTests.swift in Sources */,
+				07AD00063010000000000001 /* ../CrosswordsTests/BackwordOnboardingOKButtonTests.swift in Sources */,
 				B77DC0A00000000000000001 /* ../CrosswordsTests/BackwordClueViewTests.swift in Sources */,
 				B77DC0800000000000000001 /* ../CrosswordsTests/MidwordDebugResetTests.swift in Sources */,
 				B77DC0100000000000000001 /* ../CrosswordsTests/MidwordColorAssetTests.swift in Sources */,
@@ -1387,8 +1397,10 @@
 				05AD10022FFE000000000001 /* LegalLink.swift in Sources */,
 				F84C34B9EE4462A3EAF19616 /* ArchiveView.swift in Sources */,
 				86AFC3D32FC20460007623C3 /* BackwordInstructionsContentView.swift in Sources */,
+				07AB00063008000000000001 /* BackwordRevealExamplesView.swift in Sources */,
 				07AB00023008000000000001 /* BackwordRulesUpdateNotice.swift in Sources */,
 				07AD00023010000000000001 /* BackwordOnboardingCardsView.swift in Sources */,
+				07AD00043010000000000001 /* BackwordOnboardingOKButton.swift in Sources */,
 				07AC00023009000000000001 /* BackwordModeToggle.swift in Sources */,
 				86E5C00C2FA94D8A00A42156 /* DailyCrosswordCard.swift in Sources */,
 				F10000000000000000000002 /* HomeCardIssueNumber.swift in Sources */,

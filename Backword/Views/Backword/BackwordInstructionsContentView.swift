@@ -7,7 +7,6 @@ struct BackwordInstructionsContentView: View {
     var showsRulesUpdateNotice = false
 
     @ScaledMetric private var iconFrame: CGFloat = 20
-    private let cellFrame: CGFloat = 30
 
     init(
         mode: Binding<BackwordMode> = .constant(.normal),
@@ -38,7 +37,7 @@ struct BackwordInstructionsContentView: View {
                 Divider()
                     .background(Color.appGridLine)
 
-                revealExample
+                BackwordRevealExamplesView()
 
                 Divider()
                     .background(Color.appGridLine)
@@ -46,30 +45,10 @@ struct BackwordInstructionsContentView: View {
 
                 ScoringRuleView.backword(title: "Scoring")
             }
-            .padding(20)
+            .padding(AppLayout.screenPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color.appBackground)
-    }
-
-    private var revealExample: some View {
-        let revealedLetters = ["B", "", "N", "", "", ""]
-        return VStack(spacing: 10) {
-            Text("If the answer is BUNDLE, a guess of BANTER reveals B and N.")
-                .font(AppFont.caption())
-                .foregroundColor(.appTextSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 4) {
-                ForEach(revealedLetters.indices, id: \.self) { index in
-                    exampleCell(letter: revealedLetters[index])
-                }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private func instructionRow(number: String?, text: String) -> some View {
@@ -91,24 +70,6 @@ struct BackwordInstructionsContentView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func exampleCell(letter: String) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.appSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(
-                            letter.isEmpty ? Color.appGridLine : Color.appAccent.opacity(0.5),
-                            lineWidth: 1.5
-                        )
-                )
-            Text(letter)
-                .font(AppFont.gridLetter(16))
-                .foregroundColor(.appTextPrimary)
-        }
-        .frame(width: cellFrame, height: cellFrame)
     }
 }
 

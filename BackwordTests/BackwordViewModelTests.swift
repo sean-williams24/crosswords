@@ -659,6 +659,26 @@ struct BackwordViewModelTests {
         #expect(haptics.playedTypes == Array(repeating: .backwordGuessIncorrect, count: 4))
     }
 
+    @Test("How to Play shows the free letters awarded on guesses three and four")
+    func instructionFreeLetterExamplesMatchGameplay() {
+        let vm = makeViewModel(String(BackwordRevealExamplesView.answer), mode: .easy)
+        let guesses = ["MARKET", "CAMPUS", "PARROT", "CHARGE"]
+        let examples = BackwordRevealExamplesView.freeLetterExamples
+        #expect(examples.map(\.guessNumber) == [3, 4])
+
+        var previousBonusIndices: Set<Int> = []
+        for example in examples {
+            vm.progress.guesses = Array(guesses.prefix(example.guessNumber))
+
+            let letters = vm.revealedLetters
+            let revealedIndices = Set(letters.indices.filter { letters[$0] != nil })
+            #expect(revealedIndices == example.revealedIndices)
+            #expect(vm.bonusRevealedIndices == example.revealedIndices)
+            #expect(vm.bonusRevealedIndices.subtracting(previousBonusIndices) == [example.newLetterIndex])
+            previousBonusIndices = vm.bonusRevealedIndices
+        }
+    }
+
     @Test("Two exact matches allow a bonus and the bonus counts toward the next guess's cutoff")
     func twoExactMatchesAllowBonus() {
         let haptics = BackwordHapticsSpy()

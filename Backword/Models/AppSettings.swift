@@ -29,9 +29,9 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
         case .freeReveals:
             switch mode {
             case .normal:
-                return "In Hard Mode, each letter you reveal comes from a correct guess at that position."
+                return "In Hard Mode, each letter you reveal comes from a correct guess at that position"
             case .easy: 
-                return "On your third and fourth wrong guesses, a letter from the end of the word is revealed - if fewer than three letters are showing."
+                return "On your third and fourth wrong guesses, a letter from the end of the word is revealed - if fewer than three letters are showing"
             }
         case .scoring:
             return "The fewer guesses you need, the more points you score"

@@ -714,6 +714,8 @@ stuck” hint. Onboarding cards suppress that countdown; it starts when the fina
 card is dismissed. Submitting the first guess hides the hint.
 On either platform, dismissing the front card uses an in-place dissolve rather
 than directional movement, so the next card can rise cleanly from the deck.
+On iOS, the front card's OK button pulses while Reduce Motion is off. The
+card, instruction text, and lightbulb stay still between transitions.
 
 Every onboarding card uses the same decorative lightbulb as the timed explainer
 capsule: iOS uses the `lightbulb` SF Symbol in `solvedGold`, and web uses the
@@ -1746,6 +1748,11 @@ Changing mode during an unfinished iOS game immediately replays the saved guesse
 and clears any partially typed guess. Turning Hard Mode on can hide bonus letters
 that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
+
+iOS How to Play keeps the BANTER exact-match example and shows a separate
+BUNDLE walkthrough for wrong guesses 3 and 4. The walkthrough stays visible in
+both modes under a heading that specifies Hard Mode off. It uses the live
+board's gold free-letter styling and names each new letter in the caption.
 
 On iOS, the stuck prompt appears after 30 seconds once onboarding is complete
 and the player has yet to make a guess. It says “If you're stuck, try any

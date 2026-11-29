@@ -24,6 +24,7 @@ extension Color {
     static let appShareButtonBackground = Color("ShareButtonBackground")
     static let appGridLine = Color("GridLine")
     static let appAccent = Color("Accent")
+    static let appOnAccent = Color.white
     static let appInstructionIcon = Color("InstructionIcon")
     static let appCorrect = Color("Correct")
     static let appGaveUp = Color("GaveUp")
@@ -319,10 +320,15 @@ struct AppLayout {
     static let homeDailyCelebrationTotalSize: CGFloat = 56
     static let homeDailyCelebrationRevealOffset: CGFloat = 16
     static let onboardingInstructionIconSize: CGFloat = 18
+    static let backwordOnboardingOKButtonSize: CGFloat = 32
     static let homeCardIssueNumberFontSize: CGFloat = 12
     static let sheetBackgroundBlurRadius: CGFloat = 4
     static let gameMaximumDynamicTypeSize: DynamicTypeSize = .xxxLarge
     static let backwordLetterCellSpacing: CGFloat = 8
+    static let backwordInstructionSectionSpacing: CGFloat = 20
+    static let backwordInstructionRowSpacing: CGFloat = 10
+    static let backwordInstructionCellSize: CGFloat = 30
+    static let backwordInstructionCellSpacing: CGFloat = 4
     static let midwordInputCellSize: CGFloat = 56
     static let midwordCompletionCellSize: CGFloat = 44
     static let midwordInputCellSpacing: CGFloat = 7
