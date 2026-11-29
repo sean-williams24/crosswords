@@ -9,7 +9,7 @@ struct AnalyticsConsentBanner: View {
                 .font(AppFont.clueLabel())
                 .foregroundStyle(Color.appTextPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("Help us understand which games people play and which campaigns bring them here. Analytics is optional.")
+            Text("Help us understand which games people play so we can keep improving. Analytics is optional.")
                 .font(AppFont.caption())
                 .foregroundStyle(Color.appTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)

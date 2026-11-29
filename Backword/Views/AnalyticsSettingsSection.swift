@@ -16,7 +16,7 @@ struct AnalyticsSettingsSection: View {
         } header: {
             Text("Analytics")
         } footer: {
-            Text("Help us understand which games people play and which campaigns bring them here. Analytics is optional. You can change your choice at any time without affecting gameplay.")
+            Text("Help us understand which games people play so we can keep improving. Analytics is optional. You can change your choice at any time without affecting gameplay.")
                 .font(AppFont.caption())
                 .foregroundStyle(Color.appTextSecondary)
         }
