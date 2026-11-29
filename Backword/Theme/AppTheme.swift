@@ -171,6 +171,7 @@ enum AdFreeExperienceButtonAppearance {
 enum AppFont {
     static let settingsAccountIcon: Font = .title3
     static let settingsRowChevron: Font = .caption.weight(.semibold)
+    static let backwordInstruction = body(14)
 
     static func header(_ size: CGFloat = 32) -> Font {
         .custom("Outfit-Bold", size: size, relativeTo: .largeTitle)

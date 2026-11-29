@@ -659,10 +659,10 @@ struct BackwordViewModelTests {
         #expect(haptics.playedTypes == Array(repeating: .backwordGuessIncorrect, count: 4))
     }
 
-    @Test("How to Play shows the free letters awarded on guesses three and four")
+    @Test("How to Play shows the locked-in B and the free letters on guesses three and four")
     func instructionFreeLetterExamplesMatchGameplay() {
         let vm = makeViewModel(String(BackwordRevealExamplesView.answer), mode: .easy)
-        let guesses = ["MARKET", "CAMPUS", "PARROT", "CHARGE"]
+        let guesses = ["MARKET", "CAMPUS", "BISHOP", "BROWSE"]
         let examples = BackwordRevealExamplesView.freeLetterExamples
         #expect(examples.map(\.guessNumber) == [3, 4])
 
@@ -672,8 +672,9 @@ struct BackwordViewModelTests {
 
             let letters = vm.revealedLetters
             let revealedIndices = Set(letters.indices.filter { letters[$0] != nil })
+            #expect(letters[0] == "B")
             #expect(revealedIndices == example.revealedIndices)
-            #expect(vm.bonusRevealedIndices == example.revealedIndices)
+            #expect(vm.bonusRevealedIndices == example.bonusIndices)
             #expect(vm.bonusRevealedIndices.subtracting(previousBonusIndices) == [example.newLetterIndex])
             previousBonusIndices = vm.bonusRevealedIndices
         }

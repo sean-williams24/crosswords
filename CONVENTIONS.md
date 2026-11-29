@@ -1749,10 +1749,15 @@ and clears any partially typed guess. Turning Hard Mode on can hide bonus letter
 that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
 
-iOS How to Play keeps the BANTER exact-match example and shows a separate
-BUNDLE walkthrough for wrong guesses 3 and 4. The walkthrough stays visible in
-both modes under a heading that specifies Hard Mode off. It uses the live
-board's gold free-letter styling and names each new letter in the caption.
+iOS How to Play places the BANTER example below the locked-letter rule and
+the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter rule.
+The walkthrough stays visible in both modes under a heading that specifies
+Hard Mode off. It uses the live board's blue styling for the locked-in B and
+gold styling for the free letters E and L. The captions name each new free
+letter. The explanatory text shares the rules' leading edge. The Hard Mode off
+heading is centered, and each wrong-guess caption is centered above its tiles.
+The rules and example captions use 14-point Outfit Regular and scale together
+with Dynamic Type.
 
 On iOS, the stuck prompt appears after 30 seconds once onboarding is complete
 and the player has yet to make a guess. It says “If you're stuck, try any

@@ -27,6 +27,44 @@ struct BackwordRulesUpdateNoticeTests {
 @MainActor
 @Suite("Backword instructions layout")
 struct BackwordInstructionsLayoutTests {
+    @Test("The exact-match and free-letter examples follow their rules before scoring")
+    func examplesFollowTheirRules() {
+        let sections = BackwordInstructionsContentView.instructionSections
+
+        #expect(sections.map(\.step) == [.connectedLetters, .freeReveals, .scoring])
+        #expect(sections.map(\.example) == [.exactMatch, .freeLetters, nil])
+    }
+
+    @Test("Wrong-guess captions are centered and the exact-match caption is leading-aligned")
+    func exampleCaptionAlignment() {
+        #expect(BackwordRevealExamplesView.Section.exactMatch.rowCaptionAlignment == .leading)
+        #expect(BackwordRevealExamplesView.Section.freeLetters.rowCaptionAlignment == .center)
+    }
+
+    @Test("The BANTER example has extra space between its caption and cells")
+    func exactMatchExampleCaptionSpacing() {
+        #expect(BackwordRevealExamplesView.Section.exactMatch.captionToCellSpacing == 10)
+        #expect(BackwordRevealExamplesView.Section.freeLetters.captionToCellSpacing == 4)
+    }
+
+    @Test("Backword rules and example captions share the 14-point body font")
+    func backwordInstructionFont() {
+        #expect(AppFont.backwordInstruction == AppFont.body(14))
+    }
+
+    @Test("The free-letter walkthrough fills the instruction width at the largest Dynamic Type size")
+    func freeLetterWalkthroughFillsInstructionWidth() {
+        let availableWidth = 320 - 2 * AppLayout.screenPadding
+        let host = UIHostingController(
+            rootView: BackwordRevealExamplesView(section: .freeLetters)
+                .environment(\.dynamicTypeSize, .accessibility5)
+        )
+
+        let fittedSize = host.sizeThatFits(in: CGSize(width: availableWidth, height: 1_000))
+
+        #expect(abs(fittedSize.width - availableWidth) < 0.5)
+    }
+
     @Test("Profile gives Backword its own five-guess scoring guide")
     func profileShowsBackwordGuessScoringGuide() {
         let rule = ScoringRuleView.backword()

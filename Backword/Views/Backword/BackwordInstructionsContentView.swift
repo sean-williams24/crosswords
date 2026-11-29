@@ -3,10 +3,19 @@
 import SwiftUI
 
 struct BackwordInstructionsContentView: View {
+    struct InstructionSection {
+        let step: BackwordOnboardingStep
+        var example: BackwordRevealExamplesView.Section? = nil
+    }
+
+    static let instructionSections = [
+        InstructionSection(step: .connectedLetters, example: .exactMatch),
+        InstructionSection(step: .freeReveals, example: .freeLetters),
+        InstructionSection(step: .scoring)
+    ]
+
     @Binding var mode: BackwordMode
     var showsRulesUpdateNotice = false
-
-    @ScaledMetric private var iconFrame: CGFloat = 20
 
     init(
         mode: Binding<BackwordMode> = .constant(.normal),
@@ -28,16 +37,7 @@ struct BackwordInstructionsContentView: View {
                     BackwordRulesUpdateNotice()
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    instructionRow(number: "1", text: BackwordOnboardingStep.connectedLetters.text(for: mode))
-                    instructionRow(number: "2", text: BackwordOnboardingStep.freeReveals.text(for: mode))
-                    instructionRow(number: "3", text: BackwordOnboardingStep.scoring.text(for: mode))
-                }
-
-                Divider()
-                    .background(Color.appGridLine)
-
-                BackwordRevealExamplesView()
+                instructions
 
                 Divider()
                     .background(Color.appGridLine)
@@ -51,25 +51,21 @@ struct BackwordInstructionsContentView: View {
         .background(Color.appBackground)
     }
 
-    private func instructionRow(number: String?, text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            if let number {
-                Text(number)
-                    .font(AppFont.clueLabel(13))
-                    .foregroundColor(.white)
-                    .frame(width: iconFrame, height: iconFrame)
-                    .background(Color.appAccent)
-                    .clipShape(Circle())
-            } else {
-                Image(systemName: "info.circle")
-                    .foregroundColor(.appCorrect)
+    private var instructions: some View {
+        VStack(alignment: .leading, spacing: AppLayout.backwordInstructionSectionSpacing) {
+            ForEach(Self.instructionSections, id: \.step) { section in
+                VStack(alignment: .leading, spacing: AppLayout.backwordInstructionRowSpacing) {
+                    Text(section.step.text(for: mode))
+                        .font(AppFont.backwordInstruction)
+                        .foregroundStyle(Color.appTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let example = section.example {
+                        BackwordRevealExamplesView(section: example)
+                    }
+                }
             }
-            Text(text)
-                .font(AppFont.body(14))
-                .foregroundColor(.appTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
