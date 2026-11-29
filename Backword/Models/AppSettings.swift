@@ -25,7 +25,7 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
         case .clue:
             return "The clue is a word associated with the answer, or something connected to it"
         case .connectedLetters:
-            return "Every correctly placed letter stays revealed. Type your next guess in the remaining blanks."
+            return "Get a letter in the right spot and it stays locked in"
         case .freeReveals:
             switch mode {
             case .normal:
@@ -34,9 +34,9 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
                 return "On your third and fourth wrong guesses, a blank from the end of the word fills in if fewer than three letters are showing."
             }
         case .scoring:
-            return "The fewer guesses you need, the more points you score."
+            return "The fewer guesses you need, the more points you score"
         case .stuckHint:
-            return "If you're stuck, use the clue to try a six-letter word."
+            return "If you're stuck, try any six-letter word"
         }
     }
 }
@@ -45,6 +45,7 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
 final class AppSettings: ObservableObject {
     static let shared = AppSettings()
     static let currentBackwordRulesVersion = 5
+    private static let backwordIntroPlayDayLimit = 7
 
     private enum Keys {
         static let backwordLetterFeedback = "backwordLetterFeedback"
@@ -55,6 +56,7 @@ final class AppSettings: ObservableObject {
         static let hasSeenBackwordOnboarding = "hasSeenBackwordOnboarding"
         static let dismissedBackwordOnboardingSteps = "dismissedBackwordOnboardingSteps"
         static let lastSeenBackwordRulesVersion = "lastSeenBackwordRulesVersion"
+        static let backwordPlayDays = "backwordPlayDays"
     }
 
     private let userDefaults: UserDefaults
@@ -92,6 +94,23 @@ final class AppSettings: ObservableObject {
     var hasSeenDailyCrosswordOnboarding: Bool {
         get { userDefaults.bool(forKey: Keys.hasSeenDailyCrosswordOnboarding) }
         set { userDefaults.set(newValue, forKey: Keys.hasSeenDailyCrosswordOnboarding) }
+    }
+
+    private var backwordPlayDays: Set<String> {
+        Set(userDefaults.stringArray(forKey: Keys.backwordPlayDays) ?? [])
+    }
+
+    var hasPlayedBackwordForSevenDays: Bool {
+        backwordPlayDays.count >= Self.backwordIntroPlayDayLimit
+    }
+
+    func recordBackwordPlayDays(_ days: Set<String>) {
+        let savedDays = backwordPlayDays
+        guard savedDays.count < Self.backwordIntroPlayDayLimit else { return }
+        let allDays = savedDays.union(days)
+        guard allDays != savedDays else { return }
+        let trackedDays = Array(allDays.sorted().prefix(Self.backwordIntroPlayDayLimit))
+        userDefaults.set(trackedDays, forKey: Keys.backwordPlayDays)
     }
 
     /// Inline Backword onboarding stays until every individual instruction is acknowledged.

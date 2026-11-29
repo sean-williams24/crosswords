@@ -43,13 +43,13 @@ struct BackwordView: View {
                                 .frame(height: 100)
                         }
 
-                        if !viewModel.explainerBelowClue {
-                            gameExplainer
+                        if let explainer = viewModel.gameExplainer, !viewModel.explainerBelowClue {
+                            gameExplainer(explainer)
                         }
 
                         BackwordClueView(clue: viewModel.word.clue)
-                        if viewModel.explainerBelowClue {
-                            gameExplainer
+                        if let explainer = viewModel.gameExplainer, viewModel.explainerBelowClue {
+                            gameExplainer(explainer)
                         }
                         guessCounter
                         revealedLetterRow
@@ -349,8 +349,8 @@ struct BackwordView: View {
         .presentationDragIndicator(.visible)
     }
 
-    private var gameExplainer: some View {
-        Text(viewModel.gameExplainer)
+    private func gameExplainer(_ text: String) -> some View {
+        Text(text)
             .font(AppFont.body())
             .foregroundColor(.appTextPrimary)
             .multilineTextAlignment(.center)

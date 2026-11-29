@@ -84,6 +84,59 @@ struct BackwordViewModelTests {
         #expect(BackwordOnboardingStep.clue.text(for: .easy) == "The clue is a word associated with the answer, or something connected to it")
     }
 
+    @Test("The second onboarding card explains which letters stay on the board", arguments: BackwordMode.allCases)
+    func onboardingLetterRule(mode: BackwordMode) {
+        let vm = makeViewModel(mode: mode)
+        vm.dismissOnboardingStep(.clue)
+
+        #expect(vm.onboardingSteps.first?.text(for: mode) == "Letters in the right spot stay on the board.")
+    }
+
+    @Test("The intro disappears after the seventh distinct play day and stays hidden on reopening")
+    func introExpiresAfterSevenPlayDays() {
+        let suiteName = "BackwordViewModelTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let settings = AppSettings(userDefaults: defaults)
+        let word = makeWord()
+        let progress = BackwordProgress(date: word.date)
+        defer { BackwordProgress.delete(date: word.date) }
+
+        let firstPlay = Date(timeIntervalSince1970: 1_700_000_000)
+        let savedCompletions = (0..<6).map { index in
+            var saved = BackwordProgress(date: "archived-\(index)")
+            saved.guesses = ["CASTLE"]
+            saved.wonFlag = true
+            saved.completedAt = firstPlay.addingTimeInterval(Double(index) * 172_800)
+            return saved
+        }
+        var gaveUpWithoutGuessing = BackwordProgress(date: "archived-no-guesses")
+        gaveUpWithoutGuessing.completedAt = firstPlay.addingTimeInterval(86_400)
+        let vm = BackwordViewModel(
+            word: word, progress: progress, settings: settings, haptics: BackwordHapticsSpy(),
+            savedProgress: savedCompletions + [savedCompletions[0], gaveUpWithoutGuessing]
+        )
+
+        #expect(vm.gameExplainer == "Guess the six-letter word.")
+        vm.wordValidator = { _ in false }
+        vm.currentInput = "XXXXXX"
+        vm.submitGuess()
+        #expect(vm.gameExplainer == "Guess the six-letter word.")
+
+        vm.wordValidator = { _ in true }
+        vm.submitGuess()
+        #expect(vm.guessCount == 1)
+        #expect(vm.gameExplainer == nil)
+
+        let reopened = BackwordViewModel(
+            word: word, progress: vm.progress, settings: AppSettings(userDefaults: defaults),
+            haptics: BackwordHapticsSpy()
+        )
+        #expect(reopened.gameExplainer == nil)
+        reopened.giveUp()
+        #expect(reopened.gameExplainer == "You gave up,\nthe answer was...")
+    }
+
     @Test("Clue card stays until acknowledged and does not return after another guess")
     func clueCardRequiresAcknowledgement() {
         let vm = makeViewModel()
@@ -876,7 +929,7 @@ struct BackwordViewModelTests {
         let vm = makeViewModel("CASTLE", haptics: haptics)
         defer { BackwordProgress.delete(date: vm.word.date) }
 
-        #expect(vm.gameExplainer.hasPrefix("Guess the six-letter word."))
+        #expect(vm.gameExplainer == "Guess the six-letter word.")
         #expect(!vm.explainerBelowClue)
         vm.currentInput = "CA"
         vm.giveUp()

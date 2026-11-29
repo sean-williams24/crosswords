@@ -39,7 +39,11 @@ final class BackwordViewModel: ObservableObject {
         haptics: HapticsPlaying = HapticsEngine()
     ) {
         let progress = BackwordProgress.load(date: word.date) ?? BackwordProgress(date: word.date)
-        self.init(word: word, progress: progress, settings: settings, haptics: haptics)
+        let savedProgress = settings.hasPlayedBackwordForSevenDays ? [] : BackwordProgress.loadAll()
+        self.init(
+            word: word, progress: progress, settings: settings, haptics: haptics,
+            savedProgress: savedProgress
+        )
     }
 
     init(
@@ -47,6 +51,7 @@ final class BackwordViewModel: ObservableObject {
         progress: BackwordProgress,
         settings: AppSettings = .shared,
         haptics: HapticsPlaying = HapticsEngine(),
+        savedProgress: [BackwordProgress] = [],
         pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.word = word
@@ -58,6 +63,12 @@ final class BackwordViewModel: ObservableObject {
         self.progress = progress
         self.clueRevealed = progress.clueRevealed
         self.didComplete = progress.isComplete
+
+        let completedPlayDays = savedProgress.compactMap { record -> String? in
+            guard !record.guesses.isEmpty, let completedAt = record.completedAt else { return nil }
+            return ContentReleaseCalendar(now: completedAt).dailyDateString
+        }
+        settings.recordBackwordPlayDays(Set(completedPlayDays))
     }
 
     // MARK: - Reveal Sequence
@@ -135,12 +146,12 @@ final class BackwordViewModel: ObservableObject {
     var isWon: Bool { progress.isWon }
     var isFailed: Bool { progress.isFailed }
     var explainerBelowClue: Bool { progress.isComplete }
-    var gameExplainer: String {
+    var gameExplainer: String? {
         if progress.isWon { return "Solved in \(guessCount) \(guessCount == 1 ? "guess" : "guesses")..." }
         if progress.isGaveUp { return "You gave up,\nthe answer was..." }
         if progress.isFailed { return "Not this time, the answer was..." }
         if unrevealedCount == 0 { return "All letters are revealed.\nTap Submit to finish." }
-        return "Guess the six-letter word.\nCorrectly placed letters stay locked in."
+        return settings.hasPlayedBackwordForSevenDays ? nil : "Guess the six-letter word in 5 tries"
     }
     var guessCount: Int { progress.guesses.count }
     var guessesForHistory: [String] {
@@ -326,6 +337,7 @@ final class BackwordViewModel: ObservableObject {
         }
 
         let prevRevealed = revealedIndices
+        settings.recordBackwordPlayDays([ContentReleaseCalendar().dailyDateString])
         progress.guesses.append(guess)
         if progress.guesses.count == 1 {
             BackwordAnalyticsService.shared.log(.gameStarted(game: .backword))
