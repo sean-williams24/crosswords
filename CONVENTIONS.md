@@ -1730,7 +1730,7 @@ as exact matches on replay. This works with existing local and synced records
 without a migration. The web uses its existing suffix rules for the same saves.
 
 The unfinished iOS game board marks bonus letters with a gold outline and
-sparkle. It keeps the marker when later guesses include that letter and restores
+tinted fill. It keeps the marker when later guesses include that letter and restores
 markers from replay. A newly awarded bonus tile bounces and shows a `Free letter`
 message beneath the board. VoiceOver announces the message. The next accepted
 guess, a mode change, leaving the board, or the give-up reminder clears the

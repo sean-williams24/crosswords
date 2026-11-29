@@ -53,15 +53,6 @@ struct BackwordLetterCell: View {
             }
         }
         .frame(width: size, height: size)
-        .overlay(alignment: .topTrailing) {
-            if isBonus {
-                Image(systemName: "sparkles")
-                    .font(AppFont.body(size * 0.24))
-                    .foregroundColor(.solvedGold)
-                    .padding(size * 0.09)
-                    .accessibilityHidden(true)
-            }
-        }
         .scaleEffect(isBonusPopped && !reduceMotion ? 1.14 : 1)
         .animation(.easeInOut(duration: 0.28), value: isCelebrating)
         .onChange(of: isNew) { _, newValue in
