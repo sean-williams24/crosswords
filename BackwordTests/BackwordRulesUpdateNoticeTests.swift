@@ -27,12 +27,13 @@ struct BackwordRulesUpdateNoticeTests {
 @MainActor
 @Suite("Backword instructions layout")
 struct BackwordInstructionsLayoutTests {
-    @Test("The exact-match and free-letter examples follow their rules before scoring")
-    func examplesFollowTheirRules() {
-        let sections = BackwordInstructionsContentView.instructionSections
+    @Test("The free-letter example appears under its rule with Hard Mode off",
+          arguments: [(BackwordMode.easy, true), (.normal, false)])
+    func examplesFollowTheirRules(mode: BackwordMode, showsFreeLetterExample: Bool) {
+        let sections = BackwordInstructionsContentView.instructionSections(for: mode)
 
         #expect(sections.map(\.step) == [.connectedLetters, .freeReveals, .scoring])
-        #expect(sections.map(\.example) == [.exactMatch, .freeLetters, nil])
+        #expect(sections.map(\.example) == [.exactMatch, showsFreeLetterExample ? .freeLetters : nil, nil])
     }
 
     @Test("Wrong-guess captions are centered and the exact-match caption is leading-aligned")
@@ -41,10 +42,10 @@ struct BackwordInstructionsLayoutTests {
         #expect(BackwordRevealExamplesView.Section.freeLetters.rowCaptionAlignment == .center)
     }
 
-    @Test("The BANTER example has extra space between its caption and cells")
-    func exactMatchExampleCaptionSpacing() {
+    @Test("Backword examples have space between their captions and cells")
+    func exampleCaptionSpacing() {
         #expect(BackwordRevealExamplesView.Section.exactMatch.captionToCellSpacing == 10)
-        #expect(BackwordRevealExamplesView.Section.freeLetters.captionToCellSpacing == 4)
+        #expect(BackwordRevealExamplesView.Section.freeLetters.captionToCellSpacing == 8)
     }
 
     @Test("Backword rules and example captions share the 14-point body font")

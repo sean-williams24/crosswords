@@ -12,18 +12,14 @@ enum BackwordInstructionsPresentation: Equatable {
 }
 
 enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
-    case clue
     case connectedLetters
     case freeReveals
     case scoring
-    case stuckHint
 
     var id: String { rawValue }
 
     func text(for mode: BackwordMode) -> String {
         switch self {
-        case .clue:
-            return "The clue is a word associated with the answer, or something connected to it"
         case .connectedLetters:
             return "Get a letter in the right spot and it stays locked in"
         case .freeReveals:
@@ -31,12 +27,10 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
             case .normal:
                 return "In Hard Mode, each letter you reveal comes from a correct guess at that position"
             case .easy: 
-                return "On your third and fourth wrong guesses, a letter from the end of the word is revealed - if fewer than three letters are showing"
+                return "If fewer than three correct letters have been found by the third and fourth guesses, a letter from the end of the word is revealed"
             }
         case .scoring:
             return "The fewer guesses you need, the more points you score"
-        case .stuckHint:
-            return "If you're stuck, try any six-letter word"
         }
     }
 }
@@ -179,5 +173,9 @@ final class AppSettings: ObservableObject {
         let stored = userDefaults.object(forKey: Keys.crosswordCorrectHighlight)
         crosswordCorrectHighlight = stored != nil ? userDefaults.bool(forKey: Keys.crosswordCorrectHighlight) : true
         hasDismissedAdExplainer = userDefaults.bool(forKey: Keys.hasDismissedAdExplainer)
+
+        if !hasSeenBackwordOnboarding, pendingBackwordOnboardingSteps.isEmpty {
+            markBackwordInstructionsSeen(.onboarding)
+        }
     }
 }

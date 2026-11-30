@@ -686,22 +686,20 @@ calendar days. The app stores those dates on the device and credits saved comple
 with guesses using their completion dates. Archive guesses count on the day
 they are played. The all-letters-revealed instruction and result messages are
 always available when applicable. Web Backword keeps its backwards-reveal prompt.
-New players receive five instructions inline, beneath the revealed letter row.
+New iOS players receive three instructions inline, beneath the revealed letter
+row. The cards cover locked letters, letter reveals, and scoring in that order.
 The instructions render as a staggered card deck: only the front
 card is interactive, while the faded cards behind it indicate more guidance
 remains. Each card is dismissed independently and the remaining cards persist
-across launches; onboarding is complete only after all five have been
-acknowledged.
-The deck starts with the clue explanation and its decorative lightbulb, followed
-by “Get a letter in the right spot and it stays locked in”. How to Play uses the
-same line. The clue explanation no longer appears above the keyboard. The
-former “Guess the 6 letter word...” card is retired.
-Saved acknowledgements for that card are ignored
-without resetting the remaining acknowledgements or other preferences.
+across launches. The introductory guess, clue explanation, and stuck hint are
+retired from the iOS deck. Saved acknowledgements for the three current cards
+are preserved. When a player has already acknowledged all three, onboarding
+is recorded as complete when settings load. How to Play uses the same
+locked-letter wording as the first card.
 The one-time info-button TipKit popover is triggered as soon as that first-launch
 deck appears and ignores TipKit's global display-frequency throttle, so its
 navigation hint cannot be delayed by another tip.
-The web game uses the same independently persisted deck, then shows a one-time
+The web game uses its own independently persisted deck, then shows a one-time
 tooltip on its info button only after the final card is dismissed. Its full
 instructions sheet remains available only on request for new players, while
 rule updates still open it automatically. Web info tooltips can be dismissed
@@ -1750,12 +1748,11 @@ that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
 
 iOS How to Play places the BANTER example below the locked-letter rule and
-the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter rule.
-The walkthrough stays visible in both modes under a heading that specifies
-Hard Mode off. It uses the live board's blue styling for the locked-in B and
-gold styling for the free letters E and L. The captions name each new free
-letter. The explanatory text shares the rules' leading edge. The Hard Mode off
-heading is centered, and each wrong-guess caption is centered above its tiles.
+shows the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter
+rule while Hard Mode is off. The walkthrough uses the live board's blue
+styling for the locked-in B and gold styling for the free letters E and L.
+The explanatory text shares the rules' leading edge. Each wrong-guess caption
+names the new free letter and is centered above its tiles.
 The rules and example captions use 14-point Outfit Regular and scale together
 with Dynamic Type.
 

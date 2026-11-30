@@ -10,7 +10,9 @@ struct BackwordRevealExamplesView: View {
         }
 
         var captionToCellSpacing: CGFloat {
-            self == .exactMatch ? AppLayout.backwordInstructionRowSpacing : AppLayout.backwordInstructionCellSpacing
+            self == .exactMatch
+                ? AppLayout.backwordInstructionRowSpacing
+                : AppLayout.backwordFreeLetterCaptionSpacing
         }
     }
 
@@ -38,7 +40,7 @@ struct BackwordRevealExamplesView: View {
             switch section {
             case .exactMatch:
                 exampleRow(
-                    "If the answer is BUNDLE, a guess of BANTER reveals B and N.",
+                    "For example, if the answer is BUNDLE, a guess of BANTER reveals B and N.",
                     revealedIndices: [0, 2]
                 )
             case .freeLetters:
@@ -49,25 +51,18 @@ struct BackwordRevealExamplesView: View {
     }
 
     private var freeLetterSection: some View {
-        VStack(alignment: .leading, spacing: AppLayout.backwordInstructionRowSpacing) {
-            Text("Free letters with Hard Mode off")
-                .font(AppFont.clueLabel())
-                .foregroundStyle(Color.appTextPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .accessibilityAddTraits(.isHeader)
-
-            caption("If after 3 guesses only 1 correct letter has been found:")
+        VStack(alignment: .leading, spacing: AppLayout.backwordFreeLetterExampleSpacing) {
+            caption("For example, if after 3 guesses only 1 correct letter has been found:")
 
             ForEach(Self.freeLetterExamples) { example in
                 exampleRow(
-                    "Wrong guess \(example.guessNumber) adds \(String(Self.answer[example.newLetterIndex])) for free.",
+                    "Wrong guess \(example.guessNumber) adds \(String(Self.answer[example.newLetterIndex])) for free",
                     revealedIndices: example.revealedIndices,
                     bonusIndices: example.bonusIndices
                 )
             }
         }
+        .padding(.vertical, AppLayout.backwordFreeLetterExampleVerticalPadding)
     }
 
     private func exampleRow(

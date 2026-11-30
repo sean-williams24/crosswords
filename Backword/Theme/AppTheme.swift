@@ -330,6 +330,9 @@ struct AppLayout {
     static let backwordInstructionRowSpacing: CGFloat = 10
     static let backwordInstructionCellSize: CGFloat = 30
     static let backwordInstructionCellSpacing: CGFloat = 4
+    static let backwordFreeLetterExampleSpacing: CGFloat = 16
+    static let backwordFreeLetterExampleVerticalPadding: CGFloat = 8
+    static let backwordFreeLetterCaptionSpacing: CGFloat = 8
     static let midwordInputCellSize: CGFloat = 56
     static let midwordCompletionCellSize: CGFloat = 44
     static let midwordInputCellSpacing: CGFloat = 7

@@ -173,9 +173,7 @@ final class BackwordViewModel: ObservableObject {
         progress.guesses.isEmpty && onboardingSteps.isEmpty
     }
 
-    var explainerText: String {
-        BackwordOnboardingStep.stuckHint.text(for: mode)
-    }
+    let explainerText = "If you're stuck, try any six-letter word"
 
     /// Number of cells the user types into.
     var unrevealedCount: Int { unrevealedIndices.count }

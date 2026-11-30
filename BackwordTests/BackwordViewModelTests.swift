@@ -76,19 +76,11 @@ struct BackwordViewModelTests {
         #expect(vm.isComplete == false)
     }
 
-    @Test("Clue explanation is the first onboarding card")
-    func clueExplainerIsInitiallyVisible() {
-        let vm = makeViewModel()
-
-        #expect(vm.onboardingSteps.first == .clue)
-        #expect(BackwordOnboardingStep.clue.text(for: .easy) == "The clue is a word associated with the answer, or something connected to it")
-    }
-
-    @Test("The second onboarding card explains which letters stay on the board", arguments: BackwordMode.allCases)
+    @Test("The first onboarding card explains which letters stay on the board", arguments: BackwordMode.allCases)
     func onboardingLetterRule(mode: BackwordMode) {
         let vm = makeViewModel(mode: mode)
-        vm.dismissOnboardingStep(.clue)
 
+        #expect(vm.onboardingSteps.first == .connectedLetters)
         #expect(vm.onboardingSteps.first?.text(for: mode) == "Get a letter in the right spot and it stays locked in")
     }
 
@@ -137,20 +129,21 @@ struct BackwordViewModelTests {
         #expect(reopened.gameExplainer == "You gave up,\nthe answer was...")
     }
 
-    @Test("Clue card stays until acknowledged and does not return after another guess")
-    func clueCardRequiresAcknowledgement() {
+    @Test("The first onboarding card stays until acknowledged and does not return after another guess")
+    func firstOnboardingCardRequiresAcknowledgement() {
         let vm = makeViewModel()
+        defer { BackwordProgress.delete(date: vm.word.date) }
         vm.currentInput = "XXXXXX"
 
         vm.submitGuess()
 
-        #expect(vm.onboardingSteps.contains(.clue))
-        vm.dismissOnboardingStep(.clue)
-        #expect(!vm.onboardingSteps.contains(.clue))
+        #expect(vm.onboardingSteps.contains(.connectedLetters))
+        vm.dismissOnboardingStep(.connectedLetters)
+        #expect(!vm.onboardingSteps.contains(.connectedLetters))
         vm.currentInput = "YYYYYY"
         vm.submitGuess()
         #expect(vm.guessCount == 2)
-        #expect(!vm.onboardingSteps.contains(.clue))
+        #expect(!vm.onboardingSteps.contains(.connectedLetters))
     }
 
     @Test("Give-up reminder resets after an accepted guess and ends with the game")
@@ -198,15 +191,14 @@ struct BackwordViewModelTests {
 
     @Test("Explainer banner stays hidden after onboarding until the delay elapses")
     func explainerBannerWaitsAfterOnboarding() {
-        let word = makeWord()
-        let settings = makeSettings()
-        settings.markBackwordInstructionsSeen(.onboarding)
-        let vm = BackwordViewModel(
-            word: word,
-            progress: BackwordProgress(date: word.date),
-            settings: settings
-        )
+        let vm = makeViewModel()
+        defer { vm.stopExplainerCountdown() }
 
+        for step in vm.onboardingSteps {
+            vm.dismissOnboardingStep(step)
+        }
+
+        #expect(vm.onboardingSteps.isEmpty)
         #expect(!vm.shouldShowExplainerBanner)
         vm.markExplainerDelayElapsed()
         #expect(vm.shouldShowExplainerBanner)
@@ -277,13 +269,10 @@ struct BackwordViewModelTests {
         #expect(vm.explainerText == "If you're stuck, try any six-letter word")
     }
 
-    @Test("New player receives five inline onboarding cards instead of a sheet")
+    @Test("New player receives the three inline onboarding cards")
     func newPlayerReceivesInlineOnboarding() {
         withIsolatedSettings { settings in
-            #expect(settings.pendingBackwordOnboardingSteps == BackwordOnboardingStep.allCases)
-            #expect(settings.pendingBackwordOnboardingSteps.count == 5)
-            #expect(settings.pendingBackwordOnboardingSteps.first == .clue)
-            #expect(settings.pendingBackwordOnboardingSteps.last == .stuckHint)
+            #expect(settings.pendingBackwordOnboardingSteps == [.connectedLetters, .freeReveals, .scoring])
             #expect(settings.automaticBackwordInstructionsPresentation == nil)
 
             let word = makeWord()
@@ -329,19 +318,12 @@ struct BackwordViewModelTests {
         #expect(vm.didComplete)
     }
 
-    @Test("Onboarding deck starts with the clue explanation and ends with the stuck hint")
-    func onboardingDeckUsesClueAndStuckHint() {
-        #expect(BackwordOnboardingStep.allCases.first == .clue)
-        #expect(BackwordOnboardingStep(rawValue: "initialGuess") == nil)
-        #expect(BackwordOnboardingStep.stuckHint.text(for: .easy) == "If you're stuck, try any six-letter word")
-    }
-
     @Test("Dismissing an onboarding card preserves the remaining cards")
     func dismissingOnboardingCardPreservesRemainingCards() {
         withIsolatedSettings { settings in
-            settings.dismissBackwordOnboardingStep(.clue)
+            settings.dismissBackwordOnboardingStep(.connectedLetters)
 
-            #expect(settings.pendingBackwordOnboardingSteps == [.connectedLetters, .freeReveals, .scoring, .stuckHint])
+            #expect(settings.pendingBackwordOnboardingSteps == [.freeReveals, .scoring])
             #expect(!settings.hasSeenBackwordOnboarding)
         }
     }
@@ -351,17 +333,29 @@ struct BackwordViewModelTests {
         let suiteName = "BackwordViewModelTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        defaults.set(["initialGuess", "connectedLetters", "freeReveals", "scoring"], forKey: "dismissedBackwordOnboardingSteps")
+        defaults.set(["initialGuess", "clue", "connectedLetters"], forKey: "dismissedBackwordOnboardingSteps")
         defaults.set("normal", forKey: "backwordMode")
 
         let settings = AppSettings(userDefaults: defaults)
 
         #expect(settings.backwordMode == .normal)
-        #expect(settings.pendingBackwordOnboardingSteps == [.clue, .stuckHint])
-        settings.dismissBackwordOnboardingStep(.clue)
-        settings.dismissBackwordOnboardingStep(.stuckHint)
+        #expect(settings.pendingBackwordOnboardingSteps == [.freeReveals, .scoring])
+        #expect(!settings.hasSeenBackwordOnboarding)
+    }
+
+    @Test("Players who had only the retired stuck card left finish onboarding on load")
+    func retiringFinalCardCompletesOnboarding() {
+        let suiteName = "BackwordViewModelTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(["clue", "connectedLetters", "freeReveals", "scoring"], forKey: "dismissedBackwordOnboardingSteps")
+
+        let settings = AppSettings(userDefaults: defaults)
+
         #expect(settings.hasSeenBackwordOnboarding)
         #expect(settings.pendingBackwordOnboardingSteps.isEmpty)
+        #expect(settings.lastSeenBackwordRulesVersion == AppSettings.currentBackwordRulesVersion)
+        #expect(settings.automaticBackwordInstructionsPresentation == nil)
     }
 
     @Test("Dismissing every onboarding card records onboarding as complete")
