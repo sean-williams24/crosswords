@@ -42,7 +42,7 @@ const auth = vi.hoisted(() => ({
 }));
 
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => auth.value }));
-vi.mock("../features/auth/AuthButton", () => ({ AuthButton: () => <a href="/sign-in">Login</a> }));
+vi.mock("../features/auth/AuthButton", () => ({ AuthButton: () => <a href="/sign-in">Sign in</a> }));
 vi.mock("../features/backword/components/GameMenu", () => ({ GameMenu: () => <button type="button">Menu</button> }));
 vi.mock("../features/backword/repository", () => ({ createBackwordRepository: () => repositories.backword }));
 vi.mock("../features/midword/repository", () => ({ createMidwordRepository: () => repositories.midword }));

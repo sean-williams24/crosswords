@@ -13,7 +13,8 @@ export function Footer() {
       title: "Intervls",
       links: [
         { label: "Home", to: "/" },
-        { label: "Player Profile", to: "/player-profile" }
+        { label: "Player Profile", to: "/player-profile" },
+        { label: "Sign in", to: "/sign-in" }
       ]
     },
     {

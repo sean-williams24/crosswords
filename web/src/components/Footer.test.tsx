@@ -21,7 +21,7 @@ describe("Footer", () => {
     const groups = [
       {
         title: "Intervls",
-        links: [["Home", "/"], ["Player Profile", "/player-profile"]]
+        links: [["Home", "/"], ["Player Profile", "/player-profile"], ["Sign in", "/sign-in"]]
       },
       {
         title: "Free games",
@@ -60,7 +60,7 @@ describe("Footer", () => {
 
     expect(within(footer).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent))
       .toEqual(groups.map(({ title }) => title));
-    expect(within(footer).getAllByRole("link")).toHaveLength(17);
+    expect(within(footer).getAllByRole("link")).toHaveLength(18);
     for (const { title, links } of groups) {
       const group = within(footer).getByRole("region", { name: title });
       expect(within(group).getByRole("heading", { name: title, level: 2 })).toBeInTheDocument();

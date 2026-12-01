@@ -405,7 +405,7 @@ from the Rating Details sign-out control.
 On the web, Player Profile is also available while signed out. It derives its
 rating and 14-day breakdown only from this browser's unscoped local game
 records, and omits all account, sync, subscription, sign-out, and deletion
-controls. The game menu keeps Player Profile and Login as separate guest
+controls. The game menu keeps “Player Profile” and “Sign in” as separate guest
 destinations.
 
 ---
@@ -1192,12 +1192,13 @@ Sign In uses the same shared footer below its account controls, spanning the
 page width and pushed to the bottom on taller screens.
 
 The shared website footer groups its links into Intervls, Free games, Pro Account,
-Support, Legal, and Socials, in that order, each with a heading and vertical list. Intervls
-contains Home and Player Profile; Free games lists Backword, Crossword, Midword,
-and Anagram; Pro Account lists Pro Crossword, Archive, and Subscribe. The groups
-form six columns on large screens, three on small screens, and two on narrower
-screens. At every breakpoint, link columns share the available width equally
-using `minmax(0, 1fr)` tracks and equal 1rem horizontal gaps. The three-column
+Support, Legal, and Socials, in that order, each with a heading and vertical list.
+Intervls lists Home, Player Profile, and “Sign in” in that order. Free games lists
+Backword, Crossword, Midword, and Anagram. Pro Account lists Pro Crossword,
+Archive, and Subscribe. The groups form six columns on large screens, three on
+small screens, and two on narrower screens. At every breakpoint, link columns
+share the available width equally using `minmax(0, 1fr)` tracks and equal 1rem
+horizontal gaps. The three-column
 compact grid sizes to its content and is centred as a group with equal space
 on either side; its width is capped at the container width. The six-column
 desktop grid stretches across the available middle track. Longer labels wrap

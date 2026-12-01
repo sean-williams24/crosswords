@@ -152,7 +152,7 @@ export function ProPage() {
               </button>)}
             </div>
             <button className="pro-page__primary" disabled={isCheckoutStarting} onClick={() => void selectCheckout()} type="button">{isCheckoutStarting ? "Opening secure checkout…" : checkoutLabel}</button>
-            {!user ? <div className="pro-page__login-option"><span>Or</span><Link className="pro-page__login" onClick={() => track(proSignInRequired(entryPoint))} state={{ returnTo: signInReturnPath }} to="/sign-in">Login</Link></div> : null}
+            {!user ? <div className="pro-page__login-option"><span>Or</span><Link className="pro-page__login" onClick={() => track(proSignInRequired(entryPoint))} state={{ returnTo: signInReturnPath }} to="/sign-in">Sign in</Link></div> : null}
             {completedCheckout ? <p className="pro-page__notice" role="status">We’re confirming your payment and unlocking Pro. This can take a few seconds.</p> : null}
             {cancelledCheckout ? <p className="pro-page__notice" role="status">Checkout was cancelled. No payment was taken.</p> : null}
           </>

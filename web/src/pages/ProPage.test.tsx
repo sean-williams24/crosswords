@@ -72,7 +72,7 @@ describe("ProPage", () => {
     expect(screen.getByText("Unlock Pro on the web and iOS with one Intervls account.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start 7-day free trial" })).toBeInTheDocument();
     expect(screen.getByText("Or")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/sign-in");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
     expect(screen.getByRole("heading", { name: "The 13 x 13 crossword" })).toBeInTheDocument();
     expect(screen.getByText(/complete archive for Backword, Midword, Anagram and both crosswords/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Annual/i })).toHaveTextContent("£8.99");

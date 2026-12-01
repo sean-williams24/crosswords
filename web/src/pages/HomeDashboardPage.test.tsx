@@ -438,16 +438,23 @@ describe("web home dashboard", () => {
       .toBeDefined();
   });
 
+  it("shows a Sign in link in the home header for guests", () => {
+    const { container } = renderDashboard();
+    const header = container.querySelector<HTMLElement>(".home-dashboard__header")!;
+    const signInLink = within(header).getByRole("link", { name: "Sign in" });
+
+    expect(signInLink.parentElement).toHaveClass("home-dashboard__actions");
+    expect(signInLink).toHaveAttribute("href", "/sign-in");
+    expect(signInLink.querySelector(".auth-button__wide-label")).toHaveTextContent("Sign in");
+  });
+
   it("renders the daily cards and playable Backword link", () => {
     const { container } = renderDashboard();
 
     expect(screen.queryByRole("heading", { name: "Daily Games" })).not.toBeInTheDocument();
     expect(container.querySelector(".home-dashboard__heading")).not.toBeInTheDocument();
-    const loginButton = screen.getByRole("link", { name: "Login" });
     const profileRating = screen.getByRole("link", { name: "Overall rating: Novice. View player profile" });
-    expect(loginButton.parentElement).toHaveClass("home-dashboard__actions");
     expect(screen.queryByLabelText("Download Intervls on the App Store")).not.toBeInTheDocument();
-    expect(loginButton).toHaveAttribute("href", "/sign-in");
     expect(profileRating).toHaveAttribute("href", "/player-profile");
     expect(profileRating.querySelector(".home-profile-rating-link__marker")).toBeInTheDocument();
     expect(profileRating.querySelector(".home-profile-rating-link__label")).toHaveTextContent("NOVICE");
