@@ -206,14 +206,21 @@ describe("Intervls release artifacts", () => {
     expect(Math.abs(waveformWidth - width * 0.8)).toBeLessThanOrEqual(2);
     expect((waveform.minX + waveform.maxX + 1) / (2 * width)).toBeCloseTo(0.5, 2);
   });
-  it("links the browser tab to the 64px waveform PNG", () => {
+  it("links the browser tab to the transparent waveform favicon", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");
     const favicon = html.querySelector('link[rel="icon"]');
-    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.png");
-    expect(favicon?.getAttribute("type")).toBe("image/png");
-    expect(favicon?.getAttribute("sizes")).toBe("64x64");
-    const png = read(`web/public${favicon?.getAttribute("href")}`);
-    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.svg");
+    expect(favicon?.getAttribute("type")).toBe("image/svg+xml");
+    expect(favicon?.getAttribute("sizes")).toBe("any");
+
+    const svg = new DOMParser().parseFromString(read(`web/public${favicon?.getAttribute("href")}`).toString(), "image/svg+xml");
+    const image = svg.querySelector("image");
+    expect(svg.querySelector("rect")).toBeNull();
+    expect(image?.getAttribute("filter")).toBe("url(#waveform-alpha)");
+    expect(svg.querySelector("#waveform-alpha feColorMatrix")?.getAttribute("values")?.trim().split(/\s+/).slice(-5))
+      .toEqual(["1.05", "0", "0", "0", "-0.02"]);
+    const png = read("web/public/brand/intervls-tab-icon.png");
+    expect(image?.getAttribute("href")).toBe(`data:image/png;base64,${png.toString("base64")}`);
     expect(png.readUInt32BE(16)).toBe(64);
     expect(png.readUInt32BE(20)).toBe(64);
   });
