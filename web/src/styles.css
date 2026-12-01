@@ -289,14 +289,21 @@ a {
 }
 
 .bw-menu-panel__heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   padding: 2px 0 24px;
   align-items: center;
-  justify-content: flex-end;
-  color: var(--bw-primary, var(--app-text-primary));
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+}
+
+.bw-menu-logo {
+  grid-area: 1 / 2;
+  width: 128px;
+  height: auto;
+}
+
+.bw-menu-panel__heading > .bw-menu-close {
+  grid-area: 1 / 3;
+  justify-self: end;
 }
 
 .bw-menu-links {
@@ -304,10 +311,12 @@ a {
   min-height: 0;
   flex: 1;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .bw-menu-appearance {
-  padding: 0 0 22px;
+  padding: 20px 0 22px;
   border-bottom: 1px solid rgb(var(--app-primary-rgb) / 15%);
 }
 
@@ -496,8 +505,6 @@ a {
   .bw-menu-links {
     margin-right: calc(0px - var(--bw-menu-mobile-inline-end));
     padding-right: var(--bw-menu-mobile-inline-end);
-    overflow-y: auto;
-    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
   .bw-menu-close { width: 48px; height: 48px; font-size: 28px; }
@@ -1754,7 +1761,7 @@ body {
   --app-accent: #ffd1bf;
   --app-correct: #c6f6b5;
   row-gap: 0;
-  background: var(--quick-crossword-gradient);
+  background: linear-gradient(to top right, #74292c, #d1373a);
 }
 .home-game-card--archive { row-gap: 0; background: var(--app-surface); }
 .home-game-card--archive::after,
@@ -2220,6 +2227,7 @@ html[data-theme="light"] .home-game-card--backword .home-status--progress { colo
 html[data-theme="light"] .home-game-card--backword .home-game-card__issue,
 html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }
 html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }
+html[data-theme="light"] .home-game-card--crossword { background: var(--quick-crossword-gradient); }
 
 html[data-theme="light"] .weekly-card small { color: var(--app-text-secondary); }
 html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); }

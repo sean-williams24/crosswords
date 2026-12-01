@@ -136,6 +136,7 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
         >
           <section aria-label="Game navigation" aria-modal="true" className="bw-menu-panel" id="game-navigation-menu" role="dialog">
             <div className="bw-menu-panel__heading">
+              <img alt="Intervls" className="bw-menu-logo" height={360} src="/brand/intervls-coral.png" width={700} />
               <button
                 aria-label="Close game menu"
                 className="bw-icon-button bw-menu-close"
@@ -147,24 +148,6 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
               </button>
             </div>
             <nav aria-label="Game navigation links" className="bw-menu-links" onClick={closeOnNavigation} ref={menuLinksRef}>
-              <section aria-labelledby="menu-appearance-title" className="bw-menu-appearance">
-                <h2 id="menu-appearance-title">Appearance</h2>
-                <div aria-label="Theme" className="bw-theme-picker" role="radiogroup">
-                  {themeOptions.map((theme) => (
-                    <button
-                      aria-checked={preference === theme}
-                      className={preference === theme ? "is-selected" : ""}
-                      key={theme}
-                      onClick={() => setPreference(theme)}
-                      onKeyDown={(event) => moveThemeSelection(event, theme)}
-                      role="radio"
-                      type="button"
-                    >
-                      {theme.charAt(0).toUpperCase() + theme.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </section>
               {(debugProOverrideAvailable || (import.meta.env.DEV && onPreviewDailyCompletion)) ? <section aria-labelledby="menu-debug-title" className="bw-menu-debug">
                 <h2 id="menu-debug-title">Debug</h2>
                 {debugProOverrideAvailable ? <>
@@ -194,6 +177,24 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
               <Link className="bw-menu-link bw-menu-link--primary" to="/contact">Contact</Link>
               {!user ? <AuthButton className="bw-menu-link bw-menu-link--primary bw-menu-auth" /> : null}
               {!entitlement?.isPro ? <Link className="bw-menu-upgrade" to="/pro">Get full access</Link> : null}
+              <section aria-labelledby="menu-appearance-title" className="bw-menu-appearance">
+                <h2 id="menu-appearance-title">Appearance</h2>
+                <div aria-label="Theme" className="bw-theme-picker" role="radiogroup">
+                  {themeOptions.map((theme) => (
+                    <button
+                      aria-checked={preference === theme}
+                      className={preference === theme ? "is-selected" : ""}
+                      key={theme}
+                      onClick={() => setPreference(theme)}
+                      onKeyDown={(event) => moveThemeSelection(event, theme)}
+                      role="radio"
+                      type="button"
+                    >
+                      {theme.charAt(0).toUpperCase() + theme.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </section>
               <div className="bw-menu-links__legal">
                 <Link className="bw-menu-link bw-menu-link--secondary" to="/privacy">Privacy</Link>
                 <Link className="bw-menu-link bw-menu-link--secondary" to="/terms">Terms</Link>

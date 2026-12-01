@@ -54,8 +54,8 @@ struct DailyCrosswordCard: View {
                 StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle)
             }
         }
-        .background(QuickCrosswordCardBackground())
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
+        .background(QuickCrosswordCardBackground(colorScheme: systemColorScheme))
         .onAppear {
             viewModel.refreshProgressFromDisk()
         }

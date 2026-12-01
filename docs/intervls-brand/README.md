@@ -33,6 +33,8 @@ of `Coral Intervls Waveform Icon.png`.
 
 The Apple touch icon uses the same waveform artwork as the iOS app icon,
 resized to 180 × 180 for Home Screen shortcuts by `import-icon.swift` above.
+The importer also exports `web/public/brand/intervls-coral.png` for the game
+menu using the same crop and transparency as the iOS sign-in logo.
 
 | Export | Purpose |
 | --- | --- |

@@ -877,8 +877,8 @@ Home's rating label row also shows `TODAY n/20 PTS` and four markers, in fixed o
 Backword, Quick Crossword, Anagram, Midword. The rating tier is left-aligned on
 Home; other rating bars retain their marker-following tier label. The daily
 summary is display-only and shares the existing rating-details tap action.
-On iOS and web, Quick Crossword's Daily Intervls markers use the Home card's
-charcoal-to-coral gradient for both partial and finished fills. The guide,
+On iOS and web, Quick Crossword's Daily Intervls markers use the Light Mode
+Home card's charcoal-to-coral gradient for both partial and finished fills. The guide,
 profile, and completion rows use the same gradient inside the Quick Crossword
 lettering, lightened in Dark Mode and darkened in Light Mode for contrast.
 Scores and outlines use brick red in Light Mode and coral in Dark Mode.
@@ -1086,8 +1086,10 @@ without a colour filter. iOS cards share `HomeGameCardContent`,
 Pro Crossword retains its gold gradient and border, Pro navigation, and non-Pro
 paywall behaviour.
 The iOS and web Quick Crossword Home cards use a coral glow toward the upper right
-over a charcoal-to-brick gradient in both themes. The web card uses light metadata and
-dark translucent status and streak badges for contrast against the red surface.
+over a charcoal-to-brick gradient in Light Mode. Dark Mode uses a softer diagonal
+from muted burgundy in the lower left to brick red in the upper right. Both themes
+use light metadata. The web card uses dark translucent status and streak badges
+for contrast against the red surface.
 The iOS Pro Crossword Home card resolves its surface and content in Dark Mode
 in both app themes, preserving its existing dark palette and white Pro Only
 text and padlock. Its border continues to use `AppGradient.pro`; the web Home
@@ -1162,10 +1164,13 @@ The website mirrors the iOS Light, Dark, and System choices with a
 browser-local `backword:web:theme:v1` preference. It is never account-synced.
 System is the default and listens for live `prefers-color-scheme` changes; the
 resolved theme is written to the document before React mounts to avoid a flash
-of the wrong palette. The appearance picker lives at the top of the shared game
-menu, and every web route—including playable game surfaces—uses the same
-semantic palette. The light Backword lockup is the corresponding iOS artwork,
-while Google Identity uses its outline button in Light mode.
+of the wrong palette. The shared game menu places the appearance picker below
+Get full access and above the legal links. Its header centres the transparent
+coral waveform and lettering from the iOS sign-in artwork in both themes, with
+the close button at the right edge. Every web route, including playable game
+surfaces, uses the same semantic palette. The light Backword lockup is the
+corresponding iOS artwork, while Google Identity uses its outline button in
+Light mode.
 
 Web game and dashboard headers reserve equal flexible space on both sides of
 the Backword mark. The lockup has an explicit width at each size, so the middle

@@ -7,11 +7,12 @@ import { dirname, join, resolve } from "node:path";
 const root = resolve(process.cwd(), "..");
 
 describe("supplied app icon import", () => {
-  it.runIf(process.platform === "darwin")("exports the waveform icons and copies the original lockup to the splash", () => {
+  it.runIf(process.platform === "darwin")("exports the waveform icons, original splash, and transparent menu logo", () => {
     const fixture = mkdtempSync(join(tmpdir(), "intervls-icon-import-"));
     const waveformSource = "docs/intervls-brand/Coral Intervls Waveform Icon.png";
     const splashSource = "docs/intervls-brand/intervls-icon.png";
     const splashOutput = "Backword/Resources/Assets.xcassets/IntervlsSplashLogo.imageset/intervls-splash-logo.png";
+    const menuLogoOutput = "web/public/brand/intervls-coral.png";
     const outputs = [
       "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",
       "web/public/brand/intervls-icon.png",
@@ -25,7 +26,7 @@ describe("supplied app icon import", () => {
     ];
     const sentinel = Buffer.from("Preserve earlier icons and the separate browser-tab artwork.");
     try {
-      for (const path of [...outputs, splashOutput, ...protectedFiles]) {
+      for (const path of [...outputs, splashOutput, menuLogoOutput, ...protectedFiles]) {
         mkdirSync(dirname(join(fixture, path)), { recursive: true });
         writeFileSync(join(fixture, path), sentinel);
       }
@@ -41,6 +42,11 @@ describe("supplied app icon import", () => {
         expect(readFileSync(join(fixture, source)), source).toEqual(readFileSync(resolve(root, source)));
       }
       expect(readFileSync(join(fixture, splashOutput))).toEqual(readFileSync(resolve(root, splashSource)));
+      const menuLogo = readFileSync(join(fixture, menuLogoOutput));
+      expect(menuLogo).toEqual(readFileSync(resolve(root, menuLogoOutput)));
+      expect(menuLogo.readUInt32BE(16)).toBe(700);
+      expect(menuLogo.readUInt32BE(20)).toBe(360);
+      expect(menuLogo[25]).toBe(6); // RGBA with an alpha channel.
       for (const path of protectedFiles) expect(readFileSync(join(fixture, path)), path).toEqual(sentinel);
       for (const [index, path] of outputs.entries()) {
         const exported = readFileSync(join(fixture, path));

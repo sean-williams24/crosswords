@@ -11,12 +11,11 @@ import AppKit
 @Suite("Home card identity alignment")
 struct HomeGameCardLayoutTests {
     @MainActor
-    @Test("Quick Crossword has a charcoal upper left and coral upper right in both appearances",
+    @Test("Quick Crossword renders the gradient for each card appearance",
           arguments: [ColorScheme.light, .dark])
     func quickCrosswordGradient(appearance: ColorScheme) throws {
-        let renderer = ImageRenderer(content: QuickCrosswordCardBackground()
-            .frame(width: 200, height: 120)
-            .environment(\.colorScheme, appearance))
+        let renderer = ImageRenderer(content: QuickCrosswordCardBackground(colorScheme: appearance)
+            .frame(width: 200, height: 120))
         renderer.scale = 1
         let image = try #require(renderer.cgImage)
         let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
@@ -30,6 +29,20 @@ struct HomeGameCardLayoutTests {
             context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
             let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
             return (0..<3).map { Int(bytes[$0]) }
+        }
+
+        if appearance == .dark {
+            let samples = [
+                (x: 8, y: 111, expected: [121, 42, 45]),
+                (x: 8, y: 8, expected: [161, 48, 51]),
+                (x: 191, y: 111, expected: [164, 48, 51]),
+                (x: 191, y: 8, expected: [204, 54, 57])
+            ]
+            for sample in samples {
+                let actual = try rgb(x: sample.x, y: sample.y)
+                #expect(zip(actual, sample.expected).allSatisfy { abs($0.0 - $0.1) < 8 })
+            }
+            return
         }
 
         let charcoal = try rgb(x: 10, y: 10)

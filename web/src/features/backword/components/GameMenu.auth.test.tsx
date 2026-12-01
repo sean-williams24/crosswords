@@ -88,20 +88,40 @@ describe("GameMenu account actions", () => {
     expect(within(menu).queryByRole("button", { name: "Delete Account" })).not.toBeInTheDocument();
   });
 
-  it("places the iOS-style Appearance picker above Home and keeps the menu open when it changes", async () => {
+  it("centres the coral Intervls logo in the drawer header with the close button on the right", async () => {
     const user = userEvent.setup();
     renderMenu();
     await user.click(screen.getByRole("button", { name: "Open game menu" }));
 
     const menu = screen.getByRole("dialog", { name: "Game navigation" });
-    const picker = within(menu).getByRole("radiogroup", { name: "Theme" });
-    const light = within(picker).getByRole("radio", { name: "Light" });
+    const logo = within(menu).getByRole("img", { name: "Intervls" });
+    const close = within(menu).getByRole("button", { name: "Close game menu" });
+
+    expect(logo).toHaveAttribute("src", "/brand/intervls-coral.png");
+    expect(logo.nextElementSibling).toBe(close);
+
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(styles).toMatch(/\.bw-menu-panel__heading \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+    expect(styles).toMatch(/\.bw-menu-logo \{[^}]*grid-area: 1 \/ 2;/);
+    expect(styles).toMatch(/\.bw-menu-panel__heading > \.bw-menu-close \{[^}]*grid-area: 1 \/ 3;[^}]*justify-self: end;/);
+  });
+
+  it("places Appearance below Get full access and keeps the menu open when it changes", async () => {
+    const user = userEvent.setup();
+    renderMenu();
+    await user.click(screen.getByRole("button", { name: "Open game menu" }));
+
+    const menu = screen.getByRole("dialog", { name: "Game navigation" });
+    const appearance = within(menu).getByRole("region", { name: "Appearance" });
+    const picker = within(appearance).getByRole("radiogroup", { name: "Theme" });
     const dark = within(picker).getByRole("radio", { name: "Dark" });
     const system = within(picker).getByRole("radio", { name: "System" });
-    const home = within(menu).getByRole("link", { name: "Home" });
+    const upgrade = within(menu).getByRole("link", { name: "Get full access" });
+    const privacy = within(menu).getByRole("link", { name: "Privacy" });
 
     expect(system).toHaveAttribute("aria-checked", "true");
-    expect(light.compareDocumentPosition(home) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(upgrade.nextElementSibling).toBe(appearance);
+    expect(appearance.nextElementSibling).toContainElement(privacy);
 
     await user.click(dark);
 
@@ -263,7 +283,8 @@ describe("GameMenu account actions", () => {
 
     expect(styles).toMatch(/@media \(max-width: 680px\), \(max-height: 500px\) and \(hover: none\) and \(pointer: coarse\) and \(orientation: landscape\) \{/);
     expect(styles).toMatch(/\.bw-menu-panel \{[^}]*width: 100vw[^}]*height: 100svh[^}]*height: 100dvh[^}]*border-radius: 0[^}]*box-shadow: none/);
-    expect(styles).toMatch(/\.bw-menu-links \{[^}]*margin-right: calc\(0px - var\(--bw-menu-mobile-inline-end\)\)[^}]*padding-right: var\(--bw-menu-mobile-inline-end\)[^}]*overflow-y: auto[^}]*overscroll-behavior: contain/);
+    expect(styles).toMatch(/\.bw-menu-links \{[^}]*overflow-y: auto[^}]*overscroll-behavior: contain/);
+    expect(styles).toMatch(/\.bw-menu-links \{[^}]*margin-right: calc\(0px - var\(--bw-menu-mobile-inline-end\)\)[^}]*padding-right: var\(--bw-menu-mobile-inline-end\)/);
     expect(styles).toMatch(/\.bw-menu-close \{ width: 48px; height: 48px; font-size: 28px; \}/);
   });
 });

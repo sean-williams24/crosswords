@@ -2,10 +2,20 @@ import SwiftUI
 
 struct QuickCrosswordCardBackground: View {
     var cornerRadius = AppLayout.cardCornerRadius
+    var colorScheme: ColorScheme = .light
 
     var body: some View {
         Canvas { context, size in
             guard size.width > 0, size.height > 0 else { return }
+            if colorScheme == .dark {
+                // Use the same diagonal across card sizes by drawing in unit coordinates.
+                context.scaleBy(x: size.width, y: size.height)
+                context.fill(Path(CGRect(x: 0, y: 0, width: 1, height: 1)), with: .linearGradient(
+                    AppGradient.quickCardDark, startPoint: CGPoint(x: 0, y: 1), endPoint: CGPoint(x: 1, y: 0)
+                ))
+                return
+            }
+
             let bounds = CGRect(origin: .zero, size: size)
 
             // CSS measures 155 degrees clockwise from the top. Project the card

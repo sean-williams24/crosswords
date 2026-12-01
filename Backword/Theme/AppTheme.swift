@@ -89,6 +89,11 @@ enum AppGradient {
         .init(color: .clear, location: 1)
     ])
 
+    static let quickCardDark = Gradient(colors: [
+        Color(red: 116/255, green: 41/255, blue: 44/255),
+        Color(red: 209/255, green: 55/255, blue: 58/255)
+    ])
+
     // The stacked gameplay wordmark uses the same hard colour split as the web.
     static let midwordLogo = LinearGradient(
         stops: [
