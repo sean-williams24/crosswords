@@ -25,6 +25,7 @@ function pixelBounds(png: Buffer, matches: (r: number, g: number, b: number) => 
   const data = inflateSync(Buffer.concat(chunks));
   const stride = width * 3;
   let previous = Buffer.alloc(stride), count = 0;
+  let minX = width, maxX = -1;
   let minY = height, maxY = -1;
   for (let y = 0; y < height; y++) {
     const start = y * (stride + 1), filter = data[start];
@@ -41,13 +42,15 @@ function pixelBounds(png: Buffer, matches: (r: number, g: number, b: number) => 
     for (let x = 0; x < stride; x += 3) {
       if (matches(row[x], row[x + 1], row[x + 2])) {
         count++;
+        minX = Math.min(minX, x / 3);
+        maxX = Math.max(maxX, x / 3);
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
       }
     }
     previous = row;
   }
-  return { count, minY, maxY, centerY: (minY + maxY) / 2 / height };
+  return { count, minX, maxX, minY, maxY, centerY: (minY + maxY) / 2 / height };
 }
 
 const promotionalBlue = [127, 169, 227] as const;
@@ -190,6 +193,18 @@ describe("Intervls release artifacts", () => {
     const splashCatalog = JSON.parse(read(`${splashDirectory}/Contents.json`).toString());
     expect(read(`${splashDirectory}/${splashCatalog.images[0].filename}`).equals(original)).toBe(true);
     expect(installed.equals(original)).toBe(false);
+  });
+  it.each([
+    "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",
+    "web/public/apple-touch-icon.png"
+  ])("centres the coral waveform across about 80 percent of the icon width in %s", (path) => {
+    const icon = read(path);
+    const width = icon.readUInt32BE(16);
+    const waveform = pixelBounds(icon, (r, g, b) => r > 150 && r > g * 2 && r > b * 2);
+
+    const waveformWidth = waveform.maxX - waveform.minX + 1;
+    expect(Math.abs(waveformWidth - width * 0.8)).toBeLessThanOrEqual(2);
+    expect((waveform.minX + waveform.maxX + 1) / (2 * width)).toBeCloseTo(0.5, 2);
   });
   it("links the browser tab to the 64px waveform PNG", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");

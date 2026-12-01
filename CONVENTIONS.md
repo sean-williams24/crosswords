@@ -64,11 +64,11 @@ The iOS splash uses the original coral waveform and lettering from
 The logo begins fading after 1.5 seconds, or after 0.9 seconds with Reduce Motion.
 The iOS sign-in sheet uses the same coral waveform and lettering, cropped to
 the artwork and composited with transparency over the sheet background.
-`import-icon.swift` copies that artwork into the splash image set and resizes
-`docs/intervls-brand/Coral Intervls Waveform Icon.png` to an opaque 1024 × 1024
-icon for iOS and the web. The same importer exports the 180 × 180 Apple touch
-icon for Home Screen shortcuts. The browser-tab favicon uses a tighter crop of
-the waveform to keep the bars legible at tab sizes.
+`import-icon.swift` copies that artwork into the splash image set and center-crops
+`docs/intervls-brand/Coral Intervls Waveform Icon.png` so the waveform spans
+about 80% of the opaque 1024 × 1024 icon for iOS and the web. The same importer
+exports the 180 × 180 Apple touch icon for Home Screen shortcuts. The browser-tab
+favicon uses a tighter crop of the waveform to keep the bars legible at tab sizes.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe

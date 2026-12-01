@@ -32,7 +32,15 @@ func pixels(_ image: CGImage) -> Data {
     return Data(bytes: context.data!, count: bytesPerRow * height)
 }
 
-let resizedPixels = pixels(loadImage(sourceData, sideLength: 1254))
+let sourceSide = 1254
+let croppedSide = 1026
+let cropInset = (sourceSide - croppedSide) / 2
+let waveform = loadImage(sourceData, sideLength: sourceSide)
+let crop = CGRect(x: cropInset, y: cropInset, width: croppedSide, height: croppedSide)
+guard let croppedWaveform = waveform.cropping(to: crop) else {
+    fatalError("Could not crop the supplied waveform.")
+}
+let resizedPixels = pixels(croppedWaveform)
 guard stride(from: 3, to: resizedPixels.count, by: 4).allSatisfy({ resizedPixels[$0] == 255 }) else {
     fatalError("The supplied icon has transparent pixels. Supply an opaque background before importing.")
 }
