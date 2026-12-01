@@ -7,5 +7,6 @@ enum AppBrand {
     static let website = URL(string: "https://intervls.com")!
     static let websiteHost = "intervls.com"
     static let logoAsset = "IntervlsLogo"
+    static let splashLogoAsset = "IntervlsSplashLogo"
     static let shareLogoAsset = "IntervlsLogoShare"
 }

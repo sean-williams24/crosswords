@@ -17,13 +17,13 @@ struct LaunchSplashAnimationTiming: Equatable {
     let fadeNanoseconds: UInt64
 
     static let standard = LaunchSplashAnimationTiming(
-        holdNanoseconds: 850_000_000,
+        holdNanoseconds: 1_500_000_000,
         fadeDuration: 0.32,
         fadeNanoseconds: 320_000_000
     )
 
     static let reduceMotion = LaunchSplashAnimationTiming(
-        holdNanoseconds: 350_000_000,
+        holdNanoseconds: 900_000_000,
         fadeDuration: 0.2,
         fadeNanoseconds: 200_000_000
     )
@@ -34,10 +34,9 @@ struct LaunchSplashAnimationTiming: Equatable {
 }
 
 struct LaunchSplashLogoSizing {
-    static let phoneFrame: CGFloat = AppLayout.brandSplashLogoHeight
-
-    static func frame(userInterfaceIdiom: UIUserInterfaceIdiom) -> CGFloat {
-        userInterfaceIdiom == .pad ? phoneFrame * 2 : phoneFrame
+    static func maxWidth(userInterfaceIdiom: UIUserInterfaceIdiom) -> CGFloat {
+        let phoneWidth = AppLayout.brandSplashLogoWidth
+        return userInterfaceIdiom == .pad ? phoneWidth * 2 : phoneWidth
     }
 }
 
@@ -74,9 +73,13 @@ struct LaunchSplashView<Content: View>: View {
 
     private var splash: some View {
         ZStack {
-            AppBackgroundGradient()
+            Color.appSplashBackground
 
-            IntervlsLogo(frame: LaunchSplashLogoSizing.frame(userInterfaceIdiom: UIDevice.current.userInterfaceIdiom))
+            Image(AppBrand.splashLogoAsset)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: LaunchSplashLogoSizing.maxWidth(userInterfaceIdiom: UIDevice.current.userInterfaceIdiom))
+                .accessibilityLabel(AppBrand.name)
                 .opacity(logoOpacity)
                 .scaleEffect(logoScale)
                 .offset(y: logoOffset)

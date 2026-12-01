@@ -19,6 +19,7 @@ enum AppColorSchemePreference {
 
 extension Color {
     static let appBackground = Color("Background")
+    static let appSplashBackground = Color.black
     static let appModalBackdrop = Color.black.opacity(0.40)
     static let appSurface = Color("Surface")
     static let appShareButtonBackground = Color("ShareButtonBackground")
@@ -222,7 +223,9 @@ enum AppFont {
 struct AppLayout {
     static let brandLogoHeight: CGFloat = 38
     static let brandHomeLogoHeight: CGFloat = brandLogoHeight / 2
-    static let brandSplashLogoHeight: CGFloat = 48
+    static let brandAccountLogoWidth: CGFloat = 180
+    static let accountSignInIntroductionSpacing: CGFloat = 12
+    static let brandSplashLogoWidth: CGFloat = 320
     static let paywallProLogoHeight: CGFloat = 48
     static let paywallProLogoTrailingOffset: CGFloat = 34
     // Compensate for the original PRO bitmap's transparent top margin.

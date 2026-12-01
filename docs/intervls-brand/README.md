@@ -13,7 +13,7 @@ These sources contain raster artwork. PDF/SVG containers do not make the letteri
 
 ## App icon
 
-`intervls-icon.png` is Sean's current supplied app icon. Keep this source unchanged when importing. `import-icon.swift` exports opaque 1024 × 1024 PNGs to the iOS AppIcon catalog and `web/public/brand/intervls-icon.png`, verifying that every visible pixel is preserved. It also exports the 180 × 180 Apple touch icon. Earlier versions remain as `IV-icon.png`, `intervls-icon-draft.png`, and `previous-app-icon.png`.
+`Coral Intervls Waveform Icon.png` supplies the logo-only app icon. `import-icon.swift` resizes it to an opaque 1024 × 1024 PNG for the iOS AppIcon catalog and `web/public/brand/intervls-icon.png`. It also exports the 180 × 180 Apple touch icon and copies the original `intervls-icon.png` artwork with lettering into the iOS splash image set. Keep both source files unchanged. Earlier versions remain as `IV-icon.png`, `intervls-icon-draft.png`, and `previous-app-icon.png`.
 
 The wordmark importer does not write icons. The website favicon is managed separately. To refresh the iOS and web app icons from the repository root:
 
@@ -25,13 +25,13 @@ swift docs/intervls-brand/import-icon.swift "$PWD"
 
 ## Outputs
 
-The browser-tab favicon uses `web/public/brand/intervls-tab-icon.svg`, linked
-from `web/index.html`. `Web tab icon.png` remains the original supplied artwork.
-It is separate from the iOS app icon and Apple touch icon; edit the SVG to
-update the favicon.
+The browser-tab favicon uses `web/public/brand/intervls-tab-icon.png`, linked
+from `web/index.html`. It is a 64 × 64 export of `Coral Intervls Waveform Icon.png`.
+The 900 × 900 source crop begins 180 pixels from the left and 147 from the top
+to center the six coral bars with a narrow margin on either side.
 
-The Apple touch icon uses `intervls-icon.png`, resized to 180 × 180 for Home
-Screen shortcuts by `import-icon.swift` above, after removing its unused alpha channel.
+The Apple touch icon uses the same waveform artwork as the iOS app icon,
+resized to 180 × 180 for Home Screen shortcuts by `import-icon.swift` above.
 
 | Export | Purpose |
 | --- | --- |

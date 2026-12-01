@@ -177,26 +177,30 @@ describe("Intervls release artifacts", () => {
     expect(createHash("sha256").update(read(`${manifest.release_root}/${image.source}`)).digest("hex"))
       .toBe(image.source_sha256);
   });
-  it("uses matching current app icons on iOS and the web and preserves the earlier draft", () => {
-    const directory = "Backword/Resources/Assets.xcassets/AppIcon.appiconset";
+  it("ships matching waveform icons on iOS and the web and the original lockup on the iOS splash", () => {
+    const assets = "Backword/Resources/Assets.xcassets";
+    const directory = `${assets}/AppIcon.appiconset`;
     const catalog = JSON.parse(read(`${directory}/Contents.json`).toString());
     expect(catalog.images).toEqual([{ filename: "intervls-icon.png", idiom: "universal", platform: "ios", size: "1024x1024" }]);
     const installed = read(`${directory}/${catalog.images[0].filename}`);
     expect(installed.equals(read("web/public/brand/intervls-icon.png"))).toBe(true);
     expect(installed.equals(read("docs/intervls-brand/intervls-icon-draft.png"))).toBe(false);
     const original = read("docs/intervls-brand/intervls-icon.png");
-    expect(original.readUInt32BE(16)).toBe(1024);
-    expect(original.readUInt32BE(20)).toBe(1024);
+    const splashDirectory = `${assets}/IntervlsSplashLogo.imageset`;
+    const splashCatalog = JSON.parse(read(`${splashDirectory}/Contents.json`).toString());
+    expect(read(`${splashDirectory}/${splashCatalog.images[0].filename}`).equals(original)).toBe(true);
+    expect(installed.equals(original)).toBe(false);
   });
-  it("uses a rounded charcoal favicon with the IV mark", () => {
+  it("links the browser tab to the 64px waveform PNG", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");
     const favicon = html.querySelector('link[rel="icon"]');
-    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.svg");
-    expect(favicon?.getAttribute("type")).toBe("image/svg+xml");
-    const svg = new DOMParser().parseFromString(read(`web/public${favicon?.getAttribute("href")}`).toString(), "image/svg+xml");
-    expect(svg.querySelector("rect")?.getAttribute("rx")).toBe("230");
-    expect(svg.querySelector("rect")?.getAttribute("fill")).toBe("#424244");
-    expect(svg.querySelectorAll("path")).toHaveLength(1);
+    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.png");
+    expect(favicon?.getAttribute("type")).toBe("image/png");
+    expect(favicon?.getAttribute("sizes")).toBe("64x64");
+    const png = read(`web/public${favicon?.getAttribute("href")}`);
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(png.readUInt32BE(16)).toBe(64);
+    expect(png.readUInt32BE(20)).toBe(64);
   });
   it.runIf(process.platform === "darwin")("uses a 180px export of the supplied Intervls icon for Apple Home Screen shortcuts", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");

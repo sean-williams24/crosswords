@@ -1,9 +1,63 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Backword
 
 @Suite("Intervls identity and upgrade compatibility")
 struct IntervlsBrandTests {
+    @MainActor
+    @Test("The sign-in heading stays 12 points above the guest introduction",
+          arguments: [DynamicTypeSize.large, .accessibility3])
+    func signInIntroductionSpacing(textSize: DynamicTypeSize) {
+        let width: CGFloat = 320 - 2 * AppLayout.screenPadding
+
+        func height(of view: some View) -> CGFloat {
+            let host = UIHostingController(rootView: view.environment(\.dynamicTypeSize, textSize))
+            return host.sizeThatFits(in: CGSize(width: width, height: 1_000)).height
+        }
+
+        let heading = Text(AccountSheetGuestAccessPresentation.pageTitle).font(AppFont.header(18))
+        let introduction = Text("Play as a guest whenever you like, or create an account to:")
+            .font(AppFont.body(16))
+        let spacing = height(of: AccountSignInIntroduction()) - height(of: heading) - height(of: introduction)
+
+        #expect(abs(spacing - 12) < 1)
+    }
+
+    @MainActor
+    @Test("The sign-in logo shows the coral waveform and lettering over transparency",
+          arguments: [ColorScheme.light, .dark])
+    func signInLogoArtwork(appearance: ColorScheme) throws {
+        let renderer = ImageRenderer(content: IntervlsCoralLogo()
+            .frame(width: AppLayout.brandAccountLogoWidth)
+            .environment(\.colorScheme, appearance))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let width = image.width
+        let height = image.height
+        let context = try #require(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8,
+            bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let data = try #require(context.data)
+        let pixels = data.assumingMemoryBound(to: UInt8.self)
+
+        #expect(pixels[3] == 0)
+        #expect(pixels[(width * height - 1) * 4 + 3] == 0)
+        for rows in [0..<(height / 2), (height * 4 / 5)..<height] {
+            let hasCoral = rows.contains { y in
+                (0..<width).contains { x in
+                    let offset = (y * width + x) * 4
+                    return pixels[offset] > 230 && pixels[offset + 1] < 90
+                        && pixels[offset + 2] < 110 && pixels[offset + 3] > 245
+                }
+            }
+            #expect(hasCoral)
+        }
+    }
+
     @Test("Home uses half the standard wordmark height")
     func homeLogoSizing() {
         #expect(AppLayout.brandHomeLogoHeight == 19)

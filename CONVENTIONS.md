@@ -20,8 +20,9 @@ Capitalize the brand in display names, copy, metadata, and accessibility labels.
 Keep domains, email addresses, social handles, asset paths, and supplied logo
 lettering unchanged.
 Backword remains an individual game. Use `IntervlsLogo` / `BrandLogo` for Home,
-account, paywall, and overall share branding; retain the game-specific Backword
-logo. On the web, the Backword wordmark stands alone for every subscription tier.
+paywall, and overall share branding. The iOS sign-in sheet uses `IntervlsCoralLogo`.
+Retain the game-specific Backword logo. On the web, the Backword wordmark stands
+alone for every subscription tier.
 The public origin is `https://intervls.com` and confirmed support is
 `support@intervls.com`. Use this address for all public support contacts,
 feedback recipients, legal copy, and release materials. Legacy inboxes are
@@ -58,15 +59,16 @@ in their PDF/SVG layout, and records source hashes and matching canvas geometry.
 Do not recreate the wordmark with Outfit: that remains the app/tagline font only.
 These supplied logos are raster artwork inside PDF/SVG containers. App icons
 are supplied separately and must never be overwritten by the wordmark importer.
-The current app icon source is `docs/intervls-brand/intervls-icon.png`.
-`import-icon.swift` preserves that source, removes only its unused alpha channel,
-verifies identical visible pixels, and updates the iOS AppIcon catalog and
-`web/public/brand/intervls-icon.png`. Earlier icon drafts remain for comparison.
-The browser-tab favicon is a separate SVG at `web/public/brand/intervls-tab-icon.svg`,
-with the IV mark on a rounded charcoal tile. The supplied `Web tab icon.png`
-remains as the original artwork.
-The same importer resizes the opaque icon to 180 × 180 at
-`web/public/apple-touch-icon.png` for Home Screen shortcuts.
+The iOS splash uses the original coral waveform and lettering from
+`docs/intervls-brand/intervls-icon.png` on a matching black background.
+The logo begins fading after 1.5 seconds, or after 0.9 seconds with Reduce Motion.
+The iOS sign-in sheet uses the same coral waveform and lettering, cropped to
+the artwork and composited with transparency over the sheet background.
+`import-icon.swift` copies that artwork into the splash image set and resizes
+`docs/intervls-brand/Coral Intervls Waveform Icon.png` to an opaque 1024 × 1024
+icon for iOS and the web. The same importer exports the 180 × 180 Apple touch
+icon for Home Screen shortcuts. The browser-tab favicon uses a tighter crop of
+the waveform to keep the bars legible at tab sizes.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe
@@ -319,6 +321,9 @@ and entitlement checks run through that same coalesced account refresh in the
 background, so slow network work never leaves the provider button in a loading
 state. A repeated auth event for the active account must not restart guest
 migration.
+
+On the iOS sign-in sheet, flexible spacing sits below the logo. The gold title
+and guest introduction form one block with 12 points between the two texts.
 
 On the web, initiating Apple OAuth and completing authentication are distinct:
 the launch call can settle without the browser navigating away (for example,

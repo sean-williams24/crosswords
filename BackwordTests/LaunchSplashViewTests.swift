@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 @testable import Backword
 
 @Suite("Launch Splash View Tests")
@@ -8,7 +9,7 @@ struct LaunchSplashViewTests {
     func standardTimingShowsLogoAnimation() {
         let timing = LaunchSplashAnimationTiming.timing(reduceMotion: false)
 
-        #expect(timing.holdNanoseconds == 850_000_000)
+        #expect(timing.holdNanoseconds == 1_500_000_000)
         #expect(timing.fadeDuration == 0.32)
         #expect(timing.fadeNanoseconds == 320_000_000)
     }
@@ -18,18 +19,27 @@ struct LaunchSplashViewTests {
         let standard = LaunchSplashAnimationTiming.timing(reduceMotion: false)
         let reduceMotion = LaunchSplashAnimationTiming.timing(reduceMotion: true)
 
-        #expect(reduceMotion.holdNanoseconds < standard.holdNanoseconds)
+        #expect(reduceMotion.holdNanoseconds == 900_000_000)
         #expect(reduceMotion.fadeDuration < standard.fadeDuration)
         #expect(reduceMotion.fadeNanoseconds < standard.fadeNanoseconds)
     }
 
     @Test("iPad launch splash logo is twice the phone size")
     func iPadLogoIsTwicePhoneSize() {
-        let phoneFrame = LaunchSplashLogoSizing.frame(userInterfaceIdiom: .phone)
-        let iPadFrame = LaunchSplashLogoSizing.frame(userInterfaceIdiom: .pad)
+        let phoneWidth = LaunchSplashLogoSizing.maxWidth(userInterfaceIdiom: .phone)
+        let iPadWidth = LaunchSplashLogoSizing.maxWidth(userInterfaceIdiom: .pad)
 
-        #expect(phoneFrame == 48)
-        #expect(abs(iPadFrame - (phoneFrame * 2)) < 0.001)
+        #expect(phoneWidth == 320)
+        #expect(iPadWidth == phoneWidth * 2)
+    }
+
+    @MainActor
+    @Test("The supplied square artwork is available in the splash image set")
+    func loadsSplashArtwork() throws {
+        let image = try #require(UIImage(named: AppBrand.splashLogoAsset)?.cgImage)
+
+        #expect(image.width == 1024)
+        #expect(image.height == 1024)
     }
 
     @Test("Settings tip waits for splash completion and home navigation bar")

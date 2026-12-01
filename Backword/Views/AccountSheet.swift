@@ -30,7 +30,7 @@ struct AccountSheet: View {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(alignment: .leading, spacing: AppLayout.screenPadding) {
-                        signedOutHeader
+                        signedOutLogo
 
                         Spacer(minLength: 0)
 
@@ -51,30 +51,22 @@ struct AccountSheet: View {
         }
     }
 
-    private var signedOutHeader: some View {
-        VStack(spacing: AppLayout.screenPadding) {
-            IntervlsLogo()
-                .accessibilityHidden(true)
-            Text(AccountSheetGuestAccessPresentation.pageTitle)
-                .font(AppFont.header(18))
-                .foregroundColor(.appTextHeading)
-                .multilineTextAlignment(.leading)
-        }
-        .frame(maxWidth: .infinity)
+    private var signedOutLogo: some View {
+        IntervlsCoralLogo()
+            .frame(maxWidth: AppLayout.brandAccountLogoWidth)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
     }
 
     private var signedOutInformation: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Play as a guest whenever you like, or create an account to:")
-                .font(AppFont.body(16))
-                .foregroundColor(.appTextPrimary)
+            AccountSignInIntroduction()
 
             benefits
 
             Text("If you use Apple’s Hide My Email, use Apple to sign in on every device.")
                 .font(AppFont.caption())
                 .foregroundColor(.appTextSecondary)
-
         }
     }
 
