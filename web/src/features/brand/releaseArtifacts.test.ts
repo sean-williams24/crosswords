@@ -209,7 +209,7 @@ describe("Intervls release artifacts", () => {
   it("links the browser tab to the transparent waveform favicon", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");
     const favicon = html.querySelector('link[rel="icon"]');
-    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-tab-icon.svg");
+    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-waveform-tab-icon.svg");
     expect(favicon?.getAttribute("type")).toBe("image/svg+xml");
     expect(favicon?.getAttribute("sizes")).toBe("any");
 

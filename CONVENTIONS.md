@@ -69,7 +69,8 @@ the artwork and composited with transparency over the sheet background.
 about 80% of the opaque 1024 × 1024 icon for iOS and the web. The same importer
 exports the 180 × 180 Apple touch icon for Home Screen shortcuts. The browser-tab
 favicon uses a tighter crop of the waveform with a transparent background to
-keep the bars legible at tab sizes.
+keep the bars legible at tab sizes. Give new favicon artwork a new URL because
+Safari can keep displaying the icon cached for the old URL.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe

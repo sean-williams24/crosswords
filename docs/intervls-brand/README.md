@@ -25,8 +25,8 @@ swift docs/intervls-brand/import-icon.swift "$PWD"
 
 ## Outputs
 
-The browser-tab favicon uses `web/public/brand/intervls-tab-icon.svg`, linked
-from `web/index.html`. It embeds the 64 × 64 `intervls-tab-icon.png` waveform
+The browser-tab favicon uses `web/public/brand/intervls-waveform-tab-icon.svg`,
+linked from `web/index.html`. It embeds the 64 × 64 `intervls-tab-icon.png` waveform
 crop and uses the red channel to make the dark background transparent. The
 900 × 900 source crop begins 180 pixels from the left and 147 from the top
 of `Coral Intervls Waveform Icon.png`.
