@@ -151,7 +151,7 @@ final class BackwordViewModel: ObservableObject {
         if progress.isGaveUp { return "You gave up,\nthe answer was..." }
         if progress.isFailed { return "Not this time, the answer was..." }
         if unrevealedCount == 0 { return "All letters are revealed.\nTap Submit to finish." }
-        return settings.hasPlayedBackwordForSevenDays ? nil : "Guess the six-letter word in 5 tries"
+        return settings.hasPlayedBackwordForSevenDays ? nil : "Guess the six-letter word in five tries"
     }
     var guessCount: Int { progress.guesses.count }
     var guessesForHistory: [String] {

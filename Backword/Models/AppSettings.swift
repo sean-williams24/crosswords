@@ -12,6 +12,7 @@ enum BackwordInstructionsPresentation: Equatable {
 }
 
 enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
+    case sixGuesses
     case connectedLetters
     case freeReveals
     case scoring
@@ -20,13 +21,15 @@ enum BackwordOnboardingStep: String, CaseIterable, Identifiable {
 
     func text(for mode: BackwordMode) -> String {
         switch self {
+        case .sixGuesses:
+            return "Guess the six-letter word in five tries"
         case .connectedLetters:
             return "Get a letter in the right spot and it stays locked in"
         case .freeReveals:
             switch mode {
             case .normal:
-                return "In Hard Mode, each letter you reveal comes from a correct guess at that position"
-            case .easy: 
+                return "Only letters you guess in the correct position are revealed. No free letters given."
+            case .easy:
                 return "If fewer than three correct letters have been found by the third and fourth guesses, a letter from the end of the word is revealed"
             }
         case .scoring:

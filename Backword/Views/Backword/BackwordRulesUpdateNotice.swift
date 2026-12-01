@@ -17,7 +17,7 @@ struct BackwordRulesUpdateNotice: View {
             }
 
             updateRow("Correctly placed letters now stay revealed anywhere in the word.")
-            updateRow("With Hard Mode off, wrong guesses three and four reveal a letter from the end if fewer than three letters are showing.")
+            updateRow("Wrong guesses three and four reveal a letter from the end if fewer than three letters are showing.")
         }
         .padding(Self.contentPadding)
         .frame(maxWidth: .infinity, alignment: .leading)

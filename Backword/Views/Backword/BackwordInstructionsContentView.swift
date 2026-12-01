@@ -10,6 +10,7 @@ struct BackwordInstructionsContentView: View {
 
     static func instructionSections(for mode: BackwordMode) -> [InstructionSection] {
         [
+            InstructionSection(step: .sixGuesses),
             InstructionSection(step: .connectedLetters, example: .exactMatch),
             InstructionSection(step: .freeReveals, example: mode == .easy ? .freeLetters : nil),
             InstructionSection(step: .scoring)
@@ -30,10 +31,6 @@ struct BackwordInstructionsContentView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BackwordModeToggle(mode: $mode)
-
-                Divider()
-                    .background(Color.appGridLine)
 
                 if showsRulesUpdateNotice {
                     BackwordRulesUpdateNotice()
@@ -43,7 +40,11 @@ struct BackwordInstructionsContentView: View {
 
                 Divider()
                     .background(Color.appGridLine)
-                    .padding(.top, 8)
+
+                BackwordModeToggle(mode: $mode)
+
+                Divider()
+                    .background(Color.appGridLine)
 
                 ScoringRuleView.backword(title: "Scoring")
             }
