@@ -107,7 +107,6 @@
 		860A8F3C2FCEBA5100C2BE38 /* TipFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860A8F3B2FCEBA5100C2BE38 /* TipFactory.swift */; };
 		86123BEA2FC900E5008A929E /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 86123BE92FC900E5008A929E /* StoreKit.framework */; };
 		864905432FCE0720006A38A3 /* AppBackgroundGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */; };
-		C00420261128000000000002 /* QuickCrosswordCardBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00420261128000000000001 /* QuickCrosswordCardBackground.swift */; };
 		86728124E533B5942EADAB51 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FDCCDB6369D4F6CDBBED8C /* HomeView.swift */; };
 		867281262FE2D39C00000001 /* HomeTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867281252FE2D39C00000001 /* HomeTabBarView.swift */; };
 		869FCBE22F9986FA00A280F2 /* BackwordStatsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 869FCBE12F9986FA00A280F2 /* BackwordStatsService.swift */; };
@@ -246,6 +245,7 @@
 		BABE7C7246E5A4E6EE51052F /* ../CrosswordsTests/DailyChallengeCelebrationViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDE5582CCB770E392680461A /* ../CrosswordsTests/DailyChallengeCelebrationViewModelTests.swift */; };
 		BB8A42F028D03862BEE427CD /* ClueBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2519353944EB9D4F32644E32 /* ClueBarView.swift */; };
 		BEF00EC711F525FD3B8EB3DE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B35393D8C1799968B4B9119D /* Assets.xcassets */; };
+		C00420261128000000000002 /* QuickCrosswordCardBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00420261128000000000001 /* QuickCrosswordCardBackground.swift */; };
 		C04D00010000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04D00020000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift */; };
 		C2A2E6FA90B85E2884F67538 /* ClueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84C8AB718DDE4C9E0EDDE1F /* ClueListView.swift */; };
 		C9B78241F73047C516573390 /* UserProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38BFC4B60EA86A8DF662F3E /* UserProgress.swift */; };
@@ -387,7 +387,6 @@
 		40ACCF7B840800AA52BD9ED7 /* BackwordGuessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordGuessRow.swift; sourceTree = "<group>"; };
 		41BD8C5299844A6BAF87B504 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		464EFF9C497E2B1F8674F3B7 /* BackwordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordView.swift; sourceTree = "<group>"; };
-		73D9E654AE3BD07361B401A4 /* BackwordInfoBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordInfoBanner.swift; sourceTree = "<group>"; };
 		47B091EBD64E55AE0AB83F4B /* StatsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsService.swift; sourceTree = "<group>"; };
 		4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeStore.swift; sourceTree = "<group>"; };
 		55B46805492E4408883CBB14 /* RatingBreakdownTableLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingBreakdownTableLayout.swift; sourceTree = "<group>"; };
@@ -398,6 +397,7 @@
 		6C44B7584617BA53797B0963 /* ZoomableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableView.swift; sourceTree = "<group>"; };
 		72C4C6D72B1A4930A633D528 /* RatingBarLabelLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingBarLabelLayoutTests.swift; sourceTree = "<group>"; };
 		73D1C0AA78734BA68994AEF6 /* ArchiveMonthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveMonthGrid.swift; sourceTree = "<group>"; };
+		73D9E654AE3BD07361B401A4 /* BackwordInfoBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordInfoBanner.swift; sourceTree = "<group>"; };
 		741EF0B3C1470452272529E1 /* CompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionView.swift; sourceTree = "<group>"; };
 		777B57F63E3A1AD53802C0F6 /* DailyChallengeCelebrationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeCelebrationViewModel.swift; sourceTree = "<group>"; };
 		78FB91A4266664E312011B33 /* Puzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle.swift; sourceTree = "<group>"; };
@@ -413,7 +413,6 @@
 		86123BC82FC6529F008A929E /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		86123BE92FC900E5008A929E /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackgroundGradient.swift; sourceTree = "<group>"; };
-		C00420261128000000000001 /* QuickCrosswordCardBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCrosswordCardBackground.swift; sourceTree = "<group>"; };
 		867281252FE2D39C00000001 /* HomeTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTabBarView.swift; sourceTree = "<group>"; };
 		869FCBE12F9986FA00A280F2 /* BackwordStatsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsService.swift; sourceTree = "<group>"; };
 		869FCBE32F99871800A280F2 /* BackwordStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStatsView.swift; sourceTree = "<group>"; };
@@ -548,6 +547,7 @@
 		BA3A797CBA3BFB73F993F6CD /* ../CrosswordsTests/HomeDailyChallengeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeDailyChallengeViewModelTests.swift; sourceTree = "<group>"; };
 		BBAD8C25D043C7F852F2F85B /* OverallRatingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OverallRatingTests.swift; sourceTree = "<group>"; };
 		BDE5582CCB770E392680461A /* ../CrosswordsTests/DailyChallengeCelebrationViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DailyChallengeCelebrationViewModelTests.swift; sourceTree = "<group>"; };
+		C00420261128000000000001 /* QuickCrosswordCardBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCrosswordCardBackground.swift; sourceTree = "<group>"; };
 		C04D00020000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift; sourceTree = "<group>"; };
 		C31664D1AD154A3FB5415AA5 /* ArchivePuzzleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchivePuzzleRow.swift; sourceTree = "<group>"; };
 		C99766A650EBD6521697BD6C /* BackwordStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStats.swift; sourceTree = "<group>"; };
@@ -1533,7 +1533,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.backword.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1726,7 +1726,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.backword.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
