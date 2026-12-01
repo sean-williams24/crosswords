@@ -324,8 +324,9 @@ background, so slow network work never leaves the provider button in a loading
 state. A repeated auth event for the active account must not restart guest
 migration.
 
-On the iOS sign-in sheet, flexible spacing sits below the logo. The gold title
-and guest introduction form one block with 12 points between the two texts.
+On iOS and web, sign-in uses the transparent coral Intervls artwork in both
+themes. Flexible spacing sits below the logo, and the gold title and guest
+introduction form one block with 12 points on iOS and 12px on web between them.
 
 On the web, initiating Apple OAuth and completing authentication are distinct:
 the launch call can settle without the browser navigating away (for example,
@@ -1181,8 +1182,8 @@ leave space for both action buttons.
 The shared web menu button is absolutely positioned at the top of the page, so
 it scrolls away with the page content. The open navigation drawer remains a
 fixed, document-level overlay. On Sign In, mount the menu directly in the
-full-width page container, outside the absolutely positioned, width-limited
-logo header, so its top-left offsets match the other pages.
+full-width page container so its top-left offsets match the other pages. The
+centred logo header sits in normal page flow above the account content.
 
 The shared website footer is hidden on every route at viewport widths of 680px
 and below, using the site's mobile breakpoint. Anagram retains its existing

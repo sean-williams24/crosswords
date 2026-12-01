@@ -39,6 +39,25 @@ describe("SignInPage", () => {
     expect(screen.getByRole("link", { name: "Intervls home" }).closest("header")).toHaveClass("auth-page__header");
   });
 
+  it("places the coral iOS artwork above the gold heading and guest introduction", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    render(<MemoryRouter><SignInPage /></MemoryRouter>);
+
+    const homeLink = screen.getByRole("link", { name: "Intervls home" });
+    const header = homeLink.closest("header");
+    const content = screen.getByRole("region", { name: "Sign in or create an account" });
+    const heading = within(content).getByRole("heading", { name: "Sign in or create an account" });
+    const introduction = within(content).getByText(/Play as a guest whenever you like/i);
+
+    expect(homeLink).toHaveAttribute("href", "/");
+    expect(homeLink.querySelector("img")).toHaveAttribute("src", "/brand/intervls-coral.png");
+    expect(header?.nextElementSibling).toBe(content);
+    expect(heading.nextElementSibling).toBe(introduction);
+    expect(styles).toMatch(/\.auth-page__header\s*\{[^}]*margin-bottom: clamp\(52px, 9svh, 96px\);[^}]*transform: translateY\(8px\);/);
+    expect(styles).toMatch(/\.auth-content \.auth-content__sign-in-title\s*\{[^}]*color: #d6be87;/);
+    expect(styles).toMatch(/\.auth-content__sign-in-title \+ \.auth-content__intro\s*\{[^}]*margin-top: 12px;/);
+  });
+
   it("uses the shared menu with a plain, borderless account layout", () => {
     const { container } = render(<MemoryRouter><SignInPage /></MemoryRouter>);
 
@@ -63,10 +82,6 @@ describe("SignInPage", () => {
     expect(screen.getByText(/Play as a guest whenever you like/i)).toBeInTheDocument();
     expect(container.querySelectorAll(".auth-benefit-icon--sync, .auth-benefit-icon--stats, .auth-benefit-icon--pro")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "Open game menu" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Intervls home" }).querySelector(".brand-logo")).toHaveClass(
-      "brand-logo--large"
-    );
-    expect(screen.getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
     expect(container.querySelector(".auth-card")).not.toBeInTheDocument();
     expect(container.querySelector(".auth-content")).toBeInTheDocument();
   });

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { useAuth } from "../features/auth/AuthProvider";
-import { BrandLogo } from "../features/brand/BrandLogo";
 import { AccountBenefitIcon } from "../features/auth/AccountBenefitIcon";
 import { GoogleSignInButton } from "../features/auth/GoogleSignInButton";
 import { GameMenu } from "../features/backword/components/GameMenu";
@@ -14,20 +13,12 @@ type ProviderChoice = "apple" | "google";
 
 export function SignInPage() {
   const location = useLocation();
-  const { entitlement, user, ready, signIn, signInWithGoogle } = useAuth();
+  const { user, ready, signIn, signInWithGoogle } = useAuth();
   const { track } = useAnalytics();
   const [signInError, setSignInError] = useState<AuthAlert | null>(null);
   const [pending, setPending] = useState<ProviderChoice | null>(null);
   const hasReturnTo = typeof location.state?.returnTo === "string";
   const returnTo = hasReturnTo ? location.state.returnTo as string : "/";
-  const navigationHeader = (
-    <header className="home-dashboard__header auth-page__header">
-      <Link aria-label="Intervls home" to="/">
-        <BrandLogo isPro={entitlement?.isPro === true} large />
-      </Link>
-    </header>
-  );
-
   async function continueWithApple() {
     setSignInError(null);
     setPending("apple");
@@ -65,7 +56,11 @@ export function SignInPage() {
   return (
     <main className="auth-page auth-page--sign-in">
       <GameMenu />
-      {navigationHeader}
+      <header className="auth-page__header">
+        <Link aria-label="Intervls home" to="/">
+          <img alt="" className="auth-page__logo" height={360} src="/brand/intervls-coral.png" width={700} />
+        </Link>
+      </header>
       <section aria-labelledby="sign-in-title" className="auth-content">
         <h1 className="auth-content__sign-in-title" id="sign-in-title">Sign in or create an account</h1>
         <p className="auth-content__intro">

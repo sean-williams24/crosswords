@@ -2011,7 +2011,6 @@ body {
 
 /* Account sign-in and callback */
 .auth-page {
-  --auth-content-gap: 54px;
   display: flex;
   position: relative;
   min-height: 100svh;
@@ -2027,7 +2026,7 @@ body {
 }
 
 .auth-page--sign-in {
-  padding: 121px 0 0;
+  padding: max(34px, env(safe-area-inset-top)) 0 0;
   align-items: center;
   flex-direction: column;
   justify-content: flex-start;
@@ -2035,11 +2034,14 @@ body {
 .auth-page--sign-in > .auth-content { width: min(100% - 40px, 540px); padding-bottom: 72px; }
 .auth-page--sign-in > footer { width: 100%; margin-top: auto; }
 
-.auth-page__header { position: absolute; inset: 0 0 auto; }
+.auth-page__header { width: min(180px, 100% - 144px); margin-bottom: clamp(52px, 9svh, 96px); transform: translateY(8px); }
+.auth-page__header > a,
+.auth-page__logo { display: block; }
+.auth-page__logo { width: 100%; height: auto; }
 .auth-content__eyebrow { margin: 0 0 8px; color: #d6be87; font-size: 11px; font-weight: 700; letter-spacing: .18em; }
 .auth-content h1 { margin: 0; font-size: clamp(31px, 7vw, 44px); letter-spacing: -.045em; }
 .auth-content .auth-content__sign-in-title { margin: 0; color: #d6be87; font-size: clamp(16px, 3.5vw, 24px); font-weight: 700; letter-spacing: .02em; line-height: 1.2; text-align: center; }
-.auth-content__sign-in-title + .auth-content__intro { margin-top: var(--auth-content-gap); }
+.auth-content__sign-in-title + .auth-content__intro { margin-top: 12px; }
 .auth-content__intro { margin: 16px 0 0; color: var(--app-text-muted); font-size: 17px; line-height: 1.55; }
 .auth-content__benefits { display: grid; margin: 25px 0; padding: 0; gap: 10px; color: var(--app-text-primary); line-height: 1.45; list-style: none; }
 .auth-content__benefits li { display: flex; gap: 10px; }
@@ -2240,7 +2242,7 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
     margin-bottom: 24px;
     justify-content: flex-end;
   }
-  .auth-page { padding-top: 101px; }
+  .auth-page:not(.auth-page--sign-in) { padding-top: 101px; }
   .home-dashboard__header { min-height: 154px; }
   .home-dashboard__header.archive-page__header { min-height: 112px; }
   .home-dashboard__header.pro-page__header { min-height: 100px; }
