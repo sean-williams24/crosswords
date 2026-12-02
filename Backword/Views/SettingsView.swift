@@ -14,17 +14,11 @@ struct SettingsView: View {
     @State private var isFeedbackRowPressed = false
     @State private var isAdPrivacyChoicesRowPressed = false
     @State private var showAccount = false
-    @State private var showRatingDetailsAfterAccountDismiss = false
     @State private var showDeletionConfirmation = false
     private let onSubscribe: () -> Void
-    private let onShowRatingDetails: () -> Void
 
-    init(
-        onSubscribe: @escaping () -> Void = {},
-        onShowRatingDetails: @escaping () -> Void = {}
-    ) {
+    init(onSubscribe: @escaping () -> Void = {}) {
         self.onSubscribe = onSubscribe
-        self.onShowRatingDetails = onShowRatingDetails
     }
 
     var body: some View {
@@ -170,12 +164,8 @@ struct SettingsView: View {
                     isPresented: $isShowingMailComposer
                 )
             }
-            .sheet(isPresented: $showAccount, onDismiss: presentRatingDetailsAfterAccountDismissIfNeeded) {
-                AccountSheet {
-                    showRatingDetailsAfterAccountDismiss = true
-                    showAccount = false
-                }
-                    .environmentObject(accountService)
+            .sheet(isPresented: $showAccount) {
+                AccountSheet()
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -215,7 +205,7 @@ struct SettingsView: View {
 
     private var accountRow: some View {
         Button {
-            openAccountDestination()
+            showAccount = true
         } label: {
             SettingsAccountRowContent(
                 title: accountService.isSignedIn ? "Account" : "Create Account or Sign In",
@@ -226,21 +216,6 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.appSurface)
-    }
-
-    private func openAccountDestination() {
-        switch AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn) {
-        case .signIn:
-            showAccount = true
-        case .ratingDetails:
-            onShowRatingDetails()
-        }
-    }
-
-    private func presentRatingDetailsAfterAccountDismissIfNeeded() {
-        guard showRatingDetailsAfterAccountDismiss else { return }
-        showRatingDetailsAfterAccountDismiss = false
-        onShowRatingDetails()
     }
 
     private var subscribeRow: some View {

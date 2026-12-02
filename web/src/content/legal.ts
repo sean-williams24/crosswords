@@ -29,7 +29,7 @@ export const privacySections = [
       "We send the Google identity token to Supabase, our authentication provider, to verify your identity and create or sign in to your Intervls account. We use your account information to recognise you on later sign-ins, associate your saved gameplay and Pro access with the correct account, and provide account support. A profile picture supplied by Google may be retained in authentication metadata even though Intervls does not currently display it.",
       "Google account information is stored with your Intervls authentication record in Supabase. Intervls session credentials are stored on your device or in your browser so you can remain signed in. Authentication and account-sync requests use HTTPS. Your cloud gameplay progress is linked to your Intervls account identifier.",
       "We share Google sign-in information with Supabase to operate authentication. If you choose to start a web subscription, we also send your account email address to Stripe to create your billing customer record. We do not sell Google user data or share it with advertising providers, or use it for personalised advertising. Google sign-in profile information and identity tokens are not sent to Firebase Analytics.",
-      "We retain Google account information in your authentication record while your Intervls account is active. You can delete that account from Settings → Account in the iOS app or Player Profile on this website; this deletes the sign-in account, its Google profile information, and cloud-synced gameplay progress. Billing records held by Apple or Stripe are handled separately as described in this policy. Signing out does not delete the account. You can also remove Intervls access from your Google Account’s third-party connections settings; removing that access does not itself delete information already stored by Intervls.",
+      "We retain Google account information in your authentication record while your Intervls account is active. You can delete that account from Settings → Account in the iOS app or Your Account on this website; this deletes the sign-in account, its Google profile information, and cloud-synced gameplay progress. Billing records held by Apple or Stripe are handled separately as described in this policy. Signing out does not delete the account. You can also remove Intervls access from your Google Account’s third-party connections settings; removing that access does not itself delete information already stored by Intervls.",
       "Intervls’ use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
     ]
   },
@@ -107,13 +107,13 @@ export const privacyChoicesSections = [
     title: "Account and Cloud Progress",
     body: [
       "Creating an Intervls account is optional. You can continue to play as a guest without signing in.",
-      "To sign out or delete your account in the iOS app, open Settings and select Account. On this website, sign in and open Player Profile. Deleting an account removes the Intervls account and cloud-synced progress; it does not remove data stored locally on your other devices or browsers."
+      "To sign out or delete your account in the iOS app, open Settings and select Account. On this website, sign in and open Your Account. Deleting an account removes the Intervls account and cloud-synced progress; it does not remove data stored locally on your other devices or browsers."
     ]
   },
   {
     title: "Subscriptions and Purchases",
     body: [
-      "Apple processes iOS subscriptions, which you manage through Apple ID settings. Stripe processes web subscriptions, which you manage from Player Profile on this website. Deleting an Intervls account does not cancel an Apple subscription; it schedules a web subscription to stop renewing.",
+      "Apple processes iOS subscriptions, which you manage through Apple ID settings. Stripe processes web subscriptions, which you manage from Your Account on this website. Deleting an Intervls account does not cancel an Apple subscription; it schedules a web subscription to stop renewing.",
       "If an eligible purchase is not available after you sign in, use Restore Purchases in the app or contact support."
     ]
   },

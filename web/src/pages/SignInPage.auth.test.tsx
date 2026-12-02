@@ -49,14 +49,14 @@ describe("SignInPage authentication state", () => {
     };
   });
 
-  it("sends signed-in users to Player Profile instead of rendering account controls", () => {
+  it("sends signed-in users to Your Account instead of rendering account controls", () => {
     testAuth.value.user = { email: "player@example.com" };
     render(<MemoryRouter initialEntries={["/sign-in"]}><Routes>
       <Route path="/sign-in" element={<SignInPage />} />
-      <Route path="/player-profile" element={<p>Player Profile destination</p>} />
+      <Route path="/player-profile" element={<p>Your Account destination</p>} />
     </Routes></MemoryRouter>);
 
-    expect(screen.getByText("Player Profile destination")).toBeInTheDocument();
+    expect(screen.getByText("Your Account destination")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete account" })).not.toBeInTheDocument();
   });
 

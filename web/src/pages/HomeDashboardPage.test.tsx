@@ -149,7 +149,7 @@ describe("web home dashboard", () => {
       fireEvent.click(within(scoring).getByRole("button", { name: "Lets play" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(localStorage.getItem(dailyIntervlsOnboardingKey)).toBe("complete");
-      expect(screen.getByRole("link", { name: /view player profile/i })).toHaveFocus();
+      expect(screen.getByRole("link", { name: /view stats/i })).toHaveFocus();
       resumed.unmount();
 
       renderDashboard();
@@ -193,7 +193,7 @@ describe("web home dashboard", () => {
     expect(localStorage.getItem(dailyIntervlsOnboardingKey)).toBe("complete");
     expect(scoring).not.toBeInTheDocument();
     expect(container.querySelector(".home-profile-rating-link__track")).toBe(homeTrack);
-    expect(screen.getByRole("link", { name: /view player profile/i })).toHaveFocus();
+    expect(screen.getByRole("link", { name: /view stats/i })).toHaveFocus();
   });
 
   it.each(["http://localhost:5173", "https://www.playbackword.com/"])("omits the retired Home name-change notice at %s", (origin) => {
@@ -356,14 +356,14 @@ describe("web home dashboard", () => {
 
     renderDashboard();
 
-    const syncingRating = screen.getByRole("link", { name: "Syncing player progress. View player profile" });
+    const syncingRating = screen.getByRole("link", { name: "Syncing player progress. View stats" });
     expect(syncingRating).toHaveClass("is-syncing");
     expect(syncingRating.querySelector(".home-profile-rating-link__label")).toHaveTextContent("SYNCING");
     expect(syncingRating.querySelector(".home-profile-rating-link__marker")).not.toBeInTheDocument();
 
     await act(async () => finishSync?.());
 
-    const rating = await screen.findByRole("link", { name: "Overall rating: Novice. View player profile" });
+    const rating = await screen.findByRole("link", { name: "Overall rating: Novice. View stats" });
     expect(rating).not.toHaveClass("is-syncing");
     expect(rating.querySelector(".home-profile-rating-link__label")).toHaveTextContent("NOVICE");
     expect(rating.querySelector(".home-profile-rating-link__marker")).toBeInTheDocument();
@@ -374,7 +374,7 @@ describe("web home dashboard", () => {
     testAuth.value.user = sessionUser;
     const firstVisit = renderDashboard();
 
-    await screen.findByRole("link", { name: "Overall rating: Novice. View player profile" });
+    await screen.findByRole("link", { name: "Overall rating: Novice. View stats" });
     expect(sync.refreshAccountProgress).toHaveBeenCalledTimes(5);
     expect(Array.from({ length: sessionStorage.length }, (_, index) => sessionStorage.key(index)))
       .toContain("backword:web:home-sync:v1:player-1:2026-09-27T20:00:00Z");
@@ -383,7 +383,7 @@ describe("web home dashboard", () => {
     testAuth.value.user = { ...sessionUser };
     renderDashboard();
 
-    expect(screen.getByRole("link", { name: "Overall rating: Novice. View player profile" })).not.toHaveClass("is-syncing");
+    expect(screen.getByRole("link", { name: "Overall rating: Novice. View stats" })).not.toHaveClass("is-syncing");
     expect(sync.refreshAccountProgress).toHaveBeenCalledTimes(5);
   });
 
@@ -438,14 +438,18 @@ describe("web home dashboard", () => {
       .toBeDefined();
   });
 
-  it("shows a Sign in link in the home header for guests", () => {
+  it.each([
+    [false, "Sign in", "/sign-in"],
+    [true, "Your Account", "/player-profile"]
+  ])("shows the correct Home account link when signed in is %s", (isSignedIn, label, destination) => {
+    if (isSignedIn) testAuth.value.user = { id: "player-1" };
     const { container } = renderDashboard();
     const header = container.querySelector<HTMLElement>(".home-dashboard__header")!;
-    const signInLink = within(header).getByRole("link", { name: "Sign in" });
+    const accountLink = within(header).getByRole("link", { name: label });
 
-    expect(signInLink.parentElement).toHaveClass("home-dashboard__actions");
-    expect(signInLink).toHaveAttribute("href", "/sign-in");
-    expect(signInLink.querySelector(".auth-button__wide-label")).toHaveTextContent("Sign in");
+    expect(accountLink.parentElement).toHaveClass("home-dashboard__actions");
+    expect(accountLink).toHaveAttribute("href", destination);
+    expect(accountLink).toHaveTextContent(label);
   });
 
   it("renders the daily cards and playable Backword link", () => {
@@ -453,9 +457,9 @@ describe("web home dashboard", () => {
 
     expect(screen.queryByRole("heading", { name: "Daily Games" })).not.toBeInTheDocument();
     expect(container.querySelector(".home-dashboard__heading")).not.toBeInTheDocument();
-    const profileRating = screen.getByRole("link", { name: "Overall rating: Novice. View player profile" });
+    const profileRating = screen.getByRole("link", { name: "Overall rating: Novice. View stats" });
     expect(screen.queryByLabelText("Download Intervls on the App Store")).not.toBeInTheDocument();
-    expect(profileRating).toHaveAttribute("href", "/player-profile");
+    expect(profileRating).toHaveAttribute("href", "/stats");
     expect(profileRating.querySelector(".home-profile-rating-link__marker")).toBeInTheDocument();
     expect(profileRating.querySelector(".home-profile-rating-link__label")).toHaveTextContent("NOVICE");
     const backwordLink = screen.getAllByRole("link").find((link) => link.getAttribute("href") === "/backword");
@@ -629,8 +633,6 @@ describe("web home dashboard", () => {
     expect(styles).toMatch(/\.bw-menu-upgrade,\s*\.auth-button\.auth-button--menu-upgrade\s*\{[^}]*\bborder:\s*1px solid rgb\(var\(--app-primary-rgb\) \/ 35%\)[^}]*\bborder-radius:\s*7px[^}]*\bfont-weight:\s*400[^}]*\bbackground:\s*transparent/);
     expect(styles).toContain(".home-dashboard__actions .auth-button { width: 120px; min-height: 40px; height: 40px;");
     expect(styles).toContain(".home-dashboard__actions .auth-button { width: 93px; min-height: 31px; height: 31px;");
-    expect(styles).toContain(".home-dashboard__actions .auth-button__wide-label { display: none; }");
-    expect(styles).toContain(".home-dashboard__actions .auth-button__compact-label { display: inline; }");
   });
 
   it("places the profile rating bar below Profile on wide screens and below the logo on smaller screens", () => {

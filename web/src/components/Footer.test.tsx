@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
+  user: null as { id: string } | null,
   entitlement: null as { isPro: boolean; expiresAt: string | null } | null
 }));
 
@@ -12,6 +13,7 @@ import { Footer } from "./Footer";
 
 describe("Footer", () => {
   beforeEach(() => {
+    auth.user = null;
     auth.entitlement = null;
   });
 
@@ -21,7 +23,7 @@ describe("Footer", () => {
     const groups = [
       {
         title: "Intervls",
-        links: [["Home", "/"], ["Player Profile", "/player-profile"], ["Sign in", "/sign-in"]]
+        links: [["Home", "/"], ["Stats", "/stats"], ["Sign in", "/sign-in"]]
       },
       {
         title: "Free games",
@@ -113,6 +115,7 @@ describe("Footer", () => {
     expect(within(footer).getByRole("link", { name: "Midword" })).toHaveAttribute("href", "/midword");
     expect(within(footer).getByRole("link", { name: "Subscribe" })).toHaveAttribute("href", "/pro");
 
+    auth.user = { id: "player-1" };
     auth.entitlement = { isPro: true, expiresAt: null };
     rerender(<MemoryRouter><Footer /></MemoryRouter>);
 
@@ -121,7 +124,9 @@ describe("Footer", () => {
     expect(within(footer).getByRole("link", { name: "Midword" })).toHaveAttribute("href", "/midword");
     expect(within(footer).queryByRole("link", { name: "Subscribe" })).not.toBeInTheDocument();
     const intervls = within(footer).getByRole("region", { name: "Intervls" });
-    expect(within(intervls).getByRole("link", { name: "Player Profile" })).toHaveAttribute("href", "/player-profile");
+    expect(within(intervls).getByRole("link", { name: "Your Account" })).toHaveAttribute("href", "/player-profile");
+    expect(within(intervls).getByRole("link", { name: "Stats" })).toHaveAttribute("href", "/stats");
+    expect(within(intervls).queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
     const proAccount = within(footer).getByRole("region", { name: "Pro Account" });
     expect(within(proAccount).getAllByRole("link").map((link) => link.textContent))
       .toEqual(["Pro Crossword", "Archive"]);

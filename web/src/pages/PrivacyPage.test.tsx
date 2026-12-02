@@ -43,7 +43,7 @@ describe("Google sign-in privacy disclosures", () => {
     const retention = disclosures.getByText(/We retain Google account information/);
 
     expect(retention).toHaveTextContent(/while your Intervls account is active/);
-    expect(retention).toHaveTextContent(/Settings → Account.*Player Profile/);
+    expect(retention).toHaveTextContent(/Settings → Account.*Your Account/);
     expect(retention).toHaveTextContent(/deletes the sign-in account, its Google profile information, and cloud-synced gameplay progress/);
     expect(retention).toHaveTextContent(/Signing out does not delete the account/);
     expect(retention).toHaveTextContent(/removing that access does not itself delete information already stored/);

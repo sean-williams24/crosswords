@@ -4,13 +4,24 @@ import SwiftUI
 struct AccountSheet: View {
     @EnvironmentObject private var accountService: AccountService
     @Environment(\.dismiss) private var dismiss
-    var onSuccessfulSignIn: () -> Void = {}
+    var previewsSignIn = false
+
+    private var destination: AccountPresentationDestination {
+        AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn && !previewsSignIn)
+    }
 
     var body: some View {
         NavigationStack {
-            signedOutScreen
+            Group {
+                switch destination {
+                case .signIn:
+                    signedOutScreen
+                case .playerProfile:
+                    PlayerProfileView()
+                }
+            }
             .background(Color.appBackground)
-            .navigationTitle("")
+            .navigationTitle(destination == .playerProfile ? destination.title : "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.appBackground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -90,13 +101,10 @@ struct AccountSheet: View {
                     return
                 }
                 Task {
-                    let didSignIn = await accountService.signInWithApple(
+                    _ = await accountService.signInWithApple(
                         idToken: token,
                         fullName: credential.fullName
                     )
-                    if didSignIn {
-                        onSuccessfulSignIn()
-                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -104,9 +112,7 @@ struct AccountSheet: View {
 
             GoogleSignInButton(isLoading: accountService.isLoading) {
                 Task {
-                    if await accountService.signInWithGoogle() {
-                        onSuccessfulSignIn()
-                    }
+                    _ = await accountService.signInWithGoogle()
                 }
             }
 
@@ -159,15 +165,6 @@ struct AccountSheet: View {
 enum AccountSheetGuestAccessPresentation {
     static let pageTitle = "Sign in or create an account"
     static let actionTitle = "Play as guest"
-}
-
-enum AccountPresentationDestination: Equatable {
-    case signIn
-    case ratingDetails
-
-    static func destination(isSignedIn: Bool) -> Self {
-        isSignedIn ? .ratingDetails : .signIn
-    }
 }
 
 enum AccountEntitlementPresentation {

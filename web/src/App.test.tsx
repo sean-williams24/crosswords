@@ -48,6 +48,13 @@ describe("Backword website routes", () => {
     expect(screen.getAllByRole("link", { name: "Contact" }).every((link) => link.getAttribute("href") === "/contact")).toBe(true);
   });
 
+  it("opens Stats from the home rating link", async () => {
+    renderRoute("/");
+    fireEvent.click(screen.getByRole("link", { name: /View stats/ }));
+
+    expect(await screen.findByRole("heading", { name: "Stats" })).toBeInTheDocument();
+  });
+
   it("renders the playable Quick Crossword route", () => {
     renderRoute("/crossword");
 
@@ -105,7 +112,7 @@ describe("Backword website routes", () => {
     const footer = screen.getByRole("navigation", { name: "Footer" });
     const footerLinks = within(footer).getAllByRole("link");
     expect(footerLinks.map((link) => link.textContent)).toEqual(expect.arrayContaining([
-      "Home", "Player Profile", "Backword", "Midword", "Anagram", "Crossword", "Pro Crossword", "Archive", "Subscribe", "Contact", "Privacy", "Privacy Choices", "Terms"
+      "Home", "Stats", "Backword", "Midword", "Anagram", "Crossword", "Pro Crossword", "Archive", "Subscribe", "Contact", "Privacy", "Privacy Choices", "Terms"
     ]));
     expect(within(footer).queryByRole("link", { name: "Recover old history" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Play" }).length).toBeGreaterThan(1);

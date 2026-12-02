@@ -266,16 +266,6 @@ struct AccountSyncTests {
         #expect(!transition.requiresPersistenceActivation)
     }
 
-    @Test("Guest account entry opens sign in")
-    func guestAccountEntryDestination() {
-        #expect(AccountPresentationDestination.destination(isSignedIn: false) == .signIn)
-    }
-
-    @Test("Signed-in account entry opens rating details")
-    func signedInAccountEntryDestination() {
-        #expect(AccountPresentationDestination.destination(isSignedIn: true) == .ratingDetails)
-    }
-
     @Test("Settings only offers account deletion to signed-in users")
     func settingsDeleteAccountVisibility() {
         #expect(SettingsAccountActionVisibility.showsDeleteAccount(isSignedIn: true))

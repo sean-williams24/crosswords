@@ -5,7 +5,7 @@ import { FooterSocialLinks } from "./FooterSocialLinks";
 import { siteConfig } from "../lib/siteConfig";
 
 export function Footer() {
-  const { entitlement } = useAuth();
+  const { entitlement, user } = useAuth();
   const weeklyCrosswordDestination = entitlement?.isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword";
   const archiveDestination = entitlement?.isPro ? "/archive" : "/pro?return_to=%2Farchive";
   const linkGroups = [
@@ -13,8 +13,8 @@ export function Footer() {
       title: "Intervls",
       links: [
         { label: "Home", to: "/" },
-        { label: "Player Profile", to: "/player-profile" },
-        { label: "Sign in", to: "/sign-in" }
+        { label: "Stats", to: "/stats" },
+        user ? { label: "Your Account", to: "/player-profile" } : { label: "Sign in", to: "/sign-in" }
       ]
     },
     {

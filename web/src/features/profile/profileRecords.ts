@@ -13,7 +13,7 @@ export type LocalProfileRecords = {
 };
 
 /**
- * Builds the same account-scoped record set used by Player Profile. Keeping
+ * Builds the same account-scoped record set used by Player Stats. Keeping
  * this local means a just-completed game is reflected before cloud sync ends.
  */
 export function loadLocalProfileRecords(userId?: string): LocalProfileRecords {

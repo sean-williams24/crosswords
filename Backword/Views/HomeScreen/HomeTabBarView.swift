@@ -14,9 +14,9 @@ struct HomeTabBarItemContent: Equatable {
     }
 
     static let stats = HomeTabBarItemContent(
-        title: "Stats",
+        title: RatingDetailSheet.title,
         systemImage: "brain.head.profile",
-        accessibilityLabel: "Stats"
+        accessibilityLabel: RatingDetailSheet.title
     )
 }
 

@@ -35,6 +35,7 @@ describe("Intervls URLs and release protection", () => {
     expect(routeMetadata("/", brand.origin, false).robots).toBe("noindex,follow");
     expect(routeMetadata("/", "https://preview.vercel.app", true).robots).toBe("noindex,follow");
     expect(routeMetadata("/", brand.legacyOrigins[0], true).robots).toBe("noindex,follow");
+    expect(routeMetadata("/stats", brand.origin, true).robots).toBe("noindex,follow");
     expect(routeMetadata("/player-profile", brand.origin, true).robots).toBe("noindex,follow");
     expect(routeMetadata("/backword/2026-10-29", brand.origin, true)).toMatchObject({ title: "Backword | Intervls", robots: "index,follow", canonical: "https://intervls.com/backword/2026-10-29" });
   });

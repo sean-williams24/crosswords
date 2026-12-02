@@ -127,7 +127,7 @@ distribution, or the 14-day score history. An unfinished current puzzle keeps
 yesterday's streak alive, while a failed current puzzle resets it.
 
 iOS and browser Midword statistics trust a completed win's positive `releaseDateScore`
-as proof of release-day eligibility, matching Player Profile. Do not recheck
+as proof of release-day eligibility, matching Player Stats. Do not recheck
 the completion timestamp in the viewing device's timezone: a timezone change
 or a whole-record merge with a later Archive attempt can change that date
 without invalidating the earned score. Zero-score Archive wins remain excluded.
@@ -317,8 +317,8 @@ session, presents the deletion summary above the current route, and goes to
 sign-in after acknowledgement. Transient network failures leave the cached
 session intact.
 
-Successful Apple and Google authentication dismisses the sign-in sheet as soon
-as Supabase creates the local session. Guest-progress migration, cloud sync,
+Successful Apple and Google authentication replaces the sign-in screen with
+Your Account as soon as Supabase creates the local session. Guest-progress migration, cloud sync,
 and entitlement checks run through that same coalesced account refresh in the
 background, so slow network work never leaves the provider button in a loading
 state. A repeated auth event for the active account must not restart guest
@@ -573,9 +573,21 @@ Pro Crossword therefore share the same maximum keyboard size. The cap sits
 above `KeyboardRowsView` so row spacing, key spacing, key heights, and letter
 fonts all use the bounded environment, while smaller text settings still scale.
 
-## Profile Scoring Guide
+## Your Account and Stats
 
-The iOS Player Profile always displays the full “How Scoring Works” guide,
+On iOS, the Home person icon and Settings account row open Your Account
+for signed-in players and sign-in for guests. Successful sign-in shows Your
+Account in the account sheet. The account screen contains email, sync, Pro
+status, and sign-out. The rating bar opens Stats for either auth state.
+
+On the web, general account links show **Your Account** for signed-in players
+and **Sign in** for guests. `/player-profile` requires sign-in and contains
+account and subscription controls. The Home rating bar, game menu, and footer
+link to `/stats`, which shows account-scoped or guest progress.
+
+## Stats Scoring Guide
+
+The iOS Stats screen always displays the full “How Scoring Works” guide,
 including all game tables and the rolling-window explanation. Its title is a
 static accessibility heading.
 
@@ -584,7 +596,7 @@ labels. The crossword hint-penalty note uses the same leading alignment. Both
 platforms show zero-point values in the primary text colour and other point
 values in the accent colour.
 
-iOS and web Player Profile show Backword’s five-guess scoring guide separately.
+Stats on iOS and web shows Backword’s five-guess scoring guide separately.
 Anagram & Midword share a timed scoring guide. Each game earns independent
 rating points and has its own column in the 14-day breakdown.
 
@@ -2705,9 +2717,9 @@ celebration with the iOS sample scores (5, 4, 3, 0), independently of today's
 saved progress and the once-per-day acknowledgement. The preview is repeatable
 and unavailable in production builds.
 
-## Profile Daily Progress
+## Stats Daily Progress
 
-Player Profile shows today's four daily games and points above the rolling
+Stats shows today's four daily games and points above the rolling
 rating. It reads the same local daily challenge snapshot as Home, including
 in-progress points and terminal losses, and excludes weekly and archive games.
 On iOS, the daily lineup uses the onboarding row design and staggered reveal
@@ -2716,13 +2728,12 @@ give the game logos and titles extra top padding. Each capsule fills to the play
 actual progress, then slides beneath the earned score out of five and stays
 visible. Reduce Motion displays the final rows immediately. VoiceOver reads
 the game status and earned points together.
-The profile refreshes while open and after account sync or account changes so
+Stats refreshes while open and after account sync or account changes so
 that the displayed local release day and restored progress stay current. On web,
 the card sits above the 14-day table on desktop and above the summary when the
-profile stacks below 1022px. Desktop account controls fill the remaining space
-below the table, with Delete Account aligned to the bottom of the summary.
+layout stacks below 1022px.
 The card also refreshes on cross-tab updates and when the page becomes visible.
-The web profile shares the guide's Daily Intervls lineup with compact rows,
+The web stats page shares the guide's Daily Intervls lineup with compact rows,
 game-coloured scores out of five, and progress markers that settle below each
 score after the reveal. Reduced Motion displays scores and markers immediately.
 Web completion outlines use the card’s own border so they follow its corners and

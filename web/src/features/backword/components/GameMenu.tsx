@@ -172,10 +172,10 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
               <Link className="bw-menu-link bw-menu-link--primary" to="/midword">Midword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to={weeklyCrosswordDestination}>Pro Crossword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to={archiveDestination}>Archive</Link>
-              <Link className="bw-menu-link bw-menu-link--primary bw-menu-auth" to="/player-profile">Player Profile</Link>
+              <Link className="bw-menu-link bw-menu-link--primary bw-menu-auth" to="/stats">Stats</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/info">Info</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/contact">Contact</Link>
-              {!user ? <AuthButton className="bw-menu-link bw-menu-link--primary bw-menu-auth" /> : null}
+              <AuthButton className="bw-menu-link bw-menu-link--primary bw-menu-auth" />
               {!entitlement?.isPro ? <Link className="bw-menu-upgrade" to="/pro">Get full access</Link> : null}
               <section aria-labelledby="menu-appearance-title" className="bw-menu-appearance">
                 <h2 id="menu-appearance-title">Appearance</h2>

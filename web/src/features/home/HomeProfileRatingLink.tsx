@@ -14,10 +14,10 @@ export function HomeProfileRatingLink({ fraction, isSyncing = false, tier, daily
 
   return (
     <Link
-      aria-label={isSyncing ? "Syncing player progress. View player profile" : `Overall rating: ${tier}. View player profile`}
+      aria-label={isSyncing ? "Syncing player progress. View stats" : `Overall rating: ${tier}. View stats`}
       className={`home-profile-rating-link is-${tier.toLowerCase()}${isSyncing ? " is-syncing" : ""}`}
       ref={ref}
-      to="/player-profile"
+      to="/stats"
     >
       <HomeRatingTrack fraction={fraction} isSyncing={isSyncing} />
       <span className="home-profile-rating-link__label-row"><span aria-hidden="true" className="home-profile-rating-link__label" style={style}>{label}</span>{dailySummary}</span>

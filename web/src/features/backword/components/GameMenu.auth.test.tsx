@@ -73,16 +73,17 @@ describe("GameMenu account actions", () => {
     ]);
   });
 
-  it("shows one Player Profile link for signed-in players without account actions", async () => {
+  it('shows a single "Your Account" link for signed-in players without account actions', async () => {
     const user = userEvent.setup();
     renderMenu();
     await user.click(screen.getByRole("button", { name: "Open game menu" }));
 
     const menu = screen.getByRole("dialog", { name: "Game navigation" });
-    const profile = within(menu).getByRole("link", { name: "Player Profile" });
+    const profile = within(menu).getByRole("link", { name: "Your Account" });
     expect(profile).toHaveAttribute("href", "/player-profile");
     expect(profile).toHaveClass("bw-menu-link", "bw-menu-link--primary", "bw-menu-auth");
-    expect(within(menu).getAllByRole("link", { name: "Player Profile" })).toHaveLength(1);
+    expect(within(menu).getAllByRole("link", { name: "Your Account" })).toHaveLength(1);
+    expect(within(menu).getByRole("link", { name: "Stats" })).toHaveAttribute("href", "/stats");
     expect(within(menu).queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
     expect(within(menu).queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
     expect(within(menu).queryByRole("button", { name: "Delete Account" })).not.toBeInTheDocument();
@@ -148,7 +149,7 @@ describe("GameMenu account actions", () => {
     expect(testAuth.value.setDebugProOverride).toHaveBeenCalledWith(true);
   });
 
-  it("shows separate Player Profile and Sign in links to guests without account actions", async () => {
+  it("shows separate Stats and Sign in links to guests without account actions", async () => {
     const user = userEvent.setup();
     testAuth.value.user = null;
     renderMenu();
@@ -156,18 +157,19 @@ describe("GameMenu account actions", () => {
 
     expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete Account" })).not.toBeInTheDocument();
-    const profile = screen.getByRole("link", { name: "Player Profile" });
+    const stats = screen.getByRole("link", { name: "Stats" });
+    expect(screen.queryByRole("link", { name: "Your Account" })).not.toBeInTheDocument();
     const signInLink = screen.getByRole("link", { name: "Sign in" });
-    expect(profile).toHaveAttribute("href", "/player-profile");
-    expect(profile).toHaveClass("bw-menu-link", "bw-menu-link--primary", "bw-menu-auth");
+    expect(stats).toHaveAttribute("href", "/stats");
+    expect(stats).toHaveClass("bw-menu-link", "bw-menu-link--primary", "bw-menu-auth");
     expect(signInLink).toHaveClass("bw-menu-link--primary");
-    expect(signInLink.querySelector(".auth-button__compact-label")).toHaveTextContent("Sign in");
+    expect(signInLink).toHaveAttribute("href", "/sign-in");
     const upgrade = screen.getByRole("link", { name: "Get full access" });
     expect(upgrade).toHaveAttribute("href", "/pro");
     expect(upgrade).toHaveClass("bw-menu-upgrade");
     expect(screen.getByRole("checkbox", { name: "Force Pro access" })).toBeDisabled();
     expect(screen.getByText("Sign in with a test account to play protected games.")).toBeInTheDocument();
-    expect(profile.compareDocumentPosition(signInLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(stats.compareDocumentPosition(signInLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(signInLink.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

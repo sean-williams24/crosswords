@@ -35,7 +35,7 @@ export function ProfileDailyProgress({ userId }: { userId?: string }) {
   }, now);
   const finished = snapshot.games.filter(game => game.state === "finished").length;
 
-  return <section className="profile-daily-progress player-profile__card" aria-labelledby="profile-daily-title">
+  return <section className="profile-daily-progress player-page__card" aria-labelledby="profile-daily-title">
     <div className="profile-daily-progress__heading">
       <h2 id="profile-daily-title">TODAY'S INTERVLS</h2>
       <strong>{snapshot.points} / {maximumDailyPoints} PTS</strong>

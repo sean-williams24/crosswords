@@ -4,4 +4,5 @@ Disallow: /auth/
 Disallow: /move
 Disallow: /recover-history
 Disallow: /player-profile
+Disallow: /stats
 Sitemap: https://intervls.com/sitemap.xml

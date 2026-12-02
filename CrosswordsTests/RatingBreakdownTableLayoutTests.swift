@@ -4,8 +4,13 @@ import UIKit
 @testable import Backword
 
 @MainActor
-@Suite("Player Profile rating breakdown layout")
+@Suite("Stats rating breakdown layout")
 struct RatingBreakdownTableLayoutTests {
+    @Test("The rating sheet is titled Stats")
+    func statsTitle() {
+        #expect(RatingDetailSheet.title == "Stats")
+    }
+
     @Test("The Date header and rows keep the same leading inset",
           arguments: [DynamicTypeSize.small, .medium, .accessibility5], [false, true])
     func dateColumnInset(textSize: DynamicTypeSize, isPro: Bool) {
