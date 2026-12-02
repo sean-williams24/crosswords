@@ -149,9 +149,13 @@ export function createBackwordStorage(
       return updated;
     },
 
-    loadProgress(date: string): BackwordProgress {
+    loadSavedProgress(date: string): BackwordProgress | null {
       const progress = readRecord<unknown>(storage, scopedKey(PROGRESS_KEY))[date];
-      return isProgress(progress) ? normalizeProgress(progress) : emptyProgress(date);
+      return isProgress(progress) && progress.date === date ? normalizeProgress(progress) : null;
+    },
+
+    loadProgress(date: string): BackwordProgress {
+      return this.loadSavedProgress(date) ?? emptyProgress(date);
     },
 
     loadAllProgress(): BackwordProgress[] {
@@ -169,8 +173,16 @@ export function createBackwordStorage(
     },
 
     replaceProgress(progress: BackwordProgress): void {
+      this.replaceProgressBatch([progress]);
+    },
+
+    replaceProgressBatch(updates: BackwordProgress[]): void {
       const records = readRecord<BackwordProgress>(storage, scopedKey(PROGRESS_KEY));
-      records[progress.date] = progress;
+      for (const progress of updates) {
+        records[progress.date] = records[progress.date]?.clueRevealed
+          ? { ...progress, clueRevealed: true }
+          : progress;
+      }
       storage.setItem(scopedKey(PROGRESS_KEY), JSON.stringify(records));
     },
 

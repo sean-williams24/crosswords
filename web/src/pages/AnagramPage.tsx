@@ -10,8 +10,8 @@ import { createAnagramStorage } from "../features/anagram/storage";
 import { AnagramBoard, AnagramDialog } from "../features/anagram/components";
 import { AnagramHeader } from "../features/anagram/AnagramHeader";
 import { anagramStats, giveUp, placeTile, reshuffle, restartTiles, revealHint, reviewAnagramPuzzle, startProgress, undoTile, type AnagramProgress, type AnagramPuzzle } from "../features/anagram/engine";
-import { anagramCloudRecord, migrateProgress, queueAndDebounce, refreshAccountProgress } from "../features/sync/progressSync";
-import { canMigrateGuestProgress, clearGuestMigrationOwnerIfEmpty } from "../features/sync/guestMigration";
+import { anagramCloudRecord, queueAndDebounce } from "../features/sync/progressSync";
+import { useGameProgressRefresh } from "../features/sync/useGameProgressRefresh";
 import { useAnalytics } from "../features/analytics/AnalyticsProvider";
 import { contentLoadFailed, gameCompleted, gameStarted } from "../features/analytics/events";
 import { loadLocalProfileRecords } from "../features/profile/profileRecords";
@@ -25,7 +25,7 @@ export function AnagramPage() {
   const [today, setToday] = useState(localDateString);
   const date = isReview ? "review" : archiveDate ?? today;
   const { ready, entitlementReady, entitlement, user } = useAuth();
-  const accessReady = ready && (!user || entitlementReady);
+  const accessReady = ready && (!user || date >= today || entitlementReady);
   useEffect(() => {
     if (archiveDate || isReview) return;
     const timer = window.setInterval(() => setToday(localDateString()), 1000);
@@ -53,7 +53,6 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
   const [loading, setLoading] = useState(() => !puzzle);
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
-  const [syncError, setSyncError] = useState("");
   const [dialog, setDialog] = useState<"instructions" | "hint" | "giveUp" | "stats" | "result" | null>(null);
   const [showTip, setShowTip] = useState(false);
   const [now, setNow] = useState(new Date());
@@ -72,10 +71,15 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
       }).catch(() => { /* Optional metadata must not delay the puzzle. */ });
       const next = await repository.getByDate(date);
       if (generation !== loadGeneration.current) return;
-      storage.cachePuzzle(next); setPuzzle(next); setProgress(storage.loadProgress(next));
+      storage.cachePuzzle(next); setPuzzle(next);
+      setProgress((current) => current?.puzzleID === next.id ? current : storage.loadProgress(next));
     } catch (cause) {
       if (generation !== loadGeneration.current) return;
-      if (cached) { setPuzzle(cached); setProgress(storage.loadProgress(cached)); setOffline(true); }
+      if (cached) {
+        setPuzzle(cached);
+        setProgress((current) => current?.puzzleID === cached.id ? current : storage.loadProgress(cached));
+        setOffline(true);
+      }
       else {
         setError("Anagram could not be loaded. Check your connection and try again.");
         track(contentLoadFailed("anagram", cause instanceof Error && cause.message.includes("configuration") ? "configuration" : "network"));
@@ -91,32 +95,10 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  useEffect(() => {
-    if (!puzzle || !user || isReview) return;
-    const guest = createAnagramStorage();
-    const guestRecords = canMigrateGuestProgress(window.localStorage, user.id) ? guest.loadAllProgress().map(anagramCloudRecord) : [];
-    void migrateProgress(user.id, "anagram", guestRecords, storage.loadAllProgress().map(anagramCloudRecord),
-      (record) => storage.replaceProgress(record.payload),
-      (record) => { guest.deleteProgress(record.content_key); clearGuestMigrationOwnerIfEmpty(window.localStorage); })
-      .then(() => { setSyncError(""); setProgress(storage.loadProgress(puzzle)); })
-      .catch(() => setSyncError("Your saved progress will sync when the connection is restored."));
-  }, [isReview, puzzle, storage, user?.id]);
-  useEffect(() => {
-    if (!puzzle || !user || isReview) return;
-    let refreshing = false;
-    const refresh = () => {
-      if (refreshing || document.visibilityState === "hidden") return;
-      refreshing = true;
-      void refreshAccountProgress(user.id, "anagram", storage.loadAllProgress().map(anagramCloudRecord),
-        (record) => storage.replaceProgress(record.payload))
-        .then(() => { setSyncError(""); setProgress(storage.loadProgress(puzzle)); })
-        .catch(() => setSyncError("Your saved progress will sync when the connection is restored."))
-        .finally(() => { refreshing = false; });
-    };
-    window.addEventListener("focus", refresh); window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
-  }, [isReview, puzzle, storage, user?.id]);
+  const { markEdited, syncError } = useGameProgressRefresh(user?.id, "anagram", isReview ? undefined : puzzle?.date, () => {
+    if (puzzle) setProgress(storage.loadProgress(puzzle));
+  });
+
   useEffect(() => {
     if (loading || !puzzle || !progress?.outcome || completionPresented.current) return;
     completionPresented.current = true;
@@ -142,6 +124,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
 
   function update(next: AnagramProgress) {
     if (next === progress) return;
+    markEdited();
     if (!isReview) storage.saveProgress(next);
     setProgress(next);
     if (next.outcome && !progress?.outcome) {

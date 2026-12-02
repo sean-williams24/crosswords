@@ -4,12 +4,13 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { localDateOffset, localDateString } from "../features/backword/date";
 import { createMidwordStorage } from "../features/midword/storage";
 import { emptyProgress, startProgress, submitGuess, type MidwordPuzzle } from "../features/midword/engine";
+import { midwordCloudRecord } from "../features/sync/progressSync";
+import { dailyAttemptStorageKey } from "../features/home/dailyChallenge";
 import { MidwordPage } from "./MidwordPage";
 import { readFileSync } from "node:fs";
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn(), track: vi.fn(), queue: vi.fn(), migrate: vi.fn().mockResolvedValue(undefined),
-  refresh: vi.fn().mockResolvedValue(undefined),
+  fetch: vi.fn(), track: vi.fn(), queue: vi.fn(), refresh: vi.fn(),
   auth: { ready: true, entitlementReady: true, user: null as { id: string } | null,
     entitlement: null as { isPro: boolean } | null }
 }));
@@ -18,7 +19,7 @@ vi.mock("../features/analytics/AnalyticsProvider", () => ({ useAnalytics: () => 
 vi.mock("../features/midword/repository", () => ({ createMidwordRepository: () => ({ getByDate: mocks.fetch }) }));
 vi.mock("../features/sync/progressSync", async () => ({
   ...await vi.importActual<typeof import("../features/sync/progressSync")>("../features/sync/progressSync"),
-  queueAndDebounce: mocks.queue, migrateProgress: mocks.migrate, refreshAccountProgress: mocks.refresh
+  queueAndDebounce: mocks.queue, fetchGameProgress: mocks.refresh
 }));
 
 function puzzle(date = localDateString()): MidwordPuzzle {
@@ -42,9 +43,10 @@ async function typeGuess(user: ReturnType<typeof userEvent.setup>, word: string)
 
 describe("Midword browser gameplay", () => {
   beforeEach(() => {
-    localStorage.clear(); vi.clearAllMocks();
+    localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks();
     mocks.auth = { ready: true, entitlementReady: true, user: null, entitlement: null };
     mocks.fetch.mockImplementation(async (date: string) => puzzle(date));
+    mocks.refresh.mockReset().mockResolvedValue(null);
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
   });
   it("renders the current introduction immediately while loading without moving the header or panel", async () => {
@@ -480,11 +482,38 @@ describe("Midword browser gameplay", () => {
   it("refreshes native account progress on focus and presents a remote win", async () => {
     mocks.auth.user = { id: "alice" };
     const native = submitGuess(startProgress(emptyProgress(localDateString())), puzzle(), "NOTE", () => false).progress;
-    mocks.refresh.mockImplementationOnce(async (_id, _game, _records, apply) => apply({ payload: native }));
     renderGame(); await screen.findByRole("region", { name: "Midword board" });
+    expect(mocks.refresh).toHaveBeenCalledWith("alice", "midword", localDateString(), expect.any(AbortSignal));
+    mocks.refresh.mockResolvedValueOnce(midwordCloudRecord(native));
     fireEvent(window, new Event("focus"));
     expect(await screen.findByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
-    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledWith("alice", "midword", expect.any(Array), expect.any(Function)));
+    expect(mocks.refresh).toHaveBeenCalledTimes(2);
+  });
+  it.each([false, true])("fetches on open while keeping the board usable with draft=%s", async (hasDraft) => {
+    mocks.auth.user = { id: "alice" };
+    const date = localDateString();
+    const storage = createMidwordStorage(localStorage, { userId: "alice" });
+    storage.cachePuzzle(puzzle(date));
+    const native = submitGuess(startProgress(emptyProgress(date)), puzzle(date), "NOTE", () => false).progress;
+    sessionStorage.setItem(dailyAttemptStorageKey, JSON.stringify({ context: `alice:${date}`, game: "midword" }));
+    let deliver!: (record: ReturnType<typeof midwordCloudRecord>) => void;
+    mocks.refresh.mockReturnValue(new Promise((resolve) => { deliver = resolve; }));
+    renderGame();
+    expect(screen.getByRole("region", { name: "Midword board" })).toBeInTheDocument();
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    if (hasDraft) await userEvent.setup().keyboard("N");
+
+    await act(async () => deliver(midwordCloudRecord(native)));
+    if (hasDraft) {
+      expect(screen.getByLabelText("Middle word, 1 of 4 letters entered")).toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: "Solved!" })).not.toBeInTheDocument();
+      expect(storage.loadProgress(date).completedAt).toBeNull();
+      expect(sessionStorage.getItem(dailyAttemptStorageKey)).not.toBeNull();
+    } else {
+      expect(await screen.findByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+      expect(storage.loadProgress(date).outcome).toBe("won");
+      expect(sessionStorage.getItem(dailyAttemptStorageKey)).toBeNull();
+    }
   });
   it("resets displayed progress and typed input when the account changes", async () => {
     mocks.auth.user = { id: "alice" };

@@ -43,8 +43,8 @@ import type {
   BackwordWord
 } from "../features/backword/types";
 import { useAuth } from "../features/auth/AuthProvider";
-import { backwordCloudRecord, migrateProgress, queueAndDebounce, refreshAccountProgress } from "../features/sync/progressSync";
-import { canMigrateGuestProgress, clearGuestMigrationOwnerIfEmpty } from "../features/sync/guestMigration";
+import { backwordCloudRecord, queueAndDebounce } from "../features/sync/progressSync";
+import { useGameProgressRefresh } from "../features/sync/useGameProgressRefresh";
 import { useAnalytics } from "../features/analytics/AnalyticsProvider";
 import { contentLoadFailed, gameCompleted, gameStarted } from "../features/analytics/events";
 import { loadLocalProfileRecords } from "../features/profile/profileRecords";
@@ -57,6 +57,11 @@ type Sheet = "instructions" | "stats" | "completion" | "giveUp" | null;
 export function BackwordPage() {
   const { date: routeDate } = useParams<{ date?: string }>();
   const archiveDate = isLocalDateString(routeDate) ? routeDate : null;
+  const { user } = useAuth();
+  return <BackwordGame archiveDate={archiveDate} key={`${user?.id ?? "guest"}:${archiveDate ?? "today"}`} />;
+}
+
+function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
   const { entitlement, user } = useAuth();
   const { track } = useAnalytics();
   const storage = useMemo(() => createBackwordStorage(window.localStorage, {
@@ -66,35 +71,39 @@ export function BackwordPage() {
     }
   }), [user?.id]);
   const [date, setDate] = useState(() => archiveDate ?? localDateString());
-  const [word, setWord] = useState<BackwordWord | null>(null);
+  const [word, setWord] = useState<BackwordWord | null>(() => storage.loadCachedWord(date));
   const [progress, setProgress] = useState<BackwordProgress>(() => storage.loadProgress(date));
   const [settings, setSettings] = useState<BackwordSettings>(() => storage.loadSettings());
   const [input, setInput] = useState("");
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !word);
   const [error, setError] = useState("");
   const [usingCache, setUsingCache] = useState(false);
-  const [syncError, setSyncError] = useState("");
   const [inputError, setInputError] = useState(false);
   const [invalidWordMessage, setInvalidWordMessage] = useState("");
   const [showDetailedExplainer, setShowDetailedExplainer] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showInstructionsTip, setShowInstructionsTip] = useState(false);
   const completionPresentedForDate = useRef<string | null>(null);
+  const loadGeneration = useRef(0);
 
   const onboardingSteps = useMemo(() => pendingBackwordOnboardingSteps(settings), [settings]);
 
   const loadWord = useCallback(async (requestedDate: string) => {
-    setLoading(true);
+    const generation = ++loadGeneration.current;
+    const cached = storage.loadCachedWord(requestedDate);
+    setWord(cached);
+    setLoading(!cached);
     setError("");
     setUsingCache(false);
-    const cached = storage.loadCachedWord(requestedDate);
     try {
       const repository = createBackwordRepository();
       const fetched = await repository.getByDate(requestedDate);
+      if (generation !== loadGeneration.current) return;
       storage.cacheWord(fetched);
       setWord(fetched);
     } catch (loadError) {
+      if (generation !== loadGeneration.current) return;
       if (cached) {
         setWord(cached);
         setUsingCache(true);
@@ -108,71 +117,18 @@ export function BackwordPage() {
         track(contentLoadFailed("backword", loadError instanceof BackwordConfigurationError ? "configuration" : "network"));
       }
     } finally {
-      setLoading(false);
+      if (generation === loadGeneration.current) setLoading(false);
     }
   }, [storage, track]);
 
   useEffect(() => {
     void loadWord(date);
+    return () => { loadGeneration.current++; };
   }, [date, loadWord]);
 
-  useEffect(() => {
-    if (!user) {
-      setProgress(storage.loadProgress(date));
-      return;
-    }
-    const guestStorage = createBackwordStorage();
-    const guestRecords = canMigrateGuestProgress(window.localStorage, user.id)
-      ? guestStorage.loadAllProgress().map(backwordCloudRecord)
-      : [];
-    void migrateProgress(
-      user.id,
-      "backword",
-      guestRecords,
-      storage.loadAllProgress().map(backwordCloudRecord),
-      (record) => storage.replaceProgress(record.payload),
-      (record) => {
-        guestStorage.deleteProgress(record.content_key);
-        clearGuestMigrationOwnerIfEmpty(window.localStorage);
-      }
-    ).then(() => {
-      setSyncError("");
-      setProgress(storage.loadProgress(date));
-    }).catch(() => setSyncError("Your saved progress will sync when the connection is restored."));
-  }, [date, storage, user?.id]);
-
-  useEffect(() => {
-    if (!user) return;
-    let refreshing = false;
-    const refreshFromCloud = () => {
-      if (refreshing) return;
-      refreshing = true;
-      void refreshAccountProgress(
-        user.id,
-        "backword",
-        storage.loadAllProgress().map(backwordCloudRecord),
-        (record) => storage.replaceProgress(record.payload)
-      ).then(() => {
-        setSyncError("");
-        setProgress(storage.loadProgress(date));
-      }).catch(() => {
-        setSyncError("Your saved progress will sync when the connection is restored.");
-      }).finally(() => {
-        refreshing = false;
-      });
-    };
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") refreshFromCloud();
-    };
-    window.addEventListener("focus", refreshFromCloud);
-    window.addEventListener("online", refreshFromCloud);
-    document.addEventListener("visibilitychange", refreshWhenVisible);
-    return () => {
-      window.removeEventListener("focus", refreshFromCloud);
-      window.removeEventListener("online", refreshFromCloud);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
-    };
-  }, [date, storage, user?.id]);
+  const { markEdited, syncError } = useGameProgressRefresh(user?.id, "backword", date, () => {
+    setProgress(storage.loadProgress(date));
+  });
 
   useEffect(() => {
     if (
@@ -247,8 +203,9 @@ export function BackwordPage() {
     if (progress.outcome !== "inProgress") {
       return;
     }
+    if (hidden.length > 0) markEdited();
     setInput((current) => sanitizeInput(`${current}${letter}`, hidden.length));
-  }, [hidden.length, progress.outcome]);
+  }, [hidden.length, markEdited, progress.outcome]);
 
   const deleteLetter = useCallback(() => {
     if (progress.outcome === "inProgress") {
@@ -278,6 +235,7 @@ export function BackwordPage() {
 
     const updated = submitGuess(progress, word.word, input, settings.mode, isValidEnglishWord);
     if (!updated) return;
+    markEdited();
     storage.saveProgress(updated);
     setProgress(updated);
     setInput("");
@@ -295,7 +253,7 @@ export function BackwordPage() {
       }));
       window.setTimeout(() => setSheet("completion"), 180);
     }
-  }, [input, progress, revealed, settings.mode, storage, track, word]);
+  }, [input, markEdited, progress, revealed, settings.mode, storage, track, word]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -327,6 +285,7 @@ export function BackwordPage() {
   function confirmGiveUp() {
     if (!word || progress.outcome !== "inProgress") return;
     const updated = giveUp(progress);
+    markEdited();
     storage.saveProgress(updated);
     setProgress(updated);
     setInput(""); setInputError(false); setInvalidWordMessage(""); setShowInstructionsTip(false);

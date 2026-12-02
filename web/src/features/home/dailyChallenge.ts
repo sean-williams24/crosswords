@@ -37,6 +37,15 @@ export function dailyChallenge(date: string, data: { backword: BackwordProgress 
 }
 
 export type DailyAttempt = { context: string; game: DailyGame; started: number; wasFinished: boolean };
+export const dailyAttemptStorageKey = "intervls:daily-attempt";
+
+export function clearRestoredDailyAttempt(game: DailyGame, context: string) {
+  try {
+    const attempt = JSON.parse(sessionStorage.getItem(dailyAttemptStorageKey) ?? "null") as DailyAttempt | null;
+    if (attempt?.game === game && attempt.context === context) sessionStorage.removeItem(dailyAttemptStorageKey);
+  } catch { /* Storage may be unavailable. */ }
+}
+
 export function shouldCelebrate(snapshot: DailySnapshot, context: string, attempt: DailyAttempt | null): boolean {
   if (!snapshot.complete || !attempt || attempt.context !== context || attempt.wasFinished) return false;
   const result = snapshot.games.find(game => game.game === attempt.game);

@@ -47,8 +47,9 @@ function PlayerProfileContent({ auth, userId, email }: {
   const refreshProfile = useCallback(async () => {
     setIsSyncing(true);
     setActionError(null);
+    void refreshEntitlement().catch((error) => console.error("Account Pro refresh failed", error));
     try {
-      await Promise.all([refreshEntitlement(), syncPlayerProgress(userId)]);
+      await syncPlayerProgress(userId);
     } catch (error) {
       console.error("Account profile refresh failed", error);
       setActionError(accountActionErrorMessage("refresh"));

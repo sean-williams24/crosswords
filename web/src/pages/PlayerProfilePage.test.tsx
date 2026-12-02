@@ -29,6 +29,7 @@ vi.mock("../features/sync/progressSync", () => ({
   backwordCloudRecord: (progress: { date: string }) => ({ release_date: progress.date, release_score: 0, payload: progress }),
   crosswordCloudRecord: (progress: unknown) => progress,
   fetchCloudProgress: sync.fetchCloudProgress,
+  flushSyncQueue: async () => true,
   refreshAccountProgress: sync.refreshAccountProgress
 }));
 
@@ -181,6 +182,24 @@ describe("PlayerProfilePage", () => {
     expect(testAuth.value.refreshEntitlement).toHaveBeenCalledTimes(2);
     expect(sync.refreshAccountProgress.mock.calls.map(([, game]) => game)).toContain("weekly_crossword");
     expect(sync.fetchCloudProgress).not.toHaveBeenCalled();
+  });
+
+  it("releases the game sync indicator while the Pro check is still pending", async () => {
+    testAuth.value.refreshEntitlement.mockReturnValue(new Promise(() => {}));
+    let finishGames!: () => void;
+    sync.refreshAccountProgress.mockReturnValue(new Promise<void>((resolve) => { finishGames = resolve; }));
+    renderPage();
+
+    const account = screen.getByRole("region", { name: "Account summary" });
+    const syncButton = within(account).getByRole("button", { name: /player@example.com/ });
+    await waitFor(() => expect(sync.refreshAccountProgress).toHaveBeenCalledTimes(5));
+    expect(syncButton).toHaveTextContent("Syncing your games…");
+    expect(syncButton).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sign Out" })).toBeEnabled();
+
+    finishGames();
+    await waitFor(() => expect(syncButton).toBeEnabled());
+    expect(testAuth.value.refreshEntitlement).toHaveBeenCalledOnce();
   });
 
   it("redirects a guest opening the profile directly to sign in", async () => {

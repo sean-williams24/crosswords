@@ -23,6 +23,7 @@ export type CloudRecord<T> = {
 
 const uploadTimers = new Map<string, number>();
 const crosswordTypingDebounceMs = 700;
+const progressColumns = "game_type, content_key, release_date, schema_version, status, progress_rank, release_score, client_updated_at, payload";
 
 export async function requireSyncSession(userId: string) {
   if (!supabase) throw new Error("Cloud sync is not configured.");
@@ -37,7 +38,7 @@ function queue() {
     if (!supabase) return null;
     const { data } = await supabase.auth.getSession();
     return data.session?.user.id ?? null;
-  }, mergeOnServer);
+  }, async (userId, record) => { await mergeOnServer(userId, record); });
 }
 
 export function pendingSyncRecords(userId: string) { return queue().pending(userId); }
@@ -164,7 +165,7 @@ function chooseWholeRecord<T>(first: CloudRecord<T>, second: CloudRecord<T>): Cl
 async function mergeOnServer(userId: string, record: CloudRecord<unknown>) {
   const session = await requireSyncSession(userId);
   if (!supabase) throw new Error("Cloud sync is not configured.");
-  const { error } = await supabase.rpc("merge_game_progress", {
+  const { data, error } = await supabase.rpc("merge_game_progress", {
     p_game_type: record.game_type,
     p_content_key: record.content_key,
     p_release_date: record.release_date,
@@ -176,6 +177,7 @@ async function mergeOnServer(userId: string, record: CloudRecord<unknown>) {
     p_payload: record.payload
   }).setHeader("Authorization", `Bearer ${session.access_token}`);
   if (error) throw error;
+  return Array.isArray(data) ? data[0] : data;
 }
 
 export async function queueAndSync(userId: string, record: CloudRecord<unknown>) {
@@ -223,7 +225,7 @@ export async function fetchCloudProgress<T>(gameType: CloudGameType, userId?: st
   for (let offset = 0; ;) {
     const session = await requireSyncSession(userId);
     let query = supabase.from("game_progress")
-      .select("game_type, content_key, release_date, schema_version, status, progress_rank, release_score, client_updated_at, payload", { count: "exact" })
+      .select(progressColumns, { count: "exact" })
       .eq("game_type", gameType);
     query = query.eq("user_id", userId).setHeader("Authorization", `Bearer ${session.access_token}`)
       .order("content_key").range(offset, offset + pageSize - 1);
@@ -236,34 +238,97 @@ export async function fetchCloudProgress<T>(gameType: CloudGameType, userId?: st
   }
 }
 
+export async function fetchGameProgress<T>(
+  userId: string, gameType: CloudGameType, contentKey: string, signal: AbortSignal
+): Promise<CloudRecord<T> | null> {
+  if (!supabase || signal.aborted) return null;
+  const session = await requireSyncSession(userId);
+  if (signal.aborted) return null;
+  const { data, error } = await supabase.from("game_progress")
+    .select(progressColumns)
+    .eq("user_id", userId)
+    .eq("game_type", gameType)
+    .eq("content_key", contentKey)
+    .setHeader("Authorization", `Bearer ${session.access_token}`)
+    .limit(1)
+    .abortSignal(signal);
+  if (signal.aborted) return null;
+  await requireSyncSession(userId);
+  if (error) throw error;
+  const record = data?.[0] as CloudRecord<T> | undefined;
+  return record?.game_type === gameType && record.content_key === contentKey ? record : null;
+}
+
+function comparableValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(comparableValue);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, field]) => field != null)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, field]) => [key, comparableValue(field)]));
+}
+
+function comparablePayload(record: CloudRecord<unknown>) {
+  const { updatedAt: _updatedAt, ...payload } = record.payload as Record<string, unknown>;
+  if (record.game_type === "backword") delete payload.clueRevealed;
+  if (record.game_type === "daily_crossword" || record.game_type === "weekly_crossword") {
+    for (const key of ["completedClueIds", "hintedClueIds", "gaveUpRevealedCells"]) {
+      payload[key] = Array.isArray(payload[key]) ? [...payload[key]].sort() : [];
+    }
+    payload.hintsUsed ??= 0;
+    payload.isWeekly ??= record.game_type === "weekly_crossword";
+  }
+  return JSON.stringify(comparableValue(payload));
+}
+
+export function progressMatches(first: CloudRecord<unknown>, second: CloudRecord<unknown>) {
+  return first.status === second.status && first.release_score === second.release_score
+    && comparablePayload(first) === comparablePayload(second);
+}
+
 export async function migrateProgress<T>(
   userId: string,
   gameType: CloudGameType,
   guestRecords: CloudRecord<T>[],
-  accountRecords: CloudRecord<T>[],
+  accountRecords: CloudRecord<T>[] | (() => CloudRecord<T>[]),
   applyWinner: (record: CloudRecord<T>) => void,
   removeGuest: (record: CloudRecord<T>) => void
 ) {
   const cloudRecords = await fetchCloudProgress<T>(gameType, userId);
   await requireSyncSession(userId);
-  const candidates = [...guestRecords, ...accountRecords, ...cloudRecords];
-  const winners = new Map<string, CloudRecord<T>>();
-  for (const candidate of candidates) {
-    const existing = winners.get(candidate.content_key);
-    winners.set(candidate.content_key, existing ? chooseBestProgress(existing, candidate) : candidate);
-  }
-  const uploadedKeys = new Set<string>();
-  for (const winner of winners.values()) {
-    await requireSyncSession(userId);
-    applyWinner(winner);
-    if (await queueAndSync(userId, winner as CloudRecord<unknown>)) {
-      uploadedKeys.add(winner.content_key);
+  const cloudByKey = new Map(cloudRecords.map((record) => [record.content_key, record]));
+  const winners = new Map(cloudByKey);
+  for (const candidate of [...guestRecords, ...(typeof accountRecords === "function" ? accountRecords() : accountRecords)]) {
+    const previous = winners.get(candidate.content_key);
+    if (!previous || !progressMatches(previous, candidate)) {
+      winners.set(candidate.content_key, previous ? chooseBestProgress(previous, candidate) : candidate);
     }
   }
-  await requireSyncSession(userId);
-  for (const guest of guestRecords) {
-    if (uploadedKeys.has(guest.content_key)) removeGuest(guest);
+  const guestByKey = new Map(guestRecords.map((record) => [record.content_key, record]));
+  let writeError: unknown;
+  for (const [key, winner] of winners) {
+    const cloud = cloudByKey.get(key);
+    let resolved = cloud ?? winner;
+    if (!cloud || !progressMatches(winner, cloud)) {
+      let saved;
+      try {
+        saved = await mergeOnServer(userId, winner);
+      } catch (error) {
+        // The local and guest saves remain available for a later retry.
+        writeError ??= error;
+      }
+      await requireSyncSession(userId);
+      if (saved?.game_type !== gameType || saved.content_key !== key || saved.user_id !== userId) {
+        writeError ??= new Error("Invalid saved game response.");
+        continue;
+      }
+      resolved = saved as CloudRecord<T>;
+    }
+    applyWinner(resolved);
+    const guest = guestByKey.get(key);
+    if (guest) removeGuest(guest);
   }
+  if (writeError) throw writeError;
 }
 
 /**
@@ -273,8 +338,10 @@ export async function migrateProgress<T>(
 export async function refreshAccountProgress<T>(
   userId: string,
   gameType: CloudGameType,
-  accountRecords: CloudRecord<T>[],
-  applyWinner: (record: CloudRecord<T>) => void
+  accountRecords: CloudRecord<T>[] | (() => CloudRecord<T>[]),
+  applyWinner: (record: CloudRecord<T>) => void,
+  guestRecords: CloudRecord<T>[] = [],
+  removeGuest: (record: CloudRecord<T>) => void = () => undefined
 ) {
-  await migrateProgress(userId, gameType, [], accountRecords, applyWinner, () => undefined);
+  await migrateProgress(userId, gameType, guestRecords, accountRecords, applyWinner, removeGuest);
 }

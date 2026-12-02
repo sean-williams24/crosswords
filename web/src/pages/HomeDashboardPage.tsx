@@ -26,9 +26,10 @@ import { useAuth } from "../features/auth/AuthProvider";
 import { HomeDashboardLoadingCard } from "../features/home/HomeDashboardLoadingCard";
 import { HomeArchiveCard } from "../features/home/HomeArchiveCard";
 import { buildPlayerProfileRating } from "../features/profile/profileRating";
-import { anagramCloudRecord, midwordCloudRecord, backwordCloudRecord, crosswordCloudRecord, refreshAccountProgress } from "../features/sync/progressSync";
+import { syncPlayerProgress } from "../features/profile/refreshPlayerProgress";
+import { anagramCloudRecord, midwordCloudRecord, backwordCloudRecord, crosswordCloudRecord } from "../features/sync/progressSync";
 
-import { dailyChallenge, dailyChallengePreview, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
+import { dailyAttemptStorageKey, dailyChallenge, dailyChallengePreview, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
 import { DailyChallengeSummary, DailyChallengeCelebration } from "../features/home/DailyChallengeViews";
 import { DailyIntervlsGuide } from "../features/home/DailyIntervlsGuide";
 import { useDailyIntervlsOnboarding } from "../features/home/useDailyIntervlsOnboarding";
@@ -36,7 +37,6 @@ import { useDailyIntervlsOnboarding } from "../features/home/useDailyIntervlsOnb
 type HomeSyncUser = { id: string; last_sign_in_at?: string };
 
 const homeSyncFreshnessMs = 5 * 60 * 1000;
-const homeSyncRequests = new Map<string, Promise<void>>();
 const homeSyncStorageKey = (user: HomeSyncUser) =>
   `backword:web:home-sync:v1:${user.id}:${user.last_sign_in_at ?? "current"}`;
 
@@ -49,33 +49,10 @@ function homeProgressIsFresh(key: string) {
   }
 }
 
-function refreshHomeProgress(user: HomeSyncUser, key: string) {
-  const existing = homeSyncRequests.get(key);
-  if (existing) return existing;
-  const backwordStorage = createBackwordStorage(window.localStorage, { userId: user.id });
-  const anagramStorage = createAnagramStorage(window.localStorage, { userId: user.id });
-  const midwordStorage = createMidwordStorage(window.localStorage, { userId: user.id });
-  const dailyCrosswordStorage = createCrosswordStorage(window.localStorage, { userId: user.id });
-  const weeklyCrosswordStorage = createCrosswordStorage(window.localStorage, { kind: "weekly", userId: user.id });
-
-  const request = Promise.allSettled([
-    refreshAccountProgress(user.id, "backword", backwordStorage.loadAllProgress().map(backwordCloudRecord),
-      (record) => backwordStorage.replaceProgress(record.payload)),
-    refreshAccountProgress(user.id, "anagram", anagramStorage.loadAllProgress().map(anagramCloudRecord),
-      (record) => anagramStorage.replaceProgress(record.payload)),
-    refreshAccountProgress(user.id, "midword", midwordStorage.loadAllProgress().map(midwordCloudRecord),
-      (record) => midwordStorage.replaceProgress(record.payload)),
-    refreshAccountProgress(user.id, "daily_crossword", dailyCrosswordStorage.loadAllProgress().map((progress) => crosswordCloudRecord(progress)),
-      (record) => dailyCrosswordStorage.replaceProgress(record.payload)),
-    refreshAccountProgress(user.id, "weekly_crossword", weeklyCrosswordStorage.loadAllProgress().map((progress) => crosswordCloudRecord(progress, "weekly")),
-      (record) => weeklyCrosswordStorage.replaceProgress(record.payload))
-  ]).then(() => {
+function refreshHomeProgress(userId: string, key: string) {
+  return syncPlayerProgress(userId).then(() => {
     try { window.sessionStorage.setItem(key, String(Date.now())); } catch { /* A later Home visit will retry. */ }
-  }).finally(() => {
-    homeSyncRequests.delete(key);
-  });
-  homeSyncRequests.set(key, request);
-  return request;
+  }, () => { /* Successful games are still available from the account cache. */ });
 }
 
 export function HomeDashboardPage() {
@@ -104,7 +81,7 @@ export function HomeDashboardPage() {
     }
 
     let active = true;
-    void refreshHomeProgress(user, key).then(() => {
+    void refreshHomeProgress(user.id, key).then(() => {
       if (active) {
         setSyncRevision((revision) => revision + 1);
         setSyncedSessionKey(key);
@@ -173,8 +150,8 @@ export function HomeDashboardPage() {
     if (previousContext.current !== context) { setCelebration(null); previousContext.current = context; }
     try {
       const key = `intervls:daily-celebrated:${context}`;
-      const attempt = JSON.parse(sessionStorage.getItem("intervls:daily-attempt") ?? "null") as DailyAttempt | null;
-      sessionStorage.removeItem("intervls:daily-attempt");
+      const attempt = JSON.parse(sessionStorage.getItem(dailyAttemptStorageKey) ?? "null") as DailyAttempt | null;
+      sessionStorage.removeItem(dailyAttemptStorageKey);
       if (daily.complete && !localStorage.getItem(key)) {
         const qualifies = shouldCelebrate(daily, context, attempt);
         localStorage.setItem(key, "1");
@@ -193,7 +170,7 @@ export function HomeDashboardPage() {
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const game = ({ '/backword': 'backword', '/crossword': 'crossword', '/anagram': 'anagram', '/midword': 'midword' } as Record<string, DailyGame>)[new URL(link.href).pathname];
     if (!game) return;
-    try { sessionStorage.setItem('intervls:daily-attempt', JSON.stringify({ context, game, started: Date.now(), wasFinished: daily.games.find(g => g.game === game)?.state === 'finished' })); } catch { /* Storage unavailable. */ }
+    try { sessionStorage.setItem(dailyAttemptStorageKey, JSON.stringify({ context, game, started: Date.now(), wasFinished: daily.games.find(g => g.game === game)?.state === 'finished' })); } catch { /* Storage unavailable. */ }
   };
   const isSyncing = Boolean(homeSyncKey && syncedSessionKey !== homeSyncKey);
 

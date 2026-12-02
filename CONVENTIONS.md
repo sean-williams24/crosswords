@@ -162,15 +162,28 @@ merged as aggregate counters. Local saves always complete first and cloud writes
 are retried on later account syncs.
 
 The web Home screen reconciles all five account-scoped game caches with cloud
-progress whenever a signed-in player arrives there. Each successful game refresh
-is retained even if another game is temporarily unavailable, and the Home cards
-and rating are recalculated after the refresh batch settles. During that refresh,
+progress whenever a signed-in player arrives there. Your Account uses the same
+coalesced progress refresh, including guest migration for the account that
+owns those saves. The five game histories are read concurrently in bounded
+pages. Only changes the cloud needs go through the merge endpoint, and its
+returned record supplies the resolved progress. Existing history is compared
+without timestamp-only differences or ordering differences in crossword sets.
+Each successful game refresh is retained if another game is unavailable.
+Your Account's game sync indicator ends when progress reconciliation settles.
+The Pro status check can complete separately. During the Home refresh,
 the rating bar becomes the visible Home sync indicator and uses a motion-reduced
 static state when requested by the player's system settings. A completed Home
 refresh remains fresh for five minutes within the current authenticated browser
 session, using a tab-scoped timestamp so route changes and page refreshes do not
 repeat the full sync. A new authentication session uses a distinct timestamp key
 and therefore refreshes immediately.
+
+Opening a web game fetches the single matching cloud record after showing the
+local game. The same scoped fetch retries when the tab regains focus or
+connectivity. Unchanged saves retain their current board, and an active game
+that has received input defers restores until it is reopened. A result from a
+previous route or signed-in account cannot replace the current board. Imported
+completions update local scores without triggering the Home celebration.
 
 Shared payload decoders must accept an omitted optional timestamp from Swift's
 `Codable` output as equivalent to the web's explicit `null`. In particular, an

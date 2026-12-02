@@ -1,10 +1,17 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { localWeekStartString } from "../features/backword/date";
 import { emptyProgress } from "../features/crossword/engine";
 import { createCrosswordStorage } from "../features/crossword/storage";
+import { crosswordCloudRecord } from "../features/sync/progressSync";
 import { WeeklyCrosswordPage } from "./WeeklyCrosswordPage";
+
+const fetchProgress = vi.hoisted(() => vi.fn());
+vi.mock("../features/sync/progressSync", async () => ({
+  ...await vi.importActual<typeof import("../features/sync/progressSync")>("../features/sync/progressSync"),
+  fetchGameProgress: fetchProgress
+}));
 
 vi.mock("../features/auth/AuthProvider", () => ({
   useAuth: () => ({
@@ -36,7 +43,24 @@ vi.mock("../features/crossword/repository", async () => {
 });
 
 describe("WeeklyCrosswordPage", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    fetchProgress.mockReset().mockResolvedValue(null);
+  });
+
+  it("opens the weekly grid while fetching only its progress and restores that save", async () => {
+    const date = localWeekStartString();
+    const saved = emptyProgress({ id: "weekly-crossword", date, size: 13 });
+    saved.entries[0][0] = "A";
+    let deliver!: (record: ReturnType<typeof crosswordCloudRecord>) => void;
+    fetchProgress.mockReturnValue(new Promise((resolve) => { deliver = resolve; }));
+    render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
+
+    expect(await screen.findByRole("grid", { name: "Crossword grid" })).toBeInTheDocument();
+    expect(fetchProgress).toHaveBeenCalledExactlyOnceWith("pro-player", "weekly_crossword", "weekly-crossword", expect.any(AbortSignal));
+    await act(async () => deliver(crosswordCloudRecord(saved, "weekly")));
+    expect(screen.getByRole("gridcell", { name: /Row 1, column 1/ })).toHaveTextContent("A");
+  });
 
   it("offers a navigation flag, confirms give-up, and restores a revealed Pro game without a solved score", async () => {
     const user = userEvent.setup();

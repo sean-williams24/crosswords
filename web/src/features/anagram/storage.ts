@@ -15,11 +15,14 @@ function readRecord(storage: Storage, key: string): Record<string, unknown> {
 export function createAnagramStorage(storage: Storage = window.localStorage, options: { userId?: string | null; onProgressSaved?: (progress: AnagramProgress) => void } = {}) {
   const scoped = options.userId ? `${PROGRESS_KEY}:user:${options.userId}` : PROGRESS_KEY;
   return {
+    loadSavedProgress(date: string): AnagramProgress | null {
+      const progress = readRecord(storage, scoped)[date] as AnagramProgress | undefined;
+      return progress?.date === date && progress.schemaVersion === 1 && typeof progress.puzzleID === "string"
+        && Array.isArray(progress.placementHistory) ? normalizeAnagramProgress(progress) : null;
+    },
     loadProgress(puzzle: AnagramPuzzle): AnagramProgress | null {
-      const value = readRecord(storage, scoped)[puzzle.date] as AnagramProgress | undefined;
-      if (!value) return null;
-      const normalized = normalizeAnagramProgress(value);
-      return validProgress(normalized, puzzle) ? avoidLeadingAnswerLetter(normalized, puzzle) : null;
+      const progress = this.loadSavedProgress(puzzle.date);
+      return progress && validProgress(progress, puzzle) ? avoidLeadingAnswerLetter(progress, puzzle) : null;
     },
     loadAllProgress(): AnagramProgress[] {
       return Object.values(readRecord(storage, scoped)).filter((value): value is AnagramProgress => {
@@ -34,8 +37,11 @@ export function createAnagramStorage(storage: Storage = window.localStorage, opt
       options.onProgressSaved?.(progress);
     },
     replaceProgress(progress: AnagramProgress) {
+      this.replaceProgressBatch([progress]);
+    },
+    replaceProgressBatch(updates: AnagramProgress[]) {
       const records = readRecord(storage, scoped);
-      records[progress.date] = normalizeAnagramProgress(progress);
+      for (const progress of updates) records[progress.date] = normalizeAnagramProgress(progress);
       storage.setItem(scoped, JSON.stringify(records));
     },
     deleteProgress(date: string) {

@@ -29,6 +29,7 @@ vi.mock("../features/sync/progressSync", () => ({
   backwordCloudRecord: (progress: { date: string }) => ({ release_date: progress.date, release_score: 0, payload: progress }),
   crosswordCloudRecord: (progress: unknown) => progress,
   fetchCloudProgress: sync.fetchCloudProgress,
+  flushSyncQueue: async () => true,
   refreshAccountProgress: sync.refreshAccountProgress
 }));
 

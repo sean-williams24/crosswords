@@ -120,11 +120,14 @@ export function createCrosswordStorage(
       storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     },
 
+    loadSavedProgress(puzzleId: string): CrosswordProgress | null {
+      const saved = readRecord<unknown>(storage, scopedKey(progressKey))[puzzleId];
+      return isProgress(saved, size, isWeekly) && saved.puzzleId === puzzleId ? normalizedProgress(saved) : null;
+    },
+
     loadProgress(puzzle: Pick<CrosswordPuzzle, "id" | "date" | "size">): CrosswordProgress {
-      const saved = readRecord<unknown>(storage, scopedKey(progressKey))[puzzle.id];
-      return isProgress(saved, size, isWeekly) && saved.date === puzzle.date && saved.size === puzzle.size
-        ? normalizedProgress(saved)
-        : emptyProgress(puzzle);
+      const saved = this.loadSavedProgress(puzzle.id);
+      return saved?.date === puzzle.date && saved.size === puzzle.size ? saved : emptyProgress(puzzle);
     },
 
     loadAllProgress(): CrosswordProgress[] {
@@ -146,8 +149,12 @@ export function createCrosswordStorage(
     },
 
     replaceProgress(progress: CrosswordProgress): void {
+      this.replaceProgressBatch([progress]);
+    },
+
+    replaceProgressBatch(updates: CrosswordProgress[]): void {
       const records = readRecord<CrosswordProgress>(storage, scopedKey(progressKey));
-      records[progress.puzzleId] = normalizedProgress(progress);
+      for (const progress of updates) records[progress.puzzleId] = normalizedProgress(progress);
       storage.setItem(scopedKey(progressKey), JSON.stringify(records));
     },
 

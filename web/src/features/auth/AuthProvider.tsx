@@ -3,6 +3,7 @@ import type { Provider, Session, User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigurationError } from "../../lib/supabase";
 import { flushSyncQueue } from "../sync/progressSync";
 import { canMigrateGuestProgress } from "../sync/guestMigration";
+import { syncPlayerProgress } from "../profile/refreshPlayerProgress";
 import { entitlementWarning as entitlementWarningMessage } from "./authErrorPresentation";
 import { accountDeletionSummaryFromResponse, type AccountDeletionSummary } from "./accountDeletionSummary";
 import { applyDebugProOverride, isDebugProOverrideAvailable, readDebugProOverride, writeDebugProOverride } from "./debugProOverride";
@@ -205,9 +206,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const userId = session?.user.id;
     if (!userId) return;
-    canMigrateGuestProgress(window.localStorage, userId);
-    void flushSyncQueue(userId);
-    const retry = () => void flushSyncQueue(userId);
+    const retry = () => {
+      if (canMigrateGuestProgress(window.localStorage, userId)) {
+        void syncPlayerProgress(userId).catch((error) => console.error("Guest progress migration failed", error));
+      } else {
+        void flushSyncQueue(userId);
+      }
+    };
+    retry();
     window.addEventListener("online", retry);
     return () => window.removeEventListener("online", retry);
   }, [session?.user.id]);

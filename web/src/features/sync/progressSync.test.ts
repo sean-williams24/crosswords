@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { backwordCloudRecord, chooseBestProgress, crosswordCloudRecord } from "./progressSync";
+import { backwordCloudRecord, chooseBestProgress, crosswordCloudRecord, progressMatches } from "./progressSync";
 
 describe("cloud progress conflict selection", () => {
+  it("compares crossword progress across timestamp, optional field, and set ordering differences", () => {
+    const saved = crosswordCloudRecord({
+      schemaVersion: 1, puzzleId: "puzzle-id", date: "2026-08-02", size: 9,
+      entries: [["A", null]], startedAt: "2026-08-02T10:00:00.000Z", completedAt: null,
+      completedClueIds: [1, 2], hintedClueIds: [3, 4], hintsUsed: 2, releaseDateScore: 1,
+      updatedAt: "2026-08-02T11:00:00.000Z"
+    });
+    const cloud = {
+      ...saved,
+      client_updated_at: "2026-08-02T12:00:00.000Z",
+      payload: { ...saved.payload, completedAt: undefined, isWeekly: false,
+        completedClueIds: [2, 1], hintedClueIds: [4, 3], gaveUpRevealedCells: [], updatedAt: undefined }
+    };
+    expect(progressMatches(saved, cloud)).toBe(true);
+    expect(progressMatches(saved, { ...cloud, payload: { ...cloud.payload, entries: [["A", "B"]] } })).toBe(false);
+  });
+
   it.each(["daily", "weekly"] as const)("uploads a %s crossword reveal as gave_up and keeps it terminal against stale unfinished progress", kind => {
     const payload = {
       schemaVersion: 1 as const, puzzleId: "revealed", date: "2026-08-02", size: kind === "weekly" ? 13 : 9,

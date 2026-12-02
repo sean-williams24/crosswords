@@ -13,15 +13,21 @@ function read(storage: Storage, key: string): Record<string, unknown> {
 export function createMidwordStorage(storage: Storage = window.localStorage,
   options: { userId?: string | null; onProgressSaved?: (progress: MidwordProgress) => void } = {}) {
   const scoped = options.userId ? `${progressKey}:user:${options.userId}` : progressKey;
-  const replace = (value: unknown) => {
-    const progress = decodeProgress(value);
-    if (!progress) return;
-    storage.setItem(scoped, JSON.stringify({ ...read(storage, scoped), [progress.date]: progress }));
+  const replaceBatch = (updates: MidwordProgress[]) => {
+    const records = read(storage, scoped);
+    for (const value of updates) {
+      const progress = decodeProgress(value);
+      if (progress) records[progress.date] = progress;
+    }
+    storage.setItem(scoped, JSON.stringify(records));
   };
   return {
-    loadProgress(date: string): MidwordProgress {
+    loadSavedProgress(date: string): MidwordProgress | null {
       const progress = decodeProgress(read(storage, scoped)[date]);
-      return progress?.date === date ? progress : emptyProgress(date);
+      return progress?.date === date ? progress : null;
+    },
+    loadProgress(date: string): MidwordProgress {
+      return this.loadSavedProgress(date) ?? emptyProgress(date);
     },
     loadAllProgress(): MidwordProgress[] {
       return Object.entries(read(storage, scoped)).flatMap(([date, value]) => {
@@ -29,8 +35,9 @@ export function createMidwordStorage(storage: Storage = window.localStorage,
         return progress?.date === date ? [progress] : [];
       });
     },
-    saveProgress(progress: MidwordProgress) { replace(progress); options.onProgressSaved?.(progress); },
-    replaceProgress: replace,
+    saveProgress(progress: MidwordProgress) { replaceBatch([progress]); options.onProgressSaved?.(progress); },
+    replaceProgress(progress: MidwordProgress) { replaceBatch([progress]); },
+    replaceProgressBatch: replaceBatch,
     deleteProgress(date: string) {
       const records = read(storage, scoped); delete records[date]; storage.setItem(scoped, JSON.stringify(records));
     },

@@ -30,7 +30,8 @@ import { CrosswordInstructions } from "../features/crossword/components/Crosswor
 import { CrosswordKeyboard } from "../features/crossword/components/CrosswordKeyboard";
 import { CrosswordStats } from "../features/crossword/components/CrosswordStats";
 import { useAuth } from "../features/auth/AuthProvider";
-import { crosswordCloudRecord, migrateProgress, queueAndDebounce, refreshAccountProgress } from "../features/sync/progressSync";
+import { crosswordCloudRecord, queueAndDebounce } from "../features/sync/progressSync";
+import { useGameProgressRefresh } from "../features/sync/useGameProgressRefresh";
 import { ProAccessRedirect } from "../features/pro/ProAccessRedirect";
 import { useAnalytics } from "../features/analytics/AnalyticsProvider";
 import { contentLoadFailed, gameCompleted, gameStarted } from "../features/analytics/events";
@@ -44,6 +45,11 @@ type Sheet = "clues" | "completion" | "instructions" | "stats" | "giveUp" | null
 export function WeeklyCrosswordPage() {
   const { date: routeDate } = useParams<{ date?: string }>();
   const archiveDate = isLocalDateString(routeDate) ? routeDate : null;
+  const { user } = useAuth();
+  return <WeeklyCrosswordGame archiveDate={archiveDate} key={`${user?.id ?? "guest"}:${archiveDate ?? "current"}`} />;
+}
+
+function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
   const { entitlement, entitlementReady, ready, user } = useAuth();
   const { track } = useAnalytics();
   const storage = useMemo(() => createCrosswordStorage(window.localStorage, {
@@ -54,37 +60,48 @@ export function WeeklyCrosswordPage() {
     }
   }), [user?.id]);
   const [weekDate, setWeekDate] = useState(() => archiveDate ?? localWeekStartString());
-  const [puzzle, setPuzzle] = useState<CrosswordPuzzle | null>(null);
-  const [progress, setProgress] = useState<CrosswordProgress | null>(null);
-  const [selection, setSelection] = useState<CrosswordSelection | null>(null);
+  const [puzzle, setPuzzle] = useState<CrosswordPuzzle | null>(() => ready && entitlementReady && entitlement?.isPro ? storage.loadCachedPuzzle(weekDate) : null);
+  const [progress, setProgress] = useState<CrosswordProgress | null>(() => puzzle ? storage.loadProgress(puzzle) : null);
+  const [selection, setSelection] = useState<CrosswordSelection | null>(() => puzzle ? firstWhiteSelection(puzzle) : null);
   const [settings, setSettings] = useState(() => storage.loadSettings());
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !puzzle);
   const [error, setError] = useState("");
   const [usingCache, setUsingCache] = useState(false);
-  const [syncError, setSyncError] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [clueDragStart, setClueDragStart] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
   const skipClueToggle = useRef(false);
   const completionPresentedForDate = useRef<string | null>(null);
 
+  const shownPuzzleId = useRef(puzzle?.id);
+  const loadGeneration = useRef(0);
   const loadPuzzle = useCallback(async (requestedWeek: string) => {
-    setLoading(true);
+    const generation = ++loadGeneration.current;
+    const cached = storage.loadCachedPuzzle(requestedWeek);
+    const showPuzzle = (next: CrosswordPuzzle) => {
+      setPuzzle(next);
+      if (shownPuzzleId.current === next.id) return;
+      shownPuzzleId.current = next.id;
+      setProgress(storage.loadProgress(next));
+      setSelection(firstWhiteSelection(next));
+    };
+    if (cached) showPuzzle(cached);
+    else {
+      setPuzzle(null);
+      shownPuzzleId.current = undefined;
+    }
+    setLoading(!cached);
     setError("");
     setUsingCache(false);
-    const cached = storage.loadCachedPuzzle(requestedWeek);
     try {
       const fetched = await createCrosswordRepository().getCurrentWeekly(requestedWeek);
+      if (generation !== loadGeneration.current) return;
       storage.cachePuzzle(fetched);
-      setPuzzle(fetched);
-      setProgress(storage.loadProgress(fetched));
-      setSelection(firstWhiteSelection(fetched));
+      showPuzzle(fetched);
     } catch (loadError) {
+      if (generation !== loadGeneration.current) return;
       if (cached) {
-        setPuzzle(cached);
-        setProgress(storage.loadProgress(cached));
-        setSelection(firstWhiteSelection(cached));
         setUsingCache(true);
       } else {
         setPuzzle(null);
@@ -96,52 +113,18 @@ export function WeeklyCrosswordPage() {
         track(contentLoadFailed("weekly_crossword", loadError instanceof CrosswordConfigurationError ? "configuration" : "network"));
       }
     } finally {
-      setLoading(false);
+      if (generation === loadGeneration.current) setLoading(false);
     }
   }, [storage, track]);
 
   useEffect(() => {
     if (ready && entitlementReady && user && entitlement?.isPro) void loadPuzzle(weekDate);
+    return () => { loadGeneration.current++; };
   }, [entitlement?.isPro, entitlementReady, loadPuzzle, ready, user?.id, weekDate]);
 
-  useEffect(() => {
-    if (!user) return;
-    void migrateProgress(
-      user.id,
-      "weekly_crossword",
-      [],
-      storage.loadAllProgress().map((record) => crosswordCloudRecord(record, "weekly")),
-      (record) => storage.replaceProgress(record.payload),
-      () => undefined
-    ).then(() => {
-      setSyncError("");
-      if (puzzle) setProgress(storage.loadProgress(puzzle));
-    }).catch(() => setSyncError("Your saved progress will sync when the connection is restored."));
-  }, [puzzle, storage, user?.id]);
-
-  useEffect(() => {
-    if (!user) return;
-    const refreshFromCloud = () => {
-      void refreshAccountProgress(
-        user.id,
-        "weekly_crossword",
-        storage.loadAllProgress().map((record) => crosswordCloudRecord(record, "weekly")),
-        (record) => storage.replaceProgress(record.payload)
-      ).then(() => {
-        setSyncError("");
-        if (puzzle) setProgress(storage.loadProgress(puzzle));
-      }).catch(() => setSyncError("Your saved progress will sync when the connection is restored."));
-    };
-    const refreshWhenVisible = () => { if (document.visibilityState === "visible") refreshFromCloud(); };
-    window.addEventListener("focus", refreshFromCloud);
-    window.addEventListener("online", refreshFromCloud);
-    document.addEventListener("visibilitychange", refreshWhenVisible);
-    return () => {
-      window.removeEventListener("focus", refreshFromCloud);
-      window.removeEventListener("online", refreshFromCloud);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
-    };
-  }, [puzzle, storage, user?.id]);
+  const { markEdited, syncError } = useGameProgressRefresh(user?.id, "weekly_crossword", ready && entitlementReady && entitlement?.isPro ? puzzle?.id : undefined, () => {
+    if (puzzle) setProgress(storage.loadProgress(puzzle));
+  });
 
   useEffect(() => {
     if (archiveDate) return;
@@ -169,10 +152,11 @@ export function WeeklyCrosswordPage() {
     [entitlement?.isPro, progress, user?.id]
   );
   const persist = useCallback((updated: CrosswordProgress, updatedSelection?: CrosswordSelection) => {
+    markEdited();
     storage.saveProgress(updated);
     setProgress(updated);
     if (updatedSelection) setSelection(updatedSelection);
-  }, [storage]);
+  }, [markEdited, storage]);
 
   const handleLetter = useCallback((letter: string) => {
     if (!puzzle || !progress || !selection) return;

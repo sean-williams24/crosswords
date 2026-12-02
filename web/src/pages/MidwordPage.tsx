@@ -12,12 +12,12 @@ import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboa
 import { GameMenu } from "../features/backword/components/GameMenu";
 import { createMidwordRepository } from "../features/midword/repository";
 import { createMidwordStorage } from "../features/midword/storage";
-import { midwordStats, submitGuess, startProgress, elapsedSeconds, formatTime, giveUp, emptyProgress, type MidwordProgress, type MidwordPuzzle } from "../features/midword/engine";
+import { midwordStats, submitGuess, startProgress, elapsedSeconds, formatTime, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
 import { validMidwordGuesses } from "../features/midword/validGuesses";
 import { MidwordBoard } from "../features/midword/MidwordBoard";
 import { MidwordDialog } from "../features/midword/MidwordDialog";
-import { midwordCloudRecord, migrateProgress, queueAndDebounce, refreshAccountProgress, type CloudRecord } from "../features/sync/progressSync";
-import { canMigrateGuestProgress, clearGuestMigrationOwnerIfEmpty } from "../features/sync/guestMigration";
+import { midwordCloudRecord, queueAndDebounce } from "../features/sync/progressSync";
+import { useGameProgressRefresh } from "../features/sync/useGameProgressRefresh";
 import { useAnalytics } from "../features/analytics/AnalyticsProvider";
 import { contentLoadFailed, gameCompleted, gameStarted } from "../features/analytics/events";
 import { buildPlayerProfileRating } from "../features/profile/profileRating";
@@ -58,7 +58,6 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const [loading, setLoading] = useState(() => !puzzle);
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
-  const [syncError, setSyncError] = useState("");
   const [retry, setRetry] = useState(0);
   const [sheet, setSheet] = useState<"instructions" | "stats" | "completion" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -98,30 +97,9 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     return () => { active = false; };
   }, [accessReady, date, retry, storage, track]);
 
-  useEffect(() => {
-    if (!accessReady || !user) return;
-    let active = true, refreshing = false;
-    const guest = createMidwordStorage();
-    const applyWinner = (record: CloudRecord<MidwordProgress>) => storage.replaceProgress(record.payload);
-    const afterSync = () => { if (active) { setProgress(storage.loadProgress(date)); setSyncError(""); } };
-    const failedSync = () => { if (active) setSyncError("Your saved progress will sync when the connection is restored."); };
-    const guestRecords = canMigrateGuestProgress(window.localStorage, user.id) ? guest.loadAllProgress().map(midwordCloudRecord) : [];
-    void migrateProgress(user.id, "midword", guestRecords, storage.loadAllProgress().map(midwordCloudRecord), applyWinner,
-      (record) => { guest.deleteProgress(record.content_key); clearGuestMigrationOwnerIfEmpty(window.localStorage); })
-      .then(afterSync).catch(failedSync);
-    const refresh = () => {
-      if (refreshing || document.visibilityState === "hidden") return;
-      refreshing = true;
-      void refreshAccountProgress(user.id, "midword", storage.loadAllProgress().map(midwordCloudRecord), applyWinner)
-        .then(afterSync).catch(failedSync).finally(() => { refreshing = false; });
-    };
-    window.addEventListener("focus", refresh); window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      active = false; window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [accessReady, date, storage, user?.id]);
+  const { markEdited, syncError } = useGameProgressRefresh(user?.id, "midword", accessReady ? date : undefined, () => {
+    setProgress(storage.loadProgress(date));
+  });
 
   useEffect(() => {
     if (loading || !puzzle || !progress.completedAt || completionPresented.current) return;
@@ -143,17 +121,20 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const begin = () => {
     if (!accessReady || !puzzle) return;
     const next = startProgress(progress);
+    markEdited();
     storage.saveProgress(next); setProgress(next); setNow(new Date()); track(gameStarted("midword"));
   };
   const abandon = () => {
     const next = giveUp(progress);
+    markEdited();
     storage.saveProgress(next); setProgress(next); setConfirmGiveUp(false);
     track(gameCompleted("midword", "failed", { releaseDay: isCompletedOnReleaseDate(date, next.completedAt), score: 0, durationSeconds: next.elapsedSecondsAtCompletion ?? null }));
   };
   const enterLetter = useCallback((letter: string) => {
     if (!puzzle || !progress.startedAt || progress.completedAt || !/^[a-z]$/i.test(letter)) return;
+    markEdited();
     setInput((current) => (current + letter.toUpperCase()).slice(0, puzzle.answer.length)); setFeedback(null);
-  }, [progress.startedAt, progress.completedAt, puzzle]);
+  }, [markEdited, progress.startedAt, progress.completedAt, puzzle]);
   const deleteLetter = useCallback(() => {
     if (progress.startedAt && !progress.completedAt) { setInput((current) => current.slice(0, -1)); setFeedback(null); }
   }, [progress.startedAt, progress.completedAt]);
@@ -162,12 +143,13 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     const result = submitGuess(progress, puzzle, input, (word) => validMidwordGuesses.has(word));
     if (result.message) { setFeedback({ message: result.message }); navigator.vibrate?.([30, 50, 80]); }
     if (result.progress === progress) return;
+    markEdited();
     storage.saveProgress(result.progress); setProgress(result.progress); setInput(""); setFeedback(null);
 
     if (result.progress.completedAt) track(gameCompleted("midword", result.progress.outcome === "won" ? "won" : "failed", {
       releaseDay: isCompletedOnReleaseDate(date, result.progress.completedAt), score: result.progress.releaseDateScore, durationSeconds: result.progress.elapsedSecondsAtCompletion ?? null
     }));
-  }, [date, input, progress, puzzle, storage, track]);
+  }, [date, input, markEdited, progress, puzzle, storage, track]);
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
       if (sheet || menuOpen || confirmGiveUp || loading || event.ctrlKey || event.metaKey || event.altKey
