@@ -17,6 +17,48 @@ struct AccountSyncTests {
         #expect(ProgressStorageNamespace.directory(base: base, accountID: "account-b").path == "/tmp/backword-progress/users/account-b")
     }
 
+    @Test("The cloud snapshot skips only Backword saves already in the cloud")
+    func skipsUnchangedCloudProgress() {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions.insert(.withFractionalSeconds)
+        var saved = BackwordProgress(date: "2026-08-06")
+        saved.guesses = ["PLANET"]
+        let payload = CloudBackwordPayload(saved, formatter: formatter)
+        let snapshot = CloudProgressSnapshot([payload], formatter: formatter)
+
+        #expect(snapshot.contains(payload))
+        #expect(!snapshot.contains(CloudBackwordPayload(BackwordProgress(date: "2026-08-07"), formatter: formatter)))
+
+        var restored = saved
+        restored.updatedAt = saved.updatedAt.addingTimeInterval(60)
+        #expect(snapshot.contains(CloudBackwordPayload(restored, formatter: formatter)))
+
+        // Identical timestamps do not prove two devices have the same record.
+        saved.guesses.append("GARDEN")
+        #expect(!snapshot.contains(CloudBackwordPayload(saved, formatter: formatter)))
+    }
+
+    @Test("Equivalent crossword sets skip uploading but changes to the score still sync")
+    func comparesCrosswordProgressWithoutArrayOrder() throws {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions.insert(.withFractionalSeconds)
+        var saved = UserProgress(puzzleId: "daily-1", size: 9, puzzleDate: "2026-08-06")
+        saved.completedClueIds = [1, 2]
+        saved.hintedClueIds = [1, 2]
+        saved.gaveUpRevealedCells = ["0,0", "0,1"]
+        let payload = CloudCrosswordPayload(saved, formatter: formatter)
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any])
+        json["completedClueIds"] = [2, 1]
+        json["hintedClueIds"] = [2, 1]
+        json["gaveUpRevealedCells"] = ["0,1", "0,0"]
+        let cloud = try JSONDecoder().decode(CloudCrosswordPayload.self, from: JSONSerialization.data(withJSONObject: json))
+        let snapshot = CloudProgressSnapshot([cloud], formatter: formatter)
+
+        #expect(snapshot.contains(payload))
+        saved.releaseDateScore = 3
+        #expect(!snapshot.contains(CloudCrosswordPayload(saved, formatter: formatter)))
+    }
+
     @Test("Interrupted guest migration remains owned by the first account")
     func guestMigrationCannotBeClaimedByAnotherAccount() {
         defer { ProgressStorageNamespace.clearGuestMigrationClaim() }

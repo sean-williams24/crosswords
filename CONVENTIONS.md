@@ -229,6 +229,16 @@ an already-cancelled task) is expected SwiftUI task lifecycle behaviour and is
 never presented as an account error or logged as a failure; real presented
 account errors are recorded through the `account` OSLog category.
 
+iOS reads the five game histories concurrently in bounded pages before
+reconciling local saves. It skips uploads for records whose cloud payload
+already matches, including crossword fields that encode sets as arrays and
+older restores whose only difference is the update timestamp.
+New or divergent local records still go through Supabase's merge function.
+Restoring a cloud record retains its conflict-resolution timestamp and does
+not enqueue it as a new local edit. The game-sync spinner stops when progress
+reconciliation finishes. Apple subscription linking and the Pro status lookup
+then finish in the background. The account log records each phase's duration.
+
 `delete-account` skips Supabase's platform JWT gate only so the browser's
 unauthenticated CORS `OPTIONS` preflight can reach its handler. It returns the
 same CORS headers on every outcome, while the actual deletion request remains

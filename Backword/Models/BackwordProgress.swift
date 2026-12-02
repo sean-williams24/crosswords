@@ -67,16 +67,20 @@ extension BackwordProgress {
     }
 
     func save() {
-        let dir = Self.directory
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         var progress = self
         progress.updatedAt = Date()
-        if let data = try? JSONEncoder().encode(progress) {
-            try? data.write(to: Self.fileURL(for: date), options: .atomic)
-            Self.postDidChange(for: date)
-        }
+        progress.saveFromCloud()
         Task { @MainActor in
             ProgressCloudSync.shared.scheduleUpload(progress)
+        }
+    }
+
+    func saveFromCloud() {
+        let dir = Self.directory
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let data = try? JSONEncoder().encode(self) {
+            try? data.write(to: Self.fileURL(for: date), options: .atomic)
+            Self.postDidChange(for: date)
         }
     }
 

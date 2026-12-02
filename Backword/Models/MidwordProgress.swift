@@ -124,13 +124,22 @@ extension MidwordProgress {
     }
 
     func save() {
-        try? FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
         var saved = self
         saved.updatedAt = Date()
-        guard let data = try? JSONEncoder().encode(saved) else { return }
+        guard saved.persist() else { return }
+        Task { @MainActor in ProgressCloudSync.shared.scheduleUpload(saved) }
+    }
+
+    func saveFromCloud() {
+        _ = persist()
+    }
+
+    private func persist() -> Bool {
+        try? FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
+        guard let data = try? JSONEncoder().encode(self) else { return false }
         try? data.write(to: Self.fileURL(for: date), options: .atomic)
         NotificationCenter.default.post(name: .midwordProgressDidChange, object: nil)
-        Task { @MainActor in ProgressCloudSync.shared.scheduleUpload(saved) }
+        return true
     }
 
     static func load(date: String) -> Self? {
