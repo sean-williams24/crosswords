@@ -608,9 +608,11 @@ struct BackwordViewModelTests {
         defer { BackwordProgress.delete(date: vm.word.date) }
 
         vm.currentInput = "BANTER"
+        #expect(vm.correctRevealedIndices.isEmpty)
         vm.submitGuess()
 
         #expect(vm.revealedLetters == ["B", nil, "N", nil, nil, nil])
+        #expect(vm.correctRevealedIndices == [0, 2])
         #expect(vm.unrevealedIndices == [1, 3, 4, 5])
         #expect(vm.newlyRevealedIndices == [0, 2])
 
@@ -620,6 +622,7 @@ struct BackwordViewModelTests {
 
         #expect(vm.progress.guesses == ["BANTER", "BONBON"])
         #expect(vm.revealedLetters == ["B", nil, "N", nil, nil, nil])
+        #expect(vm.correctRevealedIndices == [0, 2])
         #expect(vm.newlyRevealedIndices.isEmpty)
         #expect(haptics.playedTypes == [.backwordGuessProgress, .backwordGuessIncorrect])
     }
@@ -757,6 +760,7 @@ struct BackwordViewModelTests {
         let vm = BackwordViewModel(word: word, progress: progress, settings: makeSettings(mode: .easy))
 
         #expect(vm.bonusRevealedIndices == [3])
+        #expect(vm.correctRevealedIndices == [4, 5])
         #expect(vm.newlyRevealedIndices.isEmpty)
         #expect(vm.infoMessage == nil)
 
@@ -764,6 +768,7 @@ struct BackwordViewModelTests {
 
         #expect(vm.revealedLetters[3] == "T")
         #expect(vm.bonusRevealedIndices.isEmpty)
+        #expect(vm.correctRevealedIndices == [3, 4, 5])
     }
 
     @Test("Free-letter message dismisses after six seconds while its tile stays revealed", .timeLimit(.minutes(1)))

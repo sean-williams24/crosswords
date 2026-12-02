@@ -76,7 +76,7 @@ struct BackwordLetterCell: View {
     private var cellBackground: Color {
         if isFailed { return failedColor.opacity(0.15) }
         if isCorrect {
-            return correctCellStyle == .whiteHomeCard ? .appSurface : correctColor.opacity(0.15)
+            return correctCellStyle == .whiteHomeCard ? .appSurface : correctColor.opacity(flashed ? 0.25 : 0.15)
         }
         if isBonus { return .solvedGold.opacity(0.16) }
         if flashed { return accentColor.opacity(0.25) }
@@ -87,7 +87,7 @@ struct BackwordLetterCell: View {
     private var staticBorderColor: Color {
         if isFailed { return failedColor.opacity(0.75) }
         if isCelebrating { return accentColor }
-        if isCorrect { return correctColor.opacity(0.6) }
+        if isCorrect { return correctColor.opacity(flashed ? 1 : 0.6) }
         if isBonus { return .solvedGold }
         if flashed { return accentColor }
         if letter != nil { return accentColor.opacity(0.5) }

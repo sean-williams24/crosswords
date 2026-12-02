@@ -370,6 +370,7 @@ struct BackwordView: View {
         let unrevealedIndices = viewModel.unrevealedIndices
         let revealedLetters = viewModel.revealedLetters
         let bonusRevealedIndices = viewModel.bonusRevealedIndices
+        let correctRevealedIndices = viewModel.correctRevealedIndices
         let wordChars = Array(viewModel.word.word.uppercased())
         let size = appLayout.backwordLetterCellSize
 
@@ -396,6 +397,7 @@ struct BackwordView: View {
                         inputLetter: inputChar,
                         isCursor: showCursor,
                         isNew: viewModel.newlyRevealedIndices.contains(i),
+                        isCorrect: correctRevealedIndices.contains(i),
                         isFailed: viewModel.isFailed,
                         size: size,
                         isBonus: isBonus

@@ -107,6 +107,7 @@ describe("Backword browser game", () => {
     expect(document.querySelectorAll(".bw-guess-counter .is-failed")).toHaveLength(5);
     const answerCells = document.querySelectorAll(".bw-letter-row > .is-failed");
     expect(answerCells).toHaveLength(6);
+    expect(document.querySelector(".bw-letter-row > .is-correct")).not.toBeInTheDocument();
     expect(Array.from(answerCells, cell => cell.textContent).join("")).toBe("CASTLE");
     expect(storage.loadProgress(date)).toMatchObject({ outcome: "failed", guesses: before.guesses });
     expect(backwordDashboardStatus()).toMatchObject({ label: "Gave up" });
@@ -378,7 +379,15 @@ describe("Backword browser game", () => {
     expect(styles).toContain("--bw-cell-accent: #2979ff;");
     expect(styles).toContain("background: rgb(var(--app-surface-rgb) / 50%);");
     expect(styles).toContain("color: rgb(var(--app-text-secondary-rgb) / 40%);");
-    expect(styles).toContain(".bw-letter-cell.is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }");
+    const correctCells = parse(styles).nodes.find((node) => node.type === "rule" && node.selectors.includes(".bw-letter-cell.is-correct"));
+    expect(correctCells).toMatchObject({
+      selectors: [".bw-letter-cell.is-correct", ".bw-letter-row > .is-won"],
+      nodes: expect.arrayContaining([
+        expect.objectContaining({ prop: "border-color", value: "rgb(var(--app-correct-rgb) / 60%)" }),
+        expect.objectContaining({ prop: "background", value: "rgb(var(--app-correct-rgb) / 15%)" })
+      ])
+    });
+    expect(styles).toMatch(/\.bw-guess-row > \.is-correct\s*\{\s*border-color:\s*rgb\(var\(--bw-cell-accent-rgb\) \/ 75%\);\s*color:\s*var\(--bw-correct\);\s*\}/);
     expect(styles).toMatch(/\.bw-letter-cell,\s*\.bw-guess-row > span\s*\{[^}]*width:\s*var\(--bw-tile-size\);[^}]*aspect-ratio:\s*1;/);
     expect(styles).toMatch(/\.bw-letter-cell\.is-bonus\s*\{[^}]*border:\s*2px solid var\(--bw-solved-gold\)/);
     expect(styles).toMatch(/\.bw-letter-cell\.is-new\s*\{\s*animation:\s*bw-locked-letter-flash/);
@@ -507,14 +516,20 @@ describe("Backword browser game", () => {
     let game: ReturnType<typeof renderGame> | undefined;
     try {
       await act(async () => { game = renderGame(); });
-      enterGuess("CXXXXX");
-      expect(document.querySelector(".bw-letter-row .is-new")).toHaveTextContent("C");
+      for (const key of "CXXXXX") fireEvent.keyDown(window, { key });
+      expect(document.querySelector(".bw-letter-row .has-letter")).toHaveTextContent("C");
+      expect(document.querySelector(".bw-letter-row .is-correct")).not.toBeInTheDocument();
+      fireEvent.keyDown(window, { key: "Enter" });
+      expect(document.querySelector(".bw-letter-row .is-correct.is-new")).toHaveTextContent("C");
+      expect(document.querySelectorAll(".bw-guess-row .is-correct")).toHaveLength(1);
+      expect(document.querySelector(".bw-guess-row .is-correct")).toHaveTextContent("C");
       expect(document.querySelector(".bw-letter-row .is-bonus")).not.toBeInTheDocument();
       enterGuess("YYYYY");
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
       enterGuess("ZZZZZ");
       const firstBonus = screen.getByRole("img", { name: "E, free letter" });
       expect(firstBonus).toHaveClass("is-bonus", "is-new");
+      expect(firstBonus).not.toHaveClass("is-correct");
       expect(screen.getByRole("status")).toHaveTextContent("Free letter revealed");
       const firstAnnouncement = screen.getByText("Free letter revealed");
       expect(firstAnnouncement.compareDocumentPosition(screen.getByRole("region", { name: "Previous guesses" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -533,6 +548,9 @@ describe("Backword browser game", () => {
 
       game?.unmount();
       await act(async () => { game = renderGame(); });
+      const restoredMatches = document.querySelectorAll(".bw-letter-row .is-correct");
+      expect(Array.from(restoredMatches, (cell) => cell.textContent)).toEqual(["C"]);
+      expect(restoredMatches[0]).not.toHaveClass("is-new");
       expect(screen.getByRole("img", { name: "E, free letter" })).not.toHaveClass("is-new");
       expect(screen.getByRole("img", { name: "L, free letter" })).not.toHaveClass("is-new");
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
@@ -616,7 +634,7 @@ describe("Backword browser game", () => {
     const instructions = await screen.findByRole("dialog", { name: "How to Play" });
     expect(instructions).toHaveTextContent("Get a letter in the right spot and it stays locked in");
     const matches = within(instructions).getByText(/a guess of BANTER reveals B and N/);
-    expect(matches.nextElementSibling?.querySelectorAll(".is-revealed")).toHaveLength(2);
+    expect(Array.from(matches.nextElementSibling!.querySelectorAll(".is-correct"), (cell) => cell.textContent)).toEqual(["B", "N"]);
     const thirdGuess = within(instructions).getByText("Wrong guess 3 adds E for free");
     expect(thirdGuess.nextElementSibling?.querySelector(".is-bonus")).toHaveTextContent("E");
     const fourthGuess = within(instructions).getByText("Wrong guess 4 adds L for free");

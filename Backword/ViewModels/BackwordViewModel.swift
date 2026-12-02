@@ -91,6 +91,12 @@ final class BackwordViewModel: ObservableObject {
         isComplete ? [] : revealState.bonusIndices
     }
 
+    var correctRevealedIndices: Set<Int> {
+        guard !isComplete else { return [] }
+        let reveals = revealState
+        return reveals.indices.subtracting(reveals.bonusIndices)
+    }
+
     /// Exposed for views that display letter cells without a full ViewModel (e.g. BackwordCard).
     static func revealedIndices(
         for progress: BackwordProgress?,

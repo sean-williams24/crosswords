@@ -1,9 +1,9 @@
 import { exactMatchIndices } from "../engine";
 import type { BackwordOutcome } from "../types";
 
-export function BackwordLetterCell({ letter, isRevealed, isBonus, isNew, isCursor, outcome }: {
+export function BackwordLetterCell({ letter, isCorrect, isBonus, isNew, isCursor, outcome }: {
   letter?: string;
-  isRevealed?: boolean;
+  isCorrect?: boolean;
   isBonus?: boolean;
   isNew?: boolean;
   isCursor?: boolean;
@@ -12,7 +12,7 @@ export function BackwordLetterCell({ letter, isRevealed, isBonus, isNew, isCurso
   const classes = [
     "bw-letter-cell",
     letter ? "has-letter" : "is-empty",
-    isRevealed ? "is-revealed" : "",
+    isCorrect ? "is-correct" : "",
     isBonus ? "is-bonus" : "",
     isNew ? "is-new" : "",
     isCursor ? "is-cursor" : "",
@@ -40,12 +40,13 @@ export function BackwordLetterRow({ answer, input, inputError, outcome, hidden, 
       {Array.from(answer.toUpperCase()).map((answerLetter, index) => {
         const inputIndex = hidden.indexOf(index);
         const isInput = outcome === "inProgress" && inputIndex !== -1;
+        const isBonus = outcome === "inProgress" && bonus.has(index);
         return (
           <BackwordLetterCell
-            isBonus={outcome === "inProgress" && bonus.has(index)}
+            isBonus={isBonus}
+            isCorrect={outcome === "inProgress" && !isInput && !isBonus}
             isCursor={isInput && inputIndex === input.length}
             isNew={newlyRevealed.has(index)}
-            isRevealed={!isInput}
             key={index}
             letter={isInput ? input[inputIndex] : answerLetter}
             outcome={outcome}

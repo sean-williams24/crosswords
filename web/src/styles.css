@@ -796,14 +796,17 @@ a {
 }
 
 .bw-letter-cell.is-empty { font-size: clamp(16px, 4.5vw, 21px); }
-.bw-letter-cell.is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }
 .bw-letter-cell.is-bonus {
   border: 2px solid var(--bw-solved-gold);
   background: rgb(var(--bw-solved-gold-rgb) / 16%);
 }
 .bw-letter-cell.is-new { animation: bw-locked-letter-flash 500ms ease-out; }
 .bw-letter-cell.is-bonus.is-new { animation: bw-free-letter-bounce 460ms ease-out; }
-.bw-letter-row > .is-won { border-color: rgb(var(--app-correct-rgb) / 60%); color: var(--bw-primary); background: rgb(var(--app-correct-rgb) / 15%); }
+.bw-letter-cell.is-correct,
+.bw-letter-row > .is-won {
+  border-color: rgb(var(--app-correct-rgb) / 60%);
+  background: rgb(var(--app-correct-rgb) / 15%);
+}
 .bw-letter-row > .is-failed { border-color: rgb(236 84 84 / 75%); color: var(--bw-primary); background: rgb(236 84 84 / 15%); }
 
 .bw-letter-row > .is-cursor {
@@ -1310,7 +1313,7 @@ a {
 }
 
 @keyframes bw-locked-letter-flash {
-  from { border-color: var(--bw-cell-accent); background: rgb(var(--bw-cell-accent-rgb) / 25%); }
+  from { border-color: var(--app-correct); background: rgb(var(--app-correct-rgb) / 25%); }
 }
 
 @keyframes bw-free-letter-bounce {

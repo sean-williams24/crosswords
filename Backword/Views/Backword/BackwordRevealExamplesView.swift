@@ -80,10 +80,13 @@ struct BackwordRevealExamplesView: View {
 
             HStack(spacing: AppLayout.backwordInstructionCellSpacing) {
                 ForEach(Self.answer.indices, id: \.self) { index in
+                    let isRevealed = revealedIndices.contains(index)
+                    let isBonus = bonusIndices.contains(index)
                     BackwordLetterCell(
-                        letter: revealedIndices.contains(index) ? Self.answer[index] : nil,
+                        letter: isRevealed ? Self.answer[index] : nil,
+                        isCorrect: isRevealed && !isBonus,
                         size: AppLayout.backwordInstructionCellSize,
-                        isBonus: bonusIndices.contains(index)
+                        isBonus: isBonus
                     )
                 }
             }

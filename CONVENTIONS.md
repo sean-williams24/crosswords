@@ -1341,7 +1341,8 @@ card instead of using a separate section below the daily content.
 The browser Backword letter cells use the iOS `Surface`, `GridLine`,
 `TextSecondary`, `Accent`, and `Correct` asset values. Empty cells are a 50%
 surface overlay, while selected cells pulse from a 40%-opaque Accent border to
-the full accent and revealed letters use the 50%-opaque Accent border.
+the full Accent border. Exact matches use the same Correct-green fill and
+border as solved cells.
 
 On viewports up to 680px, the compact WOTD card toggles an animated detail
 drawer; larger viewports show the same content immediately in two columns.
@@ -1785,7 +1786,9 @@ Previously supplied letters can already appear in those stored guesses and count
 as exact matches on replay. This works with existing local and synced records
 without a migration.
 
-The unfinished game board marks bonus letters with a gold outline and
+On iOS and web, locked exact matches use the solved cells' green fill and
+outline as soon as they are revealed, with a green flash for new matches. The
+unfinished game board marks bonus letters with a gold outline and
 tinted fill. It keeps the marker when later guesses include that letter and restores
 markers from replay. A newly awarded bonus tile bounces and shows “Free letter
 revealed” beneath the board for six seconds. Screen readers can announce each award.
@@ -1801,7 +1804,7 @@ the same scoring and statistics rules.
 
 How to Play places the BANTER example below the locked-letter rule and
 shows the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter
-rule while Hard Mode is off. The walkthrough uses the live board's blue
+rule while Hard Mode is off. The walkthrough uses the live board's green
 styling for the locked-in B and gold styling for the free letters E and L.
 The explanatory text shares the rules' leading edge. Each wrong-guess caption
 names the new free letter and is centered above its tiles.

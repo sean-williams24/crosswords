@@ -33,14 +33,14 @@ function ExampleCells({ matches, bonuses = [] }: { matches: Set<number>; bonuses
   return (
     <div aria-hidden="true" className="bw-mini-cells">
       {Array.from(answer).map((letter, index) => {
-        const isRevealed = matches.has(index);
+        const isCorrect = matches.has(index);
         const isBonus = bonuses.includes(index);
         return (
           <BackwordLetterCell
             isBonus={isBonus}
-            isRevealed={isRevealed}
+            isCorrect={isCorrect}
             key={index}
-            letter={isRevealed || isBonus ? letter : undefined}
+            letter={isCorrect || isBonus ? letter : undefined}
           />
         );
       })}
