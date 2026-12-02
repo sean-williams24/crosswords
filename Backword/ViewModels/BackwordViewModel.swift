@@ -29,6 +29,7 @@ final class BackwordViewModel: ObservableObject {
     private var giveUpReminderTask: Task<Void, Never>?
     private var bonusMessageTask: Task<Void, Never>?
     private var revealAnimationTask: Task<Void, Never>?
+    private var hasEditedProgress = false
     @Published private(set) var showsGiveUpReminder = false
     private static let giveUpReminderDelay: Duration = .seconds(60)
     private static let infoMessageDuration: Duration = .seconds(6)
@@ -209,6 +210,19 @@ final class BackwordViewModel: ObservableObject {
         )
     }
 
+    var canRestoreCloudProgress: Bool { !hasEditedProgress && currentInput.isEmpty }
+
+    @discardableResult
+    func restoreCloudProgress(_ saved: BackwordProgress?) -> Bool {
+        guard canRestoreCloudProgress, let saved, saved.date == word.date, saved != progress else { return false }
+        progress = saved
+        clueRevealed = saved.clueRevealed
+        didComplete = saved.isComplete
+        if !saved.guesses.isEmpty || saved.isComplete { stopExplainerCountdown() }
+        if saved.isComplete { stopGiveUpReminderCountdown() }
+        return true
+    }
+
     func markInstructionsSeen(_ presentation: BackwordInstructionsPresentation) {
         settings.markBackwordInstructionsSeen(presentation)
     }
@@ -285,6 +299,7 @@ final class BackwordViewModel: ObservableObject {
         let mockGuesses = ["PLANET", "STREAM", "BRIDGE", "MARKET", "SILVER", "GARDEN"]
             .filter { $0 != target }
 
+        hasEditedProgress = true
         stopGiveUpReminderCountdown()
         animateReveals([])
         progress.guesses = Array(mockGuesses.prefix(maxGuesses))
@@ -300,6 +315,7 @@ final class BackwordViewModel: ObservableObject {
     func giveUp() {
         guard !progress.isComplete else { return }
 
+        hasEditedProgress = true
         stopExplainerCountdown()
         stopGiveUpReminderCountdown()
         currentInput = ""
@@ -335,6 +351,7 @@ final class BackwordViewModel: ObservableObject {
         }
 
         let prevRevealed = revealedIndices
+        hasEditedProgress = true
         settings.recordBackwordPlayDays([ContentReleaseCalendar().dailyDateString])
         progress.guesses.append(guess)
         if progress.guesses.count == 1 {
@@ -455,6 +472,7 @@ final class BackwordViewModel: ObservableObject {
 
     func revealClueHint() {
         guard !progress.clueRevealed else { return }
+        hasEditedProgress = true
         progress.clueRevealed = true
         clueRevealed = true
         progress.save()

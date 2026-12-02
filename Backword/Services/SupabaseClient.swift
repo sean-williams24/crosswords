@@ -366,6 +366,18 @@ final class AccountService: ObservableObject {
         accountDeletionNotice = nil
     }
 
+    func refreshGameProgress(
+        _ game: CloudGameType, contentKey: String, accountID: UUID,
+        canRestore: @MainActor () -> Bool, restore: @MainActor () -> Bool
+    ) async {
+        guard userID == accountID,
+              await ProgressCloudSync.shared.refreshGameProgress(
+                  game, contentKey: contentKey, accountID: accountID.uuidString, canRestore: canRestore
+              ),
+              !Task.isCancelled, userID == accountID, restore() else { return }
+        syncRevision &+= 1
+    }
+
     func refreshAccountData() async {
         if let accountRefreshTask {
             await accountRefreshTask.task.value
@@ -733,6 +745,14 @@ enum AccountProgressMigration {
 
 // MARK: - Cloud progress
 
+enum CloudGameType: String {
+    case backword
+    case midword
+    case dailyCrossword = "daily_crossword"
+    case weeklyCrossword = "weekly_crossword"
+    case anagram
+}
+
 @MainActor
 final class ProgressCloudSync {
     static let shared = ProgressCloudSync()
@@ -843,6 +863,40 @@ final class ProgressCloudSync {
         }
     }
 
+    func refreshGameProgress(
+        _ game: CloudGameType, contentKey: String, accountID: String, canRestore: @MainActor () -> Bool
+    ) async -> Bool {
+        guard isActive(accountID), canRestore(), !contentKey.isEmpty else { return false }
+        switch game {
+        case .backword:
+            return await fetchGameProgress(CloudBackwordPayload.self, apply: applyBackword)
+        case .midword:
+            return await fetchGameProgress(CloudMidwordPayload.self, apply: applyMidword)
+        case .dailyCrossword, .weeklyCrossword:
+            return await fetchGameProgress(CloudCrosswordPayload.self, apply: applyCrosswords)
+        case .anagram:
+            guard contentKey != "review" else { return false }
+            return await fetchGameProgress(CloudAnagramPayload.self, apply: applyAnagrams)
+        }
+
+        func fetchGameProgress<Payload: CloudProgressPayload>(
+            _ type: Payload.Type, apply: @MainActor ([Payload], String, Bool) async -> Void
+        ) async -> Bool {
+            guard let rows: [CloudProgressRow<Payload>] = try? await client
+                .from("game_progress")
+                .select("payload")
+                .eq("user_id", value: accountID)
+                .eq("game_type", value: game.rawValue)
+                .eq("content_key", value: contentKey)
+                .limit(1)
+                .execute().value,
+                let payload = rows.first?.payload, payload.contentKey == contentKey,
+                isActive(accountID), canRestore() else { return false }
+            await apply([payload], accountID, false)
+            return isActive(accountID) && canRestore()
+        }
+    }
+
     func sync(
         accountID: String, guestBackword: [BackwordProgress], guestMidword: [MidwordProgress],
         guestCrosswords: [UserProgress], guestAnagrams: [AnagramProgress]
@@ -852,19 +906,19 @@ final class ProgressCloudSync {
         guard isActive(accountID) else { return ([], [], [], []) }
 
         async let backword = syncGame(
-            CloudBackwordPayload.self, gameType: "backword", accountID: accountID,
+            CloudBackwordPayload.self, gameType: .backword, accountID: accountID,
             local: BackwordProgress.loadAll, guest: guestBackword,
             upload: upload, apply: applyBackword
         )
         async let midword = syncGame(
-            CloudMidwordPayload.self, gameType: "midword", accountID: accountID,
+            CloudMidwordPayload.self, gameType: .midword, accountID: accountID,
             local: MidwordProgress.loadAll, guest: guestMidword,
             upload: upload, apply: applyMidword
         )
         async let dailyCrosswords = syncCrosswords(isWeekly: false, accountID: accountID, guest: guestCrosswords)
         async let weeklyCrosswords = syncCrosswords(isWeekly: true, accountID: accountID, guest: guestCrosswords)
         async let anagram = syncGame(
-            CloudAnagramPayload.self, gameType: "anagram", accountID: accountID,
+            CloudAnagramPayload.self, gameType: .anagram, accountID: accountID,
             local: { AnagramProgress.loadAll().filter { $0.date != "review" } }, guest: guestAnagrams,
             upload: upload, apply: applyAnagrams
         )
@@ -886,16 +940,16 @@ final class ProgressCloudSync {
             progress.puzzleDate != nil && (progress.isWeekly == true) == isWeekly
         }
         return await syncGame(
-            CloudCrosswordPayload.self, gameType: isWeekly ? "weekly_crossword" : "daily_crossword",
+            CloudCrosswordPayload.self, gameType: isWeekly ? .weeklyCrossword : .dailyCrossword,
             accountID: accountID, local: { UserProgress.loadAll().filter(matchesType) },
             guest: guest.filter(matchesType), upload: upload, apply: applyCrosswords
         )
     }
 
     private func syncGame<Payload: CloudProgressPayload>(
-        _ type: Payload.Type, gameType: String, accountID: String,
+        _ type: Payload.Type, gameType: CloudGameType, accountID: String,
         local: () -> [Payload.Progress], guest: [Payload.Progress],
-        upload: (Payload.Progress) async -> Bool, apply: ([Payload], String) async -> Void
+        upload: (Payload.Progress) async -> Bool, apply: @MainActor ([Payload], String, Bool) async -> Void
     ) async -> Set<String> {
         guard let cloud = await fetchProgress(type, gameType: gameType, accountID: accountID),
               isActive(accountID) else { return [] }
@@ -933,13 +987,13 @@ final class ProgressCloudSync {
         // the server's conflict resolution. A failed write remains local.
         let latest = updatedCloud ? await fetchProgress(type, gameType: gameType, accountID: accountID) : cloud
         if let latest, isActive(accountID) {
-            await apply(latest.filter { !failedKeys.contains($0.contentKey) }, accountID)
+            await apply(latest.filter { !failedKeys.contains($0.contentKey) }, accountID, true)
         }
         return migrated
     }
 
     private func fetchProgress<Payload: CloudProgressPayload>(
-        _ type: Payload.Type, gameType: String, accountID: String
+        _ type: Payload.Type, gameType: CloudGameType, accountID: String
     ) async -> [Payload]? {
         var payloads: [Payload] = []
         let pageSize = 500
@@ -949,7 +1003,7 @@ final class ProgressCloudSync {
                 .from("game_progress")
                 .select("payload", count: .exact)
                 .eq("user_id", value: accountID)
-                .eq("game_type", value: gameType)
+                .eq("game_type", value: gameType.rawValue)
                 .order("content_key")
                 .range(from: offset, to: offset + pageSize - 1)
                 .execute(),
@@ -994,7 +1048,7 @@ final class ProgressCloudSync {
         } catch { return false }
     }
 
-    private func applyAnagrams(_ payloads: [CloudAnagramPayload], accountID: String) async {
+    private func applyAnagrams(_ payloads: [CloudAnagramPayload], accountID: String, repairCloud: Bool) async {
         for payload in payloads {
             guard isActive(accountID) else { return }
             guard let remote = payload.progress(formatter: iso8601) else { continue }
@@ -1006,7 +1060,7 @@ final class ProgressCloudSync {
                 }
                 let merged = AnagramProgress.merged(local, remote)
                 if merged != local { merged.save() }
-                if !CloudAnagramPayload(merged, formatter: iso8601).matches(payload, formatter: iso8601) {
+                if repairCloud, !CloudAnagramPayload(merged, formatter: iso8601).matches(payload, formatter: iso8601) {
                     await upload(merged)
                 }
             } else {
@@ -1075,7 +1129,7 @@ final class ProgressCloudSync {
         }
     }
 
-    private func applyBackword(_ payloads: [CloudBackwordPayload], accountID: String) async {
+    private func applyBackword(_ payloads: [CloudBackwordPayload], accountID: String, repairCloud: Bool) async {
         for payload in payloads {
             guard isActive(accountID) else { return }
             guard var remote = payload.progress(formatter: iso8601) else { continue }
@@ -1087,7 +1141,7 @@ final class ProgressCloudSync {
                     continue
                 }
                 if !CloudProgressRanking.shouldReplace(local: local, with: remote, formatter: iso8601) {
-                    await upload(local)
+                    if repairCloud { await upload(local) }
                     continue
                 }
             }
@@ -1095,7 +1149,7 @@ final class ProgressCloudSync {
         }
     }
 
-    private func applyMidword(_ payloads: [CloudMidwordPayload], accountID: String) async {
+    private func applyMidword(_ payloads: [CloudMidwordPayload], accountID: String, repairCloud: Bool) async {
         for payload in payloads {
             guard isActive(accountID) else { return }
             guard let remote = payload.progress(formatter: iso8601) else { continue }
@@ -1107,7 +1161,7 @@ final class ProgressCloudSync {
                 }
                 let merged = MidwordProgress.merged(local, remote)
                 if merged != local { merged.saveFromCloud() }
-                if !CloudMidwordPayload(merged, formatter: iso8601).matches(payload, formatter: iso8601) {
+                if repairCloud, !CloudMidwordPayload(merged, formatter: iso8601).matches(payload, formatter: iso8601) {
                     await upload(merged)
                 }
             } else {
@@ -1116,7 +1170,7 @@ final class ProgressCloudSync {
         }
     }
 
-    private func applyCrosswords(_ payloads: [CloudCrosswordPayload], accountID: String) async {
+    private func applyCrosswords(_ payloads: [CloudCrosswordPayload], accountID: String, repairCloud: Bool) async {
         for payload in payloads {
             guard isActive(accountID) else { return }
             guard let decodedRemote = payload.progress(formatter: iso8601) else { continue }
@@ -1133,10 +1187,10 @@ final class ProgressCloudSync {
             let local = CloudProgressRanking.preservingReleaseDateScore(from: decodedRemote, in: storedLocal)
             if CloudProgressRanking.shouldReplace(local: local, with: remote, formatter: iso8601) {
                 remote.saveFromCloud()
-                if remote.releaseDateScore != decodedRemote.releaseDateScore { await upload(remote) }
+                if repairCloud, remote.releaseDateScore != decodedRemote.releaseDateScore { await upload(remote) }
             } else {
                 if local.releaseDateScore != storedLocal.releaseDateScore { local.saveFromCloud() }
-                await upload(local)
+                if repairCloud { await upload(local) }
             }
         }
     }

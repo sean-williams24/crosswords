@@ -239,6 +239,14 @@ not enqueue it as a new local edit. The game-sync spinner stops when progress
 reconciliation finishes. Apple subscription linking and the Pro status lookup
 then finish in the background. The account log records each phase's duration.
 
+Opening a game from Home or Archive displays the local save immediately and
+fetches only that puzzle's progress for the active account in a view-scoped
+task. This read uses the same conflict rules as a full sync. Guest games and
+Anagram review content skip the request. A player who starts editing, submits a
+move, or has a draft guess keeps their current board. The next open can fetch
+again. Restores update the Home cards and rating without replaying the daily
+celebration. Account refreshes can also update a game that is open and untouched.
+
 `delete-account` skips Supabase's platform JWT gate only so the browser's
 unauthenticated CORS `OPTIONS` preflight can reach its handler. It returns the
 same CORS headers on every outcome, while the actual deletion request remains

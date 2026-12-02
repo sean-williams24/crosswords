@@ -121,6 +121,12 @@ struct PuzzleView: View {
             recordLiveScore()
             showInstructionsTipOnFirstLaunch()
         }
+        .modifier(GameProgressRefreshModifier(
+            game: viewModel.isDailyCrossword ? .dailyCrossword : .weeklyCrossword,
+            contentKey: viewModel.puzzle.id,
+            canRestore: { viewModel.canRestoreCloudProgress },
+            restore: { viewModel.restoreCloudProgress(UserProgress.load(puzzleId: viewModel.puzzle.id)) }
+        ))
         .sheet(isPresented: $viewModel.showClueList) {
             ClueListView(viewModel: viewModel)
                 .presentationDetents([.medium, .large])
@@ -532,6 +538,7 @@ enum PuzzleHeaderContent {
 #Preview {
     NavigationStack {
         PuzzleView(viewModel: GameViewModel(puzzle: .sample))
+            .environmentObject(AccountService())
             .environmentObject(StatsService())
             .environmentObject(StoreService())
             .environmentObject(AdService())
@@ -543,6 +550,7 @@ enum PuzzleHeaderContent {
 #Preview {
     NavigationStack {
         PuzzleView(viewModel: GameViewModel(puzzle: .sample13x13))
+            .environmentObject(AccountService())
             .environmentObject(StatsService())
             .environmentObject(StoreService())
             .environmentObject(AdService())

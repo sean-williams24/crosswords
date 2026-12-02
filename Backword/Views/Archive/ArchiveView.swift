@@ -258,6 +258,7 @@ struct ArchiveView: View {
 
 #Preview {
     ArchiveView()
+        .environmentObject(AccountService())
         .environmentObject(StatsService())
         .environmentObject(StoreService())
         .environmentObject(AdService())

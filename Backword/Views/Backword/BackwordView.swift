@@ -141,6 +141,11 @@ struct BackwordView: View {
             viewModel.stopGiveUpReminderCountdown()
             viewModel.clearRevealFeedback()
         }
+        .modifier(GameProgressRefreshModifier(
+            game: .backword, contentKey: viewModel.word.date,
+            canRestore: { viewModel.canRestoreCloudProgress },
+            restore: { viewModel.restoreCloudProgress(BackwordProgress.load(date: viewModel.word.date)) }
+        ))
         .animation(.easeInOut(duration: 0.2), value: shouldShowSubmitButton)
         .animation(.easeInOut(duration: 0.3), value: viewModel.invalidWordMessage != nil)
         .animation(.easeInOut(duration: 0.3), value: viewModel.infoMessage)
@@ -492,6 +497,7 @@ private let previewWord = BackwordWord(
 
 #Preview("Active") {
     BackwordView(word: previewWord)
+        .environmentObject(AccountService())
         .environmentObject(StoreService())
         .environmentObject(AdService())
         .environmentObject(OverallRatingService())
@@ -504,6 +510,7 @@ private let previewWord = BackwordWord(
     progress.completedAt = Date()
     let vm = BackwordViewModel(word: previewWord, progress: progress)
     return BackwordView(viewModel: vm)
+        .environmentObject(AccountService())
         .environmentObject(StoreService())
         .environmentObject(AdService())
         .environmentObject(OverallRatingService())
@@ -516,6 +523,7 @@ private let previewWord = BackwordWord(
     progress.completedAt = Date()
     let vm = BackwordViewModel(word: previewWord, progress: progress)
     return BackwordView(viewModel: vm)
+        .environmentObject(AccountService())
         .environmentObject(StoreService())
         .environmentObject(AdService())
         .environmentObject(OverallRatingService())

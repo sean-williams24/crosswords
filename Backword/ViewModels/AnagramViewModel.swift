@@ -7,6 +7,7 @@ final class AnagramViewModel: ObservableObject {
     @Published private(set) var progress: AnagramProgress?
     private let persistsChanges: Bool
     private let haptics: HapticsPlaying
+    private var hasEditedProgress = false
 
     init(
         puzzle: AnagramPuzzle,
@@ -123,7 +124,19 @@ final class AnagramViewModel: ObservableObject {
         progress?.avoidLeadingAnswerLetter(in: puzzle)
     }
 
+    var canRestoreCloudProgress: Bool { persistsChanges && puzzle.date != "review" && !hasEditedProgress }
+
+    @discardableResult
+    func restoreCloudProgress(_ saved: AnagramProgress?) -> Bool {
+        guard !hasEditedProgress, var saved, saved.isValid(for: puzzle) else { return false }
+        saved.avoidLeadingAnswerLetter(in: puzzle)
+        guard saved != progress else { return false }
+        progress = saved
+        return true
+    }
+
     private func persist() {
+        hasEditedProgress = true
         guard persistsChanges else { return }
         guard let progress else { return }
         progress.save()

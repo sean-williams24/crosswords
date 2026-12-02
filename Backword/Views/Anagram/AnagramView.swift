@@ -10,7 +10,6 @@ struct AnagramView: View {
     @EnvironmentObject private var adService: AdService
     @EnvironmentObject private var storeService: StoreService
     @EnvironmentObject private var ratingService: OverallRatingService
-    @EnvironmentObject private var accountService: AccountService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
     @StateObject private var viewModel: AnagramViewModel
@@ -183,10 +182,11 @@ struct AnagramView: View {
         .onChange(of: storeService.isProUser) { _, isProUser in
             if showingHintBanner { hintBannerMode = AnagramHintBannerMode(isProUser: isProUser, rewardedAdsEnabled: adService.adsEnabled) }
         }
-        .onChange(of: accountService.syncRevision) { _, _ in
-            viewModel.reload()
-            ratingService.refresh()
-        }
+        .modifier(GameProgressRefreshModifier(
+            game: .anagram, contentKey: viewModel.puzzle.date,
+            canRestore: { viewModel.canRestoreCloudProgress },
+            restore: { viewModel.restoreCloudProgress(AnagramProgress.load(date: viewModel.puzzle.date)) }
+        ))
     }
 
     private var navigationBar: some View {

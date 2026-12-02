@@ -47,7 +47,7 @@ enum ProgressStorageNamespace {
     }
 }
 
-struct UserProgress: Codable {
+struct UserProgress: Codable, Equatable {
     let puzzleId: String
     var entries: [[String?]]
     var completedClueIds: Set<Int>

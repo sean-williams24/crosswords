@@ -6,6 +6,92 @@ import Testing
 
 @Suite("Account Sync Tests")
 struct AccountSyncTests {
+    @Test("Backword restores saved guesses without replacing a draft")
+    @MainActor
+    func backwordRestoresProgressWithoutReplacingDraft() {
+        let word = BackwordWord(id: "backword", date: "2026-12-02", word: "CASTLE", clue: "Fortress")
+        var saved = BackwordProgress(date: word.date)
+        let model = BackwordViewModel(word: word, progress: saved)
+        saved.guesses = ["PLANET"]
+
+        model.onInputChange("G")
+        #expect(!model.restoreCloudProgress(saved))
+        #expect(model.currentInput == "G")
+        #expect(model.progress.guesses.isEmpty)
+
+        model.onInputChange("")
+        #expect(model.restoreCloudProgress(saved))
+        #expect(model.progress.guesses == ["PLANET"])
+        #expect(!model.restoreCloudProgress(saved))
+    }
+
+    @Test("Midword restores a timed attempt and keeps a draft on the board")
+    @MainActor
+    func midwordRestoresProgressWithoutReplacingDraft() {
+        let puzzle = MidwordPuzzle(
+            id: "midword", date: "2026-12-02", puzzleNumber: 1,
+            firstWord: "KEY", secondWord: "BOOK", answer: "NOTE", alternatives: []
+        )
+        var saved = MidwordProgress(date: puzzle.date)
+        let model = MidwordViewModel(puzzle: puzzle, progress: saved, logEvent: { _ in })
+        saved.start(at: Date().addingTimeInterval(-30))
+
+        #expect(model.restoreCloudProgress(saved))
+        #expect(model.hasStarted)
+        #expect(model.progress.startedAt == saved.startedAt)
+
+        model.enterLetter("B")
+        saved.giveUp()
+        #expect(!model.restoreCloudProgress(saved))
+        #expect(model.input == "B")
+        #expect(!model.isComplete)
+    }
+
+    @Test("Daily and weekly crosswords restore until the player edits the grid",
+          arguments: [Puzzle.sample, Puzzle.sample13x13])
+    @MainActor
+    func crosswordRestoresUntilEdited(sample: Puzzle) {
+        let puzzle = Puzzle(
+            id: UUID().uuidString, puzzleNumber: sample.puzzleNumber, date: sample.date,
+            size: sample.size, cells: sample.cells, clues: sample.clues
+        )
+        let model = GameViewModel(puzzle: puzzle, persistProgress: { _ in })
+        var saved = model.progress
+        let row = model.selectedRow
+        let col = model.selectedCol
+        saved.entries[row][col] = "A"
+
+        #expect(model.restoreCloudProgress(saved))
+        #expect(model.enteredLetter(row: row, col: col) == "A")
+        model.enterLetter("B")
+        saved.completedAt = Date()
+
+        #expect(!model.restoreCloudProgress(saved))
+        #expect(model.enteredLetter(row: row, col: col) == "B")
+        #expect(!model.progress.isComplete)
+    }
+
+    @Test("Anagram restores the saved arrangement and keeps moves made on this device")
+    @MainActor
+    func anagramRestoresUntilEdited() {
+        let puzzle = AnagramPuzzle(
+            id: UUID().uuidString, date: UUID().uuidString, puzzleNumber: 1, schemaVersion: 1,
+            answer: "TRIANGLE", acceptedAnswers: ["INTEGRAL"], initialScramble: "RAGTLINE"
+        )
+        let model = AnagramViewModel(puzzle: puzzle, persistsChanges: false)
+        var saved = AnagramProgress(puzzle: puzzle)
+        saved.place(0, in: puzzle)
+
+        #expect(model.restoreCloudProgress(saved))
+        #expect(model.progress?.placementHistory == [0])
+        model.place(1)
+        saved.giveUp()
+
+        #expect(!model.restoreCloudProgress(saved))
+        #expect(model.progress?.placementHistory == [0, 1])
+        #expect(model.progress?.isComplete == false)
+    }
+
     @Test("Signed-in progress paths are isolated from the guest path")
     func progressNamespacesAreIsolated() {
         let base = URL(fileURLWithPath: "/tmp/backword-progress")

@@ -63,6 +63,11 @@ struct MidwordView: View {
         }
         .onDisappear { viewModel.clearMessage() }
         .onAppear { if viewModel.isComplete { sheetPresentation.showsCompletion = true } }
+        .modifier(GameProgressRefreshModifier(
+            game: .midword, contentKey: viewModel.puzzle.date,
+            canRestore: { viewModel.canRestoreCloudProgress },
+            restore: { viewModel.restoreCloudProgress(MidwordProgress.load(date: viewModel.puzzle.date)) }
+        ))
         .onChange(of: viewModel.isComplete) { _, complete in
             if complete {
                 ratingService.refresh()
@@ -257,6 +262,7 @@ private extension MidwordView {
         return NavigationStack {
             MidwordView(previewViewModel: viewModel)
         }
+        .environmentObject(AccountService())
         .environmentObject(OverallRatingService(rating: OverallRating()))
         .environmentObject(StoreService())
     }

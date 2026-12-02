@@ -23,12 +23,19 @@ final class GameViewModel: ObservableObject {
     private let haptics = HapticsEngine()
     private var zenTimer: Timer?
     private let settings = AppSettings.shared
+    private let persistProgress: (UserProgress) -> Void
+    private var hasEditedProgress = false
 
     // MARK: - Init
 
-    init(puzzle: Puzzle, launchContext: PuzzleLaunchContext = .home) {
+    init(
+        puzzle: Puzzle,
+        launchContext: PuzzleLaunchContext = .home,
+        persistProgress: @escaping (UserProgress) -> Void = { $0.save() }
+    ) {
         self.puzzle = puzzle
         self.launchContext = launchContext
+        self.persistProgress = persistProgress
         var loaded = UserProgress.load(puzzleId: puzzle.id)
             ?? UserProgress(
                 puzzleId: puzzle.id,
@@ -42,7 +49,7 @@ final class GameViewModel: ObservableObject {
             loaded.puzzleDate = puzzle.date
             loaded.totalClues = puzzle.clues.count
             loaded.isWeekly = puzzle.size > 12
-            loaded.save()
+            persistProgress(loaded)
         }
         self.progress = loaded
         // Use the same presentation trigger for a restored terminal game as
@@ -59,6 +66,20 @@ final class GameViewModel: ObservableObject {
 
     var isDailyCrossword: Bool {
         puzzle.size <= 12
+    }
+
+    var canRestoreCloudProgress: Bool { !hasEditedProgress }
+
+    @discardableResult
+    func restoreCloudProgress(_ saved: UserProgress?) -> Bool {
+        guard canRestoreCloudProgress, let saved, saved.puzzleId == puzzle.id, saved != progress,
+              saved.entries.count == puzzle.size,
+              saved.entries.allSatisfy({ $0.count == puzzle.size }) else { return false }
+        let completionChanged = progress.isComplete != saved.isComplete
+        progress = saved
+        if completionChanged { isComplete = saved.isComplete }
+        if !activeClueIsHinted { showHint = false }
+        return true
     }
 
     var shouldShowDailyCrosswordOnboarding: Bool {
@@ -522,8 +543,9 @@ final class GameViewModel: ObservableObject {
     }
 
     private func saveProgress() {
+        hasEditedProgress = true
         captureReleaseDateScoreIfEligible()
-        progress.save()
+        persistProgress(progress)
     }
 
     /// Freeze the score earned during the puzzle's own release window. Once

@@ -1,6 +1,6 @@
 import Foundation
 
-struct BackwordProgress: Codable {
+struct BackwordProgress: Codable, Equatable {
     let date: String
     var guesses: [String]
     var completedAt: Date?

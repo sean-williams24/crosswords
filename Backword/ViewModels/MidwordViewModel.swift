@@ -10,6 +10,7 @@ final class MidwordViewModel: ObservableObject {
     private let haptics: HapticsPlaying
     private let persistsChanges: Bool
     private let logEvent: (BackwordAnalyticsEvent) -> Void
+    private var hasEditedProgress = false
 
     init(
         puzzle: MidwordPuzzle,
@@ -32,6 +33,15 @@ final class MidwordViewModel: ObservableObject {
     }
 
     var hasStarted: Bool { progress.startedAt != nil }
+
+    var canRestoreCloudProgress: Bool { persistsChanges && !hasEditedProgress && input.isEmpty }
+
+    @discardableResult
+    func restoreCloudProgress(_ saved: MidwordProgress?) -> Bool {
+        guard canRestoreCloudProgress, let saved, saved.date == puzzle.date, saved != progress else { return false }
+        progress = saved
+        return true
+    }
 
     func start(now: Date = Date()) {
         guard !hasStarted, !isComplete else { return }
@@ -134,6 +144,7 @@ final class MidwordViewModel: ObservableObject {
     }
 
     private func persist() {
+        hasEditedProgress = true
         if persistsChanges { progress.save() }
     }
 
