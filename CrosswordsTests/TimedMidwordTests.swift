@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Backword
@@ -161,6 +162,35 @@ struct TimedMidwordTests {
         #expect(model.progress.guesses == ["WORD"])
     }
 
+}
+
+@Suite("Midword keyboard rating bar")
+@MainActor
+struct MidwordKeyboardRatingBarTests {
+    @Test("Only 70 Midword points fill the keyboard bar", arguments: [0, 5, 35, 69, 70])
+    func rollingScoreFill(points: Int) {
+        let calendar = ContentReleaseCalendar()
+        let scores = (0..<14).compactMap { offset -> DailyScore? in
+            guard let date = calendar.dailyDateString(offsetByDays: -offset) else { return nil }
+            return DailyScore(
+                date: date, dailyCrossword: 5, weeklyCrossword: nil, backword: 5,
+                midword: min(max(points - offset * 5, 0), 5)
+            )
+        }
+        let bar = GameScoreProgressBarView(rating: OverallRating(dailyScores: scores), category: .midword)
+        let track = RatingProgressTrack(fraction: bar.fraction, style: .simple, animates: true)
+
+        #expect(bar.fraction == Double(points) / 70)
+        #expect(abs(track.fillWidth(for: 280) - CGFloat(max(6, points * 4))) < 0.001)
+    }
+
+    @Test("The minimum visible fill stays inside the track during layout")
+    func narrowTrack() {
+        let track = RatingProgressTrack(fraction: 0, style: .simple, animates: true)
+
+        #expect(track.fillWidth(for: 0) == 0)
+        #expect(track.fillWidth(for: 4) == 4)
+    }
 }
 
 

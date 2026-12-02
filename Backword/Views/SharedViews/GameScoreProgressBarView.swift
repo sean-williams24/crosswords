@@ -35,6 +35,15 @@ struct RatingProgressTrack: View {
                 return .appSurface
             }
         }
+
+        var progressAnimation: Animation {
+            switch self {
+            case .simple:
+                return .easeOut(duration: 0.3)
+            case .detailed:
+                return .spring(response: 0.8, dampingFraction: 0.75)
+            }
+        }
     }
 
     let fraction: Double
@@ -44,12 +53,12 @@ struct RatingProgressTrack: View {
     var trackColor: Color? = nil
     var animatesProgressChanges = true
 
-    private var clampedFraction: CGFloat {
-        CGFloat(min(max(fraction, 0), 1))
+    private var displayedFraction: CGFloat {
+        animates ? CGFloat(min(max(fraction, 0), 1)) : 0
     }
 
-    private var displayedFraction: CGFloat {
-        animates ? clampedFraction : 0
+    func fillWidth(for trackWidth: CGFloat) -> CGFloat {
+        min(trackWidth, max(trackWidth * displayedFraction, 6))
     }
 
     var body: some View {
@@ -64,20 +73,13 @@ struct RatingProgressTrack: View {
                     .fill(accentColor.map {
                         LinearGradient(colors: [$0.opacity(0.7), $0], startPoint: .leading, endPoint: .trailing)
                     } ?? Self.barGradient)
-                    .frame(height: 8)
+                    .frame(width: geometry.size.width, height: 8)
                     .cornerRadius(style.cornerRadius)
-                    .mask(alignment: .leading) {
-                        Rectangle()
-                            .frame(
-                                width: max(
-                                    geometry.size.width * displayedFraction,
-                                    6
-                                )
-                            )
-                            .cornerRadius(style.cornerRadius)
-                    }
+                    .frame(width: fillWidth(for: geometry.size.width), alignment: .leading)
+                    .clipped()
+                    .cornerRadius(style.cornerRadius)
                     .animation(
-                        animatesProgressChanges ? .spring(response: 0.8, dampingFraction: 0.75) : nil,
+                        animatesProgressChanges ? style.progressAnimation : nil,
                         value: displayedFraction
                     )
 
@@ -103,7 +105,7 @@ struct RatingProgressTrack: View {
                     )
                     .animation(
                         animatesProgressChanges
-                            ? .spring(response: 0.8, dampingFraction: 0.75).delay(markerAnimationDelay)
+                            ? style.progressAnimation.delay(markerAnimationDelay)
                             : nil,
                         value: displayedFraction
                     )
@@ -137,9 +139,13 @@ struct GameScoreProgressBarView: View {
 
     @State private var animates = false
 
+    var fraction: Double {
+        Double(rating.points(for: category)) / Double(category.maxPoints)
+    }
+
     var body: some View {
         RatingProgressTrack(
-            fraction: rating.fraction(for: category),
+            fraction: fraction,
             style: .simple,
             animates: animates
         )
