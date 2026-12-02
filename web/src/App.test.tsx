@@ -117,7 +117,7 @@ describe("Backword website routes", () => {
     );
     expect(
       screen.getByText(
-        "Solve a six-letter word by extending its correct ending from right to left. A guess may reveal a connected chain or nothing new, with an extra letter revealed after three misses."
+        "Correctly placed letters stay locked in. On your third and fourth wrong guesses, a free letter is revealed from the end if fewer than three letters are showing. Turn on Hard Mode to play without free letters."
       )
     ).toBeInTheDocument();
   });
@@ -154,7 +154,7 @@ describe("Backword website routes", () => {
 
     const backwordHeading = screen.getByRole("heading", {
       level: 2,
-      name: "Guess forwards. Reveal backwards."
+      name: "Guess the word in five tries"
     });
     const backwordImage = screen.getByAltText("Backword gameplay screen");
     const quickCrosswordImage = screen.getByAltText("Intervls Quick Crossword screen");

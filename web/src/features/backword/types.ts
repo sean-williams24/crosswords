@@ -3,11 +3,10 @@ export type BackwordMode = "normal" | "easy";
 export type BackwordOutcome = "inProgress" | "won" | "failed";
 
 export type BackwordOnboardingStep =
-  | "clue"
+  | "sixGuesses"
   | "connectedLetters"
   | "freeReveals"
-  | "scoring"
-  | "stuckHint";
+  | "scoring";
 
 export type BackwordWord = {
   id: string;

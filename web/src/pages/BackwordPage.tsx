@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { BackwordGuessHistory, BackwordLetterRow } from "../features/backword/components/BackwordBoard";
 import { BackwordCompletion } from "../features/backword/components/BackwordCompletion";
+import { BackwordInfoBanner } from "../features/backword/components/BackwordInfoBanner";
 import { BackwordInstructions } from "../features/backword/components/BackwordInstructions";
 import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboard";
-import { BackwordLightbulbIcon } from "../features/backword/components/BackwordLightbulbIcon";
 import { BackwordLogo } from "../features/backword/components/BackwordLogo";
 import { BackwordOnboardingCards } from "../features/backword/components/BackwordOnboardingCards";
 import { BackwordStats } from "../features/backword/components/BackwordStats";
@@ -20,10 +21,9 @@ import {
   MAX_GUESSES,
   backwordScore,
   buildGuess,
-  connectedSuffixIndices,
   deriveStats,
   giveUp,
-  revealedIndices,
+  replayReveals,
   sanitizeInput,
   submitGuess,
   unrevealedIndices
@@ -34,7 +34,8 @@ import {
   createBackwordRepository
 } from "../features/backword/repository";
 import { createBackwordStorage } from "../features/backword/storage";
-import { pendingBackwordOnboardingSteps } from "../features/backword/onboarding";
+import { BACKWORD_GUESS_PROMPT, pendingBackwordOnboardingSteps } from "../features/backword/onboarding";
+import { useBackwordFeedback } from "../features/backword/useBackwordFeedback";
 import type {
   BackwordMode,
   BackwordOnboardingStep,
@@ -52,7 +53,7 @@ import { buildPlayerProfileRating } from "../features/profile/profileRating";
 import { PuzzleResultShare } from "../features/share/PuzzleResultShare";
 import { buildBackwordShareResult } from "../features/share/puzzleResult";
 
-type Sheet = "instructions" | "stats" | "completion" | "giveUp" | null;
+type Sheet = "instructions" | "rulesUpdate" | "stats" | "completion" | "giveUp" | null;
 
 export function BackwordPage() {
   const { date: routeDate } = useParams<{ date?: string }>();
@@ -77,12 +78,14 @@ export function BackwordPage() {
   const [syncError, setSyncError] = useState("");
   const [inputError, setInputError] = useState(false);
   const [invalidWordMessage, setInvalidWordMessage] = useState("");
-  const [showDetailedExplainer, setShowDetailedExplainer] = useState(false);
+  const [hasPlayedForSevenDays, setHasPlayedForSevenDays] = useState(() => storage.hasPlayedForSevenDays());
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showInstructionsTip, setShowInstructionsTip] = useState(false);
   const completionPresentedForDate = useRef<string | null>(null);
 
   const onboardingSteps = useMemo(() => pendingBackwordOnboardingSteps(settings), [settings]);
+  const activeDate = !loading && word?.date === date && progress.date === date && progress.outcome === "inProgress" ? date : null;
+  const { message, newlyRevealed, showReveals, clearReveals } = useBackwordFeedback(progress, activeDate, onboardingSteps.length > 0);
 
   const loadWord = useCallback(async (requestedDate: string) => {
     setLoading(true);
@@ -176,13 +179,13 @@ export function BackwordPage() {
 
   useEffect(() => {
     if (
-      progress.outcome === "inProgress"
+      activeDate
       && settings.hasSeenOnboarding
       && settings.lastSeenRulesVersion < BACKWORD_RULES_VERSION
     ) {
-      setSheet("instructions");
+      setSheet("rulesUpdate");
     }
-  }, [progress.outcome, settings.hasSeenOnboarding, settings.lastSeenRulesVersion]);
+  }, [activeDate, settings.hasSeenOnboarding, settings.lastSeenRulesVersion]);
 
   useEffect(() => {
     if (loading || progress.completedAt === null || completionPresentedForDate.current === progress.date) return;
@@ -191,27 +194,18 @@ export function BackwordPage() {
   }, [loading, progress.completedAt, progress.date]);
 
   useEffect(() => {
-    if (progress.guesses.length > 0 || onboardingSteps.length > 0) {
-      setShowDetailedExplainer(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setShowDetailedExplainer(true), 30_000);
-    return () => window.clearTimeout(timer);
-  }, [onboardingSteps.length, progress.guesses.length]);
+    setHasPlayedForSevenDays(storage.backfillPlayDays());
+  }, [progress, storage]);
 
   useEffect(() => {
-    if (
-      loading
-      || !word
-      || progress.outcome !== "inProgress"
-    ) {
+    if (!activeDate || !onboardingSteps.length) {
       setShowInstructionsTip(false);
       return;
     }
-    if (onboardingSteps.length > 0 || settings.hasSeenInstructionsTip) return;
+    if (settings.hasSeenInstructionsTip) return;
     setShowInstructionsTip(true);
     setSettings(storage.markInstructionsTipSeen(settings));
-  }, [loading, onboardingSteps.length, progress.outcome, settings, storage, word]);
+  }, [activeDate, onboardingSteps.length, settings, storage]);
 
   useEffect(() => {
     if (archiveDate) return;
@@ -227,11 +221,11 @@ export function BackwordPage() {
     return () => window.clearInterval(timer);
   }, [archiveDate, date, storage]);
 
-  const revealed = useMemo(
-    () => word ? revealedIndices(progress, word.word, settings.mode) : new Set<number>(),
+  const reveals = useMemo(
+    () => replayReveals(progress, word?.word ?? "", settings.mode),
     [progress, settings.mode, word]
   );
-  const hidden = useMemo(() => unrevealedIndices(revealed), [revealed]);
+  const hidden = useMemo(() => unrevealedIndices(reveals.indices), [reveals]);
   const stats = useMemo(() => deriveStats(storage.loadAllProgress()), [progress, storage]);
   const rating = useMemo(
     () => buildPlayerProfileRating(loadLocalProfileRecords(user?.id), entitlement?.isPro === true),
@@ -257,10 +251,10 @@ export function BackwordPage() {
   }, [progress.outcome]);
 
   const handleSubmit = useCallback(() => {
-    if (!word) {
+    if (!word || !activeDate) {
       return;
     }
-    const guess = buildGuess(input, word.word, revealed);
+    const guess = buildGuess(input, word.word, reveals.indices);
     if (!guess) {
       setInputError(true);
       window.setTimeout(() => setInputError(false), 500);
@@ -278,6 +272,16 @@ export function BackwordPage() {
 
     const updated = submitGuess(progress, word.word, input, settings.mode, isValidEnglishWord);
     if (!updated) return;
+    setHasPlayedForSevenDays(storage.recordPlayDays([localDateString()]));
+    const nextReveals = replayReveals(updated, word.word, settings.mode);
+    const newlyRevealed = new Set(updated.outcome === "inProgress"
+      ? [...nextReveals.indices].filter((index) => !reveals.indices.has(index))
+      : []);
+    showReveals({
+      progress: updated,
+      indices: newlyRevealed,
+      hasBonus: [...newlyRevealed].some((index) => nextReveals.bonusIndices.has(index))
+    });
     storage.saveProgress(updated);
     setProgress(updated);
     setInput("");
@@ -295,7 +299,7 @@ export function BackwordPage() {
       }));
       window.setTimeout(() => setSheet("completion"), 180);
     }
-  }, [input, progress, revealed, settings.mode, storage, track, word]);
+  }, [activeDate, input, progress, reveals, settings.mode, showReveals, storage, track, word]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -318,8 +322,8 @@ export function BackwordPage() {
   }, [deleteLetter, enterLetter, handleSubmit, isMenuOpen, sheet]);
 
   function closeInstructions() {
-    if (settings.hasSeenOnboarding) {
-      setSettings(storage.markInstructionsSeen(settings));
+    if (sheet === "rulesUpdate") {
+      setSettings(storage.markRulesUpdateSeen(settings));
     }
     setSheet(null);
   }
@@ -327,6 +331,7 @@ export function BackwordPage() {
   function confirmGiveUp() {
     if (!word || progress.outcome !== "inProgress") return;
     const updated = giveUp(progress);
+    clearReveals();
     storage.saveProgress(updated);
     setProgress(updated);
     setInput(""); setInputError(false); setInvalidWordMessage(""); setShowInstructionsTip(false);
@@ -341,9 +346,11 @@ export function BackwordPage() {
   }
 
   function changeMode(mode: BackwordMode) {
+    if (mode === settings.mode) return;
     const updated = { ...settings, mode };
     storage.saveSettings(updated);
     setSettings(updated);
+    clearReveals();
     if (progress.outcome === "inProgress") {
       setInput("");
     }
@@ -405,8 +412,10 @@ export function BackwordPage() {
         {!loading && word ? (
           <>
             <main className="bw-game-main">
-              {progress.outcome === "inProgress" ?
-                <p className="bw-game-explainer"><span>Guess the six letter word.</span><br />Spell it forwards - letters reveal backwards.</p> : null}
+              {progress.outcome === "inProgress" && (hidden.length === 0
+                ? <p className="bw-game-explainer">All letters are revealed.<br />Tap Submit to finish.</p>
+                : !hasPlayedForSevenDays && <p className="bw-game-explainer">{BACKWORD_GUESS_PROMPT}</p>
+              )}
               {usingCache ? <p className="bw-offline-note">Playing saved game offline</p> : null}
               {syncError ? <p className="bw-offline-note">{syncError}</p> : null}
               <p className="bw-clue"><span>Clue:</span> {word.clue.toUpperCase()}</p>
@@ -434,33 +443,20 @@ export function BackwordPage() {
               </div>
 
               <div className="bw-answer-input">
-                <LetterRow
+                <BackwordLetterRow
                   answer={word.word}
+                  bonus={reveals.bonusIndices}
+                  hidden={hidden}
                   input={input}
                   inputError={inputError}
+                  newlyRevealed={newlyRevealed}
                   outcome={progress.outcome}
-                  revealed={revealed}
                 />
                 <GameInputMessage className="bw-invalid-word" message={invalidWordMessage} />
+                <BackwordInfoBanner guessCount={progress.guesses.length} message={message} />
               </div>
 
-              {progress.guesses.length ? (
-                <section className="bw-guess-history">
-                  <h2>Previous Guesses</h2>
-                  {[...progress.guesses].reverse().map((guess, reverseIndex) => (
-                    <GuessRow
-                      answer={word.word}
-                      guess={guess}
-                      key={`${guess}-${reverseIndex}`}
-                    />
-                  ))}
-                </section>
-              ) : onboardingSteps.length === 0 && showDetailedExplainer ? (
-                <div className="bw-explainer-card">
-                  <BackwordLightbulbIcon />
-                  <p>If you’re stuck, guess any word to reveal letters</p>
-                </div>
-              ) : null}
+              <BackwordGuessHistory answer={word.word} guesses={progress.guesses} won={progress.outcome === "won"} />
               {onboardingSteps.length ? (
                 <BackwordOnboardingCards
                   mode={settings.mode}
@@ -487,12 +483,12 @@ export function BackwordPage() {
       </div>
       <Footer />
 
-      {sheet === "instructions" ? (
+      {sheet === "instructions" || sheet === "rulesUpdate" ? (
         <BackwordInstructions
           mode={settings.mode}
           onClose={closeInstructions}
           onModeChange={changeMode}
-          showsRulesUpdate={settings.hasSeenOnboarding && settings.lastSeenRulesVersion < BACKWORD_RULES_VERSION}
+          showsRulesUpdate={sheet === "rulesUpdate"}
         />
       ) : null}
       {sheet === "stats" ? <BackwordStats onClose={() => setSheet(null)} stats={stats} /> : null}
@@ -507,51 +503,6 @@ export function BackwordPage() {
           word={word}
         />
       ) : null}
-    </div>
-  );
-}
-
-function LetterRow({
-  answer,
-  input,
-  inputError,
-  outcome,
-  revealed
-}: {
-  answer: string;
-  input: string;
-  inputError: boolean;
-  outcome: BackwordProgress["outcome"];
-  revealed: Set<number>;
-}) {
-  const hidden = unrevealedIndices(revealed);
-  return (
-    <div className={`bw-letter-row ${inputError ? "is-shaking" : ""}`}>
-      {Array.from(answer).map((answerLetter, index) => {
-        const inputIndex = hidden.indexOf(index);
-        const typed = inputIndex >= 0 ? input[inputIndex] : undefined;
-        const isCursor = outcome === "inProgress" && inputIndex === input.length;
-        const display = outcome === "won" ? answerLetter : revealed.has(index) ? answerLetter : typed;
-        return (
-          <span
-            className={`${display ? "has-letter" : "is-empty"} ${revealed.has(index) ? "is-revealed" : ""} ${isCursor ? "is-cursor" : ""} ${outcome === "won" ? "is-won" : ""} ${outcome === "failed" ? "is-failed" : ""}`}
-            key={index}
-          >
-            {display ?? "_"}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function GuessRow({ guess, answer }: { guess: string; answer: string }) {
-  const connected = connectedSuffixIndices(guess, answer);
-  return (
-    <div aria-label={guess} className="bw-guess-row">
-      {Array.from(guess).map((letter, index) => (
-        <span className={connected.has(index) ? "is-connected" : ""} key={index}>{letter}</span>
-      ))}
     </div>
   );
 }

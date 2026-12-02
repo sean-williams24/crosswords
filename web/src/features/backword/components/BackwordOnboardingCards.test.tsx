@@ -11,9 +11,8 @@ describe("Backword onboarding cards", () => {
 
     const cards = container.querySelectorAll("article");
     expect(cards).toHaveLength(BACKWORD_ONBOARDING_STEPS.length);
-    expect(cards).toHaveLength(5);
-    expect(screen.queryByText("Guess the 6 letter word...")).not.toBeInTheDocument();
-    expect(screen.getByRole("article")).toHaveTextContent(backwordOnboardingText("clue", mode));
+    expect(cards).toHaveLength(4);
+    expect(screen.getByRole("article")).toHaveTextContent(backwordOnboardingText("sixGuesses", mode));
     for (const step of BACKWORD_ONBOARDING_STEPS) {
       const text = screen.getByText(backwordOnboardingText(step, mode));
       const icon = text.previousElementSibling;
@@ -35,9 +34,9 @@ describe("Backword onboarding cards", () => {
         <BackwordOnboardingCards mode="easy" onDismiss={onDismiss} steps={[...BACKWORD_ONBOARDING_STEPS]} />
       );
 
-      fireEvent.click(screen.getByRole("button", { name: `OK: ${backwordOnboardingText("clue", "easy")}` }));
+      fireEvent.click(screen.getByRole("button", { name: `OK: ${backwordOnboardingText("sixGuesses", "easy")}` }));
       act(() => vi.advanceTimersByTime(220));
-      expect(onDismiss).toHaveBeenCalledExactlyOnceWith("clue");
+      expect(onDismiss).toHaveBeenCalledExactlyOnceWith("sixGuesses");
 
       rerender(
         <BackwordOnboardingCards mode="easy" onDismiss={onDismiss} steps={BACKWORD_ONBOARDING_STEPS.slice(1)} />

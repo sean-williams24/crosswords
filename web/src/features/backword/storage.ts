@@ -1,10 +1,14 @@
 import { BACKWORD_RULES_VERSION, emptyProgress } from "./engine";
+import { isLocalDateString, localDateString } from "./date";
 import { BACKWORD_ONBOARDING_STEPS } from "./onboarding";
 import type { BackwordOnboardingStep, BackwordProgress, BackwordSettings, BackwordWord } from "./types";
 
 const SETTINGS_KEY = "backword:web:settings:v1";
 const PROGRESS_KEY = "backword:web:progress:v1";
 const PUZZLE_CACHE_KEY = "backword:web:puzzles:v1";
+const PLAY_DAYS_KEY = "backword:web:play-days:v1";
+const INTRO_PLAY_DAY_LIMIT = 7;
+const retiredOnboardingSteps = ["guessWord", "clue", "stuckHint"];
 
 const defaultSettings: BackwordSettings = {
   schemaVersion: 1,
@@ -54,6 +58,17 @@ function isOnboardingStep(value: unknown): value is BackwordOnboardingStep {
   return typeof value === "string" && BACKWORD_ONBOARDING_STEPS.includes(value as BackwordOnboardingStep);
 }
 
+function loadPlayDays(storage: Storage): Set<string> {
+  try {
+    const days: unknown = JSON.parse(storage.getItem(PLAY_DAYS_KEY) ?? "[]");
+    return new Set(Array.isArray(days) ? days.filter((day): day is string =>
+      typeof day === "string" && isLocalDateString(day)
+    ) : []);
+  } catch {
+    return new Set();
+  }
+}
+
 function isWord(value: unknown): value is BackwordWord {
   if (!value || typeof value !== "object") {
     return false;
@@ -97,14 +112,14 @@ export function createBackwordStorage(
           typeof value.lastSeenRulesVersion !== "number" ||
           (value.dismissedOnboardingSteps !== undefined &&
             (!Array.isArray(value.dismissedOnboardingSteps) || !value.dismissedOnboardingSteps.every((step: unknown) =>
-              isOnboardingStep(step) || step === "guessWord"))) ||
+              isOnboardingStep(step) || (typeof step === "string" && retiredOnboardingSteps.includes(step))))) ||
           (value.hasSeenInstructionsTip !== undefined && typeof value.hasSeenInstructionsTip !== "boolean")
         ) {
           return { ...defaultSettings };
         }
         return {
           ...value,
-          // Ignore the retired first card without resetting existing preferences.
+          // Ignore retired cards while keeping acknowledgements for current cards.
           dismissedOnboardingSteps: value.dismissedOnboardingSteps?.filter(isOnboardingStep) ?? [],
           hasSeenInstructionsTip: value.hasSeenInstructionsTip ?? false
         } as BackwordSettings;
@@ -128,17 +143,20 @@ export function createBackwordStorage(
       return updated;
     },
 
+    markRulesUpdateSeen(settings: BackwordSettings): BackwordSettings {
+      const updated = { ...settings, lastSeenRulesVersion: BACKWORD_RULES_VERSION };
+      this.saveSettings(updated);
+      return updated;
+    },
+
     dismissOnboardingStep(settings: BackwordSettings, step: BackwordOnboardingStep): BackwordSettings {
       const dismissedOnboardingSteps = settings.dismissedOnboardingSteps.includes(step)
         ? settings.dismissedOnboardingSteps
         : [...settings.dismissedOnboardingSteps, step];
-      const hasSeenOnboarding = BACKWORD_ONBOARDING_STEPS.every((item) => dismissedOnboardingSteps.includes(item));
-      const updated = {
-        ...settings,
-        dismissedOnboardingSteps,
-        hasSeenOnboarding,
-        lastSeenRulesVersion: hasSeenOnboarding ? BACKWORD_RULES_VERSION : settings.lastSeenRulesVersion
-      };
+      if (BACKWORD_ONBOARDING_STEPS.every((item) => dismissedOnboardingSteps.includes(item))) {
+        return this.markInstructionsSeen(settings);
+      }
+      const updated = { ...settings, dismissedOnboardingSteps };
       this.saveSettings(updated);
       return updated;
     },
@@ -147,6 +165,30 @@ export function createBackwordStorage(
       const updated = { ...settings, hasSeenInstructionsTip: true };
       this.saveSettings(updated);
       return updated;
+    },
+
+    hasPlayedForSevenDays(): boolean {
+      return loadPlayDays(storage).size >= INTRO_PLAY_DAY_LIMIT;
+    },
+
+    recordPlayDays(days: Iterable<string>): boolean {
+      const saved = loadPlayDays(storage);
+      if (saved.size >= INTRO_PLAY_DAY_LIMIT) return true;
+      const tracked = new Set([...saved, ...days]);
+      if (tracked.size !== saved.size) {
+        storage.setItem(PLAY_DAYS_KEY, JSON.stringify([...tracked].sort().slice(0, INTRO_PLAY_DAY_LIMIT)));
+      }
+      return tracked.size >= INTRO_PLAY_DAY_LIMIT;
+    },
+
+    backfillPlayDays(): boolean {
+      if (this.hasPlayedForSevenDays()) return true;
+      const days = this.loadAllProgress().flatMap(({ guesses, completedAt }) => {
+        if (!guesses.length || !completedAt) return [];
+        const completion = new Date(completedAt);
+        return Number.isNaN(completion.getTime()) ? [] : [localDateString(completion)];
+      });
+      return this.recordPlayDays(days);
     },
 
     loadProgress(date: string): BackwordProgress {

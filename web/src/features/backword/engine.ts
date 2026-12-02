@@ -12,7 +12,8 @@ import type {
 
 export const BACKWORD_LENGTH = 6;
 export const MAX_GUESSES = 5;
-export const BACKWORD_RULES_VERSION = 4;
+export const BACKWORD_RULES_VERSION = 5;
+const letterIndices = Array.from({ length: BACKWORD_LENGTH }, (_, index) => index);
 
 export function emptyProgress(date: string): BackwordProgress {
   return {
@@ -29,61 +30,51 @@ export function sanitizeInput(value: string, maximumLength: number): string {
   return value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, maximumLength);
 }
 
-export function matchingSuffixLength(guess: string, answer: string): number {
+export function exactMatchIndices(guess: string, answer: string): Set<number> {
   const normalizedGuess = guess.toUpperCase();
   const normalizedAnswer = answer.toUpperCase();
   if (
     normalizedGuess.length !== BACKWORD_LENGTH ||
     normalizedAnswer.length !== BACKWORD_LENGTH
   ) {
-    return 0;
+    return new Set();
   }
 
-  let length = 0;
-  for (let index = BACKWORD_LENGTH - 1; index >= 0; index -= 1) {
-    if (normalizedGuess[index] !== normalizedAnswer[index]) {
-      break;
-    }
-    length += 1;
-  }
-  return length;
+  return new Set(letterIndices.filter((index) => normalizedGuess[index] === normalizedAnswer[index]));
 }
 
-export function revealedIndices(
+export function replayReveals(
   progress: BackwordProgress,
   answer: string,
   mode: BackwordMode
-): Set<number> {
+): { indices: Set<number>; bonusIndices: Set<number> } {
+  const bonusIndices = new Set<number>();
   if (progress.outcome === "failed") {
-    return new Set(Array.from({ length: BACKWORD_LENGTH }, (_, index) => index));
+    return { indices: new Set(letterIndices), bonusIndices };
   }
 
   const wrongGuesses =
     progress.outcome === "won" ? progress.guesses.slice(0, -1) : progress.guesses;
-  let suffixLength = 0;
-
-  if (mode === "easy") {
-    suffixLength = Math.min(wrongGuesses.length, BACKWORD_LENGTH - 1);
-  } else {
-    suffixLength = Math.min(wrongGuesses.length, 3);
+  const indices = new Set<number>();
+  for (const [index, guess] of wrongGuesses.entries()) {
+    for (const match of exactMatchIndices(guess, answer)) {
+      indices.add(match);
+    }
+    const guessNumber = index + 1;
+    if (mode === "easy" && (guessNumber === 3 || guessNumber === 4) && indices.size < 3) {
+      const bonus = unrevealedIndices(indices).at(-1);
+      if (bonus !== undefined) {
+        indices.add(bonus);
+        bonusIndices.add(bonus);
+      }
+    }
   }
 
-  for (const guess of wrongGuesses) {
-    suffixLength = Math.max(suffixLength, matchingSuffixLength(guess, answer));
-  }
-
-  return new Set(
-    Array.from(
-      { length: suffixLength },
-      (_, offset) => BACKWORD_LENGTH - suffixLength + offset
-    )
-  );
+  return { indices, bonusIndices };
 }
 
 export function unrevealedIndices(revealed: Set<number>): number[] {
-  return Array.from({ length: BACKWORD_LENGTH }, (_, index) => index).filter(
-    (index) => !revealed.has(index)
-  );
+  return letterIndices.filter((index) => !revealed.has(index));
 }
 
 export function buildGuess(
@@ -123,7 +114,7 @@ export function submitGuess(
     return null;
   }
 
-  const guess = buildGuess(typedInput, answer, revealedIndices(progress, answer, mode));
+  const guess = buildGuess(typedInput, answer, replayReveals(progress, answer, mode).indices);
   if (!guess) {
     return null;
   }
@@ -170,16 +161,6 @@ export function backwordScore(progress: BackwordProgress): number {
 export function giveUp(progress: BackwordProgress, now = new Date()): BackwordProgress {
   if (progress.outcome !== "inProgress") return progress;
   return { ...progress, outcome: "failed", completedAt: now.toISOString(), updatedAt: now.toISOString() };
-}
-
-export function connectedSuffixIndices(guess: string, answer: string): Set<number> {
-  const suffixLength = matchingSuffixLength(guess, answer);
-  return new Set(
-    Array.from(
-      { length: suffixLength },
-      (_, offset) => BACKWORD_LENGTH - suffixLength + offset
-    )
-  );
 }
 
 function eligibleProgress(progress: BackwordProgress): boolean {

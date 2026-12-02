@@ -21,8 +21,8 @@ export function InfoPage() {
 
       <ScreenshotSection
         eyebrow="Backword"
-        title="Guess forwards. Reveal backwards."
-        body="Solve a six-letter word by extending its correct ending from right to left. A guess may reveal a connected chain or nothing new, with an extra letter revealed after three misses."
+        title="Guess the word in five tries"
+        body="Correctly placed letters stay locked in. On your third and fourth wrong guesses, a free letter is revealed from the end if fewer than three letters are showing. Turn on Hard Mode to play without free letters."
         headingLevel="h2"
         screenshotAlt="Backword gameplay screen"
         screenshotPosition="left"

@@ -1,6 +1,7 @@
 import { BACKWORD_RULES_VERSION, emptyProgress } from "./engine";
 import { createBackwordStorage } from "./storage";
 import { pendingBackwordOnboardingSteps } from "./onboarding";
+import { localDateString } from "./date";
 
 describe("Backword browser storage", () => {
   beforeEach(() => localStorage.clear());
@@ -47,26 +48,26 @@ describe("Backword browser storage", () => {
     const storage = createBackwordStorage(localStorage);
     let settings = storage.loadSettings();
 
-    settings = storage.dismissOnboardingStep(settings, "clue");
+    settings = storage.dismissOnboardingStep(settings, "sixGuesses");
     expect(settings).toMatchObject({
       hasSeenOnboarding: false,
-      dismissedOnboardingSteps: ["clue"]
+      dismissedOnboardingSteps: ["sixGuesses"]
     });
 
-    for (const step of ["connectedLetters", "freeReveals", "scoring", "stuckHint"] as const) {
+    for (const step of ["connectedLetters", "freeReveals", "scoring"] as const) {
       settings = storage.dismissOnboardingStep(settings, step);
     }
     expect(settings.hasSeenOnboarding).toBe(true);
     expect(settings.lastSeenRulesVersion).toBe(BACKWORD_RULES_VERSION);
   });
 
-  it("ignores the retired first card without resetting saved preferences or acknowledgements", () => {
+  it("ignores retired cards without resetting saved preferences or acknowledgements", () => {
     localStorage.setItem("backword:web:settings:v1", JSON.stringify({
       schemaVersion: 1,
       mode: "normal",
       hasSeenOnboarding: false,
       lastSeenRulesVersion: 3,
-      dismissedOnboardingSteps: ["guessWord", "connectedLetters", "freeReveals", "scoring"],
+      dismissedOnboardingSteps: ["guessWord", "clue", "connectedLetters", "freeReveals", "scoring", "stuckHint"],
       hasSeenInstructionsTip: true
     }));
     const storage = createBackwordStorage(localStorage);
@@ -78,12 +79,30 @@ describe("Backword browser storage", () => {
       dismissedOnboardingSteps: ["connectedLetters", "freeReveals", "scoring"],
       hasSeenInstructionsTip: true
     });
-    expect(pendingBackwordOnboardingSteps(settings)).toEqual(["clue", "stuckHint"]);
-    const afterClue = storage.dismissOnboardingStep(settings, "clue");
-    expect(storage.dismissOnboardingStep(afterClue, "stuckHint")).toMatchObject({
+    expect(pendingBackwordOnboardingSteps(settings)).toEqual(["sixGuesses"]);
+    expect(storage.dismissOnboardingStep(settings, "sixGuesses")).toMatchObject({
       hasSeenOnboarding: true,
       lastSeenRulesVersion: BACKWORD_RULES_VERSION
     });
+  });
+
+  it("backfills distinct local completion days with guesses, including archive play", () => {
+    const storage = createBackwordStorage(localStorage, { userId: "player" });
+    const days = Array.from({ length: 7 }, (_, index) => new Date(2026, 7, index + 10, 12));
+    for (const [index, day] of days.slice(0, 6).entries()) {
+      storage.replaceProgress({
+        ...emptyProgress(`2026-07-1${index}`),
+        outcome: "won",
+        completedAt: day.toISOString(),
+        guesses: ["BOTTLE"]
+      });
+    }
+    storage.replaceProgress({ ...emptyProgress("2026-07-21"), outcome: "failed", completedAt: days[6].toISOString() });
+    storage.replaceProgress({ ...emptyProgress("2026-07-22"), outcome: "failed", completedAt: "invalid", guesses: ["BOTTLE"] });
+    expect(storage.backfillPlayDays()).toBe(false);
+    expect(storage.recordPlayDays([localDateString(days[5])])).toBe(false);
+    expect(storage.recordPlayDays([localDateString(days[6])])).toBe(true);
+    expect(createBackwordStorage(localStorage).hasPlayedForSevenDays()).toBe(true);
   });
 
   it("accepts iOS in-progress payloads that omit optional completedAt", () => {
