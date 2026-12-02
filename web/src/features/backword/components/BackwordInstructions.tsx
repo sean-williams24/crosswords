@@ -1,5 +1,7 @@
+import { BACKWORD_ONBOARDING_STEPS, backwordOnboardingText } from "../onboarding";
 import type { BackwordMode } from "../types";
 import { BackwordModal } from "./BackwordModal";
+import { BackwordRevealExamples } from "./BackwordRevealExamples";
 
 type BackwordInstructionsProps = {
   mode: BackwordMode;
@@ -17,22 +19,37 @@ const scoringRows = [
   ["Loss or missed", "0 pts"]
 ];
 
-export function BackwordInstructions({
-  mode,
-  onClose,
-  onModeChange,
-  showsRulesUpdate
-}: BackwordInstructionsProps) {
+export function BackwordInstructions({ mode, onClose, onModeChange, showsRulesUpdate }: BackwordInstructionsProps) {
   const hard = mode === "normal";
-  const examples = hard ? ["E", "LE", "DLE", "DLE"] : ["E", "LE", "DLE", "NDLE"];
 
   return (
     <BackwordModal className="bw-instructions" onClose={onClose} title="How to Play">
       <div className="bw-modal-scroll">
+        {showsRulesUpdate ? (
+          <aside className="bw-rules-update">
+            <h3><span aria-hidden="true">✦</span> Rules Updated</h3>
+            <ul>
+              <li>Correctly placed letters now stay revealed anywhere in the word.</li>
+              <li>Wrong guesses three and four reveal a letter from the end if fewer than three letters are showing.</li>
+            </ul>
+          </aside>
+        ) : null}
+
+        <div className="bw-rule-list">
+          {BACKWORD_ONBOARDING_STEPS.map((step) => (
+            <div className="bw-rule" key={step}>
+              <p>{backwordOnboardingText(step, mode)}</p>
+              {step === "connectedLetters" ? <BackwordRevealExamples kind="exactMatch" /> : null}
+              {step === "freeReveals" && !hard ? <BackwordRevealExamples kind="freeLetters" /> : null}
+            </div>
+          ))}
+        </div>
+
+        <div className="bw-divider" />
         <label className="bw-mode-row">
           <span>
             <strong>Hard Mode - {hard ? "On" : "Off"}</strong>
-            <small>Reveal fewer letters after wrong guesses when enabled</small>
+            <small>Turn on to play without bonus letters</small>
           </span>
           <input
             aria-label="Hard Mode"
@@ -42,43 +59,6 @@ export function BackwordInstructions({
             type="checkbox"
           />
         </label>
-
-        {showsRulesUpdate ? (
-          <aside className="bw-rules-update">
-            <strong>Rules Updated</strong>
-            <p>The final letter is no longer shown at the start. Your first wrong guess reveals it.</p>
-            <p>Guesses must be real English words.</p>
-          </aside>
-        ) : null}
-
-        <div className="bw-rule-list">
-          <Instruction number="1">
-            Correctly placed letters reveal when they form an unbroken chain from the back of the word.
-          </Instruction>
-          <Instruction number="2">
-            {hard
-              ? "If your guesses do not extend that chain, the second and third wrong guesses each reveal one more letter from the end."
-              : "If your guesses do not extend that chain, each wrong guess reveals one more letter from the back of the word."}
-          </Instruction>
-          <Instruction number="3">
-            The fewer guesses you need, the more points you score.
-          </Instruction>
-          <Instruction number="4">
-            The flag in the navigation bar reveals the answer and ends your attempt for zero points.
-          </Instruction>
-        </div>
-
-        <div className="bw-divider" />
-        <p className="bw-example-caption">Example of free reveals after each wrong guess</p>
-        <p className="bw-example-answer">Answer: BUNDLE</p>
-        <div className="bw-reveal-examples">
-          {examples.map((suffix, index) => (
-            <div className="bw-reveal-example" key={`${suffix}-${index}`}>
-              <span>{ordinal(index + 1)} wrong guess</span>
-              <MiniCells suffix={suffix} />
-            </div>
-          ))}
-        </div>
 
         <div className="bw-divider" />
         <section className="bw-scoring">
@@ -93,32 +73,4 @@ export function BackwordInstructions({
       </div>
     </BackwordModal>
   );
-}
-
-function Instruction({ number, children }: { number?: string; children: string }) {
-  return (
-    <p>
-      <span className={number ? "bw-rule-number" : "bw-rule-info"}>
-        {number ?? "i"}
-      </span>
-      <span>{children}</span>
-    </p>
-  );
-}
-
-function MiniCells({ suffix }: { suffix: string }) {
-  const letters = Array(6 - suffix.length).fill("").concat(Array.from(suffix));
-  return (
-    <span aria-label={`Reveals ${suffix}`} className="bw-mini-cells">
-      {letters.map((letter, index) => (
-        <span className={letter ? "is-revealed" : ""} key={index}>
-          {letter}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function ordinal(number: number): string {
-  return number === 1 ? "1st" : number === 2 ? "2nd" : number === 3 ? "3rd" : `${number}th`;
 }

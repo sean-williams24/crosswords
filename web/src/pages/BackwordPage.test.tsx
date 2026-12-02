@@ -4,11 +4,13 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "postcss";
-import { localDateString } from "../features/backword/date";
+import { localDateOffset, localDateString } from "../features/backword/date";
 import { BackwordPage } from "./BackwordPage";
 import { createBackwordStorage } from "../features/backword/storage";
-import { emptyProgress } from "../features/backword/engine";
+import { BACKWORD_RULES_VERSION, emptyProgress } from "../features/backword/engine";
+import { BACKWORD_GUESS_PROMPT } from "../features/backword/onboarding";
 import { backwordDashboardStatus } from "../features/home/backwordStatus";
+import { backwordCloudRecord } from "../features/sync/progressSync";
 
 it("rounds the top corners of compact game statistics and completion sheets", () => {
   const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
@@ -19,6 +21,22 @@ it("rounds the top corners of compact game statistics and completion sheets", ()
 
 const repositoryDates = vi.hoisted(() => ({ values: [] as string[] }));
 const wordValidator = vi.hoisted(() => vi.fn());
+const sync = vi.hoisted(() => ({
+  user: null as { id: string } | null,
+  fetchGameProgress: vi.fn(),
+  queueAndDebounce: vi.fn()
+}));
+
+vi.mock("../features/auth/AuthProvider", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../features/auth/AuthProvider")>();
+  return { ...actual, useAuth: () => ({ ...actual.useAuth(), user: sync.user }) };
+});
+
+vi.mock("../features/sync/progressSync", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../features/sync/progressSync")>(),
+  fetchGameProgress: sync.fetchGameProgress,
+  queueAndDebounce: sync.queueAndDebounce
+}));
 
 vi.mock("../features/backword/repository", async () => {
   const actual = await vi.importActual<typeof import("../features/backword/repository")>(
@@ -47,12 +65,17 @@ function renderGame() {
   );
 }
 
-async function dismissOnboarding(user: ReturnType<typeof userEvent.setup>, remainingSteps = 5) {
+async function dismissOnboarding(user: ReturnType<typeof userEvent.setup>, remainingSteps: number) {
   for (let index = 0; index < remainingSteps; index += 1) {
     const button = await screen.findByRole("button", { name: /^OK:/ });
     await user.click(button);
     await waitFor(() => expect(screen.queryByRole("button", { name: button.getAttribute("aria-label") ?? "" })).not.toBeInTheDocument());
   }
+}
+
+function enterGuess(letters: string) {
+  for (const key of letters) fireEvent.keyDown(window, { key });
+  fireEvent.keyDown(window, { key: "Enter" });
 }
 
 describe("Backword browser game", () => {
@@ -95,6 +118,9 @@ describe("Backword browser game", () => {
   beforeEach(() => {
     localStorage.clear();
     repositoryDates.values = [];
+    sync.user = null;
+    sync.fetchGameProgress.mockReset().mockResolvedValue(null);
+    sync.queueAndDebounce.mockClear();
     wordValidator.mockReturnValue(true);
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
     Object.defineProperty(navigator, "vibrate", { configurable: true, value: vi.fn() });
@@ -119,15 +145,40 @@ describe("Backword browser game", () => {
     renderGame();
 
     const clue = await screen.findByText("FORTRESS");
-    const explainer = screen.getByText("Spell it forwards - letters reveal backwards.");
+    const explainer = document.querySelector(".bw-game-explainer")!;
     const logo = screen.getByRole("img", { name: "Backword" });
-    const prompt = screen.getByText("Guess the six letter word.");
 
-    expect(prompt.parentElement).toBe(explainer);
-    expect(prompt.nextElementSibling?.tagName).toBe("BR");
+    expect(explainer).toHaveTextContent(/^Guess the six-letter word in five tries$/);
+    expect(explainer.querySelector("br")).toBeNull();
     expect(explainer.closest("main")).toHaveClass("bw-game-main");
     expect(logo.compareDocumentPosition(explainer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(explainer.compareDocumentPosition(clue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("hides the introduction after playing on seven distinct local days, including today's archive guess", async () => {
+    const date = localDateString();
+    const archive = localDateOffset(date, -30);
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    storage.recordPlayDays(Array.from({ length: 6 }, (_, index) => localDateOffset(date, -index - 1)));
+    render(
+      <MemoryRouter initialEntries={[`/backword/${archive}`]}>
+        <Routes><Route element={<BackwordPage />} path="/backword/:date" /></Routes>
+      </MemoryRouter>
+    );
+    await screen.findByText("FORTRESS");
+    expect(screen.getByText(BACKWORD_GUESS_PROMPT)).toBeInTheDocument();
+
+    wordValidator.mockReturnValue(false);
+    enterGuess("XXXXXX");
+    expect(screen.getByText(BACKWORD_GUESS_PROMPT)).toBeInTheDocument();
+    expect(storage.hasPlayedForSevenDays()).toBe(false);
+
+    wordValidator.mockReturnValue(true);
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(screen.queryByText(BACKWORD_GUESS_PROMPT)).not.toBeInTheDocument();
+    expect(storage.hasPlayedForSevenDays()).toBe(true);
+    expect(storage.loadProgress(archive).guesses).toEqual(["XXXXXX"]);
   });
 
   it("centres the clue above the answer tiles with extra space before the guess counter", async () => {
@@ -194,6 +245,9 @@ describe("Backword browser game", () => {
     renderGame();
     await screen.findByRole("dialog", { name: "Solved!" });
     expect(document.querySelector(".bw-clue")?.nextElementSibling).toHaveTextContent("Solved in 2 guesses...");
+    const history = screen.getByRole("region", { name: "Previous guesses" });
+    expect(within(history).getByLabelText("BOTTLE")).toBeInTheDocument();
+    expect(within(history).queryByLabelText("CASTLE")).not.toBeInTheDocument();
   });
 
   it("shows the failure message below the clue after five wrong guesses", async () => {
@@ -259,7 +313,7 @@ describe("Backword browser game", () => {
     }));
     renderGame();
 
-    const history = await screen.findByRole("heading", { name: "Previous Guesses" });
+    const history = await screen.findByRole("region", { name: "Previous guesses" });
     const main = history.closest("main");
     const shell = main!.parentElement!;
     expect(shell).toHaveClass("bw-shell--backword");
@@ -324,7 +378,12 @@ describe("Backword browser game", () => {
     expect(styles).toContain("--bw-cell-accent: #2979ff;");
     expect(styles).toContain("background: rgb(var(--app-surface-rgb) / 50%);");
     expect(styles).toContain("color: rgb(var(--app-text-secondary-rgb) / 40%);");
-    expect(styles).toContain(".bw-letter-row > .is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }");
+    expect(styles).toContain(".bw-letter-cell.is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }");
+    expect(styles).toMatch(/\.bw-letter-cell,\s*\.bw-guess-row > span\s*\{[^}]*width:\s*var\(--bw-tile-size\);[^}]*aspect-ratio:\s*1;/);
+    expect(styles).toMatch(/\.bw-letter-cell\.is-bonus\s*\{[^}]*border:\s*2px solid var\(--bw-solved-gold\)/);
+    expect(styles).toMatch(/\.bw-letter-cell\.is-new\s*\{\s*animation:\s*bw-locked-letter-flash/);
+    expect(styles).toMatch(/\.bw-letter-cell\.is-bonus\.is-new\s*\{\s*animation:\s*bw-free-letter-bounce/);
+    expect(styles).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.bw-letter-cell\.is-new,\s*\.bw-letter-cell\.is-bonus\.is-new\s*\{\s*animation:\s*none;/);
     expect(styles).toContain(".bw-letter-row > .is-failed { border-color: rgb(236 84 84 / 75%); color: var(--bw-primary); background: rgb(236 84 84 / 15%); }");
     expect(styles).toMatch(/\.puzzle-result-share__button--compact\s*\{[^}]*min-height:\s*44px;[^}]*border-radius:\s*6px;/);
     expect(styles).toMatch(/\.puzzle-result-share--compact\s*\{[^}]*z-index:\s*4;[^}]*pointer-events:\s*auto;/);
@@ -336,44 +395,33 @@ describe("Backword browser game", () => {
     const first = renderGame();
 
     expect(await screen.findByRole("region", { name: "How to play Backword" })).toBeInTheDocument();
-    expect(screen.queryByText("Guess the 6 letter word...")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^OK: The clue is a word/ })).toBeInTheDocument();
-    const clueExplanation = screen.getByText("The clue is a word associated with the answer, or something connected to it");
-    expect(clueExplanation.closest(".bw-onboarding-card")).toHaveClass("is-top");
-    expect(document.querySelector(".bw-game-controls")).not.toHaveTextContent("The clue is a word");
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-    expect(document.querySelectorAll(".bw-onboarding-card")).toHaveLength(5);
-    expect(document.querySelectorAll(".bw-onboarding-card[aria-hidden='true']")).toHaveLength(4);
+    expect(screen.getByRole("article")).toHaveTextContent(BACKWORD_GUESS_PROMPT);
+    expect(screen.getByRole("article")).toHaveClass("is-top");
+    expect(document.querySelectorAll(".bw-onboarding-card")).toHaveLength(4);
+    expect(document.querySelectorAll(".bw-onboarding-card[aria-hidden='true']")).toHaveLength(3);
 
-    const firstButton = screen.getByRole("button", { name: /^OK: The clue is a word/ });
+    const firstButton = screen.getByRole("button", { name: `OK: ${BACKWORD_GUESS_PROMPT}` });
     await user.click(firstButton);
     await waitFor(() => expect(firstButton).not.toBeInTheDocument());
-    expect(screen.getByRole("button", { name: /^OK: Correctly placed letters/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "OK: Get a letter in the right spot and it stays locked in" })).toBeInTheDocument();
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem("backword:web:settings:v1") ?? "{}").hasSeenInstructionsTip).toBe(false);
+    expect(createBackwordStorage().loadSettings().hasSeenInstructionsTip).toBe(true);
     first.unmount();
 
     renderGame();
-    expect(await screen.findByRole("button", { name: /^OK: Correctly placed letters/ })).toBeInTheDocument();
-    expect(screen.queryByText("The clue is a word associated with the answer, or something connected to it")).not.toBeInTheDocument();
-    await dismissOnboarding(user, 4);
-    expect(screen.queryByText("Guess the 6 letter word...")).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "OK: Get a letter in the right spot and it stays locked in" })).toBeInTheDocument();
+    await dismissOnboarding(user, 3);
     expect(document.querySelector(".bw-explainer-card")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "How to play Backword" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Tap the info icon at any time to view game information and toggle difficulty");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("shows the info tooltip after the final card and does not replay it after dismissal", async () => {
+  it("shows the info tooltip when the deck appears and does not replay it after dismissal", async () => {
     const user = userEvent.setup();
     const first = renderGame();
 
     expect(await screen.findByRole("region", { name: "How to play Backword" })).toBeInTheDocument();
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-    await dismissOnboarding(user);
-
-    expect(screen.queryByText("Guess the 6 letter word...")).not.toBeInTheDocument();
-    expect(document.querySelector(".bw-explainer-card")).not.toBeInTheDocument();
-    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Tap the info icon at any time to view game information and toggle difficulty");
     await user.click(screen.getByRole("button", { name: "Close tooltip" }));
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     first.unmount();
@@ -388,7 +436,7 @@ describe("Backword browser game", () => {
       schemaVersion: 1,
       mode: "easy",
       hasSeenOnboarding,
-      lastSeenRulesVersion: 4,
+      lastSeenRulesVersion: BACKWORD_RULES_VERSION,
       hasSeenInstructionsTip: true
     }));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -397,13 +445,12 @@ describe("Backword browser game", () => {
       await act(async () => { game = renderGame(); });
       expect(screen.getByText("FORTRESS")).toBeInTheDocument();
       expect(document.querySelector(".bw-explainer-card")).not.toBeInTheDocument();
-      expect(screen.queryByText("Guess the 6 letter word...")).not.toBeInTheDocument();
 
       await act(async () => { vi.advanceTimersByTime(29_999); });
       expect(document.querySelector(".bw-explainer-card")).not.toBeInTheDocument();
       await act(async () => { vi.advanceTimersByTime(1); });
 
-      const hint = screen.queryByText("If you’re stuck, guess any word to reveal letters");
+      const hint = screen.queryByText("If you're stuck, try any six-letter word");
       if (hasSeenOnboarding) {
         expect(hint).toBeInTheDocument();
         expect(hint?.previousElementSibling).toHaveTextContent("💡");
@@ -422,6 +469,143 @@ describe("Backword browser game", () => {
     }
   });
 
+  it("shows the flag reminder for six seconds, restores the stuck hint, and restarts the countdown on a guess", async () => {
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let game: ReturnType<typeof renderGame> | undefined;
+    try {
+      await act(async () => { game = renderGame(); });
+      const hint = "If you're stuck, try any six-letter word";
+      const reminder = "Tap the flag to give up if you're out of ideas";
+      act(() => vi.advanceTimersByTime(59_999));
+      expect(screen.getByText(hint)).toBeInTheDocument();
+      expect(screen.queryByText(reminder)).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByRole("status")).toHaveTextContent(reminder);
+      expect(screen.queryByText(hint)).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(5_999));
+      expect(screen.getByText(reminder)).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByRole("status")).toHaveTextContent(hint);
+      enterGuess("XXXXXX");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(screen.getByText(reminder)).toBeInTheDocument();
+      enterGuess("YYYYYY");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    } finally {
+      game?.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("animates bonus letters and announces each award for six seconds", async () => {
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let game: ReturnType<typeof renderGame> | undefined;
+    try {
+      await act(async () => { game = renderGame(); });
+      enterGuess("CXXXXX");
+      expect(document.querySelector(".bw-letter-row .is-new")).toHaveTextContent("C");
+      expect(document.querySelector(".bw-letter-row .is-bonus")).not.toBeInTheDocument();
+      enterGuess("YYYYY");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      enterGuess("ZZZZZ");
+      const firstBonus = screen.getByRole("img", { name: "E, free letter" });
+      expect(firstBonus).toHaveClass("is-bonus", "is-new");
+      expect(screen.getByRole("status")).toHaveTextContent("Free letter revealed");
+      const firstAnnouncement = screen.getByText("Free letter revealed");
+      expect(firstAnnouncement.compareDocumentPosition(screen.getByRole("region", { name: "Previous guesses" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      act(() => vi.advanceTimersByTime(2_000));
+      expect(firstBonus).not.toHaveClass("is-new");
+
+      enterGuess("VVVV");
+      expect(screen.getByRole("img", { name: "L, free letter" })).toHaveClass("is-bonus", "is-new");
+      expect(firstBonus).toHaveClass("is-bonus");
+      expect(firstAnnouncement).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(5_999));
+      expect(screen.getByRole("status")).toHaveTextContent("Free letter revealed");
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      expect(firstBonus).toHaveClass("is-bonus");
+
+      game?.unmount();
+      await act(async () => { game = renderGame(); });
+      expect(screen.getByRole("img", { name: "E, free letter" })).not.toHaveClass("is-new");
+      expect(screen.getByRole("img", { name: "L, free letter" })).not.toHaveClass("is-new");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    } finally {
+      game?.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([false, true])("replays synced bonus letters only on a board without local edits (edited: %s)", async (edited) => {
+    sync.user = { id: "player" };
+    const date = localDateString();
+    const storage = createBackwordStorage(localStorage, { userId: sync.user.id });
+    storage.markInstructionsSeen(storage.loadSettings());
+    const saved = { ...emptyProgress(date), guesses: ["CXXXXX", "CYYYYY"] };
+    storage.saveProgress(saved);
+    const remote = { ...saved, guesses: [...saved.guesses, "CZZZZZ", "CVVVVE"] };
+    let deliver!: (record: ReturnType<typeof backwordCloudRecord>) => void;
+    sync.fetchGameProgress.mockReturnValueOnce(new Promise((resolve) => { deliver = resolve; }));
+    renderGame();
+
+    await screen.findByText("FORTRESS");
+    expect(sync.fetchGameProgress).toHaveBeenCalledWith("player", "backword", date, expect.any(AbortSignal));
+    if (edited) enterGuess("MMMMM");
+    await act(async () => deliver(backwordCloudRecord(remote)));
+
+    const freeLetter = screen.getByRole("img", { name: "E, free letter" });
+    expect(freeLetter).toHaveClass("is-bonus");
+    if (edited) {
+      expect(screen.queryByRole("img", { name: "L, free letter" })).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Free letter revealed");
+      expect(storage.loadProgress(date).guesses).toEqual([...saved.guesses, "CMMMMM"]);
+      expect(sync.queueAndDebounce).toHaveBeenCalledWith("player", expect.objectContaining({ game_type: "backword" }));
+    } else {
+      expect(screen.getByRole("img", { name: "L, free letter" })).not.toHaveClass("is-new");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      expect(storage.loadProgress(date).guesses).toEqual(remote.guesses);
+      expect(sync.queueAndDebounce).not.toHaveBeenCalled();
+    }
+  });
+
+  it("replays saved guesses in Hard Mode and removes a bonus that was never guessed", async () => {
+    const user = userEvent.setup();
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    const date = localDateString();
+    storage.saveProgress({ ...emptyProgress(date), guesses: ["CXXXXX", "CYYYYY", "CZZZZZ"] });
+    const { container } = renderGame();
+    await screen.findByRole("img", { name: "E, free letter" });
+    await user.keyboard("A");
+    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    await user.click(screen.getByRole("switch", { name: "Hard Mode" }));
+    await user.click(screen.getByRole("button", { name: "Close How to Play" }));
+    expect(container.querySelector(".bw-letter-row")).toHaveTextContent(/^C_____$/);
+    expect(screen.queryByRole("img", { name: "E, free letter" })).not.toBeInTheDocument();
+  });
+
+  it("prompts players to submit when replay has filled every cell, even after seven days", async () => {
+    const user = userEvent.setup();
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    const date = localDateString();
+    storage.recordPlayDays(Array.from({ length: 7 }, (_, index) => localDateOffset(date, -index)));
+    storage.saveProgress({ ...emptyProgress(date), guesses: ["CAXXXX", "CAXXLE", "XXSTLE"] });
+    renderGame();
+
+    expect(await screen.findByText(/All letters are revealed/)).toBeInTheDocument();
+    expect(screen.queryByText(BACKWORD_GUESS_PROMPT)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+    expect(storage.loadProgress(date)).toMatchObject({ outcome: "won", guesses: ["CAXXXX", "CAXXLE", "XXSTLE", "CASTLE"] });
+  });
+
   it("keeps the full instructions sheet manual during inline onboarding and persists mode changes", async () => {
     const user = userEvent.setup();
     const { container } = renderGame();
@@ -429,7 +613,14 @@ describe("Backword browser game", () => {
     expect(await screen.findByRole("region", { name: "How to play Backword" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "How to Play" }));
-    expect(await screen.findByRole("dialog", { name: "How to Play" })).toBeInTheDocument();
+    const instructions = await screen.findByRole("dialog", { name: "How to Play" });
+    expect(instructions).toHaveTextContent("Get a letter in the right spot and it stays locked in");
+    const matches = within(instructions).getByText(/a guess of BANTER reveals B and N/);
+    expect(matches.nextElementSibling?.querySelectorAll(".is-revealed")).toHaveLength(2);
+    const thirdGuess = within(instructions).getByText("Wrong guess 3 adds E for free");
+    expect(thirdGuess.nextElementSibling?.querySelector(".is-bonus")).toHaveTextContent("E");
+    const fourthGuess = within(instructions).getByText("Wrong guess 4 adds L for free");
+    expect(Array.from(fourthGuess.nextElementSibling!.querySelectorAll(".is-bonus"), (cell) => cell.textContent)).toEqual(["L", "E"]);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Hard Mode" })).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
@@ -441,6 +632,9 @@ describe("Backword browser game", () => {
     await user.click(screen.getByRole("button", { name: "How to Play" }));
     await user.click(screen.getByRole("switch", { name: "Hard Mode" }));
     expect(screen.getByRole("switch", { name: "Hard Mode" })).toBeChecked();
+    const hardInstructions = screen.getByRole("dialog", { name: "How to Play" });
+    expect(hardInstructions).toHaveTextContent("Only letters you guess in the correct position are revealed. No free letters given.");
+    expect(within(hardInstructions).queryByText(/Wrong guess [34] adds/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
 
     expect(container.querySelector(".bw-letter-row")?.textContent).not.toContain("C");
@@ -463,6 +657,7 @@ describe("Backword browser game", () => {
     expect(screen.getByText("... in 1 guess")).toBeInTheDocument();
     expect(screen.getByText("5/70")).toBeInTheDocument();
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Previous guesses" })).not.toBeInTheDocument();
     const shareButton = within(screen.getByRole("dialog", { name: "Solved!" })).getByRole("button", { name: "Share result" });
     expect(shareButton).toBeInTheDocument();
     expect(document.querySelector(".puzzle-result-share__preview")).not.toBeInTheDocument();
@@ -484,15 +679,20 @@ describe("Backword browser game", () => {
   it("restores an unfinished game after remounting", async () => {
     const user = userEvent.setup();
     const first = renderGame();
-    await user.keyboard("XXXXXX{Enter}");
-    const previousGuesses = await screen.findByText("Previous Guesses");
+    await screen.findByText("FORTRESS");
+    await user.keyboard("CXSXXX{Enter}");
+    const previousGuesses = await screen.findByRole("region", { name: "Previous guesses" });
+    expect(within(previousGuesses).queryByRole("heading")).not.toBeInTheDocument();
+    expect(Array.from(within(previousGuesses).getByLabelText("CXSXXX").querySelectorAll(".is-correct"), (cell) => cell.textContent)).toEqual(["C", "S"]);
+    expect(previousGuesses).not.toHaveTextContent("★");
     const onboardingDeck = document.querySelector(".bw-onboarding-deck");
     expect(onboardingDeck).toBeInTheDocument();
     expect(previousGuesses.compareDocumentPosition(onboardingDeck as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     first.unmount();
 
     renderGame();
-    await waitFor(() => expect(screen.getByLabelText("XXXXXX")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText("CXSXXX")).toBeInTheDocument());
+    expect(document.querySelector(".bw-answer-input .bw-letter-row")).toHaveTextContent("C_S___");
     expect(document.querySelector(".bw-onboarding-deck")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
   });
@@ -509,7 +709,7 @@ describe("Backword browser game", () => {
     const transition = label.closest(".game-input-message");
     expect(transition).toHaveClass("game-input-message--visible");
     expect(transition?.parentElement).toHaveClass("bw-answer-input");
-    expect(screen.queryByText("Previous Guesses")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Previous guesses" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("0 of 5 guesses used")).toBeInTheDocument();
     expect(navigator.vibrate).toHaveBeenCalledWith([30, 50, 80]);
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), { timeout: 2500 });
@@ -518,22 +718,25 @@ describe("Backword browser game", () => {
     expect(label).toHaveTextContent("Not a valid word");
   });
 
-  it("shows returning players the version 4 rules update and records its dismissal", async () => {
+  it("shows returning players the version 5 rules update once and records its dismissal", async () => {
     const user = userEvent.setup();
     localStorage.setItem("backword:web:settings:v1", JSON.stringify({
       schemaVersion: 1,
       mode: "easy",
       hasSeenOnboarding: true,
-      lastSeenRulesVersion: 3
+      lastSeenRulesVersion: 4
     }));
     renderGame();
 
-    expect(await screen.findByText("The final letter is no longer shown at the start. Your first wrong guess reveals it.")).toBeInTheDocument();
-    expect(screen.getByText("Guesses must be real English words.")).toBeInTheDocument();
+    expect(await screen.findByText("Correctly placed letters now stay revealed anywhere in the word.")).toBeInTheDocument();
+    expect(screen.getByText("Wrong guesses three and four reveal a letter from the end if fewer than three letters are showing.")).toBeInTheDocument();
+    expect(createBackwordStorage().loadSettings().lastSeenRulesVersion).toBe(4);
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
 
     expect(JSON.parse(localStorage.getItem("backword:web:settings:v1") ?? "{}")).toMatchObject({
-      lastSeenRulesVersion: 4
+      lastSeenRulesVersion: BACKWORD_RULES_VERSION
     });
+    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    expect(screen.queryByText("Rules Updated")).not.toBeInTheDocument();
   });
 });

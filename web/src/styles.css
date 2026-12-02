@@ -193,7 +193,8 @@ a {
   /* Mirrors the iOS BackwordLetterCell's semantic Accent asset. */
   --bw-cell-accent: #2979ff;
   --bw-cell-accent-rgb: 41 121 255;
-  --bw-solved-gold: #ebb838;
+  --bw-solved-gold-rgb: 235 184 56;
+  --bw-solved-gold: rgb(var(--bw-solved-gold-rgb));
   --bw-rating-scribe: #6699e6;
   --bw-rating-linguist: #3380f2;
   --bw-rating-grandmaster: #1a59d9;
@@ -761,35 +762,47 @@ a {
 
 .bw-letter-row,
 .bw-guess-row {
+  --bw-tile-size: clamp(38px, 12vw, 55px);
+  --bw-tile-gap: clamp(5px, 1.5vw, 8px);
   display: flex;
   justify-content: center;
-  gap: clamp(5px, 1.5vw, 8px);
+  gap: var(--bw-tile-gap);
 }
 
-.bw-letter-row > span {
+.bw-letter-cell,
+.bw-guess-row > span {
   display: grid;
-  width: clamp(42px, 12vw, 55px);
+  width: var(--bw-tile-size);
   aspect-ratio: 1;
   place-items: center;
   border: 1.5px solid var(--bw-grid);
   border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1;
+}
+
+.bw-letter-cell {
   color: rgb(var(--app-text-secondary-rgb) / 40%);
   background: rgb(var(--app-surface-rgb) / 50%);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(18px, 5.25vw, 25px);
   font-weight: 600;
-  line-height: 1;
   transition: border-color 280ms ease-in-out, background 280ms ease-in-out, color 280ms ease-in-out;
 }
 
-.bw-letter-row > .has-letter {
+.bw-letter-cell.has-letter {
   border-color: rgb(var(--app-primary-rgb) / 50%);
   color: var(--bw-primary);
   background: var(--bw-surface);
 }
 
-.bw-letter-row > .is-empty { font-size: clamp(16px, 4.5vw, 21px); }
-.bw-letter-row > .is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }
+.bw-letter-cell.is-empty { font-size: clamp(16px, 4.5vw, 21px); }
+.bw-letter-cell.is-revealed { border-color: rgb(var(--bw-cell-accent-rgb) / 50%); }
+.bw-letter-cell.is-bonus {
+  border: 2px solid var(--bw-solved-gold);
+  background: rgb(var(--bw-solved-gold-rgb) / 16%);
+}
+.bw-letter-cell.is-new { animation: bw-locked-letter-flash 500ms ease-out; }
+.bw-letter-cell.is-bonus.is-new { animation: bw-free-letter-bounce 460ms ease-out; }
 .bw-letter-row > .is-won { border-color: rgb(var(--app-correct-rgb) / 60%); color: var(--bw-primary); background: rgb(var(--app-correct-rgb) / 15%); }
 .bw-letter-row > .is-failed { border-color: rgb(236 84 84 / 75%); color: var(--bw-primary); background: rgb(236 84 84 / 15%); }
 
@@ -805,38 +818,37 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-}
-
-.bw-guess-history h2 {
-  margin: 0 0 2px;
-  color: var(--bw-secondary);
-  font-size: 16px;
-  font-weight: 400;
+  gap: clamp(5px, 1.5vw, 8px);
 }
 
 .bw-guess-row > span {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid var(--bw-grid);
+  border-width: 1px;
   border-radius: 5px;
   color: var(--bw-primary);
   background: var(--bw-surface);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 16px;
   font-weight: 700;
 }
 
-.bw-guess-row > .is-connected { border-color: rgb(var(--bw-cell-accent-rgb) / 75%); color: var(--bw-correct); }
+.bw-guess-row > .is-correct { border-color: rgb(var(--bw-cell-accent-rgb) / 75%); color: var(--bw-correct); }
+
+.bw-info-banner__icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--bw-primary);
+}
+
+.bw-info-banner__icon--bonus { color: var(--bw-solved-gold); }
 
 .bw-explainer-card {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  padding: 18px 20px;
+  margin: 22px auto 0;
+  padding: 20px;
+  width: fit-content;
+  max-width: min(100%, 420px);
   border-radius: 12px;
   color: var(--bw-secondary);
   background: var(--bw-surface);
@@ -1177,6 +1189,7 @@ a {
 .bw-mode-row strong { font-size: 15px; }
 .bw-mode-row small { color: var(--app-text-secondary); font-size: 13px; }
 .bw-mode-row input { width: 48px; height: 28px; accent-color: var(--app-accent); }
+.bw-instructions .bw-mode-row { border: 0; padding: 0; }
 
 .bw-rules-update,
 .bw-late-message {
@@ -1189,22 +1202,32 @@ a {
   font-size: 13px;
 }
 
-.bw-rules-update strong { color: var(--app-text-primary); }
-.bw-rules-update p { margin: 4px 0 0; }
+.bw-rules-update {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-color: rgb(var(--app-accent-rgb) / 60%);
+  color: var(--app-text-secondary);
+  background: var(--app-surface);
+  font: 400 .875rem/1.4 "Outfit", sans-serif;
+}
+.bw-rules-update h3 { margin: 0 0 12px; color: var(--app-text-primary); font-size: 1.375rem; }
+.bw-rules-update h3 span { color: var(--app-accent); }
+.bw-rules-update ul { display: grid; gap: 10px; margin: 0; padding-inline-start: 20px; }
+.bw-rules-update li::marker { color: var(--app-correct); }
 
-.bw-rule-list { display: flex; padding: 17px 0 2px; flex-direction: column; gap: 13px; }
-.bw-rule-list p { display: flex; margin: 0; align-items: flex-start; gap: 10px; color: var(--app-text-secondary); font-size: 14px; line-height: 1.4; }
-.bw-rule-number,
-.bw-rule-info { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: var(--app-accent); font-size: 12px; font-weight: 700; }
-.bw-rule-info { color: var(--app-correct); background: transparent; font-family: serif; font-size: 18px; }
+.bw-rule-list,
+.bw-rule,
+.bw-reveal-examples,
+.bw-reveal-example { display: grid; }
+.bw-rule-list { gap: 16px; color: var(--app-text-secondary); font: 400 .875rem/1.4 "Outfit", sans-serif; }
+.bw-rule-list p { margin: 0; }
+.bw-rule { gap: 8px; }
 .bw-divider { height: 1px; margin: 18px 0; background: var(--app-grid); }
-.bw-example-caption { margin: 0 0 12px; color: var(--app-text-secondary); font-size: 13px; text-align: center; }
-.bw-example-answer { margin: 0 0 12px; color: var(--app-text-secondary); font-size: 12px; font-weight: 700; text-transform: uppercase; }
-.bw-reveal-examples { display: flex; flex-direction: column; gap: 10px; }
-.bw-reveal-example { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; color: var(--app-text-secondary); font-size: 12px; font-weight: 600; }
-.bw-mini-cells { display: flex; gap: 4px; }
-.bw-mini-cells > span { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--app-grid); border-radius: 6px; background: var(--app-surface); font-family: ui-monospace, monospace; font-weight: 700; }
-.bw-mini-cells > .is-revealed { border-color: rgb(var(--app-accent-rgb) / 55%); color: var(--app-text-primary); }
+.bw-reveal-examples { gap: 12px; padding-block: 8px; }
+.bw-reveal-example { gap: 8px; }
+.bw-reveal-examples .bw-reveal-example { gap: 4px; text-align: center; }
+.bw-mini-cells { --bw-tile-size: min(2rem, 11vw); display: flex; justify-content: center; gap: 4px; }
+.bw-mini-cells > .bw-letter-cell { font-size: .875rem; }
 .bw-scoring h3 { margin: 0 0 10px; font-size: 14px; }
 .bw-scoring > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: var(--app-text-secondary); font-size: 13px; }
 .bw-scoring strong { color: var(--app-accent); font-size: 12px; }
@@ -1286,6 +1309,16 @@ a {
   .anagram-gameplay-dock > .puzzle-result-share--compact { position: relative; top: auto; right: auto; bottom: auto; width: fit-content; margin: 0 0 16px auto; }
 }
 
+@keyframes bw-locked-letter-flash {
+  from { border-color: var(--bw-cell-accent); background: rgb(var(--bw-cell-accent-rgb) / 25%); }
+}
+
+@keyframes bw-free-letter-bounce {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.14); }
+  75% { transform: scale(.97); }
+}
+
 @keyframes bw-pulse-border {
   0%, 100% { border-color: rgb(var(--bw-cell-accent-rgb) / 40%); border-width: 1.5px; }
   50% { border-color: var(--bw-cell-accent); border-width: 2px; }
@@ -1357,11 +1390,10 @@ a {
   .bw-keyboard-row { gap: 3px; }
   .bw-stat-summary { grid-template-columns: repeat(2, 1fr); gap: 14px 0; }
   .bw-stat-summary > div:nth-child(2) { border-right: 0; }
-  .bw-reveal-example { grid-template-columns: 1fr; }
-  .bw-mini-cells { justify-self: end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bw-letter-cell.is-new, .bw-letter-cell.is-bonus.is-new { animation: none; }
   .bw-page *, .bw-page *::before, .bw-page *::after,
   .bw-menu-backdrop, .bw-menu-backdrop *, .bw-menu-backdrop *::before, .bw-menu-backdrop *::after {
     scroll-behavior: auto !important;

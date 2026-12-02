@@ -1,12 +1,13 @@
 import type { BackwordMode, BackwordOnboardingStep, BackwordSettings } from "./types";
 
 export const BACKWORD_ONBOARDING_STEPS: readonly BackwordOnboardingStep[] = [
-  "clue",
+  "sixGuesses",
   "connectedLetters",
   "freeReveals",
-  "scoring",
-  "stuckHint"
+  "scoring"
 ];
+
+export const BACKWORD_GUESS_PROMPT = "Guess the six-letter word in five tries";
 
 export function pendingBackwordOnboardingSteps(settings: BackwordSettings): BackwordOnboardingStep[] {
   if (settings.hasSeenOnboarding) return [];
@@ -15,17 +16,15 @@ export function pendingBackwordOnboardingSteps(settings: BackwordSettings): Back
 
 export function backwordOnboardingText(step: BackwordOnboardingStep, mode: BackwordMode): string {
   switch (step) {
-    case "clue":
-      return "The clue is a word associated with the answer, or something connected to it";
+    case "sixGuesses":
+      return BACKWORD_GUESS_PROMPT;
     case "connectedLetters":
-      return "Correctly placed letters reveal when they form an unbroken chain from the back of the word.";
+      return "Get a letter in the right spot and it stays locked in";
     case "freeReveals":
       return mode === "normal"
-        ? "If your guesses do not extend that chain, the second and third wrong guesses each reveal one more letter from the end."
-        : "If your guesses do not extend that chain, each wrong guess reveals one more letter from the back of the word.";
+        ? "Only letters you guess in the correct position are revealed. No free letters given."
+        : "If fewer than three correct letters have been found by the third and fourth guesses, a letter from the end of the word is revealed";
     case "scoring":
-      return "The fewer guesses you need, the more points you score.";
-    case "stuckHint":
-      return "If you're stuck, guess any word to reveal a letter.";
+      return "The fewer guesses you need, the more points you score";
   }
 }

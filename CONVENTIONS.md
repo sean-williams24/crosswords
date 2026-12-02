@@ -731,27 +731,25 @@ green accent, using the app background and primary text like native instructions
 
 ## Backword Onboarding
 
-Below the gameplay logo, iOS Backword shows “Guess the six-letter word in 5 tries”
+Below the gameplay logo, Backword shows “Guess the six-letter word in five tries”
 until the player has submitted an accepted guess on seven distinct local
-calendar days. The app stores those dates on the device and credits saved completions
+calendar days. Both platforms store those dates on the device and credit saved completions
 with guesses using their completion dates. Archive guesses count on the day
 they are played. The all-letters-revealed instruction and result messages are
-always available when applicable. Web Backword keeps its backwards-reveal prompt.
-New iOS players receive three instructions inline, beneath the revealed letter
-row. The cards cover locked letters, letter reveals, and scoring in that order.
-The instructions render as a staggered card deck: only the front
+always available when applicable.
+New players receive four instructions inline, beneath the revealed letter
+row. The cards cover the five-guess limit, locked letters, free reveals, and scoring.
+The instructions render as a staggered card deck. Only the front
 card is interactive, while the faded cards behind it indicate more guidance
 remains. Each card is dismissed independently and the remaining cards persist
-across launches. The introductory guess, clue explanation, and stuck hint are
-retired from the iOS deck. Saved acknowledgements for the three current cards
-are preserved. When a player has already acknowledged all three, onboarding
-is recorded as complete when settings load. How to Play uses the same
-locked-letter wording as the first card.
+across launches. The clue explanation and stuck hint are retired from the deck.
+Saved acknowledgements for current cards and completed onboarding are preserved.
+How to Play uses the same instruction wording as the cards.
 The one-time info-button TipKit popover is triggered as soon as that first-launch
 deck appears and ignores TipKit's global display-frequency throttle, so its
 navigation hint cannot be delayed by another tip.
-The web game uses its own independently persisted deck, then shows a one-time
-tooltip on its info button only after the final card is dismissed. Its full
+The web game persists its deck independently and shows a one-time tooltip
+on its info button as soon as the deck appears. Its full
 instructions sheet remains available only on request for new players, while
 rule updates still open it automatically. Web info tooltips can be dismissed
 with their close button, a tap outside, or the info-button action. The Backword
@@ -819,15 +817,11 @@ On iOS and web, the clue label and clue are centred together above the answer
 tiles. At larger iOS accessibility text sizes, they stack vertically with
 centred alignment.
 
-The Backword clue is always readable and all answer cells start blank. On iOS,
-each accepted guess reveals every correctly placed letter. With Hard Mode off,
+The Backword clue is always readable and all answer cells start blank. Each
+accepted guess reveals every correctly placed letter. With Hard Mode off,
 the third and fourth wrong guesses can also fill in the rightmost blank if fewer
-than three letters are showing. See Backword Letter Reveals for iOS replay and
-input behaviour. On the web, each guess reveals
-its correctly positioned unbroken suffix, and the first wrong guess guarantees
-the final letter. With Hard Mode off, each later wrong guess guarantees one more
-final letter. With Hard Mode on, only the second and third wrong guesses add
-those guarantees. The persisted `easy` and `normal` values map to Hard Mode off
+than three letters are showing. See Backword Letter Reveals for replay and
+input behaviour. The persisted `easy` and `normal` values map to Hard Mode off
 and on, respectively.
 
 Guesses must be recognised English words. The target answer remains valid even
@@ -1303,7 +1297,7 @@ viewport height while guess history scrolls above the keyboard.
 The browser Backword game lives at `/backword` as an immersive route outside the
 marketing site's header and footer. Its game dashboard lives at `/`, while
 the marketing page lives at `/info`. The game uses the same daily Supabase row,
-five-guess scoring, connected-suffix reveal rules, Normal/Easy modes, and local
+five-guess scoring, exact-match and bonus-letter rules, Hard Mode, and local
 release-date rules as the iOS game.
 
 Browser guest progress is stored in versioned `localStorage`; signed-in web
@@ -1777,7 +1771,7 @@ On iOS, the Quick Crossword card retains its Dark Mode content palette and its `
 
 ## Backword Letter Reveals
 
-iOS Backword starts with no letters revealed. An accepted guess locks every
+Backword starts with no letters revealed. An accepted guess locks every
 exact match in place. With Hard Mode off, the third and fourth wrong guesses
 fill the rightmost remaining blank only if zero, one, or two letters are visible
 after applying that guess's matches. This includes letters revealed on previous
@@ -1785,43 +1779,44 @@ guesses. Hard Mode uses exact matches alone. A fifth wrong guess reveals the ful
 answer as a loss. If replaying saved guesses fills every cell, submitting the
 filled word counts as the next guess and wins with that attempt's score.
 
-iOS replays accepted guesses in order for both the board and the Home card.
+Both platforms replay accepted guesses in order for the board. iOS uses the
+same replay for its Home card.
 Previously supplied letters can already appear in those stored guesses and count
 as exact matches on replay. This works with existing local and synced records
-without a migration. The web uses its existing suffix rules for the same saves.
+without a migration.
 
-The unfinished iOS game board marks bonus letters with a gold outline and
+The unfinished game board marks bonus letters with a gold outline and
 tinted fill. It keeps the marker when later guesses include that letter and restores
 markers from replay. A newly awarded bonus tile bounces and shows “Free letter
-revealed” beneath the board for six seconds. VoiceOver announces each award.
+revealed” beneath the board for six seconds. Screen readers can announce each award.
 The next accepted guess, a mode change, leaving the board, or the give-up
 reminder clears the message early. Reduce Motion keeps the marker and message
 and skips the bounce.
 
-Players can choose a persistent Backword mode in How to Play or Settings.
-Changing mode during an unfinished iOS game immediately replays the saved guesses
+Players can choose a persistent Backword mode in How to Play, and on iOS in
+Settings as well. Changing mode during an unfinished game immediately replays the saved guesses
 and clears any partially typed guess. Turning Hard Mode on can hide bonus letters
 that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
 
-iOS How to Play places the BANTER example below the locked-letter rule and
+How to Play places the BANTER example below the locked-letter rule and
 shows the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter
 rule while Hard Mode is off. The walkthrough uses the live board's blue
 styling for the locked-in B and gold styling for the free letters E and L.
 The explanatory text shares the rules' leading edge. Each wrong-guess caption
 names the new free letter and is centered above its tiles.
-The rules and example captions use 14-point Outfit Regular and scale together
-with Dynamic Type.
+The rules and example captions use Outfit Regular and scale together with
+iOS Dynamic Type or browser text sizing.
 
-On iOS, the stuck prompt appears after 30 seconds once onboarding is complete
+The stuck prompt appears after 30 seconds once onboarding is complete
 and the player has yet to make a guess. It says “If you're stuck, try any
 six-letter word”. The first accepted guess hides it, and the give-up reminder
 takes precedence whenever it appears.
 
-The iOS history appears below the guess row and any feedback without a heading.
+The history appears below the guess row and any feedback without a visible heading.
 Its tiles share the live row's cell size and spacing. Each history row highlights
 all exact matches in that guess, using semantic correct green for the letter and
-accent blue for its border. The optional Pro letter-feedback setting may also
+accent blue for its border. The optional iOS Pro letter-feedback setting may also
 highlight letters that occur anywhere in the answer.
 
 The history shows misses in reverse order of submission. On a solve, the main
