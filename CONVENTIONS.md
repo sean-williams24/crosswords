@@ -34,12 +34,8 @@ promotional artwork. Keep page-specific game titles and Pro access explanations.
 Website link metadata points to the supplied 1024 × 1024 social wordmark so
 compact link cards can show the full logo. The old landscape image URL stays
 available for cached previews.
-App Store and social promotional text uses light blue `#7FA9E3` for contrast
-against the near-black artwork background. The wider 3840 × 1646 App Store
-header moves the wordmark down and the tagline up by 5% of the canvas height
-each to allow more room for landscape cropping. The taller 5244 × 2950 header
-retains its original layout. These are static exports; spacing changes apply
-wherever the App Store displays that asset, rather than to a device orientation.
+Social promotional text uses light blue `#7FA9E3` for contrast against the
+near-black artwork background.
 
 The subscription logo retains the existing gold PRO artwork (`Pro` on iOS,
 `/brand/backword-pro.png` on the web), including its original lettering. Do not
@@ -68,9 +64,10 @@ the artwork and composited with transparency over the sheet background.
 `docs/intervls-brand/Coral Intervls Waveform Icon.png` so the waveform spans
 about 80% of the opaque 1024 × 1024 icon for iOS and the web. The same importer
 exports the 180 × 180 Apple touch icon for Home Screen shortcuts. The browser-tab
-favicon uses a tighter crop of the waveform with a transparent background to
-keep the bars legible at tab sizes. Give new favicon artwork a new URL because
-Safari can keep displaying the icon cached for the old URL.
+favicon uses a transparent PNG of the tighter waveform crop for compatibility
+with Safari versions that predate SVG favicon support. Serve the same artwork
+at `/favicon.ico` for browsers that request the default icon. Give new favicon
+artwork a new linked URL because Safari can retain the previous icon in its cache.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe
@@ -2119,12 +2116,12 @@ between them and the answer, matching the iOS gameplay dock.
 
 ## App Store Header Assets
 
-Product page header artwork lives in `docs/app-store-assets/`, with
-self-contained SVG sources and opaque RGB PNG exports at Apple's supported
-3840 × 1646 and 5244 × 2950 sizes. It reuses the outlined share wordmark,
-including its blue `BACK` and white `WORD`, centred on a dark Backword-blue
-gradient. Keep the logo clear of the edges and check device crops in App Store
-Connect's Preview tool before submitting revised artwork.
+Intervls product page headers live in `docs/intervls-brand/` as opaque RGB PNGs
+at 3840 × 1646 and 5244 × 2950. `render-brand.swift` centers the supplied coral
+waveform and its Intervls lettering on pure black (`#000000`) with clearance for
+cropping. It renders `intervls-coral-header.pdf`, a vector trace of the original
+artwork, directly at each export size. Check device crops in App Store Connect's
+Preview tool before submitting revised artwork.
 
 The current search-result artwork is `backword-search-minimal-3840x2560.png`:
 a flat wordmark and fine-line crossword motif on charcoal grey, referencing

@@ -27,6 +27,7 @@ function pixelBounds(png: Buffer, matches: (r: number, g: number, b: number) => 
   let previous = Buffer.alloc(stride), count = 0;
   let minX = width, maxX = -1;
   let minY = height, maxY = -1;
+  const matchingRows: number[] = [];
   for (let y = 0; y < height; y++) {
     const start = y * (stride + 1), filter = data[start];
     const row = Buffer.alloc(stride);
@@ -39,6 +40,7 @@ function pixelBounds(png: Buffer, matches: (r: number, g: number, b: number) => 
       const adjustment = [0, left, up, Math.floor((left + up) / 2), paeth][filter];
       row[x] = (data[start + 1 + x] + adjustment) & 255;
     }
+    const countBeforeRow = count;
     for (let x = 0; x < stride; x += 3) {
       if (matches(row[x], row[x + 1], row[x + 2])) {
         count++;
@@ -48,9 +50,10 @@ function pixelBounds(png: Buffer, matches: (r: number, g: number, b: number) => 
         maxY = Math.max(maxY, y);
       }
     }
+    if (count > countBeforeRow) matchingRows.push(y);
     previous = row;
   }
-  return { count, minX, maxX, minY, maxY, centerY: (minY + maxY) / 2 / height };
+  return { count, minX, maxX, minY, maxY, matchingRows };
 }
 
 const promotionalBlue = [127, 169, 227] as const;
@@ -68,26 +71,37 @@ describe("Intervls release artifacts", () => {
   it.each([
     "docs/intervls-brand/social-cover-1640x624.png",
     "docs/intervls-brand/social-preview-1200x630.png",
-    "web/public/brand/intervls-social-preview.png",
-    "docs/intervls-brand/app-store-header-3840x1646.png",
-    "docs/intervls-brand/app-store-header-5244x2950.png"
+    "web/public/brand/intervls-social-preview.png"
   ])("uses legible light-blue promotional text in %s", (path) => {
     expect(pixelBounds(read(path), isPromotionalBlue).count).toBeGreaterThan(500);
     expect((luminance(promotionalBlue) + 0.05) / (luminance([24, 24, 24]) + 0.05)).toBeGreaterThan(7);
   });
-  it.each([
-    ["app-store-header-3840x1646.png", 0.39, 0.67],
-    ["app-store-header-5244x2950.png", 0.34, 0.72]
-  ] as const)("keeps the title and subtitle inside the intended crop in %s", (name, titleCenter, subtitleCenter) => {
-    const png = read(`docs/intervls-brand/${name}`);
-    const title = pixelBounds(png, (r, g, b) => r > 220 && g > 220 && b > 220);
-    const subtitle = pixelBounds(png, isPromotionalBlue);
-    expect(title.count).toBeGreaterThan(500);
-    expect(subtitle.count).toBeGreaterThan(500);
-    expect(title.centerY).toBeCloseTo(titleCenter, 2);
-    expect(subtitle.centerY).toBeCloseTo(subtitleCenter, 2);
-    expect(title.maxY).toBeLessThan(subtitle.minY);
+  it("provides a vector master for the coral App Store headers", () => {
+    const master = read("docs/intervls-brand/intervls-coral-header.pdf").toString("latin1");
+    expect(master).toMatch(/^%PDF-/);
+    expect(master).not.toMatch(/\/Subtype\s*\/Image\b/);
   });
+  it.each(["app-store-header-3840x1646.png", "app-store-header-5244x2950.png"])(
+    "centers the coral waveform above its lettering on pure black in %s",
+    (name) => {
+      const png = read(`docs/intervls-brand/${name}`);
+      const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
+      const coral = pixelBounds(png, (r, g, b) => r > 180 && g < 100 && b < 120);
+      const bandStarts = coral.matchingRows.filter((row, index, rows) => index === 0 || row > rows[index - 1] + 1);
+      expect(bandStarts).toHaveLength(2);
+      expect(bandStarts[1] / height).toBeGreaterThan(0.60);
+      expect((coral.minX + coral.maxX) / (2 * width)).toBeCloseTo(0.5, 2);
+      expect((coral.minY + coral.maxY) / (2 * height)).toBeCloseTo(0.5, 2);
+      expect((coral.maxX - coral.minX) / width).toBeGreaterThan(0.38);
+      expect(coral.minY / height).toBeGreaterThanOrEqual(0.26);
+      expect(coral.maxY / height).toBeLessThanOrEqual(0.74);
+      const unexpectedColors = pixelBounds(png, (r, g, b) => {
+        const secondaryChannel = Math.max(g, b);
+        return secondaryChannel > 0 && r <= 1.5 * secondaryChannel;
+      });
+      expect(unexpectedColors.count).toBe(0);
+    }
+  );
   it("keeps the legacy landscape preview identical to the social export", () => {
     expect(read("web/public/brand/intervls-social-preview.png"))
       .toEqual(read("docs/intervls-brand/social-preview-1200x630.png"));
@@ -206,23 +220,37 @@ describe("Intervls release artifacts", () => {
     expect(Math.abs(waveformWidth - width * 0.8)).toBeLessThanOrEqual(2);
     expect((waveform.minX + waveform.maxX + 1) / (2 * width)).toBeCloseTo(0.5, 2);
   });
-  it("links the browser tab to the transparent waveform favicon", () => {
+  it("links the browser tab to a transparent waveform PNG at a fresh URL", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");
-    const favicon = html.querySelector('link[rel="icon"]');
-    expect(favicon?.getAttribute("href")).toBe("/brand/intervls-waveform-tab-icon.svg");
-    expect(favicon?.getAttribute("type")).toBe("image/svg+xml");
-    expect(favicon?.getAttribute("sizes")).toBe("any");
+    const favicons = html.querySelectorAll('link[rel="icon"]');
+    expect(favicons).toHaveLength(1);
+    const favicon = favicons[0];
+    expect(favicon.getAttribute("href")).toBe("/brand/intervls-coral-favicon.png");
+    expect(favicon.getAttribute("type")).toBe("image/png");
+    expect(favicon.getAttribute("sizes")).toBe("64x64");
 
-    const svg = new DOMParser().parseFromString(read(`web/public${favicon?.getAttribute("href")}`).toString(), "image/svg+xml");
-    const image = svg.querySelector("image");
-    expect(svg.querySelector("rect")).toBeNull();
-    expect(image?.getAttribute("filter")).toBe("url(#waveform-alpha)");
-    expect(svg.querySelector("#waveform-alpha feColorMatrix")?.getAttribute("values")?.trim().split(/\s+/).slice(-5))
-      .toEqual(["1.05", "0", "0", "0", "-0.02"]);
-    const png = read("web/public/brand/intervls-tab-icon.png");
-    expect(image?.getAttribute("href")).toBe(`data:image/png;base64,${png.toString("base64")}`);
+    const png = read(`web/public${favicon.getAttribute("href")}`);
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     expect(png.readUInt32BE(16)).toBe(64);
     expect(png.readUInt32BE(20)).toBe(64);
+    expect(png[25]).toBe(6); // RGBA with an alpha channel.
+  });
+  it("serves a default favicon with the same waveform artwork", () => {
+    const ico = read("web/public/favicon.ico");
+    expect(ico.subarray(0, 6)).toEqual(Buffer.from([0, 0, 1, 0, 3, 0]));
+    const sizes = [16, 32, 64];
+    const images = sizes.map((size, index) => {
+      const entry = 6 + index * 16;
+      expect(ico[entry]).toBe(size);
+      expect(ico[entry + 1]).toBe(size);
+      const length = ico.readUInt32LE(entry + 8);
+      const offset = ico.readUInt32LE(entry + 12);
+      const png = ico.subarray(offset, offset + length);
+      expect(png.readUInt32BE(16)).toBe(size);
+      expect(png.readUInt32BE(20)).toBe(size);
+      return png;
+    });
+    expect(images[2]).toEqual(read("web/public/brand/intervls-coral-favicon.png"));
   });
   it.runIf(process.platform === "darwin")("uses a 180px export of the supplied Intervls icon for Apple Home Screen shortcuts", () => {
     const html = new DOMParser().parseFromString(read("web/index.html").toString(), "text/html");

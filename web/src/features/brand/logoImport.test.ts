@@ -46,7 +46,10 @@ describe("supplied logo import", () => {
 
   it.runIf(process.platform === "darwin")("regenerates from the supplied artwork without overwriting source or icon files", () => {
     const fixture = mkdtempSync(join(tmpdir(), "intervls-logo-import-"));
-    const sources = ["docs/intervls-brand/intervls-light2.pdf", "docs/intervls-brand/intervls-dark2.png", "web/public/fonts/Outfit-Bold.ttf"];
+    const sources = [
+      "docs/intervls-brand/intervls-light2.pdf", "docs/intervls-brand/intervls-dark2.png",
+      "web/public/fonts/Outfit-Bold.ttf", "docs/intervls-brand/intervls-coral-header.pdf"
+    ];
     const protectedFiles = [
       "docs/intervls-brand/intervls-icon.png",
       "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",

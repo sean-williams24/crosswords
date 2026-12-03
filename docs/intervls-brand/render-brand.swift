@@ -156,24 +156,43 @@ func drawTagline(_ context: CGContext, center: CGPoint, size: CGFloat) {
     context.textPosition = CGPoint(x: center.x - box.midX, y: center.y - box.midY)
     CTLineDraw(line, context)
 }
-func poster(_ name: String, _ width: Int, _ height: Int, tagline: Bool = true, landscapeHeader: Bool = false) throws {
+func poster(_ name: String, _ width: Int, _ height: Int, tagline: Bool = true) throws {
     let context = bitmap(width, height, alpha: false)
     context.setFillColor(background); context.fill(CGRect(x: 0, y: 0, width: width, height: height))
     // Do not enlarge the supplied raster wordmark, including in the largest promotional exports.
     let markWidth = min(CGFloat(width) * 0.7, dark.crop.width - 4)
-    // Quartz Y increases upward. Bring the wide header's lettering inward by 5% of
-    // the canvas height on each side, leaving more clearance for App Store cropping.
-    let logoY: CGFloat = tagline ? (landscapeHeader ? 0.42 : 0.47) : 0.28
-    let taglineY: CGFloat = landscapeHeader ? 0.33 : 0.28
+    let logoY: CGFloat = tagline ? 0.47 : 0.28
     drawLogo(dark, in: CGRect(x: (CGFloat(width) - markWidth) / 2, y: CGFloat(height) * logoY,
                              width: markWidth, height: CGFloat(height) * 0.38), context: context)
-    if tagline { drawTagline(context, center: CGPoint(x: CGFloat(width) / 2, y: CGFloat(height) * taglineY), size: CGFloat(width) * 0.034) }
+    if tagline { drawTagline(context, center: CGPoint(x: CGFloat(width) / 2, y: CGFloat(height) * 0.28), size: CGFloat(width) * 0.034) }
     try pngData(context.makeImage()!).write(to: output.appendingPathComponent(name))
 }
+
+let coralURL = output.appendingPathComponent("intervls-coral-header.pdf")
+guard let coralDocument = CGPDFDocument(coralURL as CFURL), coralDocument.numberOfPages == 1,
+      let coralPage = coralDocument.page(at: 1) else {
+    fatalError("Provide the single-page intervls-coral-header.pdf")
+}
+func appStoreHeader(_ width: Int, _ height: Int) throws {
+    let context = bitmap(width, height, alpha: false)
+    let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+    context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
+    context.fill(bounds)
+    let safeArea = bounds.insetBy(dx: bounds.width * 0.30, dy: bounds.height * 0.26)
+    let pageBounds = coralPage.getBoxRect(.mediaBox)
+    let artwork = fittedRect(pageBounds.size, within: safeArea)
+    context.translateBy(x: artwork.minX, y: artwork.minY)
+    let scale = artwork.width / pageBounds.width
+    context.scaleBy(x: scale, y: scale)
+    context.translateBy(x: -pageBounds.minX, y: -pageBounds.minY)
+    context.drawPDFPage(coralPage)
+    try pngData(context.makeImage()!).write(to: output.appendingPathComponent("app-store-header-\(width)x\(height).png"))
+}
+
 try poster("social-cover-1640x624.png", 1640, 624)
 try poster("social-preview-1200x630.png", 1200, 630)
-try poster("app-store-header-3840x1646.png", 3840, 1646, landscapeHeader: true)
-try poster("app-store-header-5244x2950.png", 5244, 2950)
+try appStoreHeader(3840, 1646)
+try appStoreHeader(5244, 2950)
 try poster("app-store-search-3840x2560.png", 3840, 2560, tagline: false)
 let ogTarget = web.appendingPathComponent("intervls-social-preview.png")
 if fm.fileExists(atPath: ogTarget.path) { try fm.removeItem(at: ogTarget) }

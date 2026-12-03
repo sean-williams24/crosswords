@@ -25,11 +25,12 @@ swift docs/intervls-brand/import-icon.swift "$PWD"
 
 ## Outputs
 
-The browser-tab favicon uses `web/public/brand/intervls-waveform-tab-icon.svg`,
-linked from `web/index.html`. It embeds the 64 × 64 `intervls-tab-icon.png` waveform
+The browser-tab favicon uses `web/public/brand/intervls-coral-favicon.png`,
+linked from `web/index.html`. It takes the 64 × 64 `intervls-tab-icon.png` waveform
 crop and uses the red channel to make the dark background transparent. The
 900 × 900 source crop begins 180 pixels from the left and 147 from the top
-of `Coral Intervls Waveform Icon.png`.
+of `Coral Intervls Waveform Icon.png`. The default `web/public/favicon.ico`
+contains 16 × 16, 32 × 32, and 64 × 64 copies of the transparent artwork.
 
 The Apple touch icon uses the same waveform artwork as the iOS app icon,
 resized to 180 × 180 for Home Screen shortcuts by `import-icon.swift` above.
@@ -58,13 +59,13 @@ swift docs/intervls-brand/render-brand.swift "$PWD"
 
 This updates the website wordmarks and legacy landscape preview, iOS wordmark image sets, and wordmark-based promotional exports. Outfit is used only for the existing tagline. Game logos, source files, icons, and original screenshots are preserved. Review the updated app in Xcode before release; fresh screenshots/video remain outstanding.
 
-The promotional tagline is **Free daily word games to challenge your mind**.
-Its light blue is opaque sRGB `#7FA9E3`, chosen for legibility on the near-black
-background. The wide 3840 × 1646 header brings the wordmark down and tagline up
-by 5% of the image height each, giving both more clearance in the landscape
-App Store crop. The taller header and social layouts retain their spacing.
-These are static images: the wider header's adjustment applies wherever that
-asset is displayed, so check its App Store preview after upload.
+The social artwork uses **Free daily word games to challenge your mind** in
+light blue `#7FA9E3` for legibility on the near-black background. Both App Store
+header sizes center the coral waveform and Intervls lettering on pure black (`#000000`).
+`intervls-coral-header.pdf` contains vector outlines traced from the supplied
+logo's transparent crop (`web/public/brand/intervls-coral.png`). The renderer
+draws those outlines directly at each export size to keep the edges sharp.
+Check both crops in App Store Connect Preview after upload.
 Add `--promotional-only` to regenerate only PNG promotional artwork and the
 legacy landscape preview while preserving the imported wordmark PDFs/SVGs.
 
