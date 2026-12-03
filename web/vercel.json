@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/brand/intervls-tab-icon.svg",
+      "destination": "/brand/intervls-waveform-tab-icon.svg"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

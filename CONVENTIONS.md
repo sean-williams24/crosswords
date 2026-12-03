@@ -68,6 +68,9 @@ favicon uses a transparent PNG of the tighter waveform crop for compatibility
 with Safari versions that predate SVG favicon support. Serve the same artwork
 at `/favicon.ico` for browsers that request the default icon. Give new favicon
 artwork a new linked URL because Safari can retain the previous icon in its cache.
+Keep old favicon URLs serving an image so browsers that refresh a stored icon
+URL can pick up the waveform. Route `/brand/intervls-tab-icon.svg` to the
+waveform SVG before the web app's catch-all rewrite.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe

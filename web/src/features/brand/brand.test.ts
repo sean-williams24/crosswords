@@ -65,6 +65,15 @@ describe("Intervls URLs and release protection", () => {
       destination: "https://intervls.com/:path*",
       permanent: true
     }]);
-    expect(config.rewrites).toEqual([{ source: "/(.*)", destination: "/index.html" }]);
+  });
+  it("serves the waveform SVG at the legacy favicon URL before the app fallback", () => {
+    const config = JSON.parse(readFileSync(resolve(process.cwd(), "vercel.json"), "utf8"));
+    const waveform = "/brand/intervls-waveform-tab-icon.svg";
+    expect(config.rewrites).toEqual([
+      { source: "/brand/intervls-tab-icon.svg", destination: waveform },
+      { source: "/(.*)", destination: "/index.html" }
+    ]);
+    const svg = readFileSync(resolve(process.cwd(), `public${waveform}`), "utf8");
+    expect(svg).toMatch(/^<svg\b/);
   });
 });
