@@ -9,6 +9,7 @@ import {
   submitGuess
 } from "./engine";
 import type { BackwordProgress } from "./types";
+import { isValidEnglishWord } from "./wordValidator";
 
 function progressWithGuesses(
   guesses: string[],
@@ -135,6 +136,15 @@ describe("Backword engine", () => {
     expect(
       submitGuess(progress, "CASTLE", "CASTLE", "normal", rejectsAllWords)
     ).toMatchObject({ outcome: "won", guesses: ["CASTLE"] });
+  });
+
+  it("accepts a dictionary guess completed with already revealed letters", () => {
+    const progress = progressWithGuesses(["CASTLE"]);
+
+    expect(submitGuess(progress, "CANOPY", "GING", "normal", isValidEnglishWord)).toMatchObject({
+      outcome: "inProgress",
+      guesses: ["CASTLE", "CAGING"]
+    });
   });
 
   it("derives aggregate stats and every release in the rolling 14-day history", () => {

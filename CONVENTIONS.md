@@ -828,7 +828,7 @@ Guesses must be recognised English words. The target answer remains valid even
 when the system dictionary does not recognise it; rejected guesses leave the
 input and all game progress unchanged.
 
-Backword checks every non-target guess against both the US (`en_US`) and
+On iOS, Backword checks every non-target guess against both the US (`en_US`) and
 British (`en_GB`) system dictionaries, accepting a word recognised by either.
 This policy is fixed rather than following the player's device language, and
 does not extend to other regional English dictionaries.
@@ -1308,15 +1308,16 @@ cross-device sync never reconciles a separate set of aggregate counters. Only
 results completed on their browser-local release date contribute to points and
 aggregate statistics.
 
-The browser validates completed guesses against a bundled six-letter English
-word list before accepting them, while always accepting the supplied target
-answer. It is derived from the 50,000 most frequent English `wordfreq` entries,
-with ASCII-only, known-proper-name, and family-friendly filters, yielding a
-6,926-word set. This covers normal guesses without accepting a broad spelling
-dictionary's obscure long tail, and retains immediate offline validation. The
-checked-in asset includes its CC BY-SA 4.0 attribution. Rejected guesses
-preserve the typed letters and use browser vibration feedback when the device
-supports it. It supports both the in-page keyboard and physical keyboard input.
+The browser checks completed guesses against a bundled six-letter English
+word list and always accepts the supplied target answer. The list combines
+the original `wordfreq` entries with lowercase ASCII words from the US and
+British English Speller Database (SCOWL size 70). The spelling dictionary
+covers inflections and less frequent words beyond the original frequency
+cutoff. The supplemental list excludes abbreviations, words tagged as vulgar
+or offensive, and the project's six-letter blocklist entries. Validation
+works offline. Rejected guesses preserve the typed letters and use browser
+vibration when the device supports it. The game accepts both the in-page
+keyboard and physical keyboard input.
 Ads and Pro-only letter feedback are not part of the browser Backword parity
 surface yet. The web dashboard reads today's Backword and
 Quick Crossword progress to present card status; non-Pro weekly and archive

@@ -51,6 +51,19 @@ VITE_APP_STORE_CAMPAIGN_TOKENS={"default":"web_default","tiktok:launch":"tiktok_
 
 Keep browser game integration in `src/lib` and page-level gameplay in `src/pages` or feature-specific folders.
 
+### Backword guess dictionary
+
+Backword bundles its original wordfreq guesses with additional six-letter words
+from the [English Speller Database](https://github.com/en-wl/wordlist/tree/rel-2026.02.25).
+To regenerate the additional words, check out `rel-2026.02.25` in the dictionary
+repository and run `make` there. Then run this command from `web/`.
+
+```bash
+python3 scripts/generate_backword_guesses.py /path/to/wordlist
+```
+
+### Midword
+
 Midword is available at `/midword` and in Home, the game menu, Player Profile,
 and the Pro archive. It uses the existing Supabase configuration and the native
 `midword_puzzles` table and `midword` progress type; no new browser credentials
