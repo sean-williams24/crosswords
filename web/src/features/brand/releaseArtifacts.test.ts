@@ -156,7 +156,6 @@ describe("Intervls release artifacts", () => {
     expect(support).not.toMatch(/recover-history|Sync and check my saves/);
   });
   it.each([
-    ["Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png", 1024, 1024],
     ["web/public/brand/intervls-icon.png", 1024, 1024],
     ["web/public/apple-touch-icon.png", 180, 180],
     ["docs/intervls-brand/social-cover-1640x624.png", 1640, 624],
@@ -194,22 +193,31 @@ describe("Intervls release artifacts", () => {
     expect(createHash("sha256").update(read(`${manifest.release_root}/${image.source}`)).digest("hex"))
       .toBe(image.source_sha256);
   });
-  it("ships matching waveform icons on iOS and the web and the original lockup on the iOS splash", () => {
-    const assets = "Backword/Resources/Assets.xcassets";
-    const directory = `${assets}/AppIcon.appiconset`;
-    const catalog = JSON.parse(read(`${directory}/Contents.json`).toString());
-    expect(catalog.images).toEqual([{ filename: "intervls-icon.png", idiom: "universal", platform: "ios", size: "1024x1024" }]);
-    const installed = read(`${directory}/${catalog.images[0].filename}`);
-    expect(installed.equals(read("web/public/brand/intervls-icon.png"))).toBe(true);
-    expect(installed.equals(read("docs/intervls-brand/intervls-icon-draft.png"))).toBe(false);
+  it("selects the flat vector waveform from Icon Composer as the iOS app icon", () => {
+    const directory = "Backword/Resources/IntervlsIcon.icon";
+    const icon = JSON.parse(read(`${directory}/icon.json`).toString());
+    const waveform = icon.groups[0].layers[0];
+    expect(icon.fill.solid).toBe("gray:0.00000,1.00000");
+    expect(waveform).toMatchObject({ "image-name": "intervls-coral-waveform.svg", glass: false, hidden: false });
+
+    const svg = new DOMParser().parseFromString(read(`${directory}/Assets/${waveform["image-name"]}`).toString(), "image/svg+xml");
+    expect(svg.documentElement.getAttribute("viewBox")).toBe("0 0 1024 1024");
+    expect(svg.querySelectorAll("path")).toHaveLength(6);
+    expect(svg.querySelector("image")).toBeNull();
+
+    const project = read("Backword.xcodeproj/project.pbxproj").toString();
+    expect(project).toContain("lastKnownFileType = folder.iconcomposer.icon; path = IntervlsIcon.icon;");
+    expect(project.match(/ASSETCATALOG_COMPILER_APPICON_NAME = IntervlsIcon;/g)).toHaveLength(2);
+    expect(read("project.yml").toString()).toContain("ASSETCATALOG_COMPILER_APPICON_NAME: IntervlsIcon");
+  });
+  it("preserves the original lockup on the iOS splash", () => {
     const original = read("docs/intervls-brand/intervls-icon.png");
-    const splashDirectory = `${assets}/IntervlsSplashLogo.imageset`;
+    const splashDirectory = "Backword/Resources/Assets.xcassets/IntervlsSplashLogo.imageset";
     const splashCatalog = JSON.parse(read(`${splashDirectory}/Contents.json`).toString());
     expect(read(`${splashDirectory}/${splashCatalog.images[0].filename}`).equals(original)).toBe(true);
-    expect(installed.equals(original)).toBe(false);
   });
   it.each([
-    "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",
+    "web/public/brand/intervls-icon.png",
     "web/public/apple-touch-icon.png"
   ])("centres the coral waveform across about 80 percent of the icon width in %s", (path) => {
     const icon = read(path);

@@ -104,6 +104,7 @@
 		809E28C92FF638D200FF7B33 /* AdFreeExperienceButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 809E28C82FF638D200FF7B33 /* AdFreeExperienceButton.swift */; };
 		83FBB193723C144A6456932E /* ZoomableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C44B7584617BA53797B0963 /* ZoomableView.swift */; };
 		84A6DDAE7557421BC685E350 /* CellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8669C3DD88CF9BC44A72C69 /* CellView.swift */; };
+		8603FFDB30C3542900CA58BA /* IntervlsIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8603FFDA30C3542900CA58BA /* IntervlsIcon.icon */; };
 		860A8F3C2FCEBA5100C2BE38 /* TipFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860A8F3B2FCEBA5100C2BE38 /* TipFactory.swift */; };
 		86123BEA2FC900E5008A929E /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 86123BE92FC900E5008A929E /* StoreKit.framework */; };
 		864905432FCE0720006A38A3 /* AppBackgroundGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864905422FCE0720006A38A3 /* AppBackgroundGradient.swift */; };
@@ -412,6 +413,7 @@
 		8254031869B9E1FAC8C5A377 /* StatsView2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView2.swift; sourceTree = "<group>"; };
 		8299222FB15ED0ECC8305F8A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		83C12AC56422D31E9D619C3E /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		8603FFDA30C3542900CA58BA /* IntervlsIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = IntervlsIcon.icon; sourceTree = "<group>"; };
 		860A8F3B2FCEBA5100C2BE38 /* TipFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipFactory.swift; sourceTree = "<group>"; };
 		86123BC82FC6529F008A929E /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		86123BE92FC900E5008A929E /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
@@ -832,6 +834,7 @@
 		518B15E5224EB896A0687DB8 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				8603FFDA30C3542900CA58BA /* IntervlsIcon.icon */,
 				B35393D8C1799968B4B9119D /* Assets.xcassets */,
 				E7EE22FCCC10583E80948886 /* wotd_bank.json */,
 				86E5BFF52FA2BECA00A42156 /* OutfitFonts */,
@@ -1207,6 +1210,7 @@
 			files = (
 				86A5B0C42FE5DEC20047F55F /* GoogleService-Info.plist in Resources */,
 				BEF00EC711F525FD3B8EB3DE /* Assets.xcassets in Resources */,
+				8603FFDB30C3542900CA58BA /* IntervlsIcon.icon in Resources */,
 				86E5BFF62FA2BECA00A42156 /* Outfit-Light.ttf in Resources */,
 				86E5BFF72FA2BECA00A42156 /* Outfit-Thin.ttf in Resources */,
 				86E5BFF82FA2BECA00A42156 /* Outfit-Black.ttf in Resources */,
@@ -1526,7 +1530,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 86123BC82FC6529F008A929E /* Config.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = IntervlsIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -1719,7 +1723,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 86123BC82FC6529F008A929E /* Config.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = IntervlsIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";

@@ -52,8 +52,8 @@ describe("supplied logo import", () => {
     ];
     const protectedFiles = [
       "docs/intervls-brand/intervls-icon.png",
-      "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",
-      "Backword/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "Backword/Resources/IntervlsIcon.icon/icon.json",
+      "Backword/Resources/IntervlsIcon.icon/Assets/intervls-coral-waveform.svg",
       "web/public/brand/intervls-icon.png", "web/public/brand/intervls-tab-icon.png", "web/public/apple-touch-icon.png"
     ];
     const sentinel = Buffer.from("The app icon is being supplied separately.");

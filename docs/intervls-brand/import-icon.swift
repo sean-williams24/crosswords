@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-// Export the waveform icons, original splash artwork, and transparent web menu logo.
+// Export the web icons, original splash artwork, and transparent web menu logo.
 let root = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? FileManager.default.currentDirectoryPath)
 let kit = root.appendingPathComponent("docs/intervls-brand")
 let sourceURL = kit.appendingPathComponent("Coral Intervls Waveform Icon.png")
@@ -89,19 +89,14 @@ guard CGImageDestinationFinalize(destination),
 }
 let splashImage = loadImage(splashData, sideLength: width)
 
-let outputs = [
-    "Backword/Resources/Assets.xcassets/AppIcon.appiconset/intervls-icon.png",
-    "web/public/brand/intervls-icon.png"
-]
-for output in outputs {
-    try (encoded as Data).write(to: root.appendingPathComponent(output), options: .atomic)
-}
+let webIcon = root.appendingPathComponent("web/public/brand/intervls-icon.png")
+try (encoded as Data).write(to: webIcon, options: .atomic)
 let splashOutput = "Backword/Resources/Assets.xcassets/IntervlsSplashLogo.imageset/intervls-splash-logo.png"
 try splashData.write(to: root.appendingPathComponent(splashOutput), options: .atomic)
 try transparentLockupPNG(splashImage).write(to: root.appendingPathComponent("web/public/brand/intervls-coral.png"), options: .atomic)
 let touchIcon = Process()
 touchIcon.executableURL = URL(fileURLWithPath: "/usr/bin/sips")
-touchIcon.arguments = ["-z", "180", "180", root.appendingPathComponent(outputs[0]).path,
+touchIcon.arguments = ["-z", "180", "180", webIcon.path,
                        "--out", root.appendingPathComponent("web/public/apple-touch-icon.png").path]
 try touchIcon.run()
 touchIcon.waitUntilExit()
@@ -111,4 +106,4 @@ guard touchIcon.terminationStatus == 0 else {
 guard try Data(contentsOf: sourceURL) == sourceData else {
     fatalError("The original icon source must remain unchanged.")
 }
-print("Installed the waveform icons, original splash artwork, and transparent web menu logo.")
+print("Installed the web icons, original splash artwork, and transparent web menu logo.")

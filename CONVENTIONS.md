@@ -68,8 +68,12 @@ The iOS sign-in sheet uses the same coral waveform and lettering, cropped to
 the artwork and composited with transparency over the sheet background.
 `import-icon.swift` copies that artwork into the splash image set and center-crops
 `docs/intervls-brand/Coral Intervls Waveform Icon.png` so the waveform spans
-about 80% of the opaque 1024 × 1024 icon for iOS and the web. The same importer
-exports the 180 × 180 Apple touch icon for Home Screen shortcuts. The browser-tab
+about 80% of the opaque 1024 × 1024 web app icon. The same importer exports the
+180 × 180 Apple touch icon for Home Screen shortcuts. The iOS app icon comes
+from `IntervlsIcon.icon`, which uses a black canvas and a vector waveform with
+the waveform layer's glass effects turned off. XcodeGen preserves the Icon
+Composer package's asset compiler file type when regenerating the project.
+The browser-tab
 favicon uses a transparent PNG of the tighter waveform crop for compatibility
 with Safari versions that predate SVG favicon support. Serve the same artwork
 at `/favicon.ico` for browsers that request the default icon. Give new favicon

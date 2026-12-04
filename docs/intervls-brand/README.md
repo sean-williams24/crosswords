@@ -13,9 +13,11 @@ These sources contain raster artwork. PDF/SVG containers do not make the letteri
 
 ## App icon
 
-`Coral Intervls Waveform Icon.png` supplies the logo-only app icon. `import-icon.swift` takes a centered 1026 × 1026 crop and exports an opaque 1024 × 1024 PNG for the iOS AppIcon catalog and `web/public/brand/intervls-icon.png`. The waveform covers about 80% of the icon width. The importer also exports the 180 × 180 Apple touch icon and copies the original `intervls-icon.png` artwork with lettering into the iOS splash image set. Keep both source files unchanged. Earlier versions remain as `IV-icon.png`, `intervls-icon-draft.png`, and `previous-app-icon.png`.
+The Backword target uses `Backword/Resources/IntervlsIcon.icon`. Edit it in Icon Composer. It places the vector coral waveform over black with the waveform layer's glass effects turned off. The XcodeGen spec preserves the package file type that Xcode uses to compile this icon.
 
-The wordmark importer does not write icons. The website favicon is managed separately. To refresh the iOS and web app icons from the repository root:
+`Coral Intervls Waveform Icon.png` supplies the web app icon. `import-icon.swift` takes a centered 1026 × 1026 crop and exports an opaque 1024 × 1024 PNG to `web/public/brand/intervls-icon.png`. The waveform covers about 80% of the icon width. The importer also exports the 180 × 180 Apple touch icon and copies the original `intervls-icon.png` artwork with lettering into the iOS splash image set. Keep both source files unchanged. Earlier versions remain as `IV-icon.png`, `intervls-icon-draft.png`, and `previous-app-icon.png`.
+
+The website favicon is managed separately. To refresh the web app icons and iOS splash artwork from the repository root:
 
 ```sh
 CLANG_MODULE_CACHE_PATH=/private/tmp/intervls-swift-module-cache \
