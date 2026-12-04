@@ -57,6 +57,8 @@ describe("WeeklyCrosswordPage", () => {
     render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
 
     expect(await screen.findByRole("grid", { name: "Crossword grid" })).toBeInTheDocument();
+    const controls = screen.getByRole("group", { name: "Crossword keyboard" }).closest(".cw-game-controls");
+    expect(controls?.closest(".bw-shell")?.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
     expect(fetchProgress).toHaveBeenCalledExactlyOnceWith("pro-player", "weekly_crossword", "weekly-crossword", expect.any(AbortSignal));
     await act(async () => deliver(crosswordCloudRecord(saved, "weekly")));
     expect(screen.getByRole("gridcell", { name: /Row 1, column 1/ })).toHaveTextContent("A");

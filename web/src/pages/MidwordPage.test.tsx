@@ -130,7 +130,7 @@ describe("Midword browser gameplay", () => {
     expect(shell?.nextElementSibling).toBe(footer);
     expect(main).not.toContainElement(screen.getByRole("group", { name: "Midword keyboard" }));
   });
-  it("reserves footer space while long history scrolls above the keyboard with a nonblocking fade", async () => {
+  it("puts the site footer after a viewport of play and keeps long history scrollable", async () => {
     createMidwordStorage().saveProgress(startProgress({ ...emptyProgress(localDateString()),
       guesses: ["PAGE", "READ", "LINE", "BOOK", "WORD", "LINK", "POOL", "LOOP"] }));
     const styles = document.createElement("style");
@@ -144,9 +144,9 @@ describe("Midword browser gameplay", () => {
       expect(shell.parentElement).toHaveClass("midword-page--game");
       const page = shell.parentElement!;
       const footer = screen.getByRole("navigation", { name: "Footer" }).closest("footer")!;
-      expect(getComputedStyle(page).height).toBe("100dvh");
-      expect(getComputedStyle(shell).flexBasis).toBe("0px");
-      expect(getComputedStyle(shell).flexShrink).toBe("1");
+      expect(getComputedStyle(page).height).toBe("auto");
+      expect(getComputedStyle(shell).height).toBe("100dvh");
+      expect(getComputedStyle(shell).flexShrink).toBe("0");
       expect(footer.parentElement).toBe(page);
       expect(shell.nextElementSibling).toBe(footer);
       expect(getComputedStyle(footer).flexShrink).toBe("0");

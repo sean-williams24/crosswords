@@ -57,19 +57,15 @@ html[data-theme="dark"] .midword-header h1::after {
   overflow: visible;
 }
 .midword-main > * { flex-shrink: 0; }
-/* Reserve room for the site footer; only the board/history can grow and scroll. */
-.midword-page--game {
+/* The board and history scroll inside the gameplay viewport. */
+.midword-page--game .midword-shell {
   height: 100svh;
   height: 100dvh;
-}
-.midword-page--game .midword-shell {
-  flex: 1 1 0;
   overflow: hidden;
 }
 .midword-page--game .midword-main {
   flex: 1 1 0;
   overflow-y: auto;
-  overscroll-behavior-y: contain;
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
 }
@@ -225,6 +221,7 @@ html[data-theme="dark"] .midword-header h1::after {
 }
 @media (max-width: 680px) {
   .midword-page > .site-footer { display: none; }
+  .midword-page--game .midword-main { overscroll-behavior-y: contain; }
   .midword-main { gap: 18px; }
   .midword-controls { padding-bottom: env(safe-area-inset-bottom); }
   .midword-dialog:not(.midword-dialog--instructions) { max-height: 94dvh; }

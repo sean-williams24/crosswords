@@ -652,9 +652,7 @@ unlimited guesses and timed scoring as iOS. Wrong guesses have no positional hin
 
 The browser uses the current native Midword colour assets and wordmarks,
 including appearance-specific backgrounds, borders, and Home-card foregrounds.
-During active and completed gameplay, the page fits the dynamic viewport.
-The site footer reserves its natural height on desktop, and the game shell
-flexes into the remaining space so long guess lists cannot push it offscreen.
+During active and completed gameplay, the game shell fills the dynamic viewport.
 The header, puzzle number, progress bar, and keyboard retain their space while
 the board, timer, and previous guesses scroll in the remaining area. A 32px
 background gradient above the web controls fades content at the keyboard edge;
@@ -665,7 +663,6 @@ retain their natural, scrollable layout. The footer follows the site's shared
 responsive visibility rules. Active gameplay reserves 40px of bottom scroll padding,
 with another 4px above the bar inside the controls. The bar sits directly above the keyboard or Submit
 button when shown, moving up and down as the button appears and disappears.
-Mobile retains its hidden site footer.
 The gameplay wordmark shares Backword's centered large-logo dimensions,
 narrow-screen sizing, header offset, and action placement in both appearances.
 Above the keyboard, Midword uses the shared rounded, keyboard-width rating
@@ -1224,7 +1221,7 @@ centred logo header sits in normal page flow above the account content.
 
 The shared website footer is hidden on every route at viewport widths of 680px
 and below, using the site's mobile breakpoint. Anagram retains its existing
-700px footer cutoff. Wider layouts keep the footer visible.
+700px footer cutoff. Wider layouts include the footer in the page.
 Sign In uses the same shared footer below its account controls, spanning the
 page width and pushed to the bottom on taller screens.
 
@@ -1249,6 +1246,16 @@ links. Pro Crossword and Archive retain their entitlement-aware destinations,
 and Subscribe appears in Pro Account only for players without Pro access.
 Social profile URLs live in `siteConfig.socialLinks`; these external links use
 platform icons and visible names and open in a new tab.
+
+### Web Game Footer and Spacing
+
+Backword, Midword, Quick Crossword, Pro Crossword, and Anagram give the game
+the first viewport on wider layouts. The site footer follows in normal document
+flow. Backword and Midword use the extra room above the keyboard for the board
+and guess history. Once the history reaches its scroll boundary, users can
+continue scrolling to the footer. Anagram adds a minimum 24px gap between the
+answer area and the tray controls. Both Crossword variants add 12px of padding
+above the keyboard controls on wider layouts.
 
 ---
 
@@ -1291,11 +1298,11 @@ Validation and guess counts stay unchanged. Reduce Motion also skips the shake.
 
 Backword and Midword fade the bottom 32 points of the iOS gameplay scroll view
 and 32 pixels above the web score bar. Both leave room to scroll the final
-guess fully above the fade. On the web, the game and site footer share the
-viewport height while guess history scrolls above the keyboard.
+guess fully above the fade. On the web, guess history scrolls inside the
+viewport-height game shell above the keyboard.
 
-The browser Backword game lives at `/backword` as an immersive route outside the
-marketing site's header and footer. Its game dashboard lives at `/`, while
+The browser Backword game lives at `/backword` and uses the game header and
+shared site footer. Its game dashboard lives at `/`, while
 the marketing page lives at `/info`. The game uses the same daily Supabase row,
 five-guess scoring, exact-match and bonus-letter rules, Hard Mode, and local
 release-date rules as the iOS game.
@@ -2833,8 +2840,9 @@ No migration of historical puzzle content or scores is required.
 
 Anagram and Midword share a start-card layout on iOS and web. Titles stay at the
 top below navigation with the issue number directly below; Midword uses its
-existing logo. On web, the introduction panels are vertically centered in the
-remaining space above the site footer where present. On iOS, `GameStartScreen`
+existing logo. On web, the game shell fills the first viewport on wider layouts,
+and the introduction panels are vertically centered in the available game
+space. On iOS, `GameStartScreen`
 keeps Anagram's header outside the centered, scrollable `GameStartContainer`.
 Midword keeps its logo in the navigation row and its issue label directly below
 in every state. Its introduction contains only the centered panel, so pressing

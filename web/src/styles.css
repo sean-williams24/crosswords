@@ -657,13 +657,11 @@ a {
   overflow-y: auto;
 }
 
-.bw-page--backword-game {
+.bw-page--backword-game .bw-shell {
   height: 100svh;
   height: 100dvh;
 }
-.bw-page--backword-game .bw-shell { flex: 1 1 0; }
 .bw-page--backword-game .bw-game-main {
-  overscroll-behavior-y: contain;
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
 }
@@ -1348,6 +1346,14 @@ a {
 @keyframes bw-fade-in { from { opacity: 0; } }
 @keyframes bw-sheet-up { from { transform: translateY(30px); opacity: 0; } }
 @keyframes bw-letter-reveal { from { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.09); } }
+
+@media (width > 680px) {
+  .bw-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+  .cw-game-controls { padding-top: 18px; }
+}
 
 @media (min-width: 700px) {
   .cw-clues-action { width: auto; min-width: 42px; padding-inline: 12px; gap: 7px; font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 700; }
@@ -2266,6 +2272,7 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 
 @media (max-width: 680px) {
   .site-footer { display: none; }
+  .bw-page--backword-game .bw-game-main { overscroll-behavior-y: contain; }
   .legal-page__top-link {
     position: static;
     display: flex;
@@ -2392,6 +2399,12 @@ html[data-theme="light"] {
   flex-direction: column;
   color: var(--app-text-primary);
   background: var(--app-background);
+}
+
+.anagram-shell {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 .anagram-header {
@@ -3559,6 +3572,14 @@ html[data-theme="light"] {
 .player-stats__table.has-weekly .player-stats__table-heading,
 .player-stats__table.has-weekly .player-stats__table-row {
   grid-template-columns: minmax(120px, 1fr) 58px 66px 74px 74px 74px 52px;
+}
+
+@media (width > 700px) {
+  .anagram-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+  .anagram-board { row-gap: 24px; }
 }
 
 @media (max-width: 700px) {

@@ -229,7 +229,7 @@ describe("Anagram browser game", () => {
     expect(header).toContainElement(await screen.findByText("Puzzle #7"));
   });
 
-  it("keeps the letter tray and controls at the bottom of the game board", async () => {
+  it("adds space below the guess cells and puts the site footer after the game on desktop", async () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const board = styles.match(/\.anagram-board\s*\{([^}]*)\}/)?.[1];
     const dock = styles.match(/\.anagram-gameplay-dock\s*\{([^}]*)\}/)?.[1];
@@ -239,11 +239,14 @@ describe("Anagram browser game", () => {
     expect(board).toMatch(/padding:\s*clamp\(24px, 3\.5vh, 40px\) 0 48px/);
     expect(styles).toMatch(/\.anagram-board\s*\{\s*padding-bottom:\s*80px;/);
     expect(dock).toMatch(/margin:\s*auto auto 0/);
+    expect(styles).toMatch(/@media \(width > 700px\)\s*\{\s*\.anagram-shell\s*\{[^}]*min-height:\s*100dvh;[^}]*\}\s*\.anagram-board\s*\{\s*row-gap:\s*24px;/);
 
     const user = userEvent.setup();
     render(<MemoryRouter><AnagramPage /></MemoryRouter>);
     await user.click(await screen.findByRole("button", { name: "Start" }));
     const boardElement = screen.getByRole("region", { name: "Anagram board" });
+    const shell = boardElement.closest(".anagram-shell");
+    expect(shell?.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
     expect(boardElement.querySelector(".anagram-gameplay-dock")).toContainElement(screen.getByLabelText("Scrambled letter tray"));
     expect(screen.getByRole("navigation", { name: "Anagram actions" })).toContainElement(screen.getByRole("button", { name: "Give up" }));
   });

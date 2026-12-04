@@ -301,7 +301,7 @@ describe("Backword browser game", () => {
   it.each([
     ["two guesses", ["STACKS", "STANCE"]],
     ["four guesses", ["STACKS", "STANCE", "PLANET", "MASTER"]]
-  ])("allows the game and footer to share the viewport with %s", async (_label, guesses) => {
+  ])("fits the game above the site footer with %s", async (_label, guesses) => {
     const date = localDateString();
     localStorage.setItem("backword:web:progress:v1", JSON.stringify({
       [date]: {
@@ -326,8 +326,9 @@ describe("Backword browser game", () => {
     style.textContent = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     document.head.append(style);
     try {
-      expect(getComputedStyle(shell.parentElement!).height).toBe("100dvh");
-      expect(getComputedStyle(shell).flexShrink).toBe("1");
+      expect(getComputedStyle(shell.parentElement!).height).toBe("");
+      expect(getComputedStyle(shell).height).toBe("100dvh");
+      expect(getComputedStyle(shell).flexShrink).toBe("0");
       expect(getComputedStyle(main!).overflowY).toBe("auto");
       expect(getComputedStyle(main!).paddingBottom).toBe("40px");
       const fade = Array.from(style.sheet!.cssRules).find(rule =>

@@ -136,6 +136,16 @@ describe("CrosswordPage", () => {
     expect(screen.getByRole("button", { name: "Share result" })).toBeInTheDocument();
   });
 
+  it("fits the puzzle and keyboard above the site footer with extra spacing on desktop", async () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(styles).toMatch(/@media \(width > 680px\)\s*\{\s*\.bw-shell\s*\{[^}]*min-height:\s*100dvh;[^}]*\}\s*\.cw-game-controls\s*\{\s*padding-top:\s*18px;/);
+
+    render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+    const keyboard = await screen.findByRole("group", { name: "Crossword keyboard" });
+    const shell = keyboard.closest(".bw-shell");
+    expect(shell?.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
+  });
+
   it("uses iOS-aligned compact spacing for the mobile puzzle", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 

@@ -152,27 +152,29 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
   }
 
   return <div className="anagram-page">
-    <AnagramHeader onGiveUp={progress && !progress.completedAt ? () => setDialog("giveUp") : undefined} onDismissTip={() => setShowTip(false)} onInfo={() => { setShowTip(false); setDialog("instructions"); }} onStats={() => setDialog("stats")} showTip={showTip} statsDisabled={!accessReady} />
-    <main className={`anagram-main${!progress && !error ? " timed-game-start-layout" : ""}${puzzle ? ` anagram-main--${puzzle.answer.length}` : ""}`}>
-      <div className="anagram-title-block">
-        <h1>ANAGRAM</h1>
-        <p>{isReview ? "Review puzzle" : puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
-      </div>
-      {!loading && error ? <div role="alert"><p>{error}</p><button onClick={() => void loadPuzzle()} type="button">Try again</button></div> : null}
-      {!progress && !error ? <div className="timed-game-start-body"><TimedGameStartCard game="anagram" loading={!accessReady || !puzzle}
-        headings={["Unscramble the letters.", "Find the word."]}
-        explanation="Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points."
-        detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}one optional hint · no time limit`} onStart={begin} /></div> : null}
-      {puzzle ? <>
-        {offline ? <p className="anagram-note">Playing saved game offline</p> : null}
-        {syncError ? <p className="anagram-note">{syncError}</p> : null}
-        {progress ? <AnagramBoard now={now} onHint={() => setDialog("hint")}
-              onPlace={(tile) => update(placeTile(progress, puzzle, tile))} onRestart={() => update(restartTiles(progress))}
-              onResetReview={isReview ? () => { completionPresented.current = false; setProgress(null); setDialog(null); } : undefined}
-              onShuffle={shuffle} onUndo={() => update(undoTile(progress))} progress={progress} puzzle={puzzle}
-              shareResult={dialog === null ? shareResult : null} /> : null}
-      </> : null}
-    </main>
+    <div className="anagram-shell">
+      <AnagramHeader onGiveUp={progress && !progress.completedAt ? () => setDialog("giveUp") : undefined} onDismissTip={() => setShowTip(false)} onInfo={() => { setShowTip(false); setDialog("instructions"); }} onStats={() => setDialog("stats")} showTip={showTip} statsDisabled={!accessReady} />
+      <main className={`anagram-main${!progress && !error ? " timed-game-start-layout" : ""}${puzzle ? ` anagram-main--${puzzle.answer.length}` : ""}`}>
+        <div className="anagram-title-block">
+          <h1>ANAGRAM</h1>
+          <p>{isReview ? "Review puzzle" : puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
+        </div>
+        {!loading && error ? <div role="alert"><p>{error}</p><button onClick={() => void loadPuzzle()} type="button">Try again</button></div> : null}
+        {!progress && !error ? <div className="timed-game-start-body"><TimedGameStartCard game="anagram" loading={!accessReady || !puzzle}
+          headings={["Unscramble the letters.", "Find the word."]}
+          explanation="Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points."
+          detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}one optional hint · no time limit`} onStart={begin} /></div> : null}
+        {puzzle ? <>
+          {offline ? <p className="anagram-note">Playing saved game offline</p> : null}
+          {syncError ? <p className="anagram-note">{syncError}</p> : null}
+          {progress ? <AnagramBoard now={now} onHint={() => setDialog("hint")}
+                onPlace={(tile) => update(placeTile(progress, puzzle, tile))} onRestart={() => update(restartTiles(progress))}
+                onResetReview={isReview ? () => { completionPresented.current = false; setProgress(null); setDialog(null); } : undefined}
+                onShuffle={shuffle} onUndo={() => update(undoTile(progress))} progress={progress} puzzle={puzzle}
+                shareResult={dialog === null ? shareResult : null} /> : null}
+        </> : null}
+      </main>
+    </div>
     <Footer />
     {dialog ? <AnagramDialog kind={dialog} onClose={() => setDialog(null)}
       onConfirmHint={() => { if (progress && puzzle) update(revealHint(progress, puzzle)); setDialog(null); }}
