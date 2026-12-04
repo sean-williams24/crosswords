@@ -10,9 +10,8 @@ describe("Backword onboarding cards", () => {
     );
 
     const cards = container.querySelectorAll("article");
-    expect(cards).toHaveLength(BACKWORD_ONBOARDING_STEPS.length);
-    expect(cards).toHaveLength(4);
-    expect(screen.getByRole("article")).toHaveTextContent(backwordOnboardingText("sixGuesses", mode));
+    expect(cards).toHaveLength(3);
+    expect(screen.getByRole("article")).toHaveTextContent(backwordOnboardingText("connectedLetters", mode));
     for (const step of BACKWORD_ONBOARDING_STEPS) {
       const text = screen.getByText(backwordOnboardingText(step, mode));
       const icon = text.previousElementSibling;
@@ -34,9 +33,9 @@ describe("Backword onboarding cards", () => {
         <BackwordOnboardingCards mode="easy" onDismiss={onDismiss} steps={[...BACKWORD_ONBOARDING_STEPS]} />
       );
 
-      fireEvent.click(screen.getByRole("button", { name: `OK: ${backwordOnboardingText("sixGuesses", "easy")}` }));
+      fireEvent.click(screen.getByRole("button", { name: `OK: ${backwordOnboardingText("connectedLetters", "easy")}` }));
       act(() => vi.advanceTimersByTime(220));
-      expect(onDismiss).toHaveBeenCalledExactlyOnceWith("sixGuesses");
+      expect(onDismiss).toHaveBeenCalledExactlyOnceWith("connectedLetters");
 
       rerender(
         <BackwordOnboardingCards mode="easy" onDismiss={onDismiss} steps={BACKWORD_ONBOARDING_STEPS.slice(1)} />
@@ -44,7 +43,7 @@ describe("Backword onboarding cards", () => {
 
       const topCard = screen.getByRole("article");
       expect(topCard.querySelector(".bw-onboarding-card__icon")).toBeInTheDocument();
-      expect(topCard).toHaveTextContent(backwordOnboardingText("connectedLetters", "easy"));
+      expect(topCard).toHaveTextContent(backwordOnboardingText("freeReveals", "easy"));
       expect(screen.getAllByRole("button")).toHaveLength(1);
     } finally {
       vi.useRealTimers();

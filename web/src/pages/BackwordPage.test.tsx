@@ -405,22 +405,24 @@ describe("Backword browser game", () => {
     const first = renderGame();
 
     expect(await screen.findByRole("region", { name: "How to play Backword" })).toBeInTheDocument();
-    expect(screen.getByRole("article")).toHaveTextContent(BACKWORD_GUESS_PROMPT);
+    expect(screen.getByText(BACKWORD_GUESS_PROMPT)).toHaveClass("bw-game-explainer");
+    expect(screen.getByRole("article")).toHaveTextContent("Get a letter in the right spot and it stays locked in");
     expect(screen.getByRole("article")).toHaveClass("is-top");
-    expect(document.querySelectorAll(".bw-onboarding-card")).toHaveLength(4);
-    expect(document.querySelectorAll(".bw-onboarding-card[aria-hidden='true']")).toHaveLength(3);
+    expect(document.querySelectorAll(".bw-onboarding-card")).toHaveLength(3);
+    expect(document.querySelectorAll(".bw-onboarding-card[aria-hidden='true']")).toHaveLength(2);
 
-    const firstButton = screen.getByRole("button", { name: `OK: ${BACKWORD_GUESS_PROMPT}` });
+    const firstButton = screen.getByRole("button", { name: "OK: Get a letter in the right spot and it stays locked in" });
     await user.click(firstButton);
     await waitFor(() => expect(firstButton).not.toBeInTheDocument());
-    expect(screen.getByRole("button", { name: "OK: Get a letter in the right spot and it stays locked in" })).toBeInTheDocument();
+    const freeRevealsButton = { name: /^OK: If fewer than three correct letters/ };
+    expect(screen.getByRole("button", freeRevealsButton)).toBeInTheDocument();
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     expect(createBackwordStorage().loadSettings().hasSeenInstructionsTip).toBe(true);
     first.unmount();
 
     renderGame();
-    expect(await screen.findByRole("button", { name: "OK: Get a letter in the right spot and it stays locked in" })).toBeInTheDocument();
-    await dismissOnboarding(user, 3);
+    expect(await screen.findByRole("button", freeRevealsButton)).toBeInTheDocument();
+    await dismissOnboarding(user, 2);
     expect(document.querySelector(".bw-explainer-card")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "How to play Backword" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
@@ -633,6 +635,7 @@ describe("Backword browser game", () => {
     expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "How to Play" }));
     const instructions = await screen.findByRole("dialog", { name: "How to Play" });
+    expect(instructions).toHaveTextContent(BACKWORD_GUESS_PROMPT);
     expect(instructions).toHaveTextContent("Get a letter in the right spot and it stays locked in");
     const matches = within(instructions).getByText(/a guess of BANTER reveals B and N/);
     expect(Array.from(matches.nextElementSibling!.querySelectorAll(".is-correct"), (cell) => cell.textContent)).toEqual(["B", "N"]);

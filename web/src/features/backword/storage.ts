@@ -8,7 +8,7 @@ const PROGRESS_KEY = "backword:web:progress:v1";
 const PUZZLE_CACHE_KEY = "backword:web:puzzles:v1";
 const PLAY_DAYS_KEY = "backword:web:play-days:v1";
 const INTRO_PLAY_DAY_LIMIT = 7;
-const retiredOnboardingSteps = ["guessWord", "clue", "stuckHint"];
+const retiredOnboardingSteps = ["guessWord", "clue", "stuckHint", "sixGuesses"];
 
 const defaultSettings: BackwordSettings = {
   schemaVersion: 1,
@@ -117,10 +117,12 @@ export function createBackwordStorage(
         ) {
           return { ...defaultSettings };
         }
+        // Ignore retired cards while keeping acknowledgements for current cards.
+        const dismissedOnboardingSteps = value.dismissedOnboardingSteps?.filter(isOnboardingStep) ?? [];
         return {
           ...value,
-          // Ignore retired cards while keeping acknowledgements for current cards.
-          dismissedOnboardingSteps: value.dismissedOnboardingSteps?.filter(isOnboardingStep) ?? [],
+          hasSeenOnboarding: value.hasSeenOnboarding || BACKWORD_ONBOARDING_STEPS.every((step) => dismissedOnboardingSteps.includes(step)),
+          dismissedOnboardingSteps,
           hasSeenInstructionsTip: value.hasSeenInstructionsTip ?? false
         } as BackwordSettings;
       } catch {

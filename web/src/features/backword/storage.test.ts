@@ -48,13 +48,13 @@ describe("Backword browser storage", () => {
     const storage = createBackwordStorage(localStorage);
     let settings = storage.loadSettings();
 
-    settings = storage.dismissOnboardingStep(settings, "sixGuesses");
-    expect(settings).toMatchObject({
+    settings = storage.dismissOnboardingStep(settings, "connectedLetters");
+    expect(storage.loadSettings()).toMatchObject({
       hasSeenOnboarding: false,
-      dismissedOnboardingSteps: ["sixGuesses"]
+      dismissedOnboardingSteps: ["connectedLetters"]
     });
 
-    for (const step of ["connectedLetters", "freeReveals", "scoring"] as const) {
+    for (const step of ["freeReveals", "scoring"] as const) {
       settings = storage.dismissOnboardingStep(settings, step);
     }
     expect(settings.hasSeenOnboarding).toBe(true);
@@ -67,7 +67,7 @@ describe("Backword browser storage", () => {
       mode: "normal",
       hasSeenOnboarding: false,
       lastSeenRulesVersion: 3,
-      dismissedOnboardingSteps: ["guessWord", "clue", "connectedLetters", "freeReveals", "scoring", "stuckHint"],
+      dismissedOnboardingSteps: ["guessWord", "clue", "sixGuesses", "connectedLetters", "freeReveals", "stuckHint"],
       hasSeenInstructionsTip: true
     }));
     const storage = createBackwordStorage(localStorage);
@@ -75,15 +75,31 @@ describe("Backword browser storage", () => {
 
     expect(settings).toMatchObject({
       mode: "normal",
+      hasSeenOnboarding: false,
       lastSeenRulesVersion: 3,
-      dismissedOnboardingSteps: ["connectedLetters", "freeReveals", "scoring"],
+      dismissedOnboardingSteps: ["connectedLetters", "freeReveals"],
       hasSeenInstructionsTip: true
     });
-    expect(pendingBackwordOnboardingSteps(settings)).toEqual(["sixGuesses"]);
-    expect(storage.dismissOnboardingStep(settings, "sixGuesses")).toMatchObject({
+    expect(pendingBackwordOnboardingSteps(settings)).toEqual(["scoring"]);
+    expect(storage.dismissOnboardingStep(settings, "scoring")).toMatchObject({
       hasSeenOnboarding: true,
       lastSeenRulesVersion: BACKWORD_RULES_VERSION
     });
+  });
+
+  it("treats onboarding as complete when only a retired card remained", () => {
+    localStorage.setItem("backword:web:settings:v1", JSON.stringify({
+      schemaVersion: 1,
+      mode: "normal",
+      hasSeenOnboarding: false,
+      lastSeenRulesVersion: 3,
+      dismissedOnboardingSteps: ["connectedLetters", "freeReveals", "scoring"]
+    }));
+    const settings = createBackwordStorage(localStorage).loadSettings();
+
+    expect(settings.hasSeenOnboarding).toBe(true);
+    expect(settings.lastSeenRulesVersion).toBe(3);
+    expect(pendingBackwordOnboardingSteps(settings)).toEqual([]);
   });
 
   it("backfills distinct local completion days with guesses, including archive play", () => {

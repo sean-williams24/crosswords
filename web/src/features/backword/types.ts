@@ -3,7 +3,6 @@ export type BackwordMode = "normal" | "easy";
 export type BackwordOutcome = "inProgress" | "won" | "failed";
 
 export type BackwordOnboardingStep =
-  | "sixGuesses"
   | "connectedLetters"
   | "freeReveals"
   | "scoring";

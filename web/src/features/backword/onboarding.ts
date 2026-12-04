@@ -1,7 +1,6 @@
 import type { BackwordMode, BackwordOnboardingStep, BackwordSettings } from "./types";
 
 export const BACKWORD_ONBOARDING_STEPS: readonly BackwordOnboardingStep[] = [
-  "sixGuesses",
   "connectedLetters",
   "freeReveals",
   "scoring"
@@ -16,8 +15,6 @@ export function pendingBackwordOnboardingSteps(settings: BackwordSettings): Back
 
 export function backwordOnboardingText(step: BackwordOnboardingStep, mode: BackwordMode): string {
   switch (step) {
-    case "sixGuesses":
-      return BACKWORD_GUESS_PROMPT;
     case "connectedLetters":
       return "Get a letter in the right spot and it stays locked in";
     case "freeReveals":

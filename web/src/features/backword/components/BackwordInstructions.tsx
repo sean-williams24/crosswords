@@ -1,4 +1,4 @@
-import { BACKWORD_ONBOARDING_STEPS, backwordOnboardingText } from "../onboarding";
+import { BACKWORD_GUESS_PROMPT, BACKWORD_ONBOARDING_STEPS, backwordOnboardingText } from "../onboarding";
 import type { BackwordMode } from "../types";
 import { BackwordModal } from "./BackwordModal";
 import { BackwordRevealExamples } from "./BackwordRevealExamples";
@@ -36,6 +36,7 @@ export function BackwordInstructions({ mode, onClose, onModeChange, showsRulesUp
         ) : null}
 
         <div className="bw-rule-list">
+          <p>{BACKWORD_GUESS_PROMPT}</p>
           {BACKWORD_ONBOARDING_STEPS.map((step) => (
             <div className="bw-rule" key={step}>
               <p>{backwordOnboardingText(step, mode)}</p>
