@@ -10,7 +10,6 @@ struct BackwordInstructionsContentView: View {
 
     static func instructionSections(for mode: BackwordMode) -> [InstructionSection] {
         [
-            InstructionSection(step: .sixGuesses),
             InstructionSection(step: .connectedLetters, example: .exactMatch),
             InstructionSection(step: .freeReveals, example: mode == .easy ? .freeLetters : nil),
             InstructionSection(step: .scoring)
@@ -56,12 +55,11 @@ struct BackwordInstructionsContentView: View {
 
     private var instructions: some View {
         VStack(alignment: .leading, spacing: AppLayout.backwordInstructionSectionSpacing) {
+            instructionText(BackwordViewModel.guessPrompt)
+
             ForEach(Self.instructionSections(for: mode), id: \.step) { section in
                 VStack(alignment: .leading, spacing: AppLayout.backwordInstructionRowSpacing) {
-                    Text(section.step.text(for: mode))
-                        .font(AppFont.backwordInstruction)
-                        .foregroundStyle(Color.appTextSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    instructionText(section.step.text(for: mode))
 
                     if let example = section.example {
                         BackwordRevealExamplesView(section: example)
@@ -69,6 +67,13 @@ struct BackwordInstructionsContentView: View {
                 }
             }
         }
+    }
+
+    private func instructionText(_ text: String) -> some View {
+        Text(text)
+            .font(AppFont.backwordInstruction)
+            .foregroundStyle(Color.appTextSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -734,16 +734,15 @@ calendar days. Both platforms store those dates on the device and credit saved c
 with guesses using their completion dates. Archive guesses count on the day
 they are played. The all-letters-revealed instruction and result messages are
 always available when applicable.
-New players receive instructions inline. On iOS, four cards beneath the revealed
-letter row cover the five-guess limit, locked letters, free reveals, and scoring.
-On web, three cards cover locked letters, free reveals, and scoring. The five-guess
+New players on both platforms receive three inline cards beneath the revealed
+letter row covering locked letters, free reveals, and scoring. The five-guess
 instruction appears below the logo and in How to Play.
 The instructions render as a staggered card deck. Only the front
 card is interactive, while the faded cards behind it indicate more guidance
 remains. Each card is dismissed independently and the remaining cards persist
 across launches. The clue explanation and stuck hint are retired from the deck.
 Saved acknowledgements for current cards and completed onboarding are preserved.
-On web, acknowledging all three current cards counts as completed onboarding.
+Acknowledging all three current cards counts as completed onboarding.
 How to Play uses the same instruction wording as the cards.
 The one-time info-button TipKit popover is triggered as soon as that first-launch
 deck appears and ignores TipKit's global display-frequency throttle, so its

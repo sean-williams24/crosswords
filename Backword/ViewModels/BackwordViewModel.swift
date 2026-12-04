@@ -9,6 +9,8 @@ enum BackwordInfoMessage: Hashable {
 @MainActor
 final class BackwordViewModel: ObservableObject {
 
+    static let guessPrompt = "Guess the six-letter word in five tries"
+
     let word: BackwordWord
     private(set) var stats: BackwordStats
 
@@ -158,7 +160,7 @@ final class BackwordViewModel: ObservableObject {
         if progress.isGaveUp { return "You gave up,\nthe answer was..." }
         if progress.isFailed { return "Not this time, the answer was..." }
         if unrevealedCount == 0 { return "All letters are revealed.\nTap Submit to finish." }
-        return settings.hasPlayedBackwordForSevenDays ? nil : "Guess the six-letter word in five tries"
+        return settings.hasPlayedBackwordForSevenDays ? nil : Self.guessPrompt
     }
     var guessCount: Int { progress.guesses.count }
     var guessesForHistory: [String] {

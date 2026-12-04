@@ -76,10 +76,12 @@ struct BackwordViewModelTests {
         #expect(vm.isComplete == false)
     }
 
-    @Test("The first onboarding card explains which letters stay on the board", arguments: BackwordMode.allCases)
+    @Test("The game intro explains the objective and the first onboarding card explains locked letters",
+          arguments: BackwordMode.allCases)
     func onboardingLetterRule(mode: BackwordMode) {
         let vm = makeViewModel(mode: mode)
 
+        #expect(vm.gameExplainer == "Guess the six-letter word in five tries")
         #expect(vm.onboardingSteps.first == .connectedLetters)
         #expect(vm.onboardingSteps.first?.text(for: mode) == "Get a letter in the right spot and it stays locked in")
     }
@@ -109,11 +111,11 @@ struct BackwordViewModelTests {
             savedProgress: savedCompletions + [savedCompletions[0], gaveUpWithoutGuessing]
         )
 
-        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
+        #expect(vm.gameExplainer == "Guess the six-letter word in five tries")
         vm.wordValidator = { _ in false }
         vm.currentInput = "XXXXXX"
         vm.submitGuess()
-        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
+        #expect(vm.gameExplainer == "Guess the six-letter word in five tries")
 
         vm.wordValidator = { _ in true }
         vm.submitGuess()
@@ -333,7 +335,7 @@ struct BackwordViewModelTests {
         let suiteName = "BackwordViewModelTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
-        defaults.set(["initialGuess", "clue", "connectedLetters"], forKey: "dismissedBackwordOnboardingSteps")
+        defaults.set(["initialGuess", "clue", "sixGuesses", "connectedLetters"], forKey: "dismissedBackwordOnboardingSteps")
         defaults.set("normal", forKey: "backwordMode")
 
         let settings = AppSettings(userDefaults: defaults)
@@ -343,7 +345,7 @@ struct BackwordViewModelTests {
         #expect(!settings.hasSeenBackwordOnboarding)
     }
 
-    @Test("Players who had only the retired stuck card left finish onboarding on load")
+    @Test("Players who had only a retired card left finish onboarding on load")
     func retiringFinalCardCompletesOnboarding() {
         let suiteName = "BackwordViewModelTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
@@ -949,7 +951,7 @@ struct BackwordViewModelTests {
         let vm = makeViewModel("CASTLE", haptics: haptics)
         defer { BackwordProgress.delete(date: vm.word.date) }
 
-        #expect(vm.gameExplainer == "Guess the six-letter word in 5 tries")
+        #expect(vm.gameExplainer == "Guess the six-letter word in five tries")
         #expect(!vm.explainerBelowClue)
         vm.currentInput = "CA"
         vm.giveUp()
