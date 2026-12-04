@@ -280,13 +280,19 @@ describe("GameMenu account actions", () => {
     expect(styles).toMatch(/\.bw-game-menu \{[^}]*position: absolute;[^}]*top: max\(8px, env\(safe-area-inset-top\)\)/);
   });
 
+  it("extends the scrollable menu links to the panel edge while keeping their content inset", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+
+    expect(styles).toMatch(/\.bw-menu-panel \{[^}]*--bw-menu-inline-end: 24px;[^}]*padding-inline: 24px var\(--bw-menu-inline-end\);/);
+    expect(styles).toMatch(/\.bw-menu-links \{[^}]*margin-inline-end: calc\(0px - var\(--bw-menu-inline-end\)\);[^}]*padding-inline-end: var\(--bw-menu-inline-end\);[^}]*overflow-y: auto[^}]*overscroll-behavior: contain/);
+  });
+
   it("defines the phone menu as a full viewport overlay with a larger close control", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toMatch(/@media \(max-width: 680px\), \(max-height: 500px\) and \(hover: none\) and \(pointer: coarse\) and \(orientation: landscape\) \{/);
     expect(styles).toMatch(/\.bw-menu-panel \{[^}]*width: 100vw[^}]*height: 100svh[^}]*height: 100dvh[^}]*border-radius: 0[^}]*box-shadow: none/);
-    expect(styles).toMatch(/\.bw-menu-links \{[^}]*overflow-y: auto[^}]*overscroll-behavior: contain/);
-    expect(styles).toMatch(/\.bw-menu-links \{[^}]*margin-right: calc\(0px - var\(--bw-menu-mobile-inline-end\)\)[^}]*padding-right: var\(--bw-menu-mobile-inline-end\)/);
+    expect(styles).toMatch(/\.bw-menu-panel \{[^}]*--bw-menu-inline-end: max\(24px, env\(safe-area-inset-right\)\);/);
     expect(styles).toMatch(/\.bw-menu-close \{ width: 48px; height: 48px; font-size: 28px; \}/);
   });
 });

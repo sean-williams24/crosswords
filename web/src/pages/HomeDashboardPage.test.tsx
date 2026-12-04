@@ -640,9 +640,7 @@ describe("web home dashboard", () => {
 
     expect(styles).toContain(".home-profile-rating-link {\n  display: grid;\n  width: min(340px, calc(100vw - 40px));\n  margin: 0;");
     expect(styles).toContain(".home-dashboard__header > .home-profile-rating-link { position: absolute; top: calc(max(20px, env(safe-area-inset-top)) + 54px); right: clamp(20px, 4vw, 60px); }");
-    expect(styles).toContain("@media (min-width: 681px) and (max-width: 1100px) {");
-    expect(styles).toContain(".home-dashboard__header > .home-profile-rating-link { top: 118px; right: auto; left: 50%; transform: translateX(-50%); }");
-    expect(styles).toContain("@media (max-width: 1100px) {\n  .home-dashboard__header > a[aria-label=\"Intervls home\"] { align-self: start; margin-top: 25px; }");
+    expect(styles).toMatch(/@media \(max-width: 1100px\) \{[\s\S]*?\.home-dashboard__header > \.home-profile-rating-link \{ position: static; grid-area: 2 \/ 1 \/ auto \/ -1; justify-self: center; \}/);
     expect(styles).toContain(".home-profile-rating-link__track { position: relative; display: block; height: 18px; }");
     expect(styles).toContain("animation: home-profile-rating-sync 2.5s ease-in-out infinite;");
     expect(styles).toContain("@keyframes home-profile-rating-sync { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }");
@@ -832,6 +830,22 @@ describe("web home dashboard", () => {
     expect(styles).toMatch(/\.home-game-card__stats\s*\{[^}]*display:\s*contents;/);
     expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*font-size:\s*clamp\(17px, 2vw, 24px\)[^}]*font-weight:\s*900/);
     expect(styles).toMatch(/@media \(max-width: 430px\)\s*\{\s*\.anagram-home-card__identity strong\s*\{[^}]*font-size:\s*24px;/);
+  });
+
+  it("centres the 56-pixel coral waveform below the Home wordmark and hides it with the footer", () => {
+    renderDashboard();
+
+    const homeLink = screen.getByRole("link", { name: "Intervls home" });
+    const wordmark = within(homeLink).getByRole("img", { name: "Intervls" });
+    const waveform = wordmark.parentElement?.nextElementSibling;
+
+    expect(homeLink).toHaveClass("grid", "justify-items-center");
+    expect(waveform).toHaveClass("home-dashboard__waveform");
+    expect(waveform).toHaveAttribute("aria-hidden", "true");
+
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(styles).toMatch(/\.home-dashboard__waveform \{[^}]*width: 56px;[^}]*height: 56px;[^}]*padding-block: 17px;[^}]*background: url\("\/brand\/intervls-coral\.png"\) center top \/ 100% auto no-repeat content-box;/);
+    expect(styles).toMatch(/@media \(max-width: 680px\) \{\s*\.site-footer \{ display: none; \}\s*\.home-dashboard__waveform \{ display: none; \}/);
   });
 
   it("adds the Pro mark to the header logo for an active Pro account", () => {

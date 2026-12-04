@@ -48,6 +48,12 @@ extends slightly past the trailing edge, including during its breathing animatio
 The web Home header, paywall and upgrade modal match this small trailing overhang.
 The iOS Home header uses the same trailing alignment and proportional PRO
 spacing/overhang at its smaller size, with Dynamic Type scaling retained.
+The web Home header centres a 56-pixel coral waveform below its Intervls
+wordmark when the shared footer is visible. It clips the full-resolution
+transparent coral lockup above the lettering. The waveform and footer are
+hidden at 680px and below.
+On narrow screens the rating bar sits in the next grid row, leaving room for
+both the waveform and the Pro badge.
 
 The wordmark originals are `docs/intervls-brand/intervls-light2.pdf` and
 `intervls-dark2.png`. The brand importer preserves their lettering, crops padding
@@ -1238,13 +1244,13 @@ horizontal gaps. The three-column
 compact grid sizes to its content and is centred as a group with equal space
 on either side; its width is capped at the container width. The six-column
 desktop grid stretches across the available middle track. Longer labels wrap
-within their column. At the large breakpoint,
-copyright sits to the left of the link groups
-and the App Store badge sits to the right, both aligned with the top row. Link
-columns retain equal widths, with equal 4rem gaps from copyright to Intervls
-and from Socials to the badge.
-Below that breakpoint, copyright and the badge are each centred beneath the
-links. Pro Crossword and Archive retain their entitlement-aware destinations,
+within their column. The footer uses the coral Intervls wordmark above a
+copyright line containing the symbol and year. At the large breakpoint, this
+stack sits to the left of the link groups and the App Store badge sits to the
+right, both aligned with the top row. Link columns retain equal widths, with
+equal 4rem gaps between the outer blocks and the links. Below that breakpoint,
+the wordmark, copyright, and badge are centred beneath the links.
+Pro Crossword and Archive retain their entitlement-aware destinations,
 and Subscribe appears in Pro Account only for players without Pro access.
 Social profile URLs live in `siteConfig.socialLinks`; these external links use
 platform icons and visible names and open in a new tab.
@@ -1383,6 +1389,9 @@ dynamic viewport and safe areas. Opening it locks the document at its current
 scroll offset while the menu itself can scroll when required, preventing mobile
 browser swipes from moving the page behind the menu. Wider viewports retain the
 rounded drawer.
+The scrollable links extend to the drawer's trailing edge at every viewport
+width so the native scrollbar sits flush. The links retain the drawer's content
+padding, including the trailing safe-area inset on the full-viewport menu.
 Each opening resets the menu's own scroll position to the top, even when the
 browser restores a previous position for its scrollable links.
 Activating a menu link also dismisses the drawer when it points to the current

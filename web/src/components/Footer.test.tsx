@@ -75,8 +75,18 @@ describe("Footer", () => {
       }
     }
 
-    expect(screen.getByText("© 2026 Intervls")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Download Intervls on the App Store from footer" })).toBeInTheDocument();
+  });
+
+  it("places the coral Intervls wordmark directly above the copyright", () => {
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    const logo = within(footer).getByRole("img", { name: "Intervls" });
+    const copyright = within(footer).getByText("© 2026");
+
+    expect(logo).toHaveAttribute("src", "/brand/intervls-coral.png");
+    expect(logo.nextElementSibling).toBe(copyright);
   });
 
   it("uses equal-width link columns with equal gaps at every breakpoint and flanks the top row on large screens", () => {
@@ -84,16 +94,16 @@ describe("Footer", () => {
 
     const footer = screen.getByRole("contentinfo");
     const navigation = within(footer).getByRole("navigation", { name: "Footer" });
-    const copyright = within(footer).getByText("© 2026 Intervls");
+    const branding = within(footer).getByRole("img", { name: "Intervls" }).parentElement;
     const badge = within(footer).getByRole("link", { name: "Download Intervls on the App Store from footer" });
     const layout = navigation.parentElement;
 
     expect(footer).toHaveClass("px-0", "lg:px-6");
     expect(layout).toHaveClass("grid", "items-start", "justify-items-center", "gap-8", "lg:grid-cols-[auto_minmax(0,1fr)_auto]", "lg:gap-x-16");
-    expect(copyright.parentElement).toBe(layout);
+    expect(branding?.parentElement).toBe(layout);
     expect(badge.parentElement?.parentElement).toBe(layout);
     expect(navigation).toHaveClass("order-1", "lg:order-2", "justify-self-stretch", "grid-cols-2", "sm:grid-cols-3", "lg:grid-cols-6", "gap-x-4");
-    expect(copyright).toHaveClass("order-2", "text-center", "lg:order-1", "lg:justify-self-start");
+    expect(branding).toHaveClass("order-2", "flex-col", "items-center", "lg:order-1", "lg:items-start", "lg:justify-self-start");
     expect(badge.parentElement).toHaveClass("order-3", "lg:justify-self-end");
   });
 

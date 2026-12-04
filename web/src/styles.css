@@ -275,10 +275,12 @@ a {
 }
 
 .bw-menu-panel {
+  --bw-menu-inline-end: 24px;
   display: flex;
   width: min(390px, 88vw);
   min-height: 100svh;
-  padding: calc(max(20px, env(safe-area-inset-top)) + 6px) 24px max(28px, env(safe-area-inset-bottom));
+  padding-block: calc(max(20px, env(safe-area-inset-top)) + 6px) max(28px, env(safe-area-inset-bottom));
+  padding-inline: 24px var(--bw-menu-inline-end);
   flex-direction: column;
   border: 0;
   border-right: 1px solid rgb(var(--app-primary-rgb) / 14%);
@@ -310,6 +312,8 @@ a {
 .bw-menu-links {
   display: flex;
   min-height: 0;
+  margin-inline-end: calc(0px - var(--bw-menu-inline-end));
+  padding-inline-end: var(--bw-menu-inline-end);
   flex: 1;
   flex-direction: column;
   overflow-y: auto;
@@ -492,22 +496,17 @@ a {
 @media (max-width: 680px), (max-height: 500px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
   .bw-menu-backdrop { background: var(--app-surface-raised); }
   .bw-menu-panel {
-    --bw-menu-mobile-inline-end: max(24px, env(safe-area-inset-right));
+    --bw-menu-inline-end: max(24px, env(safe-area-inset-right));
     width: 100vw;
     height: 100svh;
     height: 100dvh;
     min-height: 100svh;
-    padding-right: var(--bw-menu-mobile-inline-end);
-    padding-left: max(24px, env(safe-area-inset-left));
+    padding-inline-start: max(24px, env(safe-area-inset-left));
     border: 0;
     border-radius: 0;
     box-shadow: none;
   }
-  .bw-menu-links {
-    margin-right: calc(0px - var(--bw-menu-mobile-inline-end));
-    padding-right: var(--bw-menu-mobile-inline-end);
-    -webkit-overflow-scrolling: touch;
-  }
+  .bw-menu-links { -webkit-overflow-scrolling: touch; }
   .bw-menu-close { width: 48px; height: 48px; font-size: 28px; }
 }
 
@@ -1475,6 +1474,7 @@ body {
 
 .site-footer { background: var(--app-page-deep); }
 .site-footer img { display: block; height: 36px; width: auto; }
+.site-footer .site-footer__logo { height: 48px; }
 
 .analytics-consent {
   position: fixed;
@@ -1658,6 +1658,13 @@ body {
 }
 
 .home-dashboard__header > a[aria-label="Intervls home"] { grid-column: 2; justify-self: center; }
+.home-dashboard__waveform {
+  width: 56px;
+  height: 56px;
+  /* Clip the lockup to its top 22px at this scale, just above the lettering. */
+  padding-block: 17px;
+  background: url("/brand/intervls-coral.png") center top / 100% auto no-repeat content-box;
+}
 .home-dashboard__header .bw-logo-lockup { height: 72px; width: 141px; }
 .home-dashboard__actions {
   position: absolute;
@@ -2296,6 +2303,7 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 
 @media (max-width: 680px) {
   .site-footer { display: none; }
+  .home-dashboard__waveform { display: none; }
   .bw-page--backword-game .bw-game-main { overscroll-behavior-y: contain; }
   .legal-page__top-link {
     position: static;
@@ -2312,7 +2320,6 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .home-dashboard__actions { top: max(12px, env(safe-area-inset-top)); right: 12px; gap: 6px; }
   .home-dashboard__actions .auth-button { width: 93px; min-height: 31px; height: 31px; padding: 7px 0; font-size: 14px; }
   .home-profile-rating-link { width: min(340px, calc(100vw - 24px)); }
-  .home-dashboard__header > .home-profile-rating-link { top: 98px; right: auto; left: 50%; transform: translateX(-50%); }
   .home-dashboard__content { width: min(100% - 24px, 756px); }
   .player-page__content { width: min(100% - 24px, 756px); }
   .home-dashboard__content { padding-top: 6px; }
@@ -2382,11 +2389,16 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 @media (min-width: 681px) and (max-width: 1100px) {
   .home-dashboard__header { min-height: 180px; }
   .home-dashboard__header.pro-page__header { min-height: 100px; }
-  .home-dashboard__header > .home-profile-rating-link { top: 118px; right: auto; left: 50%; transform: translateX(-50%); }
+}
+
+@media (min-width: 1101px) {
+  .home-dashboard > .home-dashboard__header { min-height: 150px; }
 }
 
 @media (max-width: 1100px) {
   .home-dashboard__header > a[aria-label="Intervls home"] { align-self: start; margin-top: 25px; }
+  .home-dashboard > .home-dashboard__header { align-content: space-between; row-gap: 8px; padding-bottom: 16px; }
+  .home-dashboard__header > .home-profile-rating-link { position: static; grid-area: 2 / 1 / auto / -1; justify-self: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

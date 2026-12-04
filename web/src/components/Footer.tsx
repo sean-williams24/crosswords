@@ -71,7 +71,10 @@ export function Footer() {
           ))}
           <FooterSocialLinks links={siteConfig.socialLinks} />
         </nav>
-        <p className="order-2 whitespace-nowrap text-center lg:order-1 lg:justify-self-start lg:text-left">© 2026 Intervls</p>
+        <div className="order-2 flex flex-col items-center gap-2 lg:order-1 lg:items-start lg:justify-self-start">
+          <img alt="Intervls" className="site-footer__logo" height={360} src="/brand/intervls-coral.png" width={700} />
+          <p>© 2026</p>
+        </div>
         <div className="order-3 lg:justify-self-end">
           <AppStoreBadge placement="footer" />
         </div>

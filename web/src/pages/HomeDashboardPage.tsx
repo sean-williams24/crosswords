@@ -192,8 +192,9 @@ export function HomeDashboardPage() {
           setCelebration(dailyChallengePreview(daily));
           setCelebrationId(id => id + 1);
         }} />
-        <Link aria-label="Intervls home" to="/">
+        <Link aria-label="Intervls home" className="grid justify-items-center gap-1" to="/">
           <BrandLogo isPro={entitlement?.isPro === true} large />
+          <span aria-hidden="true" className="home-dashboard__waveform" />
         </Link>
         <div className="home-dashboard__actions">
           <AuthButton className="auth-button--menu-upgrade" />
