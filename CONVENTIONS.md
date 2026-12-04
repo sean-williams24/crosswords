@@ -1257,6 +1257,11 @@ continue scrolling to the footer. Anagram adds a minimum 24px gap between the
 answer area and the tray controls. Both Crossword variants add 12px of padding
 above the keyboard controls on wider layouts.
 
+At widths and heights of at least 700px, the Quick and Pro Crossword grids
+use the space left after the header, clue, and keyboard are laid out. The grid
+stays square and grows up to 650px. Narrower or shorter viewports use the
+compact grid sizes.
+
 ---
 
 ## Website Sheet Dismissal

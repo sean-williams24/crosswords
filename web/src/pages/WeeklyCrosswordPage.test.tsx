@@ -94,7 +94,9 @@ describe("WeeklyCrosswordPage", () => {
     render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
 
     expect(screen.getByRole("heading", { name: "PRO CROSSWORD" })).toBeInTheDocument();
-    expect(await screen.findByRole("grid", { name: "Crossword grid" })).toHaveClass("cw-grid--weekly");
+    const grid = await screen.findByRole("grid", { name: "Crossword grid" });
+    expect(grid).toHaveClass("cw-grid--weekly");
+    expect(grid.parentElement).toHaveClass("cw-grid-frame");
     expect(screen.getByText("#7")).toHaveClass("cw-puzzle-issue");
     await user.click(screen.getByRole("button", { name: "How to play" }));
     expect(screen.getByRole("dialog", { name: "How to Play" })).toBeInTheDocument();

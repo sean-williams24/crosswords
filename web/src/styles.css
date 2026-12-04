@@ -1075,6 +1075,7 @@ a {
 .cw-clue-bar:hover, .cw-clue-bar:focus-visible { background: var(--app-surface-hover); outline: 1px solid rgb(var(--app-accent-rgb) / 65%); }
 .cw-clue-bar > span { color: #5fa4dc; font-family: "Outfit", sans-serif; font-size: 12px; font-weight: 700; }
 .cw-clue-bar > strong { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 300; line-height: 1.25; }
+.cw-grid-frame { display: contents; }
 .cw-grid { display: grid; width: min(100%, clamp(245px, calc(100svh - 414px), 430px)); grid-template-columns: repeat(var(--cw-grid-size, 9), 1fr); gap: 2px; padding: 2px; background: transparent; }
 .cw-grid--weekly { width: min(100%, clamp(260px, calc(100svh - 400px), 500px)); }
 .cw-cell { position: relative; display: grid; min-width: 0; aspect-ratio: 1; place-items: center; padding: 0; border: 0; border-radius: 2px; color: var(--app-text-primary); background: var(--app-surface); font: inherit; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
@@ -1364,6 +1365,29 @@ a {
   .bw-modal-backdrop { align-items: center; padding: 30px; }
   .bw-modal { border-radius: 22px; }
   .bw-completion-modal { height: min(92svh, 900px); }
+}
+
+@supports (container-type: size) and (width: 1cqb) {
+  @media (min-width: 700px) and (min-height: 700px) {
+    .cw-page .bw-shell {
+      height: 100svh;
+      height: 100dvh;
+    }
+    .cw-page .bw-game-header,
+    .cw-game-main > * { flex-shrink: 0; }
+    .cw-game-main { min-height: 0; }
+
+    /* Measure the space left once the clue and controls have been laid out. */
+    .cw-grid-frame {
+      display: grid;
+      width: 100%;
+      flex: 1 0 245px;
+      place-items: start center;
+      container-type: size;
+    }
+    .cw-page--weekly .cw-grid-frame { flex-basis: 260px; }
+    .cw-grid-frame > .cw-grid { width: min(100cqi, 100cqb, 650px); }
+  }
 }
 
 @media (max-width: 699px) {

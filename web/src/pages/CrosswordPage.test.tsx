@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parse } from "postcss";
 import { localDateString, localDateOffset } from "../features/backword/date";
 import { emptyProgress } from "../features/crossword/engine";
 import { createCrosswordStorage } from "../features/crossword/storage";
@@ -154,5 +155,29 @@ describe("CrosswordPage", () => {
     expect(styles).toMatch(/\.cw-page \.cw-game-main\s*\{\s*padding-top:\s*4px;\s*padding-inline:\s*8px;/);
     expect(styles).toMatch(/\.cw-page:not\(\.cw-page--weekly\) \.cw-grid\s*\{\s*width:\s*min\(100%, clamp\(245px, calc\(100svh - 320px\), 430px\)\);/);
     expect(styles).toMatch(/\.cw-page--weekly \.cw-grid--weekly\s*\{\s*width:\s*min\(100%, clamp\(260px, calc\(100svh - 320px\), 500px\)\);/);
+  });
+
+  it("lets the desktop grid grow into the remaining space above the keyboard", async () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
+    const sizingRules = new Map<string, string>();
+    styles.walkAtRules("media", (media) => {
+      if (media.params !== "(min-width: 700px) and (min-height: 700px)") return;
+      media.walkRules((rule) => {
+        rule.walkDecls((declaration) => {
+          sizingRules.set(`${rule.selector} ${declaration.prop}`, declaration.value);
+        });
+      });
+    });
+    expect(sizingRules.get(".cw-page .bw-shell height")).toBe("100dvh");
+    expect(sizingRules.get(".cw-grid-frame flex")).toBe("1 0 245px");
+    expect(sizingRules.get(".cw-grid-frame container-type")).toBe("size");
+    expect(sizingRules.get(".cw-grid-frame > .cw-grid width")).toBe("min(100cqi, 100cqb, 650px)");
+
+    render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+    const grid = await screen.findByRole("grid", { name: "Crossword grid" });
+    expect(grid.parentElement).toHaveClass("cw-grid-frame");
+    expect(grid.parentElement?.closest("main")?.nextElementSibling).toContainElement(
+      screen.getByRole("group", { name: "Crossword keyboard" })
+    );
   });
 });
