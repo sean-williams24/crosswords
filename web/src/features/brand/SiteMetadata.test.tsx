@@ -19,4 +19,17 @@ describe("browser titles and social previews", () => {
     expect(document.title).toBe("Intervls — Free daily word games");
     expect(document.querySelector('meta[property="og:title"]')).toHaveAttribute("content", "Intervls — Free daily word games to challenge your mind");
   });
+
+  it("sets the canonical link on direct entry and updates it on navigation", () => {
+    render(
+      <MemoryRouter initialEntries={["/backword/2026-10-30?utm_source=share"]}>
+        <SiteMetadata />
+        <Link to="/">Home</Link>
+      </MemoryRouter>
+    );
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://intervls.com/backword/2026-10-30");
+
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://intervls.com/");
+  });
 });
