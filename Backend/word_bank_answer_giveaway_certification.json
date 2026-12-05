@@ -879356,40 +879356,40 @@
     {
       "answer": "GEE",
       "field": "text",
-      "clue": "Letter name used to command a horse to turn right",
-      "fingerprint": "6cba991326db3ef9516fe9a2cb4f0fd41c611e44cc557b12d64751974c399b93",
+      "clue": "Mild exclamation",
+      "fingerprint": "5d00bb21480a6d1baeafcaa71cb195cc71840b6afe2f45a73ca85b8ec46881d8",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "GEE",
       "field": "hard_text",
-      "clue": "Exclamation of astonishment",
-      "fingerprint": "0932cab0942d9b01068d430b51dd5dc8c13540b04434cbe75ff93a55b9c5c30d",
+      "clue": "Command directing a horse to turn right",
+      "fingerprint": "c05289d19d1cc2915cf3c1e7c56b002ae47e1f0d7bbf281d2c3195bed08ea6ec",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "GEE",
       "field": "clues[0]",
-      "clue": "Mild exclamation",
-      "fingerprint": "23bdc466ba79dab9fbf7cf5c8ef00f9645edd1f940479535adcfe72efb065138",
+      "clue": "Expression of wonder",
+      "fingerprint": "ab8d95874e6ea981c2f5c2b14b79bab717c3debdee9b1b37668a04dfa0c86889",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "GEE",
       "field": "clues[1]",
-      "clue": "Expression of wonder",
-      "fingerprint": "8f9102db82507c2440dcc9f152645060a50fb85a3318145369260ab8200123d7",
+      "clue": "Surprise sound",
+      "fingerprint": "65054a3458dad7e1ce5dc1e0d11e8aa49d31a1331c5a7e7ed59bb94d142464f2",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "GEE",
       "field": "clues[2]",
-      "clue": "Surprise sound",
-      "fingerprint": "d8cd3db4b909482459c53524a99723e594a82d9db7ed57b9d0cb58f556851226",
+      "clue": "Sound of astonishment",
+      "fingerprint": "341a50fb52a9461fa3cbdc6ded273617a50d72e78b936dc481622ba254772cbd",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
