@@ -241973,13 +241973,13 @@
     },
     {
         "word": "GEE",
-        "text": "Letter name used to command a horse to turn right",
+        "text": "Mild exclamation",
         "hint": "Wow",
-        "hard_text": "Exclamation of astonishment",
+        "hard_text": "Command directing a horse to turn right",
         "clues": [
-            "Mild exclamation",
             "Expression of wonder",
-            "Surprise sound"
+            "Surprise sound",
+            "Sound of astonishment"
         ]
     },
     {
