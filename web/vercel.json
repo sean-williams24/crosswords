@@ -1,13 +1,23 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/brand/intervls-tab-icon.svg",
       "destination": "/brand/intervls-waveform-tab-icon.svg"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/(info|backword|midword|anagram|crossword|weekly-crossword|archive|pro|contact|privacy|privacy-choices|terms|sign-in|player-profile|stats)",
+      "destination": "/"
+    },
+    {
+      "source": "/(backword|midword|anagram|crossword|weekly-crossword)/([0-9]{4}-[0-9]{2}-[0-9]{2})",
+      "destination": "/"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/"
     }
   ],
   "redirects": [
@@ -20,6 +30,16 @@
         }
       ],
       "destination": "https://intervls.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-choice",
+      "destination": "/privacy-choices",
       "permanent": true
     }
   ],

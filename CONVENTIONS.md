@@ -80,7 +80,7 @@ at `/favicon.ico` for browsers that request the default icon. Give new favicon
 artwork a new linked URL because Safari can retain the previous icon in its cache.
 Keep old favicon URLs serving an image so browsers that refresh a stored icon
 URL can pick up the waveform. Route `/brand/intervls-tab-icon.svg` to the
-waveform SVG before the web app's catch-all rewrite.
+waveform SVG alongside the web app's route rewrites.
 
 This is an upgrade of the existing app/service. Bundle ID, App Store ID,
 subscription IDs/groups, Supabase/Firebase projects, account UUIDs, Stripe
@@ -122,6 +122,19 @@ uses an explicit `WEB_ALLOWED_ORIGINS` list independently from the configured
 Full launch gates, dashboard settings, capture requirements, copy, and the
 redirect/rollback policy live in `docs/intervls-rebrand/README.md`. Fresh app
 captures and developer Xcode/upgrade verification are required before release.
+
+---
+
+## Website Indexing
+
+The web app serves one HTML shell. Leave the canonical link out of the shell
+and let `SiteMetadata` declare the current route's canonical URL when React
+renders it. This avoids telling crawlers that every page is the homepage.
+Vercel serves the shell for supported web routes and returns HTTP 404 for
+unmatched paths. When adding a route to `App.tsx`, update `web/vercel.json` so
+direct visits work. Dated game links use `YYYY-MM-DD`. Vercel permanently
+redirects trailing slash variants and the `/home` and `/privacy-choice` aliases.
+Keep retired public paths crawlable so Google can see their 404 responses.
 
 ---
 
