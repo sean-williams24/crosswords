@@ -881612,8 +881612,8 @@
     {
       "answer": "PEE",
       "field": "text",
-      "clue": "Letter name sounding like a childish bathroom term",
-      "fingerprint": "de13575358e1d5dbc0e00f921dff8247f7d8a1b0ccbe701deab9077ec0c29d12",
+      "clue": "Childish term for a bodily function",
+      "fingerprint": "17124cdf5d96f89067d02c8bc1f877ba4440888af3460906bea44b4e5f868730",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -881628,24 +881628,8 @@
     {
       "answer": "PEE",
       "field": "clues[0]",
-      "clue": "Childish term for a bodily function",
-      "fingerprint": "de191bb6361d6b075f731b2f2055d6f187edd1e21c2033187d6c5c7fb4e3c18f",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "PEE",
-      "field": "clues[1]",
       "clue": "An urgent matter, but a bit childish?",
-      "fingerprint": "bb6c063c30e4c41e085097b362d876581184019d33246e367fb385890f0e7892",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "PEE",
-      "field": "clues[2]",
-      "clue": "Liquid gold, but not for drinking",
-      "fingerprint": "fffc3e0f292934800b59e5c055a1eefc1640b98981dfa55b1d9b6c4f08066085",
+      "fingerprint": "2fb64aeff81e9a5e5bcea47a67a22a6744292ec13e8724cb5cc66b324cdfe2a3",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
