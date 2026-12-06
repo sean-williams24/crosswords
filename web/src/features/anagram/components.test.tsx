@@ -116,7 +116,9 @@ describe("Anagram accessible controls", () => {
 
     rerender(<AnagramDialog {...props} kind="hint" />);
 
-    expect(screen.getByRole("dialog", { name: "Reveal a letter" }).parentElement).toHaveClass("anagram-dialog-backdrop--centered");
+    const hint = screen.getByRole("dialog", { name: "Reveal a letter" });
+    expect(hint).toHaveClass("game-confirmation-dialog--anagram");
+    expect(hint.parentElement).toHaveClass("game-confirmation-backdrop");
     expect(screen.getByText(/locked letter may rule out some other answers/)).toBeInTheDocument();
   });
 

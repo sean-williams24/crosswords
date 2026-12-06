@@ -28,7 +28,7 @@ are unique. A published row is immutable. `hintCellIndex` is a zero-based answer
 position chosen when the row is generated. It favours positions shared by all
 accepted answers; if none exist, it preserves as many alternatives as possible.
 The choice is stable for a given issue and primary answer. Older rows without
-this field use position 0. A hint locks the primary answer's letter at this
+this field use position 0. The first hint locks the primary answer's letter at this
 position, so an alternative with a different letter there cannot be entered
 after the hint.
 
@@ -62,14 +62,17 @@ after the hint.
 An absent progress record means Start has not been tapped. `startedAt` is
 immutable after creation. `trayOrder` contains each tile ID once; shuffling
 changes only the relative order of currently available IDs. `placedTileIDs`
-has one entry per answer cell. A revealed, locked cell is represented by
-`lockedCellIndex` and `lockedTileID` (both optional fields); its tile ID also
-appears in `placedTileIDs`. `placementHistory` lists only player-placed tile
-IDs, oldest first. Undo removes its last ID. Restart returns all history IDs
-to the tray. A hint clears the history and player placements before locking
-one correct tile at the puzzle's hint position. `hintSource` is `rewarded_ad`
-or `time_penalty`; a failed or cancelled advert does not consume the hint. The penalty is 30 seconds for
-`time_penalty` and zero for `rewarded_ad`.
+has one entry per answer cell. The first locked cell uses `lockedCellIndex`
+and `lockedTileID` (both optional). Additional locked positions are stored in
+the optional `additionalLockedCellIndices` array. Every locked tile ID appears
+in `placedTileIDs`. `placementHistory` lists only player-placed tile IDs,
+oldest first. Undo removes its last ID. Restart returns all history IDs to the
+tray. Each hint clears the history before locking one correct tile. After
+the published first position, hints reveal the leftmost unlocked cell.
+The final lock completes the puzzle. Each time-penalty reveal adds 30 seconds
+to `penaltySeconds`. An earned rewarded-ad reveal adds zero. `hintSource`
+is `time_penalty` when a paid hint was applied, or `rewarded_ad` for ad-only
+reveals. Saves with multiple locks require an updated client.
 
 `outcome` is `solved` or `gave_up`; terminal records cannot resume.
 `elapsedSecondsAtCompletion` stores raw wall time from `startedAt` to
@@ -83,8 +86,8 @@ must preserve the earliest `startedAt`, consumed hint and maximum penalty,
 terminal outcome, and previously earned release score. Do not combine
 two devices' cell arrays or Undo histories. Account and guest storage remain
 separate, following the existing progress namespace and queued sync approach.
-If only one branch has used a hint, its complete arrangement wins while both
-branches remain in progress. If both have used a hint, select one complete
+While both branches are in progress, the arrangement with more locked letters
+wins. If both branches have the same number of locks, select one complete
 arrangement by the existing rank and update-time policy. A terminal branch
 wins over an in-progress branch; two terminal branches retain the earliest
 completion. Carry the earliest start and maximum penalty into the selected

@@ -79,7 +79,7 @@ describe("Midword browser gameplay", () => {
     expect(screen.getByRole("img", { name: "Midword" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Midword introduction" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Midword stats" })).toBeDisabled();
+    expect(screen.queryByRole("navigation", { name: "Midword actions" })).not.toBeInTheDocument();
     expect(screen.queryByText("Checking Midword access…")).not.toBeInTheDocument();
     expect(mocks.fetch).not.toHaveBeenCalled();
     mocks.auth.ready = true;
@@ -114,6 +114,46 @@ describe("Midword browser gameplay", () => {
     expect(within(board).getByRole("group", { name: "Middle word, 0 of 4 letters entered" }).children).toHaveLength(4);
     expect(screen.queryByLabelText(/attempts remaining/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();
+  });
+  it("offers hints in the header, confirms each reveal, and submits a hinted answer", async () => {
+    const user = userEvent.setup();
+    renderGame();
+    const hint = await screen.findByRole("button", { name: "Hint" });
+    const actions = screen.getByRole("navigation", { name: "Midword actions" });
+    expect(actions).toContainElement(hint);
+    expect(hint).toHaveClass("bw-game-action--hint");
+    expect(hint.firstElementChild).toHaveTextContent("💡");
+    expect(hint.lastElementChild).toHaveTextContent("Hint");
+    await user.click(hint);
+    const dialog = screen.getByRole("dialog", { name: "Reveal a letter?" });
+    expect(dialog).toHaveClass("game-confirmation-dialog--midword");
+    expect(dialog.parentElement).toHaveClass("game-confirmation-backdrop");
+    expect(dialog).toHaveTextContent("This adds 30 seconds to your scoring time.");
+    const confirm = within(dialog).getByRole("button", { name: "Reveal letter (+30s)" });
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
+    expect(confirm).toHaveClass("game-confirmation-primary");
+    expect(confirm.nextElementSibling).toBe(cancel);
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    expect(close).toHaveFocus();
+    await user.click(close);
+    expect(dialog).not.toBeInTheDocument();
+    await user.click(hint);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/hint penalty/)).not.toBeInTheDocument();
+
+    for (let index = 0; index < 2; index++) {
+      await user.click(hint);
+      await user.click(screen.getByRole("button", { name: "Reveal letter (+30s)" }));
+    }
+    expect(screen.getByText("+00:01:00 hint penalty")).toBeInTheDocument();
+    await user.keyboard("{Backspace}");
+    expect(screen.getByRole("group", { name: /Locked letters N, O/ })).toHaveTextContent("NO__");
+    await typeGuess(user, "TE");
+    expect(await screen.findByText("Solved!", { selector: "h2" })).toBeInTheDocument();
+    expect(within(actions).queryByRole("button", { name: "Hint" })).not.toBeInTheDocument();
+    expect(createMidwordStorage().loadProgress(localDateString())).toMatchObject({
+      revealedLetterCount: 2, guesses: ["NOTE"], outcome: "won"
+    });
   });
   it("keeps site navigation after the board and controls before and after the first guess", async () => {
     const user = userEvent.setup(); renderGame();
@@ -191,15 +231,22 @@ describe("Midword browser gameplay", () => {
     expect(screen.getByRole("region", { name: "Midword introduction" })).toContainElement(start);
     expect(start.closest("main")).toHaveClass("timed-game-start-layout");
     expect(screen.queryByRole("region", { name: "Midword board" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Give up" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open game menu" })).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "Midword actions" })).not.toBeInTheDocument();
     await user.click(start);
     expect(screen.getByRole("main")).not.toHaveClass("timed-game-start-layout");
+    const actions = within(screen.getByRole("navigation", { name: "Midword actions" }));
+    expect(actions.getByRole("button", { name: "Give up" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Midword stats" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Rules" })).toBeVisible();
     const saved = createMidwordStorage().loadProgress(date);
     expect(saved.startedAt).toBeTruthy();
     expect(saved.guesses).toEqual(["PAGE"]);
     expect(mocks.track.mock.calls.map(args => args[0].name)).toContain("game_started");
     view.unmount(); renderGame("/midword", false);
     expect(await screen.findByRole("timer")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Midword stats" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Rules" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
     expect(createMidwordStorage().loadProgress(date).startedAt).toBe(saved.startedAt);
   });
@@ -298,7 +345,10 @@ describe("Midword browser gameplay", () => {
     await user.keyboard("{Escape}");
     expect(within(screen.getByRole("group", { name: "Midword keyboard" })).getByRole("button", { name: "A" })).toBeDisabled();
     const share = screen.getByRole("button", { name: "Share result" });
-    expect(screen.queryByRole("button", { name: "Give up" })).not.toBeInTheDocument();
+    const actions = within(screen.getByRole("navigation", { name: "Midword actions" }));
+    expect(actions.getByRole("button", { name: "Midword stats" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Rules" })).toBeVisible();
+    expect(actions.queryByRole("button", { name: "Give up" })).not.toBeInTheDocument();
     expect(screen.getByRole("main").lastElementChild).toBe(share.closest(".midword-game-actions"));
     const midwordStyles = readFileSync("src/features/midword/midword.css", "utf8");
     const sharedStyles = readFileSync("src/styles.css", "utf8");
@@ -439,7 +489,7 @@ describe("Midword browser gameplay", () => {
   });
   it("blocks physical game input while instructions or navigation are open", async () => {
     const user = userEvent.setup(); renderGame(); await screen.findByRole("region", { name: "Midword board" });
-    await user.click(screen.getByRole("button", { name: "How to play Midword" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     expect(screen.getByRole("dialog", { name: "How to Play" })).toHaveTextContent("unlimited guesses");
     await user.keyboard("NOTE");
     expect(screen.getByLabelText("Middle word, 0 of 4 letters entered")).toBeInTheDocument();

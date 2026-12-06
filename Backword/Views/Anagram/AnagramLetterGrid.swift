@@ -65,7 +65,7 @@ struct AnagramLetterGrid: View {
 
     private func answerCell(_ index: Int) -> some View {
         let letter = progress.answerCellLetters(for: puzzle)[index]
-        let locked = progress.outcome != .gaveUp && index == progress.lockedCellIndex
+        let locked = progress.outcome != .gaveUp && progress.lockedCellIndices.contains(index)
         let color: Color = progress.outcome == .gaveUp ? .anagramGaveUp : .anagramOrange
         return ZStack {
             Rectangle()

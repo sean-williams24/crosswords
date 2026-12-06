@@ -68,8 +68,7 @@ describe("Backword website routes", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "ANAGRAM" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open game menu" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Anagram stats" })).toHaveTextContent("🧠");
-    expect(screen.getByRole("button", { name: "How to play Anagram" })).toHaveTextContent("ⓘ");
+    expect(screen.queryByRole("navigation", { name: "Anagram actions" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Intervls home")).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
   });
@@ -86,6 +85,7 @@ describe("Backword website routes", () => {
   it("dismisses the Anagram information tip from its close button", async () => {
     renderRoute("/anagram/review");
 
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close tooltip" }));
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
@@ -94,6 +94,7 @@ describe("Backword website routes", () => {
   it("dismisses the Anagram information tip when the page is tapped", async () => {
     renderRoute("/anagram/review");
 
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     fireEvent.click(document.body);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();

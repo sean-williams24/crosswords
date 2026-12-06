@@ -49,7 +49,7 @@ struct AnagramView: View {
             if showingHintBanner {
                 AnagramHintBanner(
                     mode: hintBannerMode,
-                    narrowsAnswers: viewModel.puzzle.hintNarrowsAnswers,
+                    narrowsAnswers: viewModel.progress?.nextHintNarrowsAnswers(in: viewModel.puzzle) ?? false,
                     isBusy: isRewardedAdRequestInFlight,
                     onPrimaryAction: useHintBannerPrimaryAction,
                     onGoAdFree: { showingPaywall = true },
@@ -284,7 +284,7 @@ struct AnagramView: View {
         TimedGameStartCard(
             heading: "Unscramble the letters.\nFind the word.",
             explanation: "Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points.",
-            detail: "\(viewModel.puzzle.length) letters · one optional hint · no time limit",
+            detail: "\(viewModel.puzzle.length) letters · optional hints · no time limit",
             foreground: .anagramInk,
             accent: .anagramOrange,
             surface: .anagramSurface,
@@ -299,7 +299,7 @@ struct AnagramView: View {
                 HStack {
                     Label(progress.elapsedSeconds(at: context.date).formattedTimeHHMMSS, systemImage: "timer")
                     Spacer()
-                    if progress.penaltySeconds > 0 { Text("+\(progress.penaltySeconds.formattedTimeHHMMSS) hint") }
+                    if progress.penaltySeconds > 0 { Text("+\(progress.penaltySeconds.formattedTimeHHMMSS) hint penalty") }
                 }
                 .font(AppFont.header(20))
                 .foregroundStyle(Color.anagramOrange)

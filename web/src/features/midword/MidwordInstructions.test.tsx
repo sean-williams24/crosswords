@@ -22,8 +22,9 @@ describe("Midword info sheet", () => {
       expect(heading.parentElement).toHaveClass("game-instructions__section");
       expect(heading.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
-    expect(dialog.querySelectorAll(".game-instructions__row")).toHaveLength(4);
+    expect(dialog.querySelectorAll(".game-instructions__row")).toHaveLength(5);
     expect(within(dialog).getByText("You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game.")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Each hint locks the next correct letter/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Invalid or repeated words are not accepted/)).toBeInTheDocument();
     expect(within(dialog).getByText("BANK + NOTE = BANKNOTE")).toBeInTheDocument();
     expect(within(dialog).getByText("NOTE + BOOK = NOTEBOOK")).toBeInTheDocument();

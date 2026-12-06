@@ -14,7 +14,7 @@ export function AnagramInstructions() {
     <InstructionSection icon="gameplay" title="Gameplay">
       <InstructionRow icon="letters">Tap the scrambled letters in order to build the answer from left to right. Every tile is used once.</InstructionRow>
       <InstructionRow icon="undo">Undo removes your last letter. Shuffle changes the tray order without changing your answer.</InstructionRow>
-      <InstructionRow icon="restart">Restart returns your placed letters to the tray. Your timer and any used hint are preserved.</InstructionRow>
+      <InstructionRow icon="restart">Restart returns your placed letters to the tray. Your timer and all revealed letters are preserved.</InstructionRow>
       <InstructionRow icon="giveUp">Give up reveals the answer, ends the attempt, and awards zero points.</InstructionRow>
     </InstructionSection>
 
@@ -23,7 +23,7 @@ export function AnagramInstructions() {
     </InstructionSection>
 
     <InstructionSection icon="hint" title="Hint">
-      <p>You can reveal one letter per game. Using a hint returns your placed letters to the tray, then locks one correct letter in the answer so it cannot be undone.</p>
+      <p>Each hint returns your unlocked letters to the tray and locks one more correct letter in place. You can keep using hints until the answer is filled.</p>
       <p>Revealing a letter adds 30 seconds to your scoring time.</p>
     </InstructionSection>
 
@@ -31,7 +31,7 @@ export function AnagramInstructions() {
       <dl className="game-instructions__scoring">
         {scoringRules.map(([label, points]) => <div key={label}><dt>{label}</dt><dd>{points}</dd></div>)}
       </dl>
-      <p>Your score uses your elapsed time plus any 30-second hint penalty. Only a solve completed on the puzzle&apos;s release day adds points to your rolling 14-day rating and streak.</p>
+      <p>Your score uses your elapsed time plus 30 seconds for each hint. Only a solve completed on the puzzle&apos;s release day adds points to your rolling 14-day rating and streak.</p>
     </InstructionSection>
   </div>;
 }

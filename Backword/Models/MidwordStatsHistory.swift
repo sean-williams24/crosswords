@@ -97,7 +97,7 @@ struct MidwordStatsHistory {
             currentStreak: currentStreak,
             bestStreak: bestStreak,
             totalSolved: eligibleSolves.count,
-            timeDistribution: Dictionary(grouping: eligibleSolves.filter { $0.elapsedSecondsAtCompletion != nil }, by: { 6 - MidwordProgress.points(for: $0.elapsedSecondsAtCompletion!) }).mapValues(\.count)
+            timeDistribution: Dictionary(grouping: eligibleSolves.filter { $0.elapsedSecondsAtCompletion != nil }, by: { 6 - MidwordProgress.points(for: $0.elapsedSecondsAtCompletion! + $0.penaltySeconds) }).mapValues(\.count)
         )
     }
 

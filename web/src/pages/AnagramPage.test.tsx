@@ -78,6 +78,22 @@ describe("Anagram browser game", () => {
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
   });
 
+  it("keeps offering Anagram hints until the final reveal opens the solved result", async () => {
+    const user = userEvent.setup();
+    const puzzle = { ...reviewAnagramPuzzle(localDateString()), id: "today-anagram", puzzleNumber: 7 };
+    render(<MemoryRouter><AnagramPage /></MemoryRouter>);
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    for (let count = 1; count <= puzzle.answer.length; count++) {
+      await user.click(screen.getByRole("button", { name: "Hint" }));
+      await user.click(screen.getByRole("button", { name: "Reveal letter (+30s)" }));
+      expect(screen.getAllByLabelText(/locked hint/)).toHaveLength(count);
+    }
+    expect(await screen.findByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+    expect(createAnagramStorage().loadProgress(puzzle)).toMatchObject({
+      outcome: "solved", penaltySeconds: puzzle.answer.length * 30
+    });
+  });
+
   it.each([
     { outcome: "solved", offline: false },
     { outcome: "gave_up", offline: false },
@@ -137,8 +153,17 @@ describe("Anagram browser game", () => {
     expect(start.closest(".timed-game-start-body")).toBeInTheDocument();
     expect(start.closest("main")).toHaveClass("timed-game-start-layout");
     expect(screen.getByRole("region", { name: "Anagram introduction" })).toContainElement(start);
+    expect(screen.getByRole("button", { name: "Open game menu" })).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "Anagram actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(createAnagramStorage().hasSeenTip()).toBe(false);
     await user.click(start);
     expect(screen.getByRole("main")).not.toHaveClass("timed-game-start-layout");
+    const actions = within(screen.getByRole("navigation", { name: "Anagram actions" }));
+    expect(actions.getByRole("button", { name: "Give up" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Anagram stats" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Rules" })).toBeVisible();
+    expect(actions.getByRole("tooltip")).toBeVisible();
   });
 
   it("hides the footer in the mobile layout while retaining it on the page", async () => {
@@ -179,7 +204,7 @@ describe("Anagram browser game", () => {
     expect(screen.getByRole("heading", { name: "ANAGRAM", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Anagram introduction" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Anagram stats" })).toBeDisabled();
+    expect(screen.queryByRole("navigation", { name: "Anagram actions" })).not.toBeInTheDocument();
     expect(repositoryState.fetch).not.toHaveBeenCalled();
     expect(screen.queryByText("Checking Anagram access…")).not.toBeInTheDocument();
     repositoryState.auth.ready = true;
@@ -271,6 +296,10 @@ describe("Anagram browser game", () => {
     expect(within(screen.getByRole("main")).queryByRole("button", { name: "Share result" })).not.toBeInTheDocument();
 
     await user.click(within(completion).getByRole("button", { name: "BACK TO GAME" }));
+    const actions = within(screen.getByRole("navigation", { name: "Anagram actions" }));
+    expect(actions.getByRole("button", { name: "Anagram stats" })).toBeVisible();
+    expect(actions.getByRole("button", { name: "Rules" })).toBeVisible();
+    expect(actions.queryByRole("button", { name: "Give up" })).not.toBeInTheDocument();
     const gameShareButton = within(screen.getByRole("main")).getByRole("button", { name: "Share result" });
     expect(gameShareButton).toHaveClass("puzzle-result-share__button--compact");
     const share = gameShareButton.closest(".puzzle-result-share--compact")!;

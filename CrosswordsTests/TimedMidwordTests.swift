@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SwiftUI
 import Testing
 @testable import Backword
 
@@ -9,6 +10,12 @@ struct TimedMidwordTests {
     var puzzle: MidwordPuzzle {
         MidwordPuzzle(id: "timed", date: ContentReleaseCalendar(now: now).dailyDateString,
             puzzleNumber: 1, firstWord: "BANK", secondWord: "BOOK", answer: "NOTE", alternatives: [])
+    }
+
+    @Test("The iOS gameplay timer uses compact spacing and type")
+    func timerAppearance() {
+        #expect(AppLayout.midwordGameplayTopPadding == 8)
+        #expect(AppFont.midwordTimer == AppFont.header(22))
     }
 
     @Test("Scoring boundaries", arguments: [(0,5),(29,5),(30,4),(59,4),(60,3),(119,3),(120,2),(179,2),(180,1),(3600,1)])
@@ -30,6 +37,53 @@ struct TimedMidwordTests {
         progress.start(at: now.addingTimeInterval(60))
         #expect(progress.startedAt == now)
         #expect(restored.elapsedSeconds(at: now.addingTimeInterval(60)) == 60)
+    }
+
+    @Test("Repeatable hints lock letters and add to scoring time")
+    @MainActor func repeatableHints() throws {
+        let model = MidwordViewModel(puzzle: puzzle, haptics: MidwordHistorySilentHaptics(),
+            persistsChanges: false, logEvent: { _ in })
+        model.revealHint(now: now)
+        #expect(model.progress.penaltySeconds == 0)
+        model.start(now: now)
+        model.enterLetter("P")
+        model.revealHint(now: now)
+        model.revealHint(now: now)
+        model.deleteLetter()
+        #expect(model.currentGuess == "NO")
+        #expect(model.progress.guesses.isEmpty)
+        #expect(model.progress.penaltySeconds == 60)
+
+        let saved = try JSONDecoder().decode(MidwordProgress.self, from: JSONEncoder().encode(model.progress))
+        let resumed = MidwordViewModel(puzzle: puzzle, progress: saved, haptics: MidwordHistorySilentHaptics(),
+            persistsChanges: false, logEvent: { _ in })
+        #expect(resumed.currentGuess == "NO")
+        #expect(resumed.canHint)
+        for letter in "TE" { resumed.enterLetter(letter) }
+        resumed.submitGuess(now: now.addingTimeInterval(12))
+        #expect(resumed.progress.isWon)
+        #expect(!resumed.canHint)
+        #expect(resumed.progress.elapsedSecondsAtCompletion == 12)
+        #expect(resumed.progress.releaseDateScore == 3)
+        resumed.revealHint(now: now)
+        #expect(resumed.progress.penaltySeconds == 60)
+    }
+
+    @Test("The toolbar can offer hints only after Start and while letters remain")
+    @MainActor func toolbarHintAvailability() {
+        let model = MidwordViewModel(puzzle: puzzle, haptics: MidwordHistorySilentHaptics(),
+            persistsChanges: false, logEvent: { _ in })
+        #expect(!model.canHint)
+
+        model.start(now: now)
+        for _ in puzzle.answer {
+            #expect(model.canHint)
+            model.revealHint(now: now)
+        }
+
+        #expect(!model.canHint)
+        #expect(!model.isComplete)
+        #expect(model.canSubmit)
     }
 
     @Test("Unlimited guesses and explicit give-up")
@@ -75,6 +129,7 @@ struct TimedMidwordTests {
         let data = Data("{\"date\":\"2026-10-01\",\"guesses\":[\"NOTE\"],\"won\":true,\"completedAt\":1,\"releaseDateScore\":4}".utf8)
         let saved = try JSONDecoder().decode(MidwordProgress.self, from: data)
         #expect(saved.startedAt == nil)
+        #expect(saved.revealedLetterCount == 0)
         #expect(saved.formattedCompletionTime == "–")
         var resumed = MidwordProgress(date: saved.date)
         resumed.guesses = ["PAGE"]

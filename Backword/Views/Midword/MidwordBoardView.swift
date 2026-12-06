@@ -15,12 +15,21 @@ struct MidwordBoardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             guessCells
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(progress.isComplete ? "Middle word, \(puzzle.answer)" : "Middle word, \(input.count) of \(puzzle.answer.count) letters entered")
+                .accessibilityLabel(accessibilitySummary)
             prompt(puzzle.secondWord)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var accessibilitySummary: String {
+        if progress.isComplete { return "Middle word, \(puzzle.answer)" }
+        let count = progress.revealedLetterCount
+        let entered = "Middle word, \(input.count) of \(puzzle.answer.count) letters filled"
+        guard count > 0 else { return entered }
+        let prefix = input.prefix(count).map(String.init).joined(separator: ", ")
+        return "\(entered). Locked letters \(prefix)"
     }
 
     private var guessCells: some View {
@@ -30,11 +39,12 @@ struct MidwordBoardView: View {
             spacing: AppLayout.midwordInputCellSpacing
         ) { index, fittedCellSize in
             let letters = Array(progress.isComplete ? puzzle.answer : input)
+            let locked = !progress.isComplete && index < progress.revealedLetterCount && index < letters.count
             BackwordLetterCell(
-                letter: progress.isComplete ? letters[index] : nil,
+                letter: progress.isComplete || locked ? letters[index] : nil,
                 inputLetter: nil,
                 isCursor: !progress.isComplete && index == letters.count,
-                isCorrect: progress.isWon,
+                isCorrect: progress.isWon || locked,
                 isFailed: progress.isFailed,
                 size: fittedCellSize,
                 accentColor: .midwordAccent,
@@ -44,7 +54,7 @@ struct MidwordBoardView: View {
                 inactiveBorderColor: .midwordInactiveCellBorder
             )
             .overlay {
-                if !progress.isComplete && index < letters.count {
+                if !progress.isComplete && !locked && index < letters.count {
                     MidwordAnimatedGuessCell(
                         letter: letters[index], size: fittedCellSize,
                         guessIndex: progress.guesses.count, letterIndex: index,

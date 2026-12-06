@@ -3,7 +3,7 @@ import fixtures from "../../../../docs/fixtures/anagram-v1.json";
 import { buildPlayerProfileRating } from "../profile/profileRating";
 import { chooseBestProgress, anagramCloudRecord } from "../sync/progressSync";
 import { mapAnagramRow } from "./repository";
-import { placeTile, revealHint, startProgress, type AnagramProgress } from "./engine";
+import { placeTile, revealHint, startProgress, validProgress, type AnagramProgress } from "./engine";
 
 const puzzle = mapAnagramRow(fixtures.puzzles[0]);
 const initial = new Date("2026-10-01T10:00:00Z");
@@ -36,6 +36,17 @@ describe("Anagram account and rating integration", () => {
     expect(merged.outcome).toBeNull();
     expect(merged.hintUsed).toBe(true);
     expect(merged.lockedTileID).not.toBeNull();
+  });
+
+  it("keeps the branch with more locked letters over a stale arrangement with more placements", () => {
+    const first = revealHint(startProgress(puzzle, initial), puzzle, initial);
+    const stale = placeTile(placeTile(first, puzzle, 0), puzzle, 1);
+    const latest = revealHint(first, puzzle, initial);
+    const merged = chooseBestProgress(anagramCloudRecord(stale), anagramCloudRecord(latest)).payload;
+    expect(merged.placedTileIDs).toEqual(latest.placedTileIDs);
+    expect(merged.penaltySeconds).toBe(60);
+    expect(merged.placementHistory).toEqual([]);
+    expect(validProgress(merged, puzzle)).toBe(true);
   });
 
   it("adds possible points only after the first release and decodes older profile records as zero", () => {

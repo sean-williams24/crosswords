@@ -284,7 +284,7 @@ struct AnagramProgressTests {
         #expect(row.puzzle.isValid)
     }
 
-    @Test func rewardedHintHasNoPenaltyAndCanOnlyBeUsedOnce() {
+    @Test func rewardedHintHasNoPenaltyAndPreservesLaterPaidHints() {
         let start = Date(timeIntervalSince1970: 1_800_000_000)
         var progress = AnagramProgress(puzzle: puzzle, now: start)
         progress.revealHint(in: puzzle, source: .rewardedAd, now: start.addingTimeInterval(10))
@@ -294,7 +294,38 @@ struct AnagramProgressTests {
         #expect(progress.penaltySeconds == 0)
         progress.revealHint(in: puzzle, source: .timePenalty, now: start.addingTimeInterval(20))
         #expect(progress.lockedTileID == firstTile)
-        #expect(progress.penaltySeconds == 0)
+        #expect(progress.lockedCellIndices.count == 2)
+        #expect(progress.penaltySeconds == 30)
+    }
+
+    @Test func repeatableHintsRestoreLocksAndCanFillTheAnswer() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var progress = AnagramProgress(puzzle: puzzle, now: start)
+        progress.revealHint(in: puzzle, source: .timePenalty, now: start)
+        let firstHint = progress
+        progress.place(progress.availableTileIDs[0], in: puzzle, now: start)
+        progress.revealHint(in: puzzle, source: .timePenalty, now: start)
+        #expect(progress.placementHistory.isEmpty)
+        #expect(progress.penaltySeconds == 60)
+        #expect(progress.lockedCellIndices.count == 2)
+        #expect(AnagramProgress.merged(firstHint, progress).placedTileIDs == progress.placedTileIDs)
+        progress.place(progress.availableTileIDs[0], in: puzzle, now: start)
+        progress.undo(now: start)
+        progress.place(progress.availableTileIDs[0], in: puzzle, now: start)
+        progress.restart(now: start)
+        let restored = try JSONDecoder().decode(AnagramProgress.self, from: JSONEncoder().encode(progress))
+        #expect(restored.isValid(for: puzzle))
+        #expect(restored == progress)
+        #expect(restored.placedTileIDs.compactMap { $0 }.count == 2)
+        for _ in 2..<puzzle.length {
+            progress.revealHint(in: puzzle, source: .timePenalty, now: start)
+        }
+        #expect(progress.outcome == .solved)
+        #expect(progress.displayedAnswer(for: puzzle) == puzzle.answer)
+        #expect(progress.penaltySeconds == puzzle.length * 30)
+        let completed = progress
+        progress.revealHint(in: puzzle, source: .timePenalty, now: start)
+        #expect(progress == completed)
     }
 
     @Test func incorrectArrangementStaysEditableAndShufflePreservesPlacement() {

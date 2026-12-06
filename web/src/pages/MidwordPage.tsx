@@ -1,8 +1,9 @@
-import { GameGiveUpButton } from "../components/GameGiveUpButton";
+import { GameActionButton } from "../components/GameActionButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { TimedGameStartCard } from "../components/TimedGameStartCard";
 import { Footer } from "../components/Footer";
+import { GameConfirmationDialog } from "../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { GameSubmitButton } from "../components/GameSubmitButton";
 import { useAuth } from "../features/auth/AuthProvider";
@@ -12,7 +13,7 @@ import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboa
 import { GameMenu } from "../features/backword/components/GameMenu";
 import { createMidwordRepository } from "../features/midword/repository";
 import { createMidwordStorage } from "../features/midword/storage";
-import { midwordStats, submitGuess, startProgress, elapsedSeconds, formatTime, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
+import { canRevealHint, hintedPrefix, hintPenaltySeconds, revealHint, midwordStats, submitGuess, startProgress, elapsedSeconds, formatTime, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
 import { validMidwordGuesses } from "../features/midword/validGuesses";
 import { MidwordBoard } from "../features/midword/MidwordBoard";
 import { MidwordDialog } from "../features/midword/MidwordDialog";
@@ -59,7 +60,7 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [sheet, setSheet] = useState<"instructions" | "stats" | "completion" | null>(null);
+  const [sheet, setSheet] = useState<"instructions" | "stats" | "completion" | "hint" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [now, setNow] = useState(new Date());
   const completionPresented = useRef(false);
@@ -117,7 +118,10 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const rating = useMemo(() => buildPlayerProfileRating(loadLocalProfileRecords(user?.id), entitlement?.isPro === true), [progress, user?.id, entitlement?.isPro]);
   const shareResult = puzzle && progress.completedAt ? buildMidwordShareResult({ puzzle, progress, stats, rating }) : null;
   const showsStart = !error && !progress.startedAt && !progress.completedAt;
-  const canSubmit = !!puzzle && !!progress.startedAt && !progress.completedAt && input.length === puzzle.answer.length;
+  const prefix = puzzle ? hintedPrefix(progress, puzzle) : "";
+  const canHint = !!puzzle && canRevealHint(progress, puzzle);
+  const penalty = hintPenaltySeconds(progress);
+  const canSubmit = !!puzzle && !!progress.startedAt && !progress.completedAt && prefix.length + input.length === puzzle.answer.length;
   const begin = () => {
     if (!accessReady || !puzzle) return;
     const next = startProgress(progress);
@@ -130,17 +134,28 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     storage.saveProgress(next); setProgress(next); setConfirmGiveUp(false);
     track(gameCompleted("midword", "failed", { releaseDay: isCompletedOnReleaseDate(date, next.completedAt), score: 0, durationSeconds: next.elapsedSecondsAtCompletion ?? null }));
   };
+  const confirmHint = () => {
+    setSheet(null);
+    if (!puzzle) return;
+    const next = revealHint(progress, puzzle);
+    if (next === progress) return;
+    markEdited();
+    storage.saveProgress(next);
+    setProgress(next);
+    setInput("");
+    setFeedback(null);
+  };
   const enterLetter = useCallback((letter: string) => {
     if (!puzzle || !progress.startedAt || progress.completedAt || !/^[a-z]$/i.test(letter)) return;
     markEdited();
-    setInput((current) => (current + letter.toUpperCase()).slice(0, puzzle.answer.length)); setFeedback(null);
-  }, [markEdited, progress.startedAt, progress.completedAt, puzzle]);
+    setInput((current) => (current + letter.toUpperCase()).slice(0, puzzle.answer.length - prefix.length)); setFeedback(null);
+  }, [markEdited, prefix.length, progress.startedAt, progress.completedAt, puzzle]);
   const deleteLetter = useCallback(() => {
     if (progress.startedAt && !progress.completedAt) { setInput((current) => current.slice(0, -1)); setFeedback(null); }
   }, [progress.startedAt, progress.completedAt]);
   const submit = useCallback(() => {
     if (!puzzle) return;
-    const result = submitGuess(progress, puzzle, input, (word) => validMidwordGuesses.has(word));
+    const result = submitGuess(progress, puzzle, prefix + input, (word) => validMidwordGuesses.has(word));
     if (result.message) { setFeedback({ message: result.message }); navigator.vibrate?.([30, 50, 80]); }
     if (result.progress === progress) return;
     markEdited();
@@ -149,7 +164,7 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     if (result.progress.completedAt) track(gameCompleted("midword", result.progress.outcome === "won" ? "won" : "failed", {
       releaseDay: isCompletedOnReleaseDate(date, result.progress.completedAt), score: result.progress.releaseDateScore, durationSeconds: result.progress.elapsedSecondsAtCompletion ?? null
     }));
-  }, [date, input, markEdited, progress, puzzle, storage, track]);
+  }, [date, input, markEdited, prefix, progress, puzzle, storage, track]);
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
       if (sheet || menuOpen || confirmGiveUp || loading || event.ctrlKey || event.metaKey || event.altKey
@@ -169,8 +184,12 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
       <header className="bw-game-header bw-game-header--offset midword-header">
         <GameMenu isOpen={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)} />
         <h1 className="bw-logo-lockup bw-logo-lockup--large"><img alt="Midword" className="bw-logo bw-logo--large" src="/brand/midword-logo.png" /></h1>
-        <nav aria-label="Midword actions" className="bw-game-actions--top bw-game-actions--logo-header">{!loading && puzzle && progress.startedAt && !progress.completedAt ? <GameGiveUpButton onClick={() => setConfirmGiveUp(true)} /> : null}<button aria-label="Midword stats" className="bw-icon-button" disabled={!accessReady} onClick={() => setSheet("stats")} type="button">🧠</button>
-          <button aria-label="How to play Midword" className="bw-icon-button bw-info-icon" onClick={() => setSheet("instructions")} type="button">ⓘ</button></nav>
+        {hasGameControls ? <nav aria-label="Midword actions" className="bw-game-actions--top bw-game-actions--logo-header">
+          {!progress.completedAt ? <GameActionButton action="give-up" onClick={() => setConfirmGiveUp(true)} /> : null}
+          {canHint ? <GameActionButton action="hint" onClick={() => setSheet("hint")} /> : null}
+          <GameActionButton action="stats" aria-label="Midword stats" onClick={() => setSheet("stats")} />
+          <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
+        </nav> : null}
       </header>
       <p className="midword-issue">{puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
       <main className={`midword-main${showsStart ? " timed-game-start-layout" : ""}`}>
@@ -184,7 +203,8 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
             {syncError ? <p className="midword-note">{syncError}</p> : null}
             {!showsStart ? <>
             <p role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(progress, now))}</p>
-            <MidwordBoard input={input} inputError={inputError} message={message} progress={progress} puzzle={puzzle} />
+            {penalty > 0 ? <p>+{formatTime(penalty)} hint penalty</p> : null}
+            <MidwordBoard input={prefix + input} inputError={inputError} message={message} progress={progress} puzzle={puzzle} />
             </> : null}
             {shareResult && sheet === null ? <div className="midword-game-actions"><PuzzleResultShare compact result={shareResult} showPreview={false} /></div> : null}
           </> : null}
@@ -197,6 +217,8 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     </div>
     <Footer />
     {confirmGiveUp ? <GameGiveUpDialog game="midword" onClose={() => setConfirmGiveUp(false)} onConfirm={abandon} /> : null}
-    {sheet ? <MidwordDialog kind={sheet} now={now} onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats} /> : null}
+    {sheet === "hint" ? <GameConfirmationDialog description="The next correct letter will lock in place. This adds 30 seconds to your scoring time."
+      game="midword" kind="hint" onClose={() => setSheet(null)} onConfirm={confirmHint} />
+      : sheet ? <MidwordDialog kind={sheet} now={now} onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats} /> : null}
   </div>;
 }

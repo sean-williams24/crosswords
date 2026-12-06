@@ -27,7 +27,7 @@ final class AnagramViewModel: ObservableObject {
     var availableTileIDs: [Int] { progress?.availableTileIDs ?? [] }
     var canUndo: Bool { progress?.canUndo ?? false }
     var canRestart: Bool { progress?.canRestart ?? false }
-    var canHint: Bool { progress.map { !$0.hintUsed && !$0.isComplete } ?? false }
+    var canHint: Bool { progress?.nextHintCellIndex(in: puzzle) != nil }
 
     func completionShareResult(
         rating: OverallRating, isPro: Bool, progressRecords: [AnagramProgress]? = nil
@@ -99,12 +99,17 @@ final class AnagramViewModel: ObservableObject {
     }
 
     func revealHint(source: AnagramProgress.HintSource, now: Date = Date()) {
-        guard var next = progress, !next.hintUsed, !next.isComplete else { return }
+        guard canHint, var next = progress else { return }
         next.revealHint(in: puzzle, source: source, now: now)
-        guard next.hintUsed else { return }
+        guard next != progress else { return }
         progress = next
         persist()
-        haptics.play(.hintUsed)
+        if next.isComplete {
+            haptics.play(.backwordGameWon)
+            logCompletion(next)
+        } else {
+            haptics.play(.hintUsed)
+        }
     }
 
     func giveUp(now: Date = Date()) {

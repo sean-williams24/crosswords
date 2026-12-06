@@ -9,7 +9,7 @@ export type MidwordPuzzle = {
 
 /** Same fields as the native cloud payload, including omitted unfinished timestamps. */
 export type MidwordProgress = {
-  date: string; guesses: string[]; startedAt?: string | null; elapsedSecondsAtCompletion?: number | null; completedAt: string | null;
+  date: string; guesses: string[]; revealedLetterCount?: number; startedAt?: string | null; elapsedSecondsAtCompletion?: number | null; completedAt: string | null;
   schemaVersion: 1; outcome: "inProgress" | "won" | "failed"; releaseDateScore: number; updatedAt: string;
 };
 
@@ -42,10 +42,12 @@ export function decodeProgress(value: unknown): MidwordProgress | null {
     || (completedAt === null && (p.outcome !== "inProgress"))
     || (completedAt !== null && p.outcome === "inProgress")
     || (completedAt !== null && p.outcome === "won" && !p.guesses.length)
+    || (p.revealedLetterCount != null && (!Number.isInteger(p.revealedLetterCount) || p.revealedLetterCount < 0 || p.revealedLetterCount > 6))
     || (p.startedAt != null && (typeof p.startedAt !== "string" || !Number.isFinite(Date.parse(p.startedAt))))
     || (p.elapsedSecondsAtCompletion != null && (!Number.isInteger(p.elapsedSecondsAtCompletion) || p.elapsedSecondsAtCompletion < 0))) return null;
   return { date: p.date, guesses: [...p.guesses], completedAt, schemaVersion: 1, outcome: p.outcome,
     startedAt: p.startedAt ?? null, elapsedSecondsAtCompletion: p.elapsedSecondsAtCompletion ?? null,
+    ...(p.revealedLetterCount ? { revealedLetterCount: p.revealedLetterCount } : {}),
     releaseDateScore: p.releaseDateScore, updatedAt: p.updatedAt };
 }
 
@@ -67,6 +69,20 @@ export function formatTime(seconds: number | null | undefined): string {
 export function startProgress(progress: MidwordProgress, now = new Date()): MidwordProgress {
   return progress.completedAt || progress.startedAt ? progress : { ...progress, startedAt: now.toISOString(), updatedAt: now.toISOString() };
 }
+export function hintPenaltySeconds(progress: MidwordProgress): number {
+  return (progress.revealedLetterCount ?? 0) * 30;
+}
+export function canRevealHint(progress: MidwordProgress, puzzle: MidwordPuzzle): boolean {
+  return progress.date === puzzle.date && !!progress.startedAt && !progress.completedAt
+    && (progress.revealedLetterCount ?? 0) < puzzle.answer.length;
+}
+export function revealHint(progress: MidwordProgress, puzzle: MidwordPuzzle, now = new Date()): MidwordProgress {
+  if (!canRevealHint(progress, puzzle)) return progress;
+  return { ...progress, revealedLetterCount: (progress.revealedLetterCount ?? 0) + 1, updatedAt: now.toISOString() };
+}
+export function hintedPrefix(progress: MidwordProgress, puzzle: MidwordPuzzle): string {
+  return puzzle.answer.slice(0, progress.revealedLetterCount ?? 0);
+}
 export function giveUp(progress: MidwordProgress, now = new Date()): MidwordProgress {
   return progress.completedAt || !progress.startedAt ? progress : { ...progress, outcome: "failed", completedAt: now.toISOString(),
     elapsedSecondsAtCompletion: elapsedSeconds(progress, now), updatedAt: now.toISOString(), releaseDateScore: 0 };
@@ -80,9 +96,11 @@ export function mergeProgress(a: MidwordProgress, b: MidwordProgress): MidwordPr
   const chosen = terminal[0] ?? candidates.sort((x, y) => Number(!!y.startedAt) - Number(!!x.startedAt)
     || y.guesses.length - x.guesses.length || Date.parse(y.updatedAt) - Date.parse(x.updatedAt))[0];
   const result = { ...chosen, startedAt: starts[0] ?? null };
+  const revealedLetterCount = Math.max(...candidates.map((p) => p.revealedLetterCount ?? 0));
+  if (result.startedAt && revealedLetterCount > 0) result.revealedLetterCount = revealedLetterCount;
   if (result.completedAt && result.startedAt) {
     result.elapsedSecondsAtCompletion = Math.max(0, Math.floor((Date.parse(result.completedAt) - Date.parse(result.startedAt)) / 1000));
-    result.releaseDateScore = result.outcome === "won" && result.releaseDateScore > 0 ? pointsForSeconds(result.elapsedSecondsAtCompletion) : 0;
+    result.releaseDateScore = result.outcome === "won" && result.releaseDateScore > 0 ? pointsForSeconds(result.elapsedSecondsAtCompletion + hintPenaltySeconds(result)) : 0;
   }
   return result;
 }
@@ -96,7 +114,7 @@ export function submitGuess(progress: MidwordProgress, puzzle: MidwordPuzzle, in
   const unchanged = (message: string | null) => ({ progress, message });
   const guess = input.toUpperCase();
   if (progress.completedAt || progress.date !== puzzle.date || !progress.startedAt
-    || guess.length !== puzzle.answer.length || !/^[A-Z]+$/.test(guess)) return unchanged(null);
+    || guess.length !== puzzle.answer.length || !guess.startsWith(hintedPrefix(progress, puzzle)) || !/^[A-Z]+$/.test(guess)) return unchanged(null);
   if (progress.guesses.includes(guess)) return unchanged("Already guessed");
   const won = accepts(puzzle, guess);
   if (!won && (new Set(guess).size === 1 || !isValidWord(guess))) return unchanged("Not a valid word");
@@ -104,7 +122,7 @@ export function submitGuess(progress: MidwordProgress, puzzle: MidwordPuzzle, in
   const completedAt = won ? now.toISOString() : null;
   return { progress: { ...progress, guesses, outcome: won ? "won" : completedAt ? "failed" : "inProgress", completedAt, updatedAt: now.toISOString(),
     elapsedSecondsAtCompletion: won ? elapsedSeconds(progress, now) : null,
-    releaseDateScore: won && localDateString(now) === puzzle.date ? pointsForSeconds(elapsedSeconds(progress, now)) : 0 }, message: null };
+    releaseDateScore: won && localDateString(now) === puzzle.date ? pointsForSeconds(elapsedSeconds(progress, now) + hintPenaltySeconds(progress)) : 0 }, message: null };
 }
 
 export function midwordStatus(progress: MidwordProgress | null): DashboardStatus {
@@ -148,7 +166,7 @@ export function midwordStats(records: MidwordProgress[], now = new Date()) {
     });
   return { totalSolved: solved.length, currentStreak, bestStreak, rows,
     rollingScore: rows.reduce((sum, row) => sum + row.score, 0),
-    timeDistribution: Array.from({ length: 5 }, (_, index) => solved.filter((p) => p.elapsedSecondsAtCompletion != null && pointsForSeconds(p.elapsedSecondsAtCompletion) === 5 - index).length) };
+    timeDistribution: Array.from({ length: 5 }, (_, index) => solved.filter((p) => p.elapsedSecondsAtCompletion != null && pointsForSeconds(p.elapsedSecondsAtCompletion + hintPenaltySeconds(p)) === 5 - index).length) };
 }
 
 export type MidwordStats = ReturnType<typeof midwordStats>;

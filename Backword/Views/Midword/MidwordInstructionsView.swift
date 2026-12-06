@@ -50,6 +50,10 @@ struct MidwordInstructionsView: View {
                 text: "Guesses must be valid English words. Invalid or repeated words are not accepted."
             )
             instructionRow(
+                icon: "lightbulb",
+                text: "Each hint locks the next correct letter and adds 30 seconds to your scoring time."
+            )
+            instructionRow(
                 icon: "rectangle.stack",
                 text: "You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game."
             )

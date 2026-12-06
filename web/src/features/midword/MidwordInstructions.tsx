@@ -6,6 +6,7 @@ export function MidwordInstructions() {
       <InstructionRow icon="letters">The missing middle word joins with both shown words to make two familiar compound words.</InstructionRow>
       <InstructionRow icon="cells">The empty letter cells show exactly how long the answer is.</InstructionRow>
       <InstructionRow icon="dictionary">Guesses must be valid English words. Invalid or repeated words are not accepted.</InstructionRow>
+      <InstructionRow icon="hint">Each hint locks the next correct letter and adds 30 seconds to your scoring time.</InstructionRow>
       <InstructionRow icon="attempts">You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game.</InstructionRow>
     </InstructionSection>
     <InstructionSection icon="example" title="Example"><p>Starting with two words, Bank and Book.</p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../../../docs/fixtures/anagram-v1.json";
-import { anagramStats, answerText, elapsedSeconds, giveUp, placeTile, pointsForSeconds, reshuffle, restartTiles, revealHint, startProgress, undoTile, validProgress, validPuzzle, type AnagramProgress, type AnagramPuzzle } from "./engine";
+import { anagramStats, answerText, elapsedSeconds, giveUp, lockedCellIndices, placeTile, pointsForSeconds, reshuffle, restartTiles, revealHint, startProgress, undoTile, validProgress, validPuzzle, type AnagramProgress, type AnagramPuzzle } from "./engine";
 import { mapAnagramRow } from "./repository";
 
 const puzzle = mapAnagramRow(fixtures.puzzles[0]) as AnagramPuzzle;
@@ -109,6 +109,21 @@ describe("Anagram v1 parity", () => {
     expect(progress.penaltySeconds).toBe(30);
     expect(elapsedSeconds(progress, new Date(start.getTime() + 45000))).toBe(45);
     expect(validProgress(JSON.parse(JSON.stringify(progress)), puzzle)).toBe(true);
+  });
+
+  it("locks every letter including duplicates and charges exactly once per reveal", () => {
+    const repeated = mapAnagramRow(fixtures.puzzles[1]);
+    let progress = startProgress(repeated, start);
+    for (let count = 1; count <= repeated.answer.length; count++) {
+      progress = revealHint(progress, repeated, start);
+      expect(lockedCellIndices(progress)).toHaveLength(count);
+      expect(progress.penaltySeconds).toBe(count * 30);
+      expect(validProgress(JSON.parse(JSON.stringify(progress)), repeated)).toBe(true);
+      expect(restartTiles(undoTile(progress, start), start)).toBe(progress);
+    }
+    expect(answerText(progress, repeated)).toBe(repeated.answer);
+    expect(progress.outcome).toBe("solved");
+    expect(revealHint(progress, repeated, start)).toBe(progress);
   });
 
   it("locks a published non-first hint and still accepts a compatible alternate", () => {

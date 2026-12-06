@@ -462,7 +462,13 @@ struct PuzzleView: View {
     }
 
     private var getHintButton: some View {
-        Button {
+        let hintsRemaining = !adService.adsEnabled || storeService.isProUser
+            ? 1
+            : max(0, freeHintLimit + viewModel.adBonusHints - viewModel.progress.hintedClueIds.count)
+        return GameHintToolbarButton(
+            title: viewModel.activeClueIsHinted || hintsRemaining > 0 ? "Hint" : "Get hint",
+            isRevealed: viewModel.activeClueIsHinted
+        ) {
             if GameViewModel.canUseHintWithoutRewardedBanner(
                 isProUser: storeService.isProUser,
                 activeClueIsHinted: viewModel.activeClueIsHinted,
@@ -477,17 +483,6 @@ struct PuzzleView: View {
                     showRewardedHintBanner = true
                 }
             }
-        } label: {
-            HStack(spacing: 4) {
-                let hintsRemaining = !adService.adsEnabled || storeService.isProUser ? 1 : max(0, freeHintLimit + viewModel.adBonusHints - viewModel.progress.hintedClueIds.count)
-                Text(viewModel.activeClueIsHinted || hintsRemaining > 0 ? "Hint" : "Get hint")
-                    .font(AppFont.body(appLayout.iconTextSize))
-                Image(systemName: viewModel.activeClueIsHinted ? "lightbulb.fill" : "lightbulb")
-                    .font(AppFont.body(appLayout.iconGlyphSize))
-                    .frame(width: appLayout.iconSize, height: appLayout.iconSize)
-                    .symbolEffect(.pulse, options: .repeating)
-            }
-            .foregroundColor(viewModel.activeClueIsHinted ? .appCorrect : .solvedGold)
         }
     }
 

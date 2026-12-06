@@ -21,6 +21,7 @@ struct MidwordView: View {
     @State private var sheetPresentation = MidwordSheetPresentation()
     @State private var shouldPopAfterCompletionSheet = false
     @State private var showGiveUpConfirmation = false
+    @State private var showHintConfirmation = false
 
     private var appLayout: AppLayout { AppLayout(sizeClass: sizeClass) }
 
@@ -32,6 +33,7 @@ struct MidwordView: View {
         GameDynamicTypeContainer {
             VStack(spacing: 0) {
                 navBar
+                MidwordLogo()
                 Text("Puzzle #\(viewModel.puzzle.puzzleNumber)")
                     .font(AppFont.caption())
                     .foregroundStyle(Color.appTextSecondary)
@@ -60,6 +62,12 @@ struct MidwordView: View {
             Button("Reveal Answer", role: .destructive) { viewModel.giveUp() }
         } message: {
             Text("This will reveal the answer for zero points.")
+        }
+        .alert("Reveal a letter?", isPresented: $showHintConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Reveal letter (+30s)") { viewModel.revealHint() }
+        } message: {
+            Text("The next correct letter will lock in place. This adds 30 seconds to your scoring time.")
         }
         .onDisappear { viewModel.clearMessage() }
         .onAppear { if viewModel.isComplete { sheetPresentation.showsCompletion = true } }
@@ -116,10 +124,15 @@ struct MidwordView: View {
         VStack(spacing: 24) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(viewModel.isComplete ? viewModel.progress.formattedCompletionTime : MidwordProgress.formatTime(viewModel.progress.elapsedSeconds(at: context.date)))
-                    .font(AppFont.header(24))
+                    .font(AppFont.midwordTimer)
                     .foregroundStyle(Color.midwordText)
                     .monospacedDigit()
                     .accessibilityLabel("Elapsed time")
+            }
+            if viewModel.progress.penaltySeconds > 0 {
+                Text("+\(viewModel.progress.penaltySeconds.formattedTimeHHMMSS) hint penalty")
+                    .font(AppFont.caption())
+                    .foregroundStyle(Color.midwordText)
             }
             Text(viewModel.gameExplainer)
                 .font(AppFont.body())
@@ -127,7 +140,7 @@ struct MidwordView: View {
                 .multilineTextAlignment(.center)
             VStack(spacing: AppLayout.midwordBoardHistorySpacing) {
                 MidwordBoardView(
-                    puzzle: viewModel.puzzle, input: viewModel.input, progress: viewModel.progress,
+                    puzzle: viewModel.puzzle, input: viewModel.currentGuess, progress: viewModel.progress,
                     guessAnimation: reduceMotion ? nil : guessAnimation
                 )
                 if let message = viewModel.message {
@@ -143,7 +156,8 @@ struct MidwordView: View {
         }
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
-        .padding(AppLayout.screenPadding)
+        .padding([.horizontal, .bottom], AppLayout.screenPadding)
+        .padding(.top, AppLayout.midwordGameplayTopPadding)
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.85), value: viewModel.progress.guesses.count)
         .animation(.easeInOut(duration: 0.3), value: viewModel.message != nil)
     }
@@ -188,27 +202,18 @@ struct MidwordView: View {
     }
 
     private var navBar: some View {
-        ZStack {
-            navTitle
-            navControls
-        }
-        .foregroundColor(.midwordText)
-        .padding(.horizontal, AppLayout.screenPadding)
-        .padding(.vertical, 12)
-    }
-
-    private var navTitle: some View {
-        MidwordLogo()
-    }
-
-    private var navControls: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: AppLayout.midwordToolbarActionSpacing) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .frame(width: appLayout.iconSize, height: appLayout.iconSize)
             }
             .accessibilityLabel("Back")
             Spacer()
+            if viewModel.canHint {
+                GameHintToolbarButton(title: "Hint") {
+                    showHintConfirmation = true
+                }
+            }
             if viewModel.hasStarted && !viewModel.isComplete {
                 GiveUpFlagButton(iconSize: appLayout.iconSize, glyphSize: appLayout.iconGlyphSize) {
                     showGiveUpConfirmation = true
@@ -226,6 +231,9 @@ struct MidwordView: View {
             .accessibilityLabel("How to play")
         }
         .font(AppFont.body(appLayout.iconGlyphSize))
+        .foregroundStyle(Color.midwordText)
+        .frame(minHeight: AppLayout.minimumTouchTarget)
+        .padding(.horizontal, AppLayout.screenPadding)
     }
 }
 

@@ -79,27 +79,28 @@ describe("CrosswordPage", () => {
 
     expect(screen.getByRole("heading", { name: "QUICK CROSSWORD" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "QUICK CROSSWORD" })).toHaveClass("cw-header-title");
+    await screen.findByRole("grid", { name: "Crossword grid" });
     const actions = screen.getByRole("navigation", { name: "Crossword actions" });
-    const hintAction = screen.getByRole("button", { name: "Show hint" });
-    const cluesAction = screen.getByRole("button", { name: "Show clue list" });
-    const statsAction = screen.getByRole("button", { name: "Crossword stats" });
-    expect(actions).toContainElement(hintAction);
-    expect(cluesAction).toHaveAccessibleName("Show clue list");
-    expect(cluesAction).toHaveClass("cw-clues-action");
-    expect(cluesAction).toHaveTextContent("Clues");
-    expect(statsAction).toHaveAccessibleName("Crossword stats");
+    const buttons = within(actions).getAllByRole("button").filter(button => button.classList.contains("bw-game-action"));
+    expect(buttons.map(button => button.lastElementChild?.textContent)).toEqual(["Give up", "Hint", "Clues", "Stats", "Rules"]);
+    for (const button of buttons) {
+      expect(button.firstElementChild).toHaveClass("bw-game-action__icon");
+      expect(button.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    }
+    const hintAction = within(actions).getByRole("button", { name: "Show hint" });
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Tap the info icon at any time to view game instructions");
     expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close tooltip" }));
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "How to play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     expect(await screen.findByRole("dialog", { name: "How to Play" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
-    expect(await screen.findByRole("grid", { name: "Crossword grid" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Crossword grid" })).toBeInTheDocument();
     expect(screen.getByText("#1")).toHaveClass("cw-puzzle-issue");
     expect(screen.getByRole("group", { name: "Crossword keyboard" })).toBeInTheDocument();
     await user.click(hintAction);
     expect(screen.getByText("Test hint")).toBeInTheDocument();
+    expect(within(actions).getByRole("button", { name: "Show clue" }).lastElementChild).toHaveTextContent("Clue");
 
     await user.keyboard("AB");
     expect(await screen.findByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
@@ -155,6 +156,20 @@ describe("CrosswordPage", () => {
     expect(styles).toMatch(/\.cw-page \.cw-game-main\s*\{\s*padding-top:\s*4px;\s*padding-inline:\s*8px;/);
     expect(styles).toMatch(/\.cw-page:not\(\.cw-page--weekly\) \.cw-grid\s*\{\s*width:\s*min\(100%, clamp\(245px, calc\(100svh - 320px\), 430px\)\);/);
     expect(styles).toMatch(/\.cw-page--weekly \.cw-grid--weekly\s*\{\s*width:\s*min\(100%, clamp\(260px, calc\(100svh - 320px\), 500px\)\);/);
+  });
+
+  it("adds vertical spacing between game action icons and labels", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(styles).toMatch(/\.bw-icon-button\.bw-game-action\s*\{[^}]*row-gap:\s*6px;/);
+  });
+
+  it("reserves space for the lowered web game action rows", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(styles).toContain("--bw-game-actions-offset: 14px;");
+    expect(styles).toContain("--bw-game-actions-bottom: calc(var(--bw-game-action-height) + var(--bw-game-actions-offset));");
+    expect(styles).toMatch(/\.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-bottom\)/);
+    expect(styles).toMatch(/\.cw-page \.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-offset\)/);
+    expect(styles).toMatch(/\.anagram-header > nav\s*\{[^}]*margin-top:\s*var\(--bw-game-actions-offset\)/);
   });
 
   it("lets the desktop grid grow into the remaining space above the keyboard", async () => {

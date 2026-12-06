@@ -55,7 +55,7 @@ struct AnagramGameplayHapticsTests {
         #expect(haptics.played.isEmpty)
     }
 
-    @Test("Shuffle uses soft feedback and Hint uses warning feedback only once")
+    @Test("Shuffle uses soft feedback and each applied Hint uses warning feedback")
     func shuffleAndHint() {
         let haptics = AnagramGameplayHapticsSpy()
         let model = makeModel(haptics: haptics)
@@ -70,8 +70,9 @@ struct AnagramGameplayHapticsTests {
         model.restart()
 
         #expect(model.progress?.hintUsed == true)
+        #expect(model.progress?.lockedCellIndices.count == 2)
         #expect(model.progress?.penaltySeconds == 30)
-        #expect(haptics.played == [.clueNavigated, .hintUsed])
+        #expect(haptics.played == [.clueNavigated, .hintUsed, .hintUsed])
     }
 
     @Test("A full incorrect answer uses incorrect feedback and stays editable")

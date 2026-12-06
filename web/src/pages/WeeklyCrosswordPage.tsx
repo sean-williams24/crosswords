@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Footer } from "../components/Footer";
-import { GameGiveUpButton } from "../components/GameGiveUpButton";
+import { GameActionButton } from "../components/GameActionButton";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { GameMenu } from "../features/backword/components/GameMenu";
 import { isLocalDateString, localWeekStartString } from "../features/backword/date";
@@ -243,15 +243,15 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
           <GameMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} onOpen={() => setIsMenuOpen(true)} />
           <h1 className="cw-header-title">PRO CROSSWORD</h1>
           <nav aria-label="Crossword actions" className="bw-game-actions--top">
-            {!loading && puzzle && progress && !progress.completedAt ? <GameGiveUpButton onClick={() => setSheet("giveUp")} /> : null}
-            <button aria-label={currentClue && showHint ? "Show clue" : "Show hint"} className="cw-hint-action" disabled={!currentClue || progress?.completedAt !== null} onClick={() => {
+            {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => setSheet("giveUp")} /> : null}
+            <GameActionButton action="hint" aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
               if (!puzzle || !progress || !currentClue) return;
               if (progress.hintedClueIds.includes(currentClue.id)) setShowHint((visible) => !visible);
               else { persist(toggleHint(progress, puzzle, currentClue), selection ?? undefined); setShowHint(true); }
-            }} type="button">{showHint ? "Clue" : "Hint"} 💡</button>
-            <button aria-label="Show clue list" className="bw-icon-button cw-clues-action" onClick={() => setSheet("clues")} type="button"><svg aria-hidden="true" className="cw-clues-action__icon" viewBox="0 0 20 20"><path d="M2 2h4v4H2zM8 2h4v4H8zM14 2h4v4h-4zM2 8h4v4H2zM8 8h4v4H8zM14 8h4v4h-4zM2 14h4v4H2zM8 14h4v4H8zM14 14h4v4h-4z" /></svg><span className="cw-clues-action__label">Clues</span></button>
-            <button aria-label="Crossword stats" className="bw-icon-button" onClick={() => setSheet("stats")} type="button">🧠</button>
-            <button aria-label="How to play" className="bw-icon-button bw-info-icon" onClick={() => setSheet("instructions")} type="button">ⓘ</button>
+            }} />
+            <GameActionButton action="clues" onClick={() => setSheet("clues")} />
+            <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
+            <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
           </nav>
         </header>
         {loading ? <StatusPanel title="Loading this week’s Pro Crossword…" /> : null}

@@ -316,6 +316,9 @@ DECLARE
     raw_elapsed_seconds BIGINT;
     scoring_seconds NUMERIC;
     same_terminal_and_start BOOLEAN;
+    incoming_lock_count INTEGER;
+    current_lock_count INTEGER;
+    merged_midword_hint_count INTEGER;
 BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Authentication required';
@@ -332,6 +335,13 @@ BEGIN
         (p_status = 'in_progress' AND p_payload->>'outcome' IS NOT NULL)
     ) THEN
         RAISE EXCEPTION 'Invalid Anagram progress envelope';
+    END IF;
+
+    IF p_game_type = 'midword' AND p_payload->>'revealedLetterCount' IS NOT NULL AND (
+        p_payload->>'revealedLetterCount' !~ '^[0-6]$' OR
+        jsonb_typeof(p_payload->'revealedLetterCount') <> 'number'
+    ) THEN
+        RAISE EXCEPTION 'Invalid Midword hint count';
     END IF;
 
     SELECT * INTO current_row
@@ -410,6 +420,13 @@ BEGIN
             (current_row.payload->>'startedAt')::TIMESTAMPTZ);
         merged_anagram_payload := selected_anagram_payload;
         IF merged_start_at IS NOT NULL THEN
+            merged_midword_hint_count := GREATEST(
+                COALESCE((p_payload->>'revealedLetterCount')::INTEGER, 0),
+                COALESCE((current_row.payload->>'revealedLetterCount')::INTEGER, 0));
+            IF merged_midword_hint_count > 0 THEN
+                merged_anagram_payload := merged_anagram_payload ||
+                    jsonb_build_object('revealedLetterCount', merged_midword_hint_count);
+            END IF;
             merged_anagram_payload := merged_anagram_payload || jsonb_build_object('startedAt', CASE
                 WHEN current_row.payload->>'startedAt' IS NULL OR
                      (p_payload->>'startedAt')::TIMESTAMPTZ < (current_row.payload->>'startedAt')::TIMESTAMPTZ
@@ -418,9 +435,10 @@ BEGIN
                 raw_elapsed_seconds := FLOOR(GREATEST(0, EXTRACT(EPOCH FROM
                     ((selected_anagram_payload->>'completedAt')::TIMESTAMPTZ - merged_start_at))))::BIGINT;
                 merged_anagram_payload := merged_anagram_payload || jsonb_build_object('elapsedSecondsAtCompletion', raw_elapsed_seconds);
+                scoring_seconds := raw_elapsed_seconds + merged_midword_hint_count * 30;
                 resolved_release_score := CASE WHEN selected_anagram_payload->>'outcome' = 'won' AND resolved_release_score > 0 THEN
-                    CASE WHEN raw_elapsed_seconds < 30 THEN 5 WHEN raw_elapsed_seconds < 60 THEN 4
-                        WHEN raw_elapsed_seconds < 120 THEN 3 WHEN raw_elapsed_seconds < 180 THEN 2 ELSE 1 END
+                    CASE WHEN scoring_seconds < 30 THEN 5 WHEN scoring_seconds < 60 THEN 4
+                        WHEN scoring_seconds < 120 THEN 3 WHEN scoring_seconds < 180 THEN 2 ELSE 1 END
                     ELSE 0 END;
             END IF;
         END IF;
@@ -438,6 +456,12 @@ BEGIN
     END IF;
 
     IF is_anagram THEN
+        incoming_lock_count := (p_payload->>'lockedCellIndex' IS NOT NULL)::INTEGER +
+            CASE WHEN jsonb_typeof(p_payload->'additionalLockedCellIndices') = 'array'
+                THEN jsonb_array_length(p_payload->'additionalLockedCellIndices') ELSE 0 END;
+        current_lock_count := (current_row.payload->>'lockedCellIndex' IS NOT NULL)::INTEGER +
+            CASE WHEN jsonb_typeof(current_row.payload->'additionalLockedCellIndices') = 'array'
+                THEN jsonb_array_length(current_row.payload->'additionalLockedCellIndices') ELSE 0 END;
         IF incoming_terminal <> current_terminal THEN
             use_incoming := incoming_terminal;
         ELSIF incoming_terminal THEN
@@ -445,10 +469,9 @@ BEGIN
             -- outcome, regardless of whether it solved or gave up.
             use_incoming := COALESCE((p_payload->>'completedAt')::TIMESTAMPTZ, p_client_updated_at)
                 < COALESCE((current_row.payload->>'completedAt')::TIMESTAMPTZ, current_row.client_updated_at);
-        ELSIF (p_payload->>'hintUsed')::BOOLEAN IS DISTINCT FROM
-              (current_row.payload->>'hintUsed')::BOOLEAN THEN
-            -- The hinted arrangement owns its locked tile and Undo history.
-            use_incoming := COALESCE((p_payload->>'hintUsed')::BOOLEAN, FALSE);
+        ELSIF incoming_lock_count <> current_lock_count THEN
+            -- The arrangement with more locked cells owns its Undo history.
+            use_incoming := incoming_lock_count > current_lock_count;
         ELSE
             use_incoming := p_progress_rank > current_row.progress_rank OR
                 (p_progress_rank = current_row.progress_rank AND

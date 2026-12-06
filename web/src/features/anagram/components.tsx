@@ -1,10 +1,11 @@
 import { StatsSheetActions } from "../../components/StatsSheetActions";
+import { GameConfirmationDialog } from "../../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../../components/GameGiveUpDialog";
 import { useEffect, useRef } from "react";
 import { localDateString } from "../backword/date";
 import type { PuzzleShareResult } from "../share/puzzleResult";
 import { PuzzleResultShare } from "../share/PuzzleResultShare";
-import { answerText, availableTileIDs, elapsedSeconds, type AnagramProgress, type AnagramPuzzle } from "./engine";
+import { answerText, availableTileIDs, elapsedSeconds, lockedCellIndices, nextHintCellIndex, type AnagramProgress, type AnagramPuzzle } from "./engine";
 import { AnagramCompletion, anagramCompletionTitle } from "./AnagramCompletion";
 import { AnagramInstructions } from "./AnagramInstructions";
 
@@ -44,7 +45,7 @@ export function AnagramBoard({ puzzle, progress, now, onPlace, onUndo, onRestart
     <div className="anagram-gameplay-content">
       <div className="anagram-timer">
         <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 13V8m-3-5h6M7 6 5.5 4.5" /></svg><strong>{duration(elapsedSeconds(progress, now))}</strong></span>
-        {progress.penaltySeconds > 0 ? <span className="anagram-penalty">+{duration(progress.penaltySeconds)} hint</span> : null}
+        {progress.penaltySeconds > 0 ? <span className="anagram-penalty">+{duration(progress.penaltySeconds)} hint penalty</span> : null}
       </div>
       <div className="anagram-answer-block">
         <p>{progress.outcome === "solved" ? "You got it, the answer was..." : progress.outcome === "gave_up" ? "You gave up, the answer was..." : "YOUR ANSWER"}</p>
@@ -52,7 +53,7 @@ export function AnagramBoard({ puzzle, progress, now, onPlace, onUndo, onRestart
           {Array.from({ length: puzzle.answer.length }, (_, index) => {
             const tile = progress.placedTileIDs[index];
             const letter = progress.outcome === "gave_up" ? puzzle.answer[index] : tile === null ? "" : letters[tile];
-            const locked = progress.outcome !== "gave_up" && progress.lockedCellIndex === index;
+            const locked = progress.outcome !== "gave_up" && lockedCellIndices(progress).includes(index);
             return <span aria-label={`Cell ${index + 1}: ${letter || "empty"}${locked ? ", locked hint" : ""}`} className={`anagram-cell${letter ? " is-filled" : ""}${locked ? " is-locked" : ""}`} key={index}>{letter}</span>;
           })}
         </div>
@@ -72,7 +73,7 @@ export function AnagramBoard({ puzzle, progress, now, onPlace, onUndo, onRestart
       <div className="anagram-controls">
         <button disabled={ended || !progress.placementHistory.length} onClick={onUndo} type="button">Undo</button>
         <button disabled={ended || !progress.placementHistory.length} onClick={onRestart} type="button">Restart</button>
-        <button disabled={ended || progress.hintUsed} onClick={onHint} type="button">Hint</button>
+        <button disabled={nextHintCellIndex(progress, puzzle) === undefined} onClick={onHint} type="button">Hint</button>
       </div>
       <div className="anagram-secondary-controls"><button disabled={ended || available.size < 2} onClick={onShuffle} type="button">Shuffle</button></div>
     </div>
@@ -87,18 +88,23 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
   history: AnagramProgress[]; now: Date;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const hintPosition = puzzle?.hintCellIndex ?? 0;
-  const hintLetter = puzzle?.answer[hintPosition];
-  const hintNarrowsAnswers = puzzle?.acceptedAnswers.some((answer) =>
-    answer[hintPosition] !== hintLetter) ?? false;
   useEffect(() => {
-    if (kind === "giveUp") return;
+    if (kind === "giveUp" || kind === "hint") return;
     closeRef.current?.focus();
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [kind, onClose]);
   if (kind === "giveUp") return <GameGiveUpDialog game="anagram" onClose={onClose} onConfirm={onConfirmGiveUp} />;
+  if (kind === "hint") {
+    const hintPosition = puzzle && progress ? nextHintCellIndex(progress, puzzle) : undefined;
+    const hintNarrowsAnswers = puzzle && progress && hintPosition !== undefined && puzzle.acceptedAnswers.some((answer) =>
+      lockedCellIndices(progress).every((index) => answer[index] === puzzle.answer[index])
+      && answer[hintPosition] !== puzzle.answer[hintPosition]);
+    const description = "One correct letter will lock in place. A 30 second scoring penalty applies. The timer keeps running."
+      + (hintNarrowsAnswers ? " The locked letter may rule out some other answers." : "");
+    return <GameConfirmationDialog ariaLabel="Reveal a letter" description={description} game="anagram" kind="hint" onClose={onClose} onConfirm={onConfirmHint} />;
+  }
   const historyByDate = new Map(history.map((record) => [record.date, record]));
   const releaseDays = Array.from({ length: 14 }, (_, offset) => {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
@@ -139,16 +145,10 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
     <div className="anagram-stats__primary"><span><strong>{stats.streak}</strong><small>Current<br />Streak</small></span><span><strong>{stats.solved}</strong><small>Total<br />Solved</small></span><span><strong>{stats.bestStreak}</strong><small>Best<br />Streak</small></span></div>
     <span className="anagram-stats__average"><strong>{stats.averageSeconds === null ? "–" : duration(stats.averageSeconds)}</strong><small>Avg Time</small></span>
   </section>;
-  const backdropModifier = kind === "hint"
-    ? " anagram-dialog-backdrop--centered"
-    : kind === "stats" || kind === "instructions" || kind === "result"
-      ? " anagram-dialog-backdrop--stats"
-      : "";
-  return <div className={`anagram-dialog-backdrop${backdropModifier}`} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section aria-label={kind === "result" && progress && puzzle ? anagramCompletionTitle(progress, puzzle) : kind === "stats" ? "Anagram stats" : kind === "instructions" ? "How to Play" : kind === "hint" ? "Reveal a letter" : "Give up"} aria-modal="true" className={`anagram-dialog${kind === "stats" ? " anagram-dialog--stats" : kind === "instructions" ? " anagram-dialog--instructions" : kind === "result" ? " anagram-dialog--completion" : ""}`} role="dialog">
-      {kind !== "result" && kind !== "stats" ? <button aria-label={kind === "instructions" ? "Close How to Play" : "Close"} className="anagram-dialog-close" onClick={onClose} ref={closeRef} type="button">×</button> : null}
+  return <div className="anagram-dialog-backdrop anagram-dialog-backdrop--stats" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section aria-label={kind === "result" && progress && puzzle ? anagramCompletionTitle(progress, puzzle) : kind === "stats" ? "Anagram stats" : kind === "instructions" ? "How to Play" : "Give up"} aria-modal="true" className={`anagram-dialog${kind === "stats" ? " anagram-dialog--stats" : kind === "instructions" ? " anagram-dialog--instructions" : " anagram-dialog--completion"}`} role="dialog">
+      {kind === "instructions" ? <button aria-label="Close How to Play" className="anagram-dialog-close" onClick={onClose} ref={closeRef} type="button">×</button> : null}
       {kind === "instructions" ? <><header className="anagram-instructions-header"><h2>How to Play</h2></header><div className="anagram-instructions-scroll"><AnagramInstructions /></div></> : null}
-      {kind === "hint" ? <><h2>Reveal a letter?</h2><p>One correct letter will lock in place. A 30 second scoring penalty applies; the timer keeps running.{hintNarrowsAnswers ? " The locked letter may rule out some other answers." : ""}</p><button className="anagram-primary" onClick={onConfirmHint} type="button">Reveal letter (+30s)</button><button onClick={onClose} type="button">Cancel</button></> : null}
       {kind === "stats" ? <><header className="anagram-stats-header"><h2>Anagram Stats</h2></header><div className="anagram-stats-scroll stats-sheet-scroll">{ratingBar}{statsSummary}{historyTable}</div><StatsSheetActions onClose={onClose} showHome={false} /></> : null}
       {kind === "result" && progress && puzzle ? <AnagramCompletion countdown={countdown} historyTable={historyTable} onClose={onClose} progress={progress} puzzle={puzzle} ratingBar={ratingBar} shareResult={shareResult} statsSummary={statsSummary} /> : null}
     </section>

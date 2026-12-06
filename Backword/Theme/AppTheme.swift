@@ -178,6 +178,7 @@ enum AppFont {
     static let settingsAccountIcon: Font = .title3
     static let settingsRowChevron: Font = .caption.weight(.semibold)
     static let backwordInstruction = body(14)
+    static let midwordTimer = header(22)
 
     static func header(_ size: CGFloat = 32) -> Font {
         .custom("Outfit-Bold", size: size, relativeTo: .largeTitle)
@@ -263,6 +264,8 @@ struct AppLayout {
     static let statsHomeButtonHorizontalPadding: CGFloat = 8
     static let statsHomeBarVerticalPadding: CGFloat = 8
     static let minimumTouchTarget: CGFloat = 44
+    static let gameToolbarHintSpacing: CGFloat = 4
+    static let midwordToolbarActionSpacing: CGFloat = 8
     static let keyboardPadding: CGFloat = 16
     static let keyboardKeyCornerRadius: CGFloat = 6
     static let keyboardActionHorizontalPadding: CGFloat = 14
@@ -344,6 +347,7 @@ struct AppLayout {
     static let midwordInputCellSize: CGFloat = 56
     static let midwordCompletionCellSize: CGFloat = 44
     static let midwordInputCellSpacing: CGFloat = 7
+    static let midwordGameplayTopPadding: CGFloat = 8
     static let gameScrollFadeHeight: CGFloat = 32
     static let midwordGuessCellSize: CGFloat = 38
     static let midwordBoardHistorySpacing: CGFloat = 16

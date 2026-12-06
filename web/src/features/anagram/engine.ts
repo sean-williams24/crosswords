@@ -24,6 +24,7 @@ export type AnagramProgress = {
   penaltySeconds: number;
   lockedCellIndex: number | null;
   lockedTileID: number | null;
+  additionalLockedCellIndices?: number[];
   outcome: "solved" | "gave_up" | null;
   completedAt: string | null;
   elapsedSecondsAtCompletion: number | null;
@@ -85,17 +86,23 @@ export function validProgress(progress: AnagramProgress, puzzle: AnagramPuzzle):
     || progress.trayOrder.slice().sort((a, b) => a - b).some((tile, index) => tile !== index)) return false;
   const placed = progress.placedTileIDs.filter((tile): tile is number => tile !== null);
   const history = progress.placementHistory;
+  if (progress.additionalLockedCellIndices != null && !Array.isArray(progress.additionalLockedCellIndices)) return false;
+  const locks = lockedCellIndices(progress);
+  const lockedTiles = locks.map((index) => progress.placedTileIDs[index]);
   if (placed.some((tile) => !Number.isInteger(tile) || tile < 0 || tile >= size)
     || new Set(placed).size !== placed.length || new Set(history).size !== history.length
-    || history.some((tile) => !placed.includes(tile))
-    || history.length !== placed.filter((tile) => tile !== progress.lockedTileID).length
-    || history.some((tile) => tile === progress.lockedTileID)
+    || new Set(locks).size !== locks.length
+    || locks.some((index) => !Number.isInteger(index) || index < 0 || index >= size || progress.placedTileIDs[index] === null)
+    || (progress.lockedCellIndex === null) !== (progress.lockedTileID === null)
+    || (progress.lockedCellIndex !== null && progress.placedTileIDs[progress.lockedCellIndex] !== progress.lockedTileID)
+    || (locks.length > 0 && progress.lockedCellIndex === null)
+    || history.some((tile) => !placed.includes(tile) || lockedTiles.includes(tile))
+    || history.length !== placed.length - locks.length
     || progress.hintUsed !== (progress.hintSource !== null)
     || !Number.isInteger(progress.penaltySeconds) || progress.penaltySeconds < 0
     || (progress.hintSource === "time_penalty" && progress.penaltySeconds < 30)
-    || (!progress.hintUsed && (progress.penaltySeconds !== 0 || progress.lockedCellIndex !== null || progress.lockedTileID !== null))
-    || (progress.hintUsed && progress.outcome === null && (progress.lockedCellIndex === null || progress.lockedTileID === null
-      || progress.placedTileIDs[progress.lockedCellIndex] !== progress.lockedTileID))
+    || (!progress.hintUsed && (progress.penaltySeconds !== 0 || locks.length > 0))
+    || (progress.hintUsed && progress.outcome === null && locks.length === 0)
     || (progress.outcome === null) !== (progress.completedAt === null)
     || !Number.isInteger(progress.releaseDateScore) || progress.releaseDateScore < 0 || progress.releaseDateScore > 5) return false;
   return progress.completedAt === null || Number.isFinite(Date.parse(progress.completedAt));
@@ -181,17 +188,33 @@ export function reshuffle(progress: AnagramProgress, puzzle: AnagramPuzzle, orde
   return avoidLeadingAnswerLetter({ ...progress, trayOrder: progress.trayOrder.map((tile) => set.has(tile) ? order[index++] : tile), updatedAt: now.toISOString() }, puzzle);
 }
 
+export function lockedCellIndices(progress: AnagramProgress): number[] {
+  const first = progress.lockedCellIndex;
+  return [...(first == null ? [] : [first]), ...(progress.additionalLockedCellIndices ?? [])];
+}
+
+export function nextHintCellIndex(progress: AnagramProgress, puzzle: AnagramPuzzle): number | undefined {
+  if (progress.outcome) return undefined;
+  const locks = lockedCellIndices(progress);
+  if (!locks.length) return puzzle.hintCellIndex ?? 0;
+  const index = progress.placedTileIDs.findIndex((_, index) => !locks.includes(index));
+  return index >= 0 ? index : undefined;
+}
+
 export function revealHint(progress: AnagramProgress, puzzle: AnagramPuzzle, now = new Date()): AnagramProgress {
-  if (progress.outcome || progress.hintUsed) return progress;
+  const target = nextHintCellIndex(progress, puzzle);
+  if (target === undefined) return progress;
   const cleared = restartTiles(progress, now);
-  const target = puzzle.hintCellIndex ?? 0;
   const tile = availableTileIDs(cleared).find((id) => puzzle.initialScramble[id] === puzzle.answer[target]);
   if (tile === undefined) return progress;
   const placedTileIDs = [...cleared.placedTileIDs];
   placedTileIDs[target] = tile;
-  return { ...cleared, placedTileIDs, placementHistory: [],
-    hintUsed: true, hintSource: "time_penalty", penaltySeconds: 30,
-    lockedCellIndex: target, lockedTileID: tile, updatedAt: now.toISOString() };
+  const locks = progress.lockedCellIndex == null ? { lockedCellIndex: target, lockedTileID: tile }
+    : { additionalLockedCellIndices: [...(progress.additionalLockedCellIndices ?? []), target] };
+  const next: AnagramProgress = { ...cleared, ...locks, placedTileIDs,
+    hintUsed: true, hintSource: "time_penalty", penaltySeconds: progress.penaltySeconds + 30,
+    updatedAt: now.toISOString() };
+  return answerText(next, puzzle) === puzzle.answer ? finish(next, "solved", now) : next;
 }
 
 export function giveUp(progress: AnagramProgress, now = new Date()): AnagramProgress {

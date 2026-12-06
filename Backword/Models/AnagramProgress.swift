@@ -16,6 +16,7 @@ struct AnagramProgress: Codable, Equatable {
     var penaltySeconds = 0
     var lockedCellIndex: Int?
     var lockedTileID: Int?
+    var additionalLockedCellIndices: [Int]?
     var outcome: Outcome?
     var completedAt: Date?
     var elapsedSecondsAtCompletion: Int?
@@ -37,7 +38,7 @@ struct AnagramProgress: Codable, Equatable {
         placedTileIDs: [Int?], placementHistory: [Int], hintUsed: Bool,
         hintSource: HintSource?, penaltySeconds: Int, lockedCellIndex: Int?,
         lockedTileID: Int?, outcome: Outcome?, completedAt: Date?,
-        elapsedSecondsAtCompletion: Int?, releaseDateScore: Int, updatedAt: Date
+        elapsedSecondsAtCompletion: Int?, releaseDateScore: Int, updatedAt: Date, additionalLockedCellIndices: [Int]? = nil
     ) {
         self.puzzleID = puzzleID
         self.date = date
@@ -50,6 +51,7 @@ struct AnagramProgress: Codable, Equatable {
         self.penaltySeconds = penaltySeconds
         self.lockedCellIndex = lockedCellIndex
         self.lockedTileID = lockedTileID
+        self.additionalLockedCellIndices = additionalLockedCellIndices
         self.outcome = outcome
         self.completedAt = completedAt
         self.elapsedSecondsAtCompletion = elapsedSecondsAtCompletion
@@ -79,26 +81,46 @@ struct AnagramProgress: Codable, Equatable {
         guard schemaVersion == 1, puzzleID == puzzle.id, date == puzzle.date,
               trayOrder.sorted() == Array(0..<puzzle.length),
               placedTileIDs.count == puzzle.length else { return false }
+        return hasValidArrangement
+    }
+
+    var lockedCellIndices: [Int] {
+        [lockedCellIndex].compactMap { $0 } + (additionalLockedCellIndices ?? [])
+    }
+
+    var hasValidArrangement: Bool {
         let placed = placedTileIDs.compactMap { $0 }
+        let locks = lockedCellIndices
         guard Set(placed).count == placed.count,
-              placed.allSatisfy({ (0..<puzzle.length).contains($0) }),
+              placed.allSatisfy({ trayOrder.indices.contains($0) }),
+              Set(locks).count == locks.count,
+              locks.allSatisfy({ placedTileIDs.indices.contains($0) && placedTileIDs[$0] != nil }),
+              (lockedCellIndex == nil) == (lockedTileID == nil),
+              lockedCellIndex.map({ placedTileIDs[$0] == lockedTileID }) ?? true,
+              locks.isEmpty || lockedCellIndex != nil,
               Set(placementHistory).count == placementHistory.count,
-              placementHistory.allSatisfy({ placed.contains($0) }),
-              Set(placementHistory) == Set(placed.filter { $0 != lockedTileID }) else { return false }
-        guard (outcome == nil) == (completedAt == nil), (0...5).contains(releaseDateScore),
+              Set(placementHistory) == Set(placed).subtracting(locks.compactMap { placedTileIDs[$0] }),
+              (outcome == nil) == (completedAt == nil), (0...5).contains(releaseDateScore),
               penaltySeconds >= 0 else { return false }
-        if !hintUsed {
-            guard hintSource == nil, lockedCellIndex == nil, lockedTileID == nil,
-                  penaltySeconds == 0 else { return false }
-        } else if hintSource == nil {
-            return false
+        if hintUsed { return hintSource != nil && (isComplete || !locks.isEmpty) }
+        return hintSource == nil && locks.isEmpty && penaltySeconds == 0
+    }
+
+    func nextHintCellIndex(in puzzle: AnagramPuzzle) -> Int? {
+        guard !isComplete else { return nil }
+        let locks = lockedCellIndices
+        if locks.isEmpty { return puzzle.hintCellIndex ?? 0 }
+        return placedTileIDs.indices.first { !locks.contains($0) }
+    }
+
+    func nextHintNarrowsAnswers(in puzzle: AnagramPuzzle) -> Bool {
+        guard let target = nextHintCellIndex(in: puzzle) else { return false }
+        let primary = Array(puzzle.answer)
+        return puzzle.acceptedAnswers.contains { answer in
+            let letters = Array(answer)
+            return lockedCellIndices.allSatisfy { letters[$0] == primary[$0] }
+                && letters[target] != primary[target]
         }
-        if hintUsed && !isComplete {
-            guard let lockedCellIndex, let lockedTileID,
-                  placedTileIDs.indices.contains(lockedCellIndex),
-                  placedTileIDs[lockedCellIndex] == lockedTileID else { return false }
-        }
-        return true
     }
 
     func displayedAnswer(for puzzle: AnagramPuzzle) -> String? {
@@ -162,19 +184,31 @@ struct AnagramProgress: Codable, Equatable {
     }
 
     mutating func revealHint(in puzzle: AnagramPuzzle, source: HintSource, now: Date = Date()) {
-        guard !hintUsed, !isComplete else { return }
+        guard let target = nextHintCellIndex(in: puzzle) else { return }
+        let answer = Array(puzzle.answer)
+        let letters = Array(puzzle.initialScramble)
+        let lockedTiles = lockedCellIndices.compactMap { placedTileIDs[$0] }
+        guard answer.indices.contains(target), let tile = trayOrder.first(where: {
+            !lockedTiles.contains($0) && letters[$0] == answer[target]
+        }) else { return }
+
         restart(now: now)
-        let target = puzzle.hintCellIndex ?? 0
-        guard placedTileIDs.indices.contains(target), placedTileIDs[target] == nil,
-              let tile = availableTileIDs.first(where: { Array(puzzle.initialScramble)[$0] == Array(puzzle.answer)[target] })
-        else { return }
         placedTileIDs[target] = tile
-        lockedCellIndex = target
-        lockedTileID = tile
+        if lockedCellIndex == nil {
+            lockedCellIndex = target
+            lockedTileID = tile
+        } else {
+            additionalLockedCellIndices = (additionalLockedCellIndices ?? []) + [target]
+        }
         hintUsed = true
-        hintSource = source
-        penaltySeconds = source == .timePenalty ? 30 : 0
+        if source == .timePenalty {
+            penaltySeconds += 30
+            hintSource = source
+        } else if hintSource == nil {
+            hintSource = source
+        }
         updatedAt = now
+        if displayedAnswer(for: puzzle) == puzzle.answer { finish(.solved, now: now) }
     }
 
     mutating func giveUp(now: Date = Date()) {
@@ -219,8 +253,8 @@ struct AnagramProgress: Codable, Equatable {
             winner = a.isComplete ? a : b
         } else if a.isComplete, b.isComplete {
             winner = (a.completedAt ?? .distantFuture) <= (b.completedAt ?? .distantFuture) ? a : b
-        } else if a.hintUsed != b.hintUsed {
-            winner = a.hintUsed ? a : b
+        } else if a.lockedCellIndices.count != b.lockedCellIndices.count {
+            winner = a.lockedCellIndices.count > b.lockedCellIndices.count ? a : b
         } else if a.placementHistory.count != b.placementHistory.count {
             winner = a.placementHistory.count > b.placementHistory.count ? a : b
         } else {

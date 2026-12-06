@@ -51,6 +51,9 @@
     radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%, rgb(239 61 49 / 85%) 45%, transparent 100%),
     linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
   --home-compact-card-height: 95px;
+  --bw-game-action-height: 44px;
+  --bw-game-actions-offset: 14px;
+  --bw-game-actions-bottom: calc(var(--bw-game-action-height) + var(--bw-game-actions-offset));
   --app-background: #111111;
   --app-elevated: #171717;
   --app-surface: #1a1a1a;
@@ -229,7 +232,7 @@ a {
 }
 
 .bw-game-header--offset {
-  padding-top: calc(max(8px, env(safe-area-inset-top)) + 1cm);
+  padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom));
 }
 
 .bw-game-header nav {
@@ -240,13 +243,15 @@ a {
 }
 
 .bw-game-actions--top {
-  transform: translateY(-1cm);
+  transform: translateY(calc(-1 * var(--bw-game-action-height)));
 }
 
-/* The larger Backword logo increases its header row height; compensate so its
-   action icons align with the Quick Crossword header actions. */
-.bw-game-actions--logo-header {
-  transform: translateY(calc(-1cm - 17px));
+.bw-game-header .bw-game-actions--logo-header {
+  position: absolute;
+  grid-column: auto;
+  top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-offset));
+  right: clamp(16px, 4vw, 60px);
+  transform: none;
 }
 
 .bw-game-menu {
@@ -566,10 +571,51 @@ a {
   outline: none;
 }
 
-.bw-info-icon {
+.bw-icon-button.bw-game-action {
+  width: auto;
+  min-width: 48px;
+  height: var(--bw-game-action-height);
+  padding-inline: 8px;
+  flex: none;
+  grid-template-rows: 24px auto;
+  align-content: center;
+  row-gap: 6px;
+  border-radius: 10px;
+  font-family: "Outfit", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bw-game-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.bw-game-action:disabled { background: transparent; opacity: .65; cursor: default; }
+
+.bw-game-action__icon {
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+.bw-game-action__icon svg { width: 20px; height: 20px; fill: currentColor; }
+.bw-game-action--give-up svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bw-game-action--rules .bw-game-action__icon {
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 25px;
 }
+html[data-theme="dark"] .bw-game-action--hint:not(:disabled) { color: #d6be87; }
 
 .bw-info-tip-anchor { position: relative; display: inline-flex; }
 
@@ -947,9 +993,6 @@ a {
   background: var(--app-background);
 }
 
-.cw-give-up-action { color: white !important; }
-.cw-give-up-action svg { filter: drop-shadow(0 0 1px #333); width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
 .bw-game-score {
   width: min(100%, var(--bw-keyboard-max-width));
   height: 7px;
@@ -1066,9 +1109,6 @@ a {
 .cw-page { --cw-grid-line: var(--app-grid); }
 .cw-game-main { gap: clamp(12px, 2vw, 20px); padding-top: 6px; }
 .cw-header-title { grid-column: 2; margin: 0; justify-self: center; color: #d6be87; font-size: clamp(14px, 3.8vw, 18px); font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
-.cw-clues-action { display: inline-flex; padding: 0; align-items: center; justify-content: center; }
-.cw-clues-action__icon { display: block; width: 20px; height: 20px; fill: currentColor; }
-.cw-clues-action__label { display: none; }
 .cw-puzzle-issue { width: min(100%, 430px); margin: 0; color: var(--app-text-secondary); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-align: center; }
 .cw-clue-bar { display: grid; width: min(100%, 430px); grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 10px 16px; border: 0; border-radius: 12px; color: var(--app-text-primary); background: var(--app-surface); font: inherit; text-align: left; cursor: pointer; touch-action: pan-y; }
 .cw-clue-bar:hover, .cw-clue-bar:focus-visible { background: var(--app-surface-hover); outline: 1px solid rgb(var(--app-accent-rgb) / 65%); }
@@ -1092,8 +1132,6 @@ a {
 .cw-cell.is-revealed, .cw-cell.is-revealed.is-selected { color: var(--bw-primary); background: rgb(236 84 84 / 20%); border-color: var(--bw-failed); }
 .cw-game-controls { padding-top: 6px; }
 .cw-score-label { width: min(100%, 650px); margin: 7px auto -3px; padding-inline: 8px; color: var(--app-text-secondary); font-size: 11px; text-align: right; }
-.cw-hint-action { border: 0; color: #d6be87; background: transparent; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.cw-hint-action:disabled { color: var(--app-text-secondary); cursor: default; }
 .cw-clue-list { display: flex; flex-direction: column; gap: 24px; }
 .cw-clue-list section { display: flex; flex-direction: column; }
 .cw-clue-list h3, .cw-scoring h3 { margin: 0 0 9px; color: var(--app-accent); font-size: 12px; letter-spacing: .18em; }
@@ -1356,11 +1394,9 @@ a {
 }
 
 @media (min-width: 700px) {
-  .cw-clues-action { width: auto; min-width: 42px; padding-inline: 12px; gap: 7px; font-family: "Outfit", sans-serif; font-size: 13px; font-weight: 700; }
-  .cw-clues-action__label { display: inline; }
   .bw-shell { max-width: none; border-inline: 0; box-shadow: none; }
   .bw-game-controls { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 54px); right: clamp(20px, 5vw, 80px); bottom: auto; }
+  .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
   .bw-modal-backdrop { align-items: center; padding: 30px; }
   .bw-modal { border-radius: 22px; }
   .bw-completion-modal { height: min(92svh, 900px); }
@@ -1395,7 +1431,7 @@ a {
      the grid use the same near-edge treatment as the iOS game. */
   .cw-page .bw-game-header--offset {
     min-height: 56px;
-    padding-top: max(8px, env(safe-area-inset-top));
+    padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-offset));
   }
   .cw-page .cw-header-title { display: none; }
   .cw-page .bw-game-actions--top { transform: none; }
@@ -1414,7 +1450,8 @@ a {
 @media (max-width: 410px) {
   .cw-page .bw-game-header { padding-inline: 8px; }
   .cw-page .cw-header-title { font-size: 12px; letter-spacing: .08em; }
-  .cw-page .bw-icon-button { width: 36px; height: 36px; font-size: 18px; }
+  .cw-page .bw-game-header nav { gap: 2px; }
+  .cw-page .bw-game-action { min-width: 44px; padding-inline: 4px; font-size: 11px; }
   .cw-page .bw-icon-button.bw-menu-button { width: 42px; height: 42px; font-size: 26px; }
   .bw-game-controls, .midword-shell { --bw-keyboard-inline-padding: 4px; }
   .bw-game-main { padding-inline: 14px; gap: 18px; }
@@ -2444,18 +2481,24 @@ html[data-theme="light"] {
 }
 
 .anagram-header {
+  --anagram-header-min-height: 56px;
   display: flex;
   width: 100%;
-  min-height: 56px;
+  min-height: var(--anagram-header-min-height);
   margin: 0;
   padding: max(6px, env(safe-area-inset-top)) clamp(16px, 4vw, 60px) 4px;
   align-items: center;
   justify-content: flex-end;
 }
 
+.anagram-header:has(> nav) {
+  min-height: calc(var(--anagram-header-min-height) + var(--bw-game-actions-offset));
+}
+
 .anagram-header > nav {
   position: relative;
   display: flex;
+  margin-top: var(--bw-game-actions-offset);
   align-items: center;
   gap: 4px;
 }
@@ -2539,17 +2582,6 @@ html[data-theme="light"] {
 .anagram-start small {
   color: var(--anagram-accent);
   font-size: 14px;
-}
-
-.anagram-primary {
-  min-height: 52px;
-  padding: 10px 26px;
-  border: 1px solid var(--anagram-accent);
-  color: var(--anagram-on-accent);
-  background: var(--anagram-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .anagram-board {
@@ -2771,8 +2803,7 @@ html[data-theme="light"] {
 .anagram-controls button:focus-visible,
 .anagram-secondary-controls button:focus-visible,
 .anagram-dialog > button:focus-visible,
-.anagram-review-reset:focus-visible,
-.anagram-primary:focus-visible {
+.anagram-review-reset:focus-visible {
   outline: 2px solid var(--anagram-accent);
   outline-offset: 3px;
 }
@@ -2801,7 +2832,6 @@ html[data-theme="light"] {
   background: rgb(0 0 0 / 72%);
 }
 
-.anagram-dialog-backdrop--centered,
 .game-confirmation-backdrop {
   padding: 16px;
   align-items: center;
@@ -2827,7 +2857,6 @@ html[data-theme="light"] {
   text-align: left;
 }
 
-.anagram-dialog-backdrop--centered .anagram-dialog,
 .game-confirmation-backdrop .game-confirmation-dialog {
   border-bottom: 1px solid var(--app-border);
   border-radius: 28px;
@@ -2871,7 +2900,6 @@ html[data-theme="light"] {
   margin: 10px 10px 0 0;
 }
 
-.anagram-dialog button.anagram-primary,
 .game-confirmation-dialog button.game-confirmation-primary {
   color: var(--confirmation-on-accent, var(--anagram-on-accent));
   background: var(--confirmation-accent, var(--anagram-accent));
@@ -3627,8 +3655,8 @@ html[data-theme="light"] {
   }
 
   .anagram-header {
+    --anagram-header-min-height: 54px;
     width: 100%;
-    min-height: 54px;
     margin-top: 0;
   }
 

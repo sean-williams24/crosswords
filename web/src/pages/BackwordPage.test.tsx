@@ -397,7 +397,7 @@ describe("Backword browser game", () => {
     expect(styles).toContain(".bw-letter-row > .is-failed { border-color: rgb(236 84 84 / 75%); color: var(--bw-primary); background: rgb(236 84 84 / 15%); }");
     expect(styles).toMatch(/\.puzzle-result-share__button--compact\s*\{[^}]*min-height:\s*44px;[^}]*border-radius:\s*6px;/);
     expect(styles).toMatch(/\.puzzle-result-share--compact\s*\{[^}]*z-index:\s*4;[^}]*pointer-events:\s*auto;/);
-    expect(styles).toMatch(/@media \(min-width: 700px\)\s*\{[\s\S]*?\.puzzle-result-share--compact\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(max\(8px, env\(safe-area-inset-top\)\) \+ 54px\);[^}]*bottom:\s*auto;/);
+    expect(styles).toMatch(/@media \(min-width: 700px\)\s*\{[\s\S]*?\.puzzle-result-share--compact\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(max\(8px, env\(safe-area-inset-top\)\) \+ var\(--bw-game-actions-bottom\) \+ 6px\);[^}]*bottom:\s*auto;/);
   });
 
   it("shows a persisted staggered onboarding deck without an immediate explainer after dismissal", async () => {
@@ -604,7 +604,7 @@ describe("Backword browser game", () => {
     const { container } = renderGame();
     await screen.findByRole("img", { name: "E, free letter" });
     await user.keyboard("A");
-    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     await user.click(screen.getByRole("switch", { name: "Hard Mode" }));
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
     expect(container.querySelector(".bw-letter-row")).toHaveTextContent(/^C_____$/);
@@ -633,7 +633,7 @@ describe("Backword browser game", () => {
 
     expect(await screen.findByRole("region", { name: "How to play Backword" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     const instructions = await screen.findByRole("dialog", { name: "How to Play" });
     expect(instructions).toHaveTextContent(BACKWORD_GUESS_PROMPT);
     expect(instructions).toHaveTextContent("Get a letter in the right spot and it stays locked in");
@@ -651,7 +651,7 @@ describe("Backword browser game", () => {
     await user.click(screen.getByRole("button", { name: "C" }));
     expect(container.querySelector(".bw-letter-row")?.textContent).toContain("C");
 
-    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     await user.click(screen.getByRole("switch", { name: "Hard Mode" }));
     expect(screen.getByRole("switch", { name: "Hard Mode" })).toBeChecked();
     const hardInstructions = screen.getByRole("dialog", { name: "How to Play" });
@@ -758,7 +758,7 @@ describe("Backword browser game", () => {
     expect(JSON.parse(localStorage.getItem("backword:web:settings:v1") ?? "{}")).toMatchObject({
       lastSeenRulesVersion: BACKWORD_RULES_VERSION
     });
-    await user.click(screen.getByRole("button", { name: "How to Play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     expect(screen.queryByText("Rules Updated")).not.toBeInTheDocument();
   });
 });

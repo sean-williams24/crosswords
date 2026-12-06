@@ -2,6 +2,7 @@ import Foundation
 
 struct MidwordProgress: Codable, Equatable {
     let date: String
+    var revealedLetterCount = 0
     var guesses: [String] = []
     var startedAt: Date?
     var elapsedSecondsAtCompletion: Int?
@@ -10,6 +11,7 @@ struct MidwordProgress: Codable, Equatable {
     var releaseDateScore = 0
     var updatedAt = Date()
 
+    var penaltySeconds: Int { revealedLetterCount * 30 }
     var isComplete: Bool { completedAt != nil }
     var isWon: Bool { isComplete && won }
     var isFailed: Bool { isComplete && !won }
@@ -19,13 +21,17 @@ struct MidwordProgress: Codable, Equatable {
     init(date: String) { self.date = date }
 
     enum CodingKeys: String, CodingKey {
-        case date, guesses, startedAt, elapsedSecondsAtCompletion, completedAt, won, releaseDateScore, updatedAt
+        case date, guesses, revealedLetterCount, startedAt, elapsedSecondsAtCompletion, completedAt, won, releaseDateScore, updatedAt
     }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         date = try values.decode(String.self, forKey: .date)
         guesses = try values.decodeIfPresent([String].self, forKey: .guesses) ?? []
+        revealedLetterCount = try values.decodeIfPresent(Int.self, forKey: .revealedLetterCount) ?? 0
+        guard (0...6).contains(revealedLetterCount) else {
+            throw DecodingError.dataCorruptedError(forKey: .revealedLetterCount, in: values, debugDescription: "Invalid hint count")
+        }
         startedAt = try values.decodeIfPresent(Date.self, forKey: .startedAt)
         elapsedSecondsAtCompletion = try values.decodeIfPresent(Int.self, forKey: .elapsedSecondsAtCompletion)
         completedAt = try values.decodeIfPresent(Date.self, forKey: .completedAt)
@@ -42,6 +48,16 @@ struct MidwordProgress: Codable, Equatable {
 
     func elapsedSeconds(at now: Date = Date()) -> Int {
         elapsedSecondsAtCompletion ?? startedAt.map { max(0, Int(now.timeIntervalSince($0))) } ?? 0
+    }
+
+    func canHint(for puzzle: MidwordPuzzle) -> Bool {
+        date == puzzle.date && startedAt != nil && !isComplete && revealedLetterCount < puzzle.answer.count
+    }
+
+    mutating func revealHint(for puzzle: MidwordPuzzle, at now: Date = Date()) {
+        guard canHint(for: puzzle) else { return }
+        revealedLetterCount += 1
+        updatedAt = now
     }
 
     static func points(for seconds: Int) -> Int {
@@ -80,10 +96,13 @@ struct MidwordProgress: Codable, Equatable {
                 return $0.updatedAt < $1.updatedAt
             })!)
         winner.startedAt = earliestStart
+        if earliestStart != nil {
+            winner.revealedLetterCount = candidates.map(\.revealedLetterCount).max() ?? 0
+        }
         if let completed = winner.completedAt, let start = winner.startedAt {
             winner.elapsedSecondsAtCompletion = max(0, Int(completed.timeIntervalSince(start)))
             winner.releaseDateScore = winner.isWon && winner.releaseDateScore > 0
-                ? points(for: winner.elapsedSecondsAtCompletion!) : 0
+                ? points(for: winner.elapsedSecondsAtCompletion! + winner.penaltySeconds) : 0
         }
         return winner
     }
@@ -98,7 +117,8 @@ struct MidwordProgress: Codable, Equatable {
     }
 
     mutating func submit(_ guess: String, for puzzle: MidwordPuzzle, at now: Date = Date()) {
-        guard !isComplete, startedAt != nil, guess.count == puzzle.answer.count else { return }
+        guard !isComplete, startedAt != nil, guess.count == puzzle.answer.count,
+              guess.hasPrefix(String(puzzle.answer.prefix(revealedLetterCount))) else { return }
         guesses.append(guess)
         updatedAt = now
         won = puzzle.accepts(guess)
@@ -106,7 +126,7 @@ struct MidwordProgress: Codable, Equatable {
             elapsedSecondsAtCompletion = elapsedSeconds(at: now)
             completedAt = now
             if won && ContentReleaseCalendar(now: now).dailyDateString == puzzle.date {
-                releaseDateScore = Self.points(for: elapsedSecondsAtCompletion ?? 0)
+                releaseDateScore = Self.points(for: (elapsedSecondsAtCompletion ?? 0) + penaltySeconds)
             }
         }
     }

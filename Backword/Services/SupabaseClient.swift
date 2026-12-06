@@ -1308,6 +1308,7 @@ private struct CloudAnagramPayload: CloudProgressPayload {
     let penaltySeconds: Int
     let lockedCellIndex: Int?
     let lockedTileID: Int?
+    let additionalLockedCellIndices: [Int]?
     let outcome: AnagramProgress.Outcome?
     let completedAt: String?
     let elapsedSecondsAtCompletion: Int?
@@ -1327,6 +1328,7 @@ private struct CloudAnagramPayload: CloudProgressPayload {
         penaltySeconds = progress.penaltySeconds
         lockedCellIndex = progress.lockedCellIndex
         lockedTileID = progress.lockedTileID
+        additionalLockedCellIndices = progress.additionalLockedCellIndices
         outcome = progress.outcome
         completedAt = progress.completedAt.map(formatter.string(from:))
         elapsedSecondsAtCompletion = progress.elapsedSecondsAtCompletion
@@ -1340,23 +1342,9 @@ private struct CloudAnagramPayload: CloudProgressPayload {
               let update = formatter.date(from: updatedAt),
               trayOrder.sorted() == Array(0..<trayOrder.count),
               placedTileIDs.count == trayOrder.count,
-              Set(placedTileIDs.compactMap { $0 }).count == placedTileIDs.compactMap { $0 }.count,
-              placedTileIDs.compactMap({ $0 }).allSatisfy({ (0..<trayOrder.count).contains($0) }),
-              Set(placementHistory).count == placementHistory.count,
-              placementHistory.allSatisfy({ placedTileIDs.contains($0) }),
-              Set(placementHistory) == Set(placedTileIDs.compactMap { $0 }.filter { $0 != lockedTileID }),
-              (0...5).contains(releaseDateScore), penaltySeconds >= 0,
-              (outcome == nil) == (completedAt == nil),
-              outcome == nil || completion != nil,
-              (hintUsed ? hintSource != nil :
-                hintSource == nil && penaltySeconds == 0 && lockedCellIndex == nil && lockedTileID == nil),
-              (!hintUsed || outcome != nil || (lockedCellIndex != nil && lockedTileID != nil)),
-              ((lockedCellIndex == nil && lockedTileID == nil)
-                || (lockedCellIndex != nil && lockedTileID != nil
-                    && placedTileIDs.indices.contains(lockedCellIndex!)
-                    && placedTileIDs[lockedCellIndex!] == lockedTileID))
+              outcome == nil || completion != nil
         else { return nil }
-        return AnagramProgress(
+        let progress = AnagramProgress(
             puzzleID: puzzleID, date: date, startedAt: start,
             trayOrder: trayOrder, placedTileIDs: placedTileIDs,
             placementHistory: placementHistory, hintUsed: hintUsed,
@@ -1364,8 +1352,10 @@ private struct CloudAnagramPayload: CloudProgressPayload {
             lockedCellIndex: lockedCellIndex, lockedTileID: lockedTileID,
             outcome: outcome, completedAt: completion,
             elapsedSecondsAtCompletion: elapsedSecondsAtCompletion,
-            releaseDateScore: releaseDateScore, updatedAt: update
+            releaseDateScore: releaseDateScore, updatedAt: update,
+            additionalLockedCellIndices: additionalLockedCellIndices
         )
+        return progress.hasValidArrangement ? progress : nil
     }
 }
 
@@ -1411,6 +1401,7 @@ private struct CloudMidwordPayload: CloudProgressPayload {
     let date: String
     let guesses: [String]
     let outcome: String
+    let revealedLetterCount: Int?
     let startedAt: String?
     let elapsedSecondsAtCompletion: Int?
     let completedAt: String?
@@ -1422,6 +1413,7 @@ private struct CloudMidwordPayload: CloudProgressPayload {
         date = progress.date
         guesses = progress.guesses
         outcome = progress.isWon ? "won" : (progress.isFailed ? "failed" : "inProgress")
+        revealedLetterCount = progress.revealedLetterCount > 0 ? progress.revealedLetterCount : nil
         startedAt = progress.startedAt.map { formatter.string(from: $0) }
         elapsedSecondsAtCompletion = progress.elapsedSecondsAtCompletion
         completedAt = progress.completedAt.map { formatter.string(from: $0) }
@@ -1434,8 +1426,10 @@ private struct CloudMidwordPayload: CloudProgressPayload {
             formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value)
         }
         var value = MidwordProgress(date: date)
-        guard guesses.allSatisfy({ (3...6).contains($0.count) }) else { return nil }
+        guard guesses.allSatisfy({ (3...6).contains($0.count) }),
+              (0...6).contains(revealedLetterCount ?? 0) else { return nil }
         value.guesses = guesses
+        value.revealedLetterCount = revealedLetterCount ?? 0
         value.startedAt = startedAt.flatMap { parse($0) }
         value.elapsedSecondsAtCompletion = elapsedSecondsAtCompletion
         value.completedAt = completedAt.flatMap { parse($0) }

@@ -67,11 +67,23 @@ final class MidwordViewModel: ObservableObject {
         if progress.isFailed && !progress.isGaveUp { return "Not this time, the answer was..." }
         return progress.isGaveUp ? "You gave up,\nthe answer was..." : "Find the link that ends the top word and starts the bottom word to make 2 new words"
     }
-    var canSubmit: Bool { hasStarted && !isComplete && input.count == puzzle.answer.count }
+    var canHint: Bool { progress.canHint(for: puzzle) }
+    var revealedPrefix: String { String(puzzle.answer.prefix(progress.revealedLetterCount)) }
+    var currentGuess: String { revealedPrefix + input }
+    var canSubmit: Bool { hasStarted && !isComplete && currentGuess.count == puzzle.answer.count }
+
+    func revealHint(now: Date = Date()) {
+        guard canHint else { return }
+        progress.revealHint(for: puzzle, at: now)
+        input = ""
+        clearMessage()
+        haptics.play(.hintUsed)
+        persist()
+    }
 
     func enterLetter(_ letter: Character) {
         let upper = String(letter).uppercased()
-        guard hasStarted, !isComplete, input.count < puzzle.answer.count,
+        guard hasStarted, !isComplete, currentGuess.count < puzzle.answer.count,
               upper.utf8.count == 1,
               let byte = upper.utf8.first, (65...90).contains(byte) else { return }
         input.append(contentsOf: upper)
@@ -98,17 +110,18 @@ final class MidwordViewModel: ObservableObject {
 
     func submitGuess(now: Date = Date(), isValidWord: (String) -> Bool = WordValidator.isValidEnglishWord) {
         guard canSubmit else { return }
-        guard !progress.guesses.contains(input) else {
+        let guess = currentGuess
+        guard !progress.guesses.contains(guess) else {
             showValidationMessage("Already guessed")
             return
         }
-        let isApprovedAnswer = puzzle.accepts(input)
-        let hasMultipleDistinctLetters = Set(input).count > 1
-        guard isApprovedAnswer || (hasMultipleDistinctLetters && isValidWord(input)) else {
+        let isApprovedAnswer = puzzle.accepts(guess)
+        let hasMultipleDistinctLetters = Set(guess).count > 1
+        guard isApprovedAnswer || (hasMultipleDistinctLetters && isValidWord(guess)) else {
             showValidationMessage("Not in the dictionary")
             return
         }
-        progress.submit(input, for: puzzle, at: now)
+        progress.submit(guess, for: puzzle, at: now)
         if progress.isWon {
             haptics.play(.backwordGameWon)
         } else if progress.isFailed {

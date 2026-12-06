@@ -12,7 +12,7 @@ import { GameMenu } from "../features/backword/components/GameMenu";
 import { Footer } from "../components/Footer";
 import { GameSubmitButton } from "../components/GameSubmitButton";
 import { GameInputMessage } from "../components/GameInputMessage";
-import { GameGiveUpButton } from "../components/GameGiveUpButton";
+import { GameActionButton } from "../components/GameActionButton";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { InfoTooltip } from "../components/InfoTooltip";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
@@ -326,28 +326,17 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
           />
           <BackwordLogo large />
           <nav aria-label="Backword actions" className="bw-game-actions--top bw-game-actions--logo-header">
-            {!loading && word && progress.outcome === "inProgress" ? <GameGiveUpButton onClick={() => { setShowInstructionsTip(false); setSheet("giveUp"); }} /> : null}
-            <button
-              aria-label="Backword stats"
-              className="bw-icon-button"
-              onClick={() => setSheet("stats")}
-              type="button"
-            >
-              🧠
-            </button>
+            {!loading && word && progress.outcome === "inProgress" ? <GameActionButton action="give-up" onClick={() => { setShowInstructionsTip(false); setSheet("giveUp"); }} /> : null}
+            <GameActionButton action="stats" aria-label="Backword stats" onClick={() => setSheet("stats")} />
             <span className="bw-info-tip-anchor">
-              <button
+              <GameActionButton
+                action="rules"
                 aria-describedby={showInstructionsTip ? "bw-onboarding-info-tip" : undefined}
-                aria-label="How to Play"
-                className="bw-icon-button bw-info-icon"
                 onClick={() => {
                   setShowInstructionsTip(false);
                   setSheet("instructions");
                 }}
-                type="button"
-              >
-                ⓘ
-              </button>
+              />
               {showInstructionsTip ? (
                 <InfoTooltip
                   description="Tap the info icon at any time to view game information and toggle difficulty"

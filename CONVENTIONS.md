@@ -504,7 +504,7 @@ running after leaving the game. Release-day solves under 30, 60, 120, and 180
 seconds earn 5, 4, 3, and 2 points; 180 seconds or more earns 1. Giving up or
 solving in the Archive earns zero. Invalid, incomplete, and duplicate guesses
 are rejected. Wrong guesses appear below the board, newest first, using smaller
-neutral cells with no positional hints. Accepted answers stay in the main board
+neutral cells without letter-by-letter guess feedback. Accepted answers stay in the main board
 and are excluded from history. Each newly accepted wrong guess animates from
 the input cells into the top history row, shrinking as older rows move down.
 iOS uses shared cell geometry; the browser measures the input and history cells.
@@ -671,7 +671,7 @@ Midword is playable at `/midword`, with immutable dated links at
 `/midword/:date`. Earlier releases require the existing Pro archive gate;
 invalid and future dates never fetch puzzle content. The browser reads the
 same `midword_puzzles` rows, exact answer lengths, approved alternatives, and
-unlimited guesses and timed scoring as iOS. Wrong guesses have no positional hints.
+unlimited guesses, letter hints, and timed scoring as iOS.
 
 The browser uses the current native Midword colour assets and wordmarks,
 including appearance-specific backgrounds, borders, and Home-card foregrounds.
@@ -1286,6 +1286,19 @@ At widths and heights of at least 700px, the Quick and Pro Crossword grids
 use the space left after the header, clue, and keyboard are laid out. The grid
 stays square and grows up to 650px. Narrower or shorter viewports use the
 compact grid sizes.
+
+### Web Game Header Actions
+
+Web game navigation puts each action label below its icon on desktop and
+mobile. The flag is labelled Give up. The crossword Hint action reads Clue
+while a hint is shown, and Clues opens the full list.
+Midword and Anagram show only the menu in the header on the Start screen.
+Stats and Rules appear when play begins and remain available for completed
+games. Anagram shows its Rules tip on the first Start.
+Midword places Hint in the action row using the crossword bulb and label.
+The hint penalty stays below the timer.
+The header reserves space for the lowered action row, and the desktop Share
+button is positioned below it.
 
 ---
 
@@ -2005,7 +2018,7 @@ first letter are also excluded from that slot; occupied slots stay fixed, and
 the rule is skipped when no different available letter can replace it. A full
 tray must not become an accepted answer as a result of the correction. Undo
 follows placement history, while Restart
-clears player placements without changing the start time, hint, or penalty.
+clears player placements while preserving the start time, locked letters, and penalty.
 The gameplay controls place Undo, Restart, and Hint in the first row, with
 Shuffle spanning their combined width in the row below on web and iOS.
 
@@ -2072,15 +2085,13 @@ Anagram, the countdown targets that launch date; afterward it targets the next
 local midnight. The DEBUG review
 puzzle uses this presentation and calculates a display-only score, while remaining
 excluded from the persisted rating, streak, solved total, and history.
-The single hint clears placements, locks one correct tile, and allows any
-approved answer compatible with that lock.
-New puzzle rows publish an immutable zero-based `hintCellIndex`; web and iOS
-both reveal the primary answer's letter there. The generator selects among
-positions compatible with the most accepted answers using a stable
-issue-and-answer hash, so a shared position takes priority. If no position
-fits every answer, the hint may rule out alternatives; the hint confirmation
-explains this when it applies. Older rows without the field reveal position 0,
-preserving saved progress and the published launch payload.
+Each hint clears unlocked placements and locks another correct tile. The
+first reveal uses the puzzle's immutable zero-based `hintCellIndex` (or 0 for
+older rows). Further reveals take the leftmost unlocked cell. The generator
+chooses the first hint position using a stable issue-and-answer hash, favouring
+positions shared by the most accepted answers. The confirmation warns when the
+next lock would rule out a still-compatible alternative. Revealing the final
+tile completes the puzzle. Each paid reveal adds 30 seconds to scoring time.
 On iOS, tapping Hint opens an inline panel below the navigation bar. While ads
 are paused, all players confirm the 30-second penalty. The following rewarded
 flow is retained for reactivation: free players can watch a rewarded ad for the
@@ -2110,9 +2121,9 @@ on the first published release date, so the overall maximum ramps to 210
 free or 220 Pro after 14 Anagram releases.
 
 Cloud conflicts keep a complete tile arrangement with its Undo history.
-Terminal outcomes take precedence; a consumed hint takes precedence over an
-unhinted in-progress branch; ties use progress rank and update time. The
-earliest start, consumed hint, largest penalty, and highest previously earned
+Terminal outcomes take precedence. For in-progress branches, more locked letters
+win before progress rank and update time. The earliest start, largest penalty,
+and highest previously earned
 release score survive the merge, except that a newly discovered earlier start
 recalculates a terminal attempt's elapsed time and score. The production Home
 card appears only when a validated row for the current release date is
@@ -2134,8 +2145,7 @@ release-date scoring rule prevents an older puzzle from earning points.
 On the web, the dated route is immutable while `/anagram` follows local
 midnight. The initial scramble is never rendered before Start. Local storage
 keeps the complete v1 progress object under a guest or account namespace and
-uses the same tile IDs for tray positions, cells, and Undo history. The web hint
-uses `time_penalty` and locks one letter immediately for every player. Local
+uses the same tile IDs for tray positions, cells, and Undo history. Each web reveal uses `time_penalty`. Local
 edits are saved before a queued account upload; a failed upload remains queued
 for retry. The home card appears only after today's validated puzzle is cached
 or fetched. Its issue number and the earliest published date come from content;
@@ -2827,7 +2837,7 @@ After a solve, Backword and Midword show the number of guesses in their main gam
 After five wrong Backword guesses, the main game explainer below the clue reads “Not this time, the answer was...” on both platforms.
 Midword uses the same solved, give-up and legacy exhausted-attempt wording as Backword. Its keyboard and rating bar remain visible after completion, with keyboard input disabled, on iOS and web.
 Midword completion sheets title give-ups “Gave up”, including restored attempts; legacy exhausted failures retain “Finished”.
-On iOS, Midword places the timer below the puzzle number and shows failed answer cells in red; solved cells retain the Midword accent.
+On iOS, Midword places the timer just below the puzzle number, with a 22-point base font size. Failed answer cells appear in red and solved cells use the Midword accent.
 
 Home and archive game status labels show `Gave up` for revealed games and `Failed` for exhausted attempts. Both crossword home cards use the same primary text colour as Backword for the `Gave up` label. Backword and Midword give-ups are identified from terminal losses with fewer than five guesses, including older saved and synced progress.
 
@@ -2838,7 +2848,7 @@ with a circular close control, the game's scoring/replay explanation, and Give u
 and reveal followed by Keep playing. It uses Anagram's established layout with
 each game's accent colors. Escape, backdrop, close, and Keep playing dismiss
 without changing progress; only the primary confirmation ends the game.
-All five games use a white flag in the navigation bar to open the give-up confirmation. The flag is
+All five web games use a flag in the navigation bar to open the give-up confirmation. The flag is
 available only for loaded, unfinished games; completed games remain locked.
 Backword preserves its guesses and saves the native-compatible failed result
 for zero points; fewer than five guesses distinguishes Gave up from an exhausted
@@ -2869,6 +2879,27 @@ A legacy completion predating that clock remains authoritative; a completion
 written after the timed start is treated as a stale older-client attempt.
 No migration of historical puzzle content or scores is required.
 
+## Repeatable letter hints
+
+Midword hints lock a prefix of the primary answer, revealing one new letter
+from left to right. A reveal clears unsubmitted input and retains earlier
+guesses. Players type the remaining suffix and press Submit, including after
+revealing the last letter. Each hint adds 30 seconds to the scoring time. The
+timer and completion duration still record raw wall time, with the penalty
+displayed separately during play. Solve-time scoring bands include the penalty.
+On iOS, Midword uses the Crossword Hint button in the navigation row whenever
+a started game has letters left to reveal.
+On web, Midword and Anagram use the same centered hint confirmation layout,
+with a circular close control and each game's accent colour.
+
+Missing `revealedLetterCount` on Midword progress means zero. The hint count
+derives both the locked prefix and penalty. Midword merges retain the largest
+count while keeping the existing clock, outcome and whole-record guess rules.
+Anagram preserves its first lock fields and stores additional positions in
+`additionalLockedCellIndices`. All locked tile IDs are excluded from Undo
+history. Deploy `20261206_repeatable_letter_hints.sql` before releasing the
+clients. Anagram saves with multiple locks require an updated client.
+
 ## Timed game introduction layout
 
 Anagram and Midword share a start-card layout on iOS and web. Titles stay at the
@@ -2877,8 +2908,8 @@ existing logo. On web, the game shell fills the first viewport on wider layouts,
 and the introduction panels are vertically centered in the available game
 space. On iOS, `GameStartScreen`
 keeps Anagram's header outside the centered, scrollable `GameStartContainer`.
-Midword keeps its logo in the navigation row and its issue label directly below
-in every state. Its introduction contains only the centered panel, so pressing
+On iOS, Midword centers its logo below the navigation row with the issue label
+directly beneath it. Its introduction contains only the centered panel, so pressing
 Start does not move or duplicate either header element.
 Both iOS panels center horizontally and vertically in the full safe-area
 viewport, including the space occupied by navigation and titles. The screens

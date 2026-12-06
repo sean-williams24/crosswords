@@ -1,6 +1,6 @@
 import { backwordScore } from "../backword/engine";
 import { localDateString } from "../backword/date";
-import { normalizeAnagramProgress, pointsForSeconds, type AnagramProgress } from "../anagram/engine";
+import { lockedCellIndices, normalizeAnagramProgress, pointsForSeconds, type AnagramProgress } from "../anagram/engine";
 import { decodeProgress, mergeProgress, type MidwordProgress } from "../midword/engine";
 import type { BackwordProgress } from "../backword/types";
 import type { CrosswordKind, CrosswordProgress } from "../crossword/types";
@@ -126,9 +126,10 @@ function chooseWholeRecord<T>(first: CloudRecord<T>, second: CloudRecord<T>): Cl
     const b = normalizeAnagramProgress(second.payload as AnagramProgress);
     const aTerminal = a.outcome !== null;
     const bTerminal = b.outcome !== null;
+    const aLocks = lockedCellIndices(a).length, bLocks = lockedCellIndices(b).length;
     const winner = aTerminal !== bTerminal ? aTerminal ? first : second
       : aTerminal && bTerminal ? Date.parse(a.completedAt ?? "") <= Date.parse(b.completedAt ?? "") ? first : second
-      : a.hintUsed !== b.hintUsed ? a.hintUsed ? first : second
+      : aLocks !== bLocks ? aLocks > bLocks ? first : second
       : a.placementHistory.length !== b.placementHistory.length ? a.placementHistory.length > b.placementHistory.length ? first : second
       : Date.parse(first.client_updated_at) >= Date.parse(second.client_updated_at) ? first : second;
     const chosen = winner === first ? a : b;

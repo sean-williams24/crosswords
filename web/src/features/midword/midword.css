@@ -90,7 +90,7 @@ html[data-theme="dark"] .midword-header h1::after {
 }
 .midword-letter-row > .has-letter { color: var(--midword-text); border-color: color-mix(in srgb, var(--midword-text) 50%, transparent); }
 .midword-letter-row > .is-cursor { animation: midword-cursor 1.2s ease-in-out infinite; }
-.midword-letter-row.is-correct > span { border-color: var(--midword-accent); color: var(--midword-text); background: color-mix(in srgb, var(--midword-accent) 15%, var(--midword-background)); }
+.midword-letter-row > .is-locked, .midword-letter-row.is-correct > span { border-color: var(--midword-accent); color: var(--midword-text); background: color-mix(in srgb, var(--midword-accent) 15%, var(--midword-background)); }
 .midword-letter-row.is-incorrect > span { color: var(--bw-failed); border-color: var(--bw-failed); background: color-mix(in srgb, var(--bw-failed) 10%, var(--midword-background)); }
 .midword-play-area { display: flex; width: min(100%, 520px); flex-direction: column; gap: 16px; }
 .midword-attempt-status { display: flex; width: min(100%, 520px); max-width: 100%; flex-direction: column; align-items: center; }
@@ -108,7 +108,7 @@ html[data-theme="dark"] .midword-header h1::after {
 }
 .midword-game-actions > .puzzle-result-share--compact { position: relative; inset: auto; }
 @media (min-width: 700px) {
-  .midword-game-actions > .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 54px); right: clamp(20px, 5vw, 80px); bottom: auto; }
+  .midword-game-actions > .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
 }
 .midword-controls { --game-fade-background: var(--midword-background); padding-top: 4px; background: var(--midword-background); }
 .midword-controls .bw-submit { max-width: none; }

@@ -59,7 +59,7 @@ struct AnagramInstructionsContentView: View {
             )
             instructionRow(
                 icon: "arrow.counterclockwise",
-                text: "Restart returns your placed letters to the tray. Your timer and any used hint are preserved."
+                text: "Restart returns your placed letters to the tray. Your timer and all revealed letters are preserved."
             )
             instructionRow(
                 icon: "flag.fill",
@@ -89,7 +89,7 @@ struct AnagramInstructionsContentView: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle(icon: "lightbulb", title: "Hint")
 
-            Text("You can reveal one letter per game. Using a hint returns your placed letters to the tray, then locks one correct letter in the answer so it cannot be undone.")
+            Text("Each hint returns your unlocked letters to the tray and locks one more correct letter in place. You can keep using hints until the answer is filled.")
                 .font(AppFont.body(14))
                 .foregroundStyle(Color.anagramInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -119,7 +119,7 @@ struct AnagramInstructionsContentView: View {
                 }
             }
 
-            Text("Your score uses your elapsed time plus any 30-second hint penalty. Only a solve completed on the puzzle's release day adds points to your rolling 14-day rating and streak.")
+            Text("Your score uses your elapsed time plus 30 seconds for each paid hint. Only a solve completed on the puzzle's release day adds points to your rolling 14-day rating and streak.")
                 .font(AppFont.body(14))
                 .foregroundStyle(Color.anagramInk)
                 .fixedSize(horizontal: false, vertical: true)

@@ -106,15 +106,10 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
     setDialog("result");
   }, [loading, puzzle, progress?.outcome]);
   useEffect(() => {
-    if (!puzzle || progress || (!isReview && storage.hasSeenTip())) return;
-    setShowTip(true);
-    if (!isReview) storage.markTipSeen();
-  }, [isReview, puzzle, progress, storage]);
-  useEffect(() => {
     if (!showTip) return;
     const dismissTip = () => setShowTip(false);
-    document.addEventListener("click", dismissTip);
-    return () => document.removeEventListener("click", dismissTip);
+    document.addEventListener("click", dismissTip, true);
+    return () => document.removeEventListener("click", dismissTip, true);
   }, [showTip]);
 
   const stats = useMemo(() => anagramStats(storage.loadAllProgress(), now), [progress, storage, now]);
@@ -140,6 +135,10 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
     const next = startProgress(puzzle);
     update(next);
     if (!isReview) track(gameStarted("anagram"));
+    if (isReview || !storage.hasSeenTip()) {
+      setShowTip(true);
+      if (!isReview) storage.markTipSeen();
+    }
     setDialog(null);
   }
   function shuffle() {
@@ -153,7 +152,9 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
 
   return <div className="anagram-page">
     <div className="anagram-shell">
-      <AnagramHeader onGiveUp={progress && !progress.completedAt ? () => setDialog("giveUp") : undefined} onDismissTip={() => setShowTip(false)} onInfo={() => { setShowTip(false); setDialog("instructions"); }} onStats={() => setDialog("stats")} showTip={showTip} statsDisabled={!accessReady} />
+      <AnagramHeader onGiveUp={progress && !progress.completedAt ? () => setDialog("giveUp") : undefined}
+        onDismissTip={() => setShowTip(false)} onInfo={() => { setShowTip(false); setDialog("instructions"); }}
+        onStats={() => setDialog("stats")} showActions={progress !== null} showTip={showTip} />
       <main className={`anagram-main${!progress && !error ? " timed-game-start-layout" : ""}${puzzle ? ` anagram-main--${puzzle.answer.length}` : ""}`}>
         <div className="anagram-title-block">
           <h1>ANAGRAM</h1>
@@ -163,7 +164,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
         {!progress && !error ? <div className="timed-game-start-body"><TimedGameStartCard game="anagram" loading={!accessReady || !puzzle}
           headings={["Unscramble the letters.", "Find the word."]}
           explanation="Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points."
-          detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}one optional hint · no time limit`} onStart={begin} /></div> : null}
+          detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}optional hints · no time limit`} onStart={begin} /></div> : null}
         {puzzle ? <>
           {offline ? <p className="anagram-note">Playing saved game offline</p> : null}
           {syncError ? <p className="anagram-note">{syncError}</p> : null}
@@ -177,7 +178,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
     </div>
     <Footer />
     {dialog ? <AnagramDialog kind={dialog} onClose={() => setDialog(null)}
-      onConfirmHint={() => { if (progress && puzzle) update(revealHint(progress, puzzle)); setDialog(null); }}
+      onConfirmHint={() => { setDialog(null); if (progress && puzzle) update(revealHint(progress, puzzle)); }}
       onConfirmGiveUp={() => { if (progress) update(giveUp(progress)); setDialog("result"); }}
       progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats}
       history={history} now={now} /> : null}

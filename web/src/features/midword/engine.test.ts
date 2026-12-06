@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { localDateOffset } from "../backword/date";
 import { buildPlayerProfileRating } from "../profile/profileRating";
 import { chooseBestProgress, midwordCloudRecord } from "../sync/progressSync";
-import { accepts, startProgress, giveUp, elapsedSeconds, mergeProgress, decodeProgress, emptyProgress, midwordStats, midwordStatus, submitGuess, validPuzzle, type MidwordPuzzle } from "./engine";
+import { accepts, hintPenaltySeconds, hintedPrefix, revealHint, startProgress, giveUp, elapsedSeconds, mergeProgress, decodeProgress, emptyProgress, midwordStats, midwordStatus, submitGuess, validPuzzle, type MidwordPuzzle } from "./engine";
 import { validMidwordGuesses } from "./validGuesses";
 
 const now = new Date(2026, 9, 11, 12);
@@ -28,6 +28,29 @@ describe("Midword rules and statistics", () => {
     const started = startProgress(blank, now);
     expect(startProgress(started, new Date(now.getTime() + 10000))).toBe(started);
     expect(elapsedSeconds(started, new Date(now.getTime() + 60000))).toBe(60);
+  });
+  it("retains cumulative hint penalties through reload, completion, and sync", () => {
+    const blank = emptyProgress(date, now);
+    expect(revealHint(blank, puzzle, now)).toBe(blank);
+    const started = startProgress(blank, now);
+    const hinted = revealHint(revealHint(started, puzzle, now), puzzle, now);
+    const restored = decodeProgress(JSON.parse(JSON.stringify(hinted)))!;
+    expect(hintedPrefix(restored, puzzle)).toBe("NO");
+    expect(hintPenaltySeconds(restored)).toBe(60);
+    expect(submit(restored, "LINE")).toBe(restored);
+    const solveAt = new Date(now.getTime() + 12000);
+    const solved = submit(restored, "NOTE", solveAt);
+    expect(solved.elapsedSecondsAtCompletion).toBe(12);
+    expect(solved.releaseDateScore).toBe(3);
+    expect(midwordStats([solved], now).timeDistribution).toEqual([0, 0, 1, 0, 0]);
+    expect(mergeProgress(hinted, submit(started, "NOTE", solveAt))).toMatchObject({
+      revealedLetterCount: 2, releaseDateScore: 3
+    });
+    expect(revealHint(solved, puzzle, now)).toBe(solved);
+    const fullyRevealed = revealHint(revealHint(hinted, puzzle, now), puzzle, now);
+    expect(hintedPrefix(fullyRevealed, puzzle)).toBe("NOTE");
+    expect(revealHint(fullyRevealed, puzzle, now)).toBe(fullyRevealed);
+    expect(submit(fullyRevealed, "NOTE", solveAt).releaseDateScore).toBe(2);
   });
   it("merges the earliest start and first terminal result in either order", () => {
     const early = startProgress(emptyProgress(date), now);

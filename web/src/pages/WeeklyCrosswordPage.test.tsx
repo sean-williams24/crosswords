@@ -98,7 +98,7 @@ describe("WeeklyCrosswordPage", () => {
     expect(grid).toHaveClass("cw-grid--weekly");
     expect(grid.parentElement).toHaveClass("cw-grid-frame");
     expect(screen.getByText("#7")).toHaveClass("cw-puzzle-issue");
-    await user.click(screen.getByRole("button", { name: "How to play" }));
+    await user.click(screen.getByRole("button", { name: "Rules" }));
     expect(screen.getByRole("dialog", { name: "How to Play" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
     await user.click(screen.getByRole("button", { name: "Show hint" }));
