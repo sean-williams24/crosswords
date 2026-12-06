@@ -78,6 +78,22 @@ struct GameViewModelTests {
         #expect(vm.progress.entries[0][0] == "Z")
     }
 
+    @Test("Navigating from a revealed hint shows the original clue until confirmed")
+    func navigatingFromHintRequiresNewConfirmation() {
+        let puzzle = makeTwoAnswerPuzzle()
+        defer { UserProgress.delete(puzzleId: puzzle.id) }
+        let vm = GameViewModel(puzzle: puzzle)
+        vm.useHint()
+        #expect(!vm.needsHintConfirmation)
+        vm.nextClue()
+        #expect(vm.needsHintConfirmation)
+        #expect(vm.currentClueText == puzzle.clues[1].text)
+        #expect(vm.progress.hintsUsed == 1)
+        vm.useHint()
+        #expect(vm.currentClueText == puzzle.clues[1].hint)
+        #expect(vm.progress.hintsUsed == 2)
+    }
+
     @Test("Rewarded hint grant consumes one hint for a new clue")
     func rewardedHintGrantConsumesOneHintForNewClue() async throws {
         let puzzle = makePuzzle()

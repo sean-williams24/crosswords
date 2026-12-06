@@ -10,6 +10,7 @@ import {
   crosswordDashboardStatus,
   weeklyCrosswordDashboardStatus,
   selectCell,
+  hintConfirmationMessage,
   toggleHint
 } from "./engine";
 import type { CrosswordPuzzle } from "./types";
@@ -107,6 +108,17 @@ describe("crossword engine", () => {
     expect(stats.totalSolved).toBe(8);
     expect(stats.longestStreak).toBe(4);
     expect(stats.averageSolveTimeSeconds).toBe(8_917);
+  });
+
+  it("warns before every third hint and restarts the countdown", () => {
+    const countdown = [
+      "This hint and the next one are free. The third costs 1 point.",
+      "This hint is free. The next one costs 1 point.",
+      "This hint costs 1 point."
+    ];
+    for (let used = 0; used < 9; used++) {
+      expect(hintConfirmationMessage(used)).toBe(countdown[used % 3]);
+    }
   });
 
   it("deducts weekly hint penalties and keeps scores inside the Sunday release window", () => {

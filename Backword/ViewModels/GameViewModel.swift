@@ -214,6 +214,7 @@ final class GameViewModel: ObservableObject {
             }
         }
 
+        if activeClue?.id != clue.id { showHint = false }
         activeClue = clue
         haptics.play(.clueNavigated)
     }
@@ -347,6 +348,18 @@ final class GameViewModel: ObservableObject {
         rewardedAdsEnabled: Bool = AdConfiguration.adsEnabled
     ) -> Bool {
         !rewardedAdsEnabled || isProUser || activeClueIsHinted || hintedClueCount < freeHintLimit + adBonusHints
+    }
+
+    var needsHintConfirmation: Bool {
+        activeClue != nil && !progress.isComplete && !activeClueIsHinted && !activeClueIsAlreadyAnswered
+    }
+
+    static func hintConfirmationMessage(hintsUsed: Int) -> String {
+        switch hintsUsed % 3 {
+        case 0: return "This hint and the next one are free. The third costs 1 point."
+        case 1: return "This hint is free. The next one costs 1 point."
+        default: return "This hint costs 1 point."
+        }
     }
 
     func useHint() {

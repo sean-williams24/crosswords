@@ -2882,6 +2882,20 @@ A legacy completion predating that clock remains authoritative; a completion
 written after the timed start is treated as a stale older-client attempt.
 No migration of historical puzzle content or scores is required.
 
+## Crossword hint confirmation
+
+Quick and Weekly Crossword on iOS and web ask before revealing a new alternate
+clue. The confirmation uses the puzzle’s saved hint count to explain the cost.
+The first two new hints in each group are free, and the third costs one point. Cancelling or revisiting a revealed hint does not advance the count.
+The active play clock pauses while the confirmation is open.
+
+For signed-in Quick and Weekly Crossword games, merge revealed clue IDs from
+both saves even when one grid has fewer filled cells. Each distinct clue counts
+once. Keep either saved hint count as a lower bound for older records with
+missing IDs. The countdown resumes from this count. The currently displayed
+clue is a local view choice. Deploy `20261206230000_merge_crossword_hints.sql`
+after the active-play migration so the server also retains hints from both devices.
+
 ## Repeatable letter hints
 
 Midword hints lock a prefix of the primary answer, revealing one new letter

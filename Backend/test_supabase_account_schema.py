@@ -45,6 +45,14 @@ class SupabaseAccountSchemaTests(unittest.TestCase):
         self.assertIn("CREATE OR REPLACE FUNCTION merge_game_progress", migration)
         self.assertIn("GREATEST(current_row.release_score, p_release_score)", migration)
 
+    def test_crossword_hint_migration_matches_the_schema_merge_function(self):
+        migration = SCHEMA.parent / "migrations/20261206230000_merge_crossword_hints.sql"
+        signature = "CREATE OR REPLACE FUNCTION merge_game_progress("
+        function = migration.read_text().split(signature, 1)[1].rstrip()
+        self.assertIn(signature + function, SCHEMA.read_text())
+        self.assertIn("jsonb_agg(DISTINCT id ORDER BY id)", function)
+        self.assertIn("GREATEST(jsonb_array_length(merged_hint_ids)", function)
+
     def test_deletion_cascades_progress_and_releases_subscription_claim(self):
         schema = SCHEMA.read_text()
         deletion_function = (FUNCTIONS / "delete-account" / "index.ts").read_text()

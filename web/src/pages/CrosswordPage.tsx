@@ -4,6 +4,7 @@ import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { Footer } from "../components/Footer";
 import { InfoTooltip } from "../components/InfoTooltip";
 import { GameActionButton } from "../components/GameActionButton";
+import { GameConfirmationDialog } from "../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { GameMenu } from "../features/backword/components/GameMenu";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
@@ -20,6 +21,7 @@ import {
   navigateToClue,
   selectCell,
   toggleDirection,
+  hintConfirmationMessage,
   toggleHint
 } from "../features/crossword/engine";
 import { CrosswordConfigurationError, createCrosswordRepository } from "../features/crossword/repository";
@@ -41,7 +43,7 @@ import { buildPlayerProfileRating } from "../features/profile/profileRating";
 import { PuzzleResultShare } from "../features/share/PuzzleResultShare";
 import { buildCrosswordShareResult } from "../features/share/puzzleResult";
 
-type Sheet = "clues" | "completion" | "instructions" | "stats" | "giveUp" | null;
+type Sheet = "clues" | "completion" | "instructions" | "stats" | "giveUp" | "hint" | null;
 
 export function CrosswordPage() {
   const { date: routeDate } = useParams<{ date?: string }>();
@@ -296,10 +298,7 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
             <GameActionButton action="hint" aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
               if (!puzzle || !progress || !currentClue || !selection) return;
               if (progress.hintedClueIds.includes(currentClue.id)) setShowHint((visible) => !visible);
-              else {
-                persist(toggleHint(progress, puzzle, currentClue, new Date(), "daily"), selection);
-                setShowHint(true);
-              }
+              else setSheet("hint");
             }} />
             <GameActionButton action="clues" onClick={() => setSheet("clues")} />
             <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
@@ -363,6 +362,14 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
       {sheet === "instructions" ? <CrosswordInstructions onClose={closeInstructions} onCorrectHighlightChange={changeCorrectHighlight} settings={settings} /> : null}
       {sheet === "clues" && puzzle && progress ? <CrosswordClueList activeClueId={currentClue?.id ?? null} onClose={() => setSheet(null)} onSelect={selectClue} progress={progress} puzzle={puzzle} /> : null}
       {sheet === "stats" ? <CrosswordStats onClose={() => setSheet(null)} stats={stats} /> : null}
+      {sheet === "hint" && puzzle && progress && currentClue && selection ? <GameConfirmationDialog
+        game="daily_crossword" kind="crosswordHint" description={hintConfirmationMessage(progress.hintsUsed)}
+        onClose={() => setSheet(null)} onConfirm={() => {
+          persist(toggleHint(progress, puzzle, currentClue, new Date(), "daily"), selection);
+          setShowHint(true);
+          setSheet(null);
+        }}
+      /> : null}
       {sheet === "giveUp" ? <GameGiveUpDialog game="daily_crossword" onClose={() => setSheet(null)} onConfirm={confirmGiveUp}
         description={`This reveals every answer and ends your attempt. You keep ${giveUpScore} of 5 points earned before giving up. You cannot continue this attempt after revealing the grid.`} /> : null}
       {sheet === "completion" && puzzle && progress ? <CrosswordCompletion onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} rating={rating} stats={stats} /> : null}

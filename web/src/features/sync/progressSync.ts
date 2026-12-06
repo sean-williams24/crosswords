@@ -109,13 +109,15 @@ export function chooseBestProgress<T>(first: CloudRecord<T>, second: CloudRecord
     const score = Math.max(first.release_score, second.release_score);
     const a = first.payload as CrosswordProgress;
     const b = second.payload as CrosswordProgress;
+    const hintedClueIds = [...new Set([...(a.hintedClueIds ?? []), ...(b.hintedClueIds ?? [])])].sort((x, y) => x - y);
+    const hintsUsed = Math.max(hintedClueIds.length, a.hintsUsed ?? 0, b.hintsUsed ?? 0);
     let accumulated = (winner.payload as CrosswordProgress).activePlayMilliseconds;
     if (first.status === "in_progress" && second.status === "in_progress") {
       accumulated = mergeActivePlayTime(a.activePlayMilliseconds, b.activePlayMilliseconds);
     } else if (first.status === second.status && Date.parse(a.completedAt ?? "") === Date.parse(b.completedAt ?? "")) {
       accumulated ??= a.activePlayMilliseconds ?? b.activePlayMilliseconds;
     }
-    return { ...winner, release_score: score, payload: { ...winner.payload, releaseDateScore: score,
+    return { ...winner, release_score: score, payload: { ...winner.payload, releaseDateScore: score, hintedClueIds, hintsUsed,
       ...(accumulated !== undefined ? { activePlayMilliseconds: accumulated } : {}) } };
   }
   return winner;

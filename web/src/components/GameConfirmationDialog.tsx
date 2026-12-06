@@ -4,6 +4,7 @@ export type GameConfirmationGame = "anagram" | "midword" | "backword" | "daily_c
 
 const copy = {
   giveUp: { title: "Give up?", confirm: "Give up and reveal", cancel: "Keep playing" },
+  crosswordHint: { title: "Use a hint?", confirm: "Reveal clue", cancel: "Cancel" },
   hint: { title: "Reveal a letter?", confirm: "Reveal letter (+30s)", cancel: "Cancel" }
 };
 

@@ -130,7 +130,7 @@ struct UserProgress: Codable, Equatable {
         entries = try container.decode([[String?]].self, forKey: .entries)
         completedClueIds = try container.decode(Set<Int>.self, forKey: .completedClueIds)
         hintedClueIds = try container.decodeIfPresent(Set<Int>.self, forKey: .hintedClueIds) ?? []
-        hintsUsed = try container.decode(Int.self, forKey: .hintsUsed)
+        hintsUsed = max(try container.decodeIfPresent(Int.self, forKey: .hintsUsed) ?? 0, hintedClueIds.count)
         startedAt = try container.decode(Date.self, forKey: .startedAt)
         completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
         activePlayMilliseconds = try container.decodeIfPresent(Int.self, forKey: .activePlayMilliseconds)

@@ -1486,7 +1486,7 @@ struct CloudCrosswordPayload: CloudProgressPayload {
         entries = progress.entries
         completedClueIds = progress.completedClueIds.sorted()
         hintedClueIds = progress.hintedClueIds.sorted()
-        hintsUsed = progress.hintsUsed
+        hintsUsed = max(progress.hintsUsed, progress.hintedClueIds.count)
         startedAt = formatter.string(from: progress.startedAt)
         activePlayMilliseconds = progress.activePlayMilliseconds
         completedAt = progress.completedAt.map { formatter.string(from: $0) }
@@ -1506,7 +1506,7 @@ struct CloudCrosswordPayload: CloudProgressPayload {
             entries: entries,
             completedClueIds: Set(completedClueIds),
             hintedClueIds: Set(hintedClueIds ?? []),
-            hintsUsed: hintsUsed ?? 0,
+            hintsUsed: max(hintsUsed ?? 0, Set(hintedClueIds ?? []).count),
             startedAt: started,
             completedAt: completedAt.flatMap { formatter.date(from: $0) },
             puzzleDate: date,
@@ -1551,6 +1551,8 @@ enum CloudProgressRanking {
 
     static func preservingCrosswordMetadata(from source: UserProgress, in target: UserProgress) -> UserProgress {
         var result = preservingReleaseDateScore(from: source, in: target)
+        result.hintedClueIds.formUnion(source.hintedClueIds)
+        result.hintsUsed = max(source.hintsUsed, target.hintsUsed, result.hintedClueIds.count)
         if !source.isComplete && !target.isComplete {
             result.activePlayMilliseconds = [source.activePlayMilliseconds, target.activePlayMilliseconds]
                 .compactMap { $0 }.max()

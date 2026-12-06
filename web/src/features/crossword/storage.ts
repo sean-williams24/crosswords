@@ -63,7 +63,7 @@ function normalizedProgress(progress: CrosswordProgress): CrosswordProgress {
     ...progress,
     completedAt: progress.completedAt ?? null,
     hintedClueIds: progress.hintedClueIds ?? [],
-    hintsUsed: progress.hintsUsed ?? 0
+    hintsUsed: Math.max(progress.hintsUsed ?? 0, new Set(progress.hintedClueIds).size)
   };
 }
 

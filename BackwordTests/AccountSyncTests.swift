@@ -485,6 +485,28 @@ struct AccountSyncTests {
         #expect(migrated.first?.entries[0][0] == "A")
     }
 
+    @Test("Crossword sync combines revealed clues independently of the winning grid")
+    func crosswordConflictPreservesHints() {
+        var phone = UserProgress(puzzleId: "puzzle", size: 9)
+        phone.hintedClueIds = [1, 2]
+        phone.hintsUsed = 2
+        var web = phone
+        web.entries[0][0] = "A"
+        web.hintedClueIds = [2, 3]
+
+        let merged = CloudProgressRanking.preservingCrosswordMetadata(from: phone, in: web)
+        #expect(merged.entries == web.entries)
+        #expect(merged.hintedClueIds == [1, 2, 3])
+        #expect(merged.hintsUsed == 3)
+        #expect(CloudProgressRanking.preservingCrosswordMetadata(from: phone, in: merged) == merged)
+
+        phone.hintedClueIds = []
+        phone.hintsUsed = 5
+        let legacy = CloudProgressRanking.preservingCrosswordMetadata(from: phone, in: merged)
+        #expect(legacy.hintedClueIds == merged.hintedClueIds)
+        #expect(legacy.hintsUsed == 5)
+    }
+
     @Test("A cloud grid conflict retains the higher release-day score")
     func crosswordConflictPreservesReleaseDayScore() {
         var local = UserProgress(puzzleId: "daily-9", size: 9, puzzleDate: "2026-08-09", totalClues: 21)

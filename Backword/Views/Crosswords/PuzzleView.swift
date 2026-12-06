@@ -8,11 +8,10 @@ struct PuzzleView: View {
     @EnvironmentObject var ratingService: OverallRatingService
     @EnvironmentObject var appReviewPromptService: AppReviewPromptService
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) var sizeClass
     @ScaledMetric private var buttonWidth: CGFloat = 60
     @State private var showPaywall = false
-    @State private var showRewardedHintBanner = false
+    @State private var showHintConfirmation = false
     @State private var showCrosswordStats = false
     @State private var layoutKeyboardHeight: CGFloat = 0
     @State private var shouldPopAfterCompletionSheet = false
@@ -58,12 +57,6 @@ struct PuzzleView: View {
             
             VStack(spacing: 0) {
                 navigationBar
-                
-                // Rewarded hint banner
-                if adService.adsEnabled && showRewardedHintBanner {
-                    rewardedHintBanner
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
                 
                 // Header
                 VStack(spacing: 12) {
@@ -125,7 +118,7 @@ struct PuzzleView: View {
             isPlayable: viewModel.progress.activePlayMilliseconds != nil
                 && !viewModel.progress.isComplete && !viewModel.showClueList && !showPaywall
                 && !showCrosswordStats && !showInstructions && !showGiveUpConfirmation
-                && !adService.isPresentingFullScreenAd,
+                && !showHintConfirmation && !adService.isPresentingFullScreenAd,
             setRunning: viewModel.setActivePlayRunning
         ))
         .modifier(GameProgressRefreshModifier(
@@ -170,6 +163,17 @@ struct PuzzleView: View {
         ) {
             instructionsSheet
         }
+        .alert("Use a hint?", isPresented: $showHintConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            if requiresRewardedAd {
+                Button("Watch ad for hint") { requestRewardedHint() }
+                Button("View Pro") { showPaywall = true }
+            } else {
+                Button("Reveal clue") { viewModel.useHint() }
+            }
+        } message: {
+            Text(GameViewModel.hintConfirmationMessage(hintsUsed: viewModel.progress.hintsUsed))
+        }
         .alert("Give up?", isPresented: $showGiveUpConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Reveal Answers", role: .destructive) {
@@ -179,10 +183,6 @@ struct PuzzleView: View {
             Text("This will reveal and lock every answer for this puzzle.")
         }
         .navigationBarBackButtonHidden(true)
-        .onChange(of: storeService.isProUser) { _, isProUser in
-            guard isProUser else { return }
-            showRewardedHintBanner = false
-        }
         .onChange(of: viewModel.currentScore) { _, _ in
             recordLiveScore()
         }
@@ -264,131 +264,19 @@ struct PuzzleView: View {
         }
     }
 
-    // MARK: - Rewarded
-    private let hintIcon: some View = Image(systemName: "play.circle.fill")
-        .font(.system(size: 24))
-        .foregroundColor(.appAccent)
-
-    private var bannerTextStack: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Want a free hint?")
-                .font(AppFont.clueLabel(13))
-                .foregroundColor(.appTextPrimary)
-            Text("Watch a short ad to earn one.")
-                .font(AppFont.caption(12))
-                .foregroundColor(.appTextSecondary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var watchButton: some View {
-        Button {
-            guard !isRewardedAdRequestInFlight else { return }
-            isRewardedAdRequestInFlight = true
-            adService.showRewardedAd { result in
-                isRewardedAdRequestInFlight = false
-                withAnimation {
-                    showRewardedHintBanner = false
-                }
-
-                switch result {
-                case .earnedReward, .unavailable, .failedToPresent:
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        viewModel.grantRewardedHint()
-                    }
-                case .dismissedWithoutReward:
-                    break
-                }
-            }
-        } label: {
-            Text("Watch")
-                .frame(maxWidth: .infinity)
-                .font(AppFont.clueLabel(12))
-                .foregroundColor(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.appAccent.opacity(isRewardedAdRequestInFlight ? 0.55 : 1))
-                .cornerRadius(10)
-        }
-        .disabled(isRewardedAdRequestInFlight)
-    }
-
-    private var unlimitedButton: some View {
-        Button {
-            showPaywall = true
-        } label: {
-            Text("Unlimited")
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: .infinity)
-                .font(AppFont.clueLabel(12))
-                .foregroundColor(.appAccent)
-                .lineLimit(1)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.appAccent.opacity(0.12))
-                .cornerRadius(10)
-        }
-    }
-
-    private var closeButton: some View {
-        Button {
-            withAnimation {
-                showRewardedHintBanner = false
-            }
-        } label: {
-            Image(systemName: "xmark")
-                .font(.body)
-                .foregroundColor(.appTextSecondary)
-        }
-    }
-
-    private var hRewardedHintBanner: some View {
-        HStack(spacing: 12) {
-            hintIcon
-            bannerTextStack
-            Spacer()
-            ViewThatFits {
-                HStack {
-                    watchButton
-                    unlimitedButton
-                }
-                VStack {
-                    watchButton
-                    unlimitedButton
-                }
-            }
-
-            closeButton
-        }
-    }
-
-    private var vRewardedHintBanner: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                bannerTextStack
-                Spacer(minLength: 0)
-                closeButton
-            }
-            HStack {
-                watchButton
-                unlimitedButton
+    private func requestRewardedHint() {
+        guard !isRewardedAdRequestInFlight, let clueID = viewModel.activeClue?.id else { return }
+        isRewardedAdRequestInFlight = true
+        adService.showRewardedAd { result in
+            isRewardedAdRequestInFlight = false
+            switch result {
+            case .earnedReward, .unavailable, .failedToPresent:
+                guard viewModel.activeClue?.id == clueID, viewModel.needsHintConfirmation else { return }
+                viewModel.grantRewardedHint()
+            case .dismissedWithoutReward:
+                break
             }
         }
-    }
-
-    private var rewardedHintBanner: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                vRewardedHintBanner
-            } else {
-                hRewardedHintBanner
-            }
-        }
-        .padding(.horizontal, AppLayout.screenPadding)
-        .padding(.vertical, 12)
-        .background(Color.appSurface)
-        .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
     }
 
     // MARK: - Header
@@ -468,29 +356,29 @@ struct PuzzleView: View {
         }
     }
 
+    private var requiresRewardedAd: Bool {
+        !GameViewModel.canUseHintWithoutRewardedBanner(
+            isProUser: storeService.isProUser,
+            activeClueIsHinted: viewModel.activeClueIsHinted,
+            hintedClueCount: viewModel.progress.hintedClueIds.count,
+            freeHintLimit: freeHintLimit,
+            adBonusHints: viewModel.adBonusHints,
+            rewardedAdsEnabled: adService.adsEnabled
+        )
+    }
+
     private var getHintButton: some View {
-        let hintsRemaining = !adService.adsEnabled || storeService.isProUser
-            ? 1
-            : max(0, freeHintLimit + viewModel.adBonusHints - viewModel.progress.hintedClueIds.count)
-        return GameHintToolbarButton(
-            title: viewModel.activeClueIsHinted || hintsRemaining > 0 ? "Hint" : "Get hint",
+        GameHintToolbarButton(
+            title: requiresRewardedAd ? "Get hint" : "Hint",
             isRevealed: viewModel.activeClueIsHinted
         ) {
-            if GameViewModel.canUseHintWithoutRewardedBanner(
-                isProUser: storeService.isProUser,
-                activeClueIsHinted: viewModel.activeClueIsHinted,
-                hintedClueCount: viewModel.progress.hintedClueIds.count,
-                freeHintLimit: freeHintLimit,
-                adBonusHints: viewModel.adBonusHints,
-                rewardedAdsEnabled: adService.adsEnabled
-            ) {
-                viewModel.useHint()
+            if viewModel.needsHintConfirmation {
+                showHintConfirmation = true
             } else {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                    showRewardedHintBanner = true
-                }
+                viewModel.useHint()
             }
         }
+        .disabled(isRewardedAdRequestInFlight || viewModel.progress.isComplete)
     }
 
     private var instructionsSheet: some View {

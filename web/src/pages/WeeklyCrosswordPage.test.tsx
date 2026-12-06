@@ -105,6 +105,14 @@ describe("WeeklyCrosswordPage", () => {
     expect(screen.getByRole("dialog", { name: "How to Play" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close How to Play" }));
     await user.click(screen.getByRole("button", { name: "Show hint" }));
+    expect(screen.getByRole("dialog", { name: "Use a hint?" })).toHaveTextContent("This hint and the next one are free. The third costs 1 point.");
+    expect(screen.queryByText("Test hint")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Show hint" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("This hint and the next one are free. The third costs 1 point.");
+    await user.click(screen.getByRole("button", { name: "Reveal clue" }));
+    await user.click(screen.getByRole("button", { name: "Show clue" }));
+    await user.click(screen.getByRole("button", { name: "Show hint" }));
     expect(screen.getByText("Test hint")).toBeInTheDocument();
     await user.keyboard("AB");
 

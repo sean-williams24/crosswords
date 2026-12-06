@@ -322,6 +322,7 @@ DECLARE
     accumulated_play_ms BIGINT;
     terminal_play_ms BIGINT;
     merged_crossword_payload JSONB;
+    merged_hint_ids JSONB;
 BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Authentication required';
@@ -591,8 +592,19 @@ BEGIN
     END IF;
 
     IF is_crossword THEN
+        -- A clue revealed on either device remains unlocked, regardless of grid rank.
+        -- Older saves may only have a hint count. Keep that as a lower bound.
+        SELECT COALESCE(jsonb_agg(DISTINCT id ORDER BY id), '[]'::jsonb)
+        INTO merged_hint_ids
+        FROM jsonb_array_elements(
+            COALESCE(NULLIF(current_row.payload->'hintedClueIds', 'null'::jsonb), '[]'::jsonb) ||
+            COALESCE(NULLIF(p_payload->'hintedClueIds', 'null'::jsonb), '[]'::jsonb)
+        ) AS hints(id);
         merged_crossword_payload := (CASE WHEN use_incoming THEN p_payload ELSE current_row.payload END)
-            || jsonb_build_object('releaseDateScore', resolved_release_score);
+            || jsonb_build_object('releaseDateScore', resolved_release_score,
+                'hintedClueIds', merged_hint_ids,
+                'hintsUsed', GREATEST(jsonb_array_length(merged_hint_ids),
+                    (current_row.payload->>'hintsUsed')::INTEGER, (p_payload->>'hintsUsed')::INTEGER));
         IF COALESCE(terminal_play_ms, accumulated_play_ms) IS NOT NULL THEN
             merged_crossword_payload := merged_crossword_payload || jsonb_build_object(
                 'activePlayMilliseconds', COALESCE(terminal_play_ms, accumulated_play_ms));

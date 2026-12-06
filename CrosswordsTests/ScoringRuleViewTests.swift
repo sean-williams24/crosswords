@@ -25,6 +25,18 @@ struct ScoringRuleViewTests {
         #expect(guideSize.width <= width + 0.5)
     }
 
+    @Test("Crossword hints count down to each one-point deduction")
+    func crosswordHintCountdown() {
+        let messages = [
+            "This hint and the next one are free. The third costs 1 point.",
+            "This hint is free. The next one costs 1 point.",
+            "This hint costs 1 point."
+        ]
+        for used in 0..<9 {
+            #expect(GameViewModel.hintConfirmationMessage(hintsUsed: used) == messages[used % 3])
+        }
+    }
+
     @Test("Zero-point scores use the primary text colour")
     func zeroPointsColor() {
         #expect(ScoringRuleView.pointsColor("0 pts") == .appTextPrimary)

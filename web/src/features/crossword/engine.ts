@@ -193,6 +193,14 @@ function completedClueIds(
   return [...completed];
 }
 
+export function hintConfirmationMessage(hintsUsed: number): string {
+  switch (hintsUsed % 3) {
+    case 0: return "This hint and the next one are free. The third costs 1 point.";
+    case 1: return "This hint is free. The next one costs 1 point.";
+    default: return "This hint costs 1 point.";
+  }
+}
+
 export function crosswordScore(completedClueCount: number, totalClues: number, hintsUsed = 0): number {
   if (totalClues <= 0 || completedClueCount <= 0) return 0;
   const percent = Math.floor((completedClueCount / totalClues) * 100);

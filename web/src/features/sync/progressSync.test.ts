@@ -19,6 +19,22 @@ describe("cloud progress conflict selection", () => {
     expect(progressMatches(saved, { ...cloud, payload: { ...cloud.payload, entries: [["A", "B"]] } })).toBe(false);
   });
 
+  it.each(["daily", "weekly"] as const)("keeps distinct hints from both %s grids through retries", kind => {
+    const phone = crosswordCloudRecord({
+      schemaVersion: 1, puzzleId: "shared", date: "2026-12-06", size: kind === "weekly" ? 13 : 9,
+      startedAt: "2026-12-06T10:00:00Z", completedAt: null, entries: [[null, null]],
+      completedClueIds: [], hintedClueIds: [1, 2], hintsUsed: 2, releaseDateScore: 0
+    }, kind);
+    const web = crosswordCloudRecord({ ...phone.payload, entries: [["A", null]], hintedClueIds: [2, 3] }, kind);
+    const merged = chooseBestProgress(phone, web);
+    expect(merged.payload).toMatchObject({ entries: web.payload.entries, hintedClueIds: [1, 2, 3], hintsUsed: 3 });
+    expect(chooseBestProgress(web, phone)).toEqual(merged);
+    expect(chooseBestProgress(merged, phone)).toEqual(merged);
+
+    const legacy = { ...phone, payload: { ...phone.payload, hintsUsed: 5, hintedClueIds: [] } };
+    expect(chooseBestProgress(merged, legacy).payload).toMatchObject({ hintedClueIds: [1, 2, 3], hintsUsed: 5 });
+  });
+
   it.each(["daily", "weekly"] as const)("uploads a %s crossword reveal as gave_up and keeps it terminal against stale unfinished progress", kind => {
     const payload = {
       schemaVersion: 1 as const, puzzleId: "revealed", date: "2026-08-02", size: kind === "weekly" ? 13 : 9,
