@@ -31,7 +31,7 @@ struct MidwordAnalyticsTests {
     func solves(answer: String) {
         let spy = MidwordAnalyticsSpy()
         let model = makeModel(spy: spy)
-        model.start(now: now)
+        model.start(now: now, tracksActivePlay: false)
         enter(answer, into: model)
         model.submitGuess(now: now.addingTimeInterval(90), isValidWord: { _ in false })
         model.submitGuess(now: now.addingTimeInterval(120))
@@ -48,7 +48,7 @@ struct MidwordAnalyticsTests {
     func givesUp(archive: Bool) {
         let spy = MidwordAnalyticsSpy()
         let model = makeModel(spy: spy, game: puzzle(archive: archive))
-        model.start(now: now)
+        model.start(now: now, tracksActivePlay: false)
         model.giveUp(now: now.addingTimeInterval(65))
         model.giveUp(now: now.addingTimeInterval(70))
         #expect(spy.events == [
@@ -61,7 +61,7 @@ struct MidwordAnalyticsTests {
     func archiveSolve() {
         let spy = MidwordAnalyticsSpy()
         let model = makeModel(spy: spy, game: puzzle(archive: true))
-        model.start(now: now)
+        model.start(now: now, tracksActivePlay: false)
         enter("NOTE", into: model)
         model.submitGuess(now: now.addingTimeInterval(20))
         #expect(spy.events.last == .gameCompleted(

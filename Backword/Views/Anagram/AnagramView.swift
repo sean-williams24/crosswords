@@ -181,6 +181,12 @@ struct AnagramView: View {
         .onChange(of: storeService.isProUser) { _, isProUser in
             if showingHintBanner { hintBannerMode = AnagramHintBannerMode(isProUser: isProUser, rewardedAdsEnabled: adService.adsEnabled) }
         }
+        .modifier(ActivePlayTimingModifier(
+            isPlayable: viewModel.progress?.activePlayMilliseconds != nil
+                && viewModel.progress?.isComplete == false && !showingInstructions && !showingStats
+                && !showingPaywall && !showingGiveUp && !adService.isPresentingFullScreenAd,
+            setRunning: viewModel.setActivePlayRunning
+        ))
         .modifier(GameProgressRefreshModifier(
             game: .anagram, contentKey: viewModel.puzzle.date,
             canRestore: { viewModel.canRestoreCloudProgress },
@@ -290,7 +296,7 @@ struct AnagramView: View {
     private var instructions: some View {
         TimedGameStartCard(
             heading: "Unscramble the letters.\nFind the word.",
-            explanation: "Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points.",
+            explanation: "Tap letters to build an answer. Your clock starts when you press Start and pauses when you leave the game. Solve in under 30 seconds for five points.",
             detail: "\(viewModel.puzzle.length) letters · optional hints · no time limit",
             foreground: .anagramInk,
             accent: .anagramOrange,
@@ -304,7 +310,7 @@ struct AnagramView: View {
         VStack(alignment: .leading, spacing: 24) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 HStack {
-                    Label(progress.elapsedSeconds(at: context.date).formattedTimeHHMMSS, systemImage: "timer")
+                    Label(viewModel.elapsedSeconds(at: context.date).formattedTimeHHMMSS, systemImage: "timer")
                     Spacer()
                     if progress.penaltySeconds > 0 { Text("+\(progress.penaltySeconds.formattedTimeHHMMSS) hint penalty") }
                 }

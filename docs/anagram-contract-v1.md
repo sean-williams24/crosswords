@@ -43,6 +43,7 @@ after the hint.
   "puzzleID": "00000000-0000-0000-0000-000000000000",
   "date": "2026-10-01",
   "startedAt": "2026-10-01T10:00:00Z",
+  "activePlayMilliseconds": 0,
   "trayOrder": [0, 1, 2, 3, 4, 5, 6, 7],
   "placedTileIDs": [null, null, null, null, null, null, null, null],
   "placementHistory": [],
@@ -75,9 +76,11 @@ is `time_penalty` when a paid hint was applied, or `rewarded_ad` for ad-only
 reveals. Saves with multiple locks require an updated client.
 
 `outcome` is `solved` or `gave_up`; terminal records cannot resume.
-`elapsedSecondsAtCompletion` stores raw wall time from `startedAt` to
-`completedAt`. The score uses that value plus `penaltySeconds`, while results
-display both separately. Only a completion on the puzzle's local release date gets a
+`activePlayMilliseconds` is optional and stores cumulative playable time,
+checkpointed on gameplay changes, pauses, and completion.
+`elapsedSecondsAtCompletion` is that duration rounded down to whole seconds.
+Legacy records without the field use wall time from `startedAt` to
+`completedAt`. Results show time and penalty separately. The score uses their sum. Only a completion on the puzzle's local release date gets a
 nonzero `releaseDateScore`; later completion must retain an earlier score.
 Score thresholds use strict `< 30`, `< 60`, `< 120`, and `< 180` seconds.
 
@@ -91,8 +94,8 @@ wins. If both branches have the same number of locks, select one complete
 arrangement by the existing rank and update-time policy. A terminal branch
 wins over an in-progress branch; two terminal branches retain the earliest
 completion. Carry the earliest start and maximum penalty into the selected
-record, so a stale device cannot restore a consumed hint or shorten the timer.
-If an earlier start arrives after a terminal record, recalculate that record's
-raw elapsed time and score from the earlier start and selected completion;
-an unsynced later start cannot yield a faster score. A zero score from give up
-or late completion remains zero.
+record. Two unfinished branches keep the larger active play duration. A
+terminal branch uses its own duration, with a copy of the same completion able
+to supply a missing field. If the winning branch uses legacy wall time,
+recalculate from the earlier start and selected completion. A zero score from
+give up or late completion remains zero.

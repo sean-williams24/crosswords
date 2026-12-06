@@ -319,6 +319,9 @@ DECLARE
     incoming_lock_count INTEGER;
     current_lock_count INTEGER;
     merged_midword_hint_count INTEGER;
+    accumulated_play_ms BIGINT;
+    terminal_play_ms BIGINT;
+    merged_crossword_payload JSONB;
 BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Authentication required';
@@ -335,6 +338,13 @@ BEGIN
         (p_status = 'in_progress' AND p_payload->>'outcome' IS NOT NULL)
     ) THEN
         RAISE EXCEPTION 'Invalid Anagram progress envelope';
+    END IF;
+
+    IF (is_crossword OR is_anagram OR p_game_type = 'midword')
+        AND p_payload->>'activePlayMilliseconds' IS NOT NULL
+        AND (jsonb_typeof(p_payload->'activePlayMilliseconds') <> 'number'
+             OR p_payload->>'activePlayMilliseconds' !~ '^[0-9]{1,15}$') THEN
+        RAISE EXCEPTION 'Invalid active play duration';
     END IF;
 
     IF p_game_type = 'midword' AND p_payload->>'revealedLetterCount' IS NOT NULL AND (
@@ -363,6 +373,22 @@ BEGIN
     END IF;
 
     current_terminal := current_row.status IN ('solved', 'failed', 'gave_up');
+    -- These are cumulative snapshots and can contain overlapping play.
+    IF NOT incoming_terminal AND NOT current_terminal
+        AND (is_crossword OR is_anagram OR p_game_type = 'midword') THEN
+        accumulated_play_ms := GREATEST(
+            (p_payload->>'activePlayMilliseconds')::BIGINT,
+            (current_row.payload->>'activePlayMilliseconds')::BIGINT);
+    ELSIF incoming_terminal AND current_terminal
+        AND (is_crossword OR is_anagram OR p_game_type = 'midword')
+        AND p_status = current_row.status
+        AND (p_payload->>'activePlayMilliseconds' IS NULL OR current_row.payload->>'activePlayMilliseconds' IS NULL)
+        AND (p_payload->>'completedAt')::TIMESTAMPTZ = (current_row.payload->>'completedAt')::TIMESTAMPTZ THEN
+        -- An older client can re-upload the same completion without its timing field.
+        terminal_play_ms := COALESCE(
+            (current_row.payload->>'activePlayMilliseconds')::BIGINT,
+            (p_payload->>'activePlayMilliseconds')::BIGINT);
+    END IF;
     -- Crossword grid conflicts remain whole-record decisions, but the
     -- release-window score is an independent historical fact. Preserve the
     -- highest captured value so a more advanced Archive grid on another
@@ -419,6 +445,10 @@ BEGIN
         merged_start_at := LEAST((p_payload->>'startedAt')::TIMESTAMPTZ,
             (current_row.payload->>'startedAt')::TIMESTAMPTZ);
         merged_anagram_payload := selected_anagram_payload;
+        IF COALESCE(terminal_play_ms, accumulated_play_ms) IS NOT NULL THEN
+            merged_anagram_payload := merged_anagram_payload || jsonb_build_object(
+                'activePlayMilliseconds', COALESCE(terminal_play_ms, accumulated_play_ms));
+        END IF;
         IF merged_start_at IS NOT NULL THEN
             merged_midword_hint_count := GREATEST(
                 COALESCE((p_payload->>'revealedLetterCount')::INTEGER, 0),
@@ -432,8 +462,10 @@ BEGIN
                      (p_payload->>'startedAt')::TIMESTAMPTZ < (current_row.payload->>'startedAt')::TIMESTAMPTZ
                 THEN p_payload->>'startedAt' ELSE current_row.payload->>'startedAt' END);
             IF selected_anagram_payload->>'completedAt' IS NOT NULL THEN
-                raw_elapsed_seconds := FLOOR(GREATEST(0, EXTRACT(EPOCH FROM
-                    ((selected_anagram_payload->>'completedAt')::TIMESTAMPTZ - merged_start_at))))::BIGINT;
+                raw_elapsed_seconds := COALESCE(
+                    (merged_anagram_payload->>'activePlayMilliseconds')::BIGINT / 1000,
+                    FLOOR(GREATEST(0, EXTRACT(EPOCH FROM
+                        ((selected_anagram_payload->>'completedAt')::TIMESTAMPTZ - merged_start_at))))::BIGINT);
                 merged_anagram_payload := merged_anagram_payload || jsonb_build_object('elapsedSecondsAtCompletion', raw_elapsed_seconds);
                 scoring_seconds := raw_elapsed_seconds + merged_midword_hint_count * 30;
                 resolved_release_score := CASE WHEN selected_anagram_payload->>'outcome' = 'won' AND resolved_release_score > 0 THEN
@@ -513,6 +545,11 @@ BEGIN
                 'releaseDateScore', selected_release_score
             );
 
+        IF COALESCE(terminal_play_ms, accumulated_play_ms) IS NOT NULL THEN
+            merged_anagram_payload := merged_anagram_payload || jsonb_build_object(
+                'activePlayMilliseconds', COALESCE(terminal_play_ms, accumulated_play_ms));
+        END IF;
+
         IF use_incoming THEN
             incoming_terminal := p_status IN ('solved', 'gave_up');
         ELSE
@@ -520,8 +557,10 @@ BEGIN
         END IF;
         IF incoming_terminal THEN
             terminal_completed_at := (selected_anagram_payload->>'completedAt')::TIMESTAMPTZ;
-            raw_elapsed_seconds := FLOOR(GREATEST(
-                EXTRACT(EPOCH FROM (terminal_completed_at - merged_start_at)), 0))::BIGINT;
+            raw_elapsed_seconds := COALESCE(
+                (merged_anagram_payload->>'activePlayMilliseconds')::BIGINT / 1000,
+                FLOOR(GREATEST(
+                    EXTRACT(EPOCH FROM (terminal_completed_at - merged_start_at)), 0))::BIGINT);
             merged_anagram_payload := merged_anagram_payload ||
                 jsonb_build_object('elapsedSecondsAtCompletion', raw_elapsed_seconds);
 
@@ -551,6 +590,15 @@ BEGIN
             jsonb_build_object('releaseDateScore', resolved_release_score);
     END IF;
 
+    IF is_crossword THEN
+        merged_crossword_payload := (CASE WHEN use_incoming THEN p_payload ELSE current_row.payload END)
+            || jsonb_build_object('releaseDateScore', resolved_release_score);
+        IF COALESCE(terminal_play_ms, accumulated_play_ms) IS NOT NULL THEN
+            merged_crossword_payload := merged_crossword_payload || jsonb_build_object(
+                'activePlayMilliseconds', COALESCE(terminal_play_ms, accumulated_play_ms));
+        END IF;
+    END IF;
+
     IF use_incoming THEN
         UPDATE game_progress
         SET release_date = p_release_date,
@@ -561,12 +609,7 @@ BEGIN
             client_updated_at = p_client_updated_at,
             payload = CASE
                 WHEN is_anagram THEN merged_anagram_payload
-                WHEN is_crossword THEN jsonb_set(
-                    p_payload,
-                    '{releaseDateScore}',
-                    to_jsonb(resolved_release_score),
-                    TRUE
-                )
+                WHEN is_crossword THEN merged_crossword_payload
                 ELSE p_payload
             END,
             updated_at = NOW()
@@ -586,17 +629,10 @@ BEGIN
           AND game_type = p_game_type
           AND content_key = p_content_key
         RETURNING * INTO current_row;
-    ELSIF is_crossword AND p_release_score > current_row.release_score THEN
-        -- The current grid won the conflict, so retain it. Only promote the
-        -- immutable score snapshot stored alongside that grid.
+    ELSIF is_crossword AND merged_crossword_payload IS DISTINCT FROM current_row.payload THEN
         UPDATE game_progress
         SET release_score = resolved_release_score,
-            payload = jsonb_set(
-                current_row.payload,
-                '{releaseDateScore}',
-                to_jsonb(resolved_release_score),
-                TRUE
-            ),
+            payload = merged_crossword_payload,
             updated_at = NOW()
         WHERE user_id = auth.uid()
           AND game_type = p_game_type

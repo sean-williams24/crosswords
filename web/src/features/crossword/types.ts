@@ -39,6 +39,7 @@ export type CrosswordProgress = {
   hintedClueIds: number[];
   hintsUsed: number;
   startedAt: string;
+  activePlayMilliseconds?: number;
   completedAt: string | null;
   /** Present on native records that were revealed rather than solved. */
   gaveUpAt?: string | null;

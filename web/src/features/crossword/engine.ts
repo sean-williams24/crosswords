@@ -334,21 +334,23 @@ function currentStreak(dates: string[], today: string): number {
   return streak;
 }
 
+export function crosswordElapsedSeconds(progress: CrosswordProgress): number | null {
+  if (progress.activePlayMilliseconds !== undefined) return Math.floor(progress.activePlayMilliseconds / 1000);
+  const elapsed = Date.parse(progress.completedAt ?? "") - Date.parse(progress.startedAt);
+  return Number.isFinite(elapsed) ? Math.max(0, Math.floor(elapsed / 1000)) : null;
+}
+
 /** iOS exposes solve times only for a successful completion on its release day. */
 function onTimeSolveTime(progress: CrosswordProgress): number | null {
   if (!solvedProgress(progress) || !isCompletedOnReleaseDate(progress.date, progress.completedAt)) {
     return null;
   }
-  const end = new Date(progress.completedAt ?? "").getTime();
-  const start = new Date(progress.startedAt).getTime();
-  return Number.isFinite(end - start) ? Math.max(0, Math.floor((end - start) / 1000)) : null;
+  return crosswordElapsedSeconds(progress);
 }
 
 function weeklyOnTimeSolveTime(progress: CrosswordProgress): number | null {
   if (!solvedProgress(progress) || !isCompletedInWeeklyReleaseWindow(progress.date, progress.completedAt)) return null;
-  const end = new Date(progress.completedAt ?? "").getTime();
-  const start = new Date(progress.startedAt).getTime();
-  return Number.isFinite(end - start) ? Math.max(0, Math.floor((end - start) / 1000)) : null;
+  return crosswordElapsedSeconds(progress);
 }
 
 export function deriveCrosswordStats(progressRecords: CrosswordProgress[], now = new Date()): CrosswordStats {

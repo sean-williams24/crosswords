@@ -25,6 +25,8 @@ final class GameViewModel: ObservableObject {
     private let settings = AppSettings.shared
     private let persistProgress: (UserProgress) -> Void
     private var hasEditedProgress = false
+    private var playClock = ActivePlayClock()
+    private let timingAccountID = ProgressStorageNamespace.accountID
 
     // MARK: - Init
 
@@ -36,14 +38,15 @@ final class GameViewModel: ObservableObject {
         self.puzzle = puzzle
         self.launchContext = launchContext
         self.persistProgress = persistProgress
-        var loaded = UserProgress.load(puzzleId: puzzle.id)
-            ?? UserProgress(
-                puzzleId: puzzle.id,
-                size: puzzle.size,
-                puzzleDate: puzzle.date,
-                totalClues: puzzle.clues.count,
-                isWeekly: puzzle.size > 12
-            )
+        let saved = UserProgress.load(puzzleId: puzzle.id)
+        var loaded = saved ?? UserProgress(
+            puzzleId: puzzle.id,
+            size: puzzle.size,
+            puzzleDate: puzzle.date,
+            totalClues: puzzle.clues.count,
+            isWeekly: puzzle.size > 12
+        )
+        if saved == nil { loaded.activePlayMilliseconds = 0 }
         // Back-fill metadata for legacy progress files
         if loaded.puzzleDate == nil {
             loaded.puzzleDate = puzzle.date
@@ -62,6 +65,23 @@ final class GameViewModel: ObservableObject {
             selectedCol = first.col
         }
         updateActiveClue()
+    }
+
+    func setActivePlayRunning(_ running: Bool) {
+        if running, !progress.isComplete, progress.activePlayMilliseconds != nil {
+            playClock.resume()
+        } else {
+            let elapsed = playClock.checkpoint(pausing: true)
+            guard elapsed > 0, !progress.isComplete, let accumulated = progress.activePlayMilliseconds,
+                  ProgressStorageNamespace.accountID == timingAccountID else { return }
+            progress.activePlayMilliseconds = accumulated + elapsed
+            persistProgress(progress)
+        }
+    }
+
+    private func checkpointActivePlay() {
+        guard let accumulated = progress.activePlayMilliseconds else { return }
+        progress.activePlayMilliseconds = accumulated + playClock.checkpoint()
     }
 
     var isDailyCrossword: Bool {
@@ -300,6 +320,7 @@ final class GameViewModel: ObservableObject {
         }
 
         progress.completedClueIds = Set(puzzle.clues.map(\.id))
+        checkpointActivePlay()
         let gaveUpAt = Date()
         progress.completedAt = gaveUpAt
         progress.gaveUpAt = gaveUpAt
@@ -440,6 +461,7 @@ final class GameViewModel: ObservableObject {
 
             // Check full puzzle completion
             if progress.completedClueIds.count == puzzle.clues.count {
+                checkpointActivePlay()
                 progress.completedAt = Date()
                 isComplete = true
                 haptics.play(.puzzleCompleted)
@@ -543,6 +565,7 @@ final class GameViewModel: ObservableObject {
     }
 
     private func saveProgress() {
+        if !progress.isComplete { checkpointActivePlay() }
         hasEditedProgress = true
         captureReleaseDateScoreIfEligible()
         persistProgress(progress)

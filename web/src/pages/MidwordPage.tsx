@@ -1,4 +1,5 @@
 import { GameActionButton } from "../components/GameActionButton";
+import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { TimedGameStartCard } from "../components/TimedGameStartCard";
@@ -122,14 +123,25 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const canHint = !!puzzle && canRevealHint(progress, puzzle);
   const penalty = hintPenaltySeconds(progress);
   const canSubmit = !!puzzle && !!progress.startedAt && !progress.completedAt && prefix.length + input.length === puzzle.answer.length;
+  const { measure, read } = useActivePlayTime(progress, puzzle?.id,
+    accessReady && !loading && !error && !!progress.startedAt && sheet === null && !menuOpen && !confirmGiveUp,
+    (next, previous) => {
+      storage.saveProgress(next);
+      setProgress((current) => current === previous ? next : current);
+    });
+
   const begin = () => {
     if (!accessReady || !puzzle) return;
-    const next = startProgress(progress);
+    if (progress.startedAt || progress.completedAt) return;
+    const next = { ...startProgress(progress), activePlayMilliseconds: 0 };
     markEdited();
     storage.saveProgress(next); setProgress(next); setNow(new Date()); track(gameStarted("midword"));
   };
   const abandon = () => {
-    const next = giveUp(progress);
+    const timing = measure(progress);
+    const next = giveUp(timing.progress);
+    if (next === timing.progress) return;
+    timing.commit(next);
     markEdited();
     storage.saveProgress(next); setProgress(next); setConfirmGiveUp(false);
     track(gameCompleted("midword", "failed", { releaseDay: isCompletedOnReleaseDate(date, next.completedAt), score: 0, durationSeconds: next.elapsedSecondsAtCompletion ?? null }));
@@ -137,8 +149,10 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   const confirmHint = () => {
     setSheet(null);
     if (!puzzle) return;
-    const next = revealHint(progress, puzzle);
-    if (next === progress) return;
+    const timing = measure(progress);
+    const next = revealHint(timing.progress, puzzle);
+    if (next === timing.progress) return;
+    timing.commit(next);
     markEdited();
     storage.saveProgress(next);
     setProgress(next);
@@ -155,16 +169,18 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
   }, [progress.startedAt, progress.completedAt]);
   const submit = useCallback(() => {
     if (!puzzle) return;
-    const result = submitGuess(progress, puzzle, prefix + input, (word) => validMidwordGuesses.has(word));
+    const timing = measure(progress);
+    const result = submitGuess(timing.progress, puzzle, prefix + input, (word) => validMidwordGuesses.has(word));
     if (result.message) { setFeedback({ message: result.message }); navigator.vibrate?.([30, 50, 80]); }
-    if (result.progress === progress) return;
+    if (result.progress === timing.progress) return;
+    timing.commit(result.progress);
     markEdited();
     storage.saveProgress(result.progress); setProgress(result.progress); setInput(""); setFeedback(null);
 
     if (result.progress.completedAt) track(gameCompleted("midword", result.progress.outcome === "won" ? "won" : "failed", {
       releaseDay: isCompletedOnReleaseDate(date, result.progress.completedAt), score: result.progress.releaseDateScore, durationSeconds: result.progress.elapsedSecondsAtCompletion ?? null
     }));
-  }, [date, input, markEdited, prefix, progress, puzzle, storage, track]);
+  }, [date, input, markEdited, measure, prefix, progress, puzzle, storage, track]);
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
       if (sheet || menuOpen || confirmGiveUp || loading || event.ctrlKey || event.metaKey || event.altKey
@@ -195,12 +211,12 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
       <main className={`midword-main${showsStart ? " timed-game-start-layout" : ""}`}>
         {showsStart ? <TimedGameStartCard game="midword" loading={!accessReady || !puzzle}
           headings={["Find the connection.", "Complete both words."]}
-          explanation="Find the missing middle word that ends the top word and starts the bottom word. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points."
+          explanation="Find the missing middle word that ends the top word and starts the bottom word. Your clock starts when you press Start and pauses when you leave the game. Solve in under 30 seconds for five points."
           detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}unlimited guesses · no time limit`} onStart={begin} /> : null}
         {error ? <div role="alert"><p>{error}</p><button className="bw-primary-button" onClick={() => { setError(""); setRetry((value) => value + 1); }} type="button">Try again</button></div>
           : puzzle ? <>
             {!showsStart ? <>
-              <p className="midword-timer" role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(progress, now))}</p>
+              <p className="midword-timer" role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(read(progress), now))}</p>
               {penalty > 0 ? <p className="midword-hint-penalty">+{penalty} sec hint penalty</p> : null}
             </> : null}
             {offline ? <p className="midword-note">Playing saved game offline</p> : null}

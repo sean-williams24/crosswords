@@ -844,20 +844,23 @@ final class ProgressCloudSync {
         }
         for (key, pending) in crosswords where pending.accountID == activeAccountID {
             guard ProgressStorageNamespace.accountID == pending.accountID else { return }
-            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID {
+            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID,
+               pendingCrosswords[key]?.progress == pending.progress {
                 pendingCrosswords.removeValue(forKey: key)
             }
         }
         for (key, pending) in midword where pending.accountID == activeAccountID {
             guard ProgressStorageNamespace.accountID == pending.accountID else { return }
-            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID {
+            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID,
+               pendingMidword[key]?.progress == pending.progress {
                 pendingMidword.removeValue(forKey: key)
             }
         }
         let anagrams = pendingAnagrams
         for (key, pending) in anagrams where pending.accountID == activeAccountID {
             guard ProgressStorageNamespace.accountID == pending.accountID else { return }
-            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID {
+            if await upload(pending.progress), ProgressStorageNamespace.accountID == pending.accountID,
+               pendingAnagrams[key]?.progress == pending.progress {
                 pendingAnagrams.removeValue(forKey: key)
             }
         }
@@ -1183,13 +1186,13 @@ final class ProgressCloudSync {
                 if localPayload.updatedAt != payload.updatedAt { decodedRemote.saveFromCloud() }
                 continue
             }
-            let remote = CloudProgressRanking.preservingReleaseDateScore(from: storedLocal, in: decodedRemote)
-            let local = CloudProgressRanking.preservingReleaseDateScore(from: decodedRemote, in: storedLocal)
+            let remote = CloudProgressRanking.preservingCrosswordMetadata(from: storedLocal, in: decodedRemote)
+            let local = CloudProgressRanking.preservingCrosswordMetadata(from: decodedRemote, in: storedLocal)
             if CloudProgressRanking.shouldReplace(local: local, with: remote, formatter: iso8601) {
                 remote.saveFromCloud()
-                if repairCloud, remote.releaseDateScore != decodedRemote.releaseDateScore { await upload(remote) }
+                if repairCloud, remote != decodedRemote { await upload(remote) }
             } else {
-                if local.releaseDateScore != storedLocal.releaseDateScore { local.saveFromCloud() }
+                if local != storedLocal { local.saveFromCloud() }
                 if repairCloud { await upload(local) }
             }
         }
@@ -1300,6 +1303,7 @@ private struct CloudAnagramPayload: CloudProgressPayload {
     let puzzleID: String
     let date: String
     let startedAt: String
+    let activePlayMilliseconds: Int?
     let trayOrder: [Int]
     let placedTileIDs: [Int?]
     let placementHistory: [Int]
@@ -1320,6 +1324,7 @@ private struct CloudAnagramPayload: CloudProgressPayload {
         puzzleID = progress.puzzleID
         date = progress.date
         startedAt = formatter.string(from: progress.startedAt)
+        activePlayMilliseconds = progress.activePlayMilliseconds
         trayOrder = progress.trayOrder
         placedTileIDs = progress.placedTileIDs
         placementHistory = progress.placementHistory
@@ -1353,7 +1358,8 @@ private struct CloudAnagramPayload: CloudProgressPayload {
             outcome: outcome, completedAt: completion,
             elapsedSecondsAtCompletion: elapsedSecondsAtCompletion,
             releaseDateScore: releaseDateScore, updatedAt: update,
-            additionalLockedCellIndices: additionalLockedCellIndices
+            additionalLockedCellIndices: additionalLockedCellIndices,
+            activePlayMilliseconds: activePlayMilliseconds
         )
         return progress.hasValidArrangement ? progress : nil
     }
@@ -1403,6 +1409,7 @@ private struct CloudMidwordPayload: CloudProgressPayload {
     let outcome: String
     let revealedLetterCount: Int?
     let startedAt: String?
+    let activePlayMilliseconds: Int?
     let elapsedSecondsAtCompletion: Int?
     let completedAt: String?
     let releaseDateScore: Int
@@ -1415,6 +1422,7 @@ private struct CloudMidwordPayload: CloudProgressPayload {
         outcome = progress.isWon ? "won" : (progress.isFailed ? "failed" : "inProgress")
         revealedLetterCount = progress.revealedLetterCount > 0 ? progress.revealedLetterCount : nil
         startedAt = progress.startedAt.map { formatter.string(from: $0) }
+        activePlayMilliseconds = progress.activePlayMilliseconds
         elapsedSecondsAtCompletion = progress.elapsedSecondsAtCompletion
         completedAt = progress.completedAt.map { formatter.string(from: $0) }
         releaseDateScore = progress.releaseDateScore
@@ -1431,6 +1439,7 @@ private struct CloudMidwordPayload: CloudProgressPayload {
         value.guesses = guesses
         value.revealedLetterCount = revealedLetterCount ?? 0
         value.startedAt = startedAt.flatMap { parse($0) }
+        value.activePlayMilliseconds = activePlayMilliseconds
         value.elapsedSecondsAtCompletion = elapsedSecondsAtCompletion
         value.completedAt = completedAt.flatMap { parse($0) }
         value.won = outcome == "won"
@@ -1459,6 +1468,7 @@ struct CloudCrosswordPayload: CloudProgressPayload {
     let hintedClueIds: [Int]?
     let hintsUsed: Int?
     let startedAt: String
+    let activePlayMilliseconds: Int?
     let completedAt: String?
     let totalClues: Int?
     let isWeekly: Bool?
@@ -1478,6 +1488,7 @@ struct CloudCrosswordPayload: CloudProgressPayload {
         hintedClueIds = progress.hintedClueIds.sorted()
         hintsUsed = progress.hintsUsed
         startedAt = formatter.string(from: progress.startedAt)
+        activePlayMilliseconds = progress.activePlayMilliseconds
         completedAt = progress.completedAt.map { formatter.string(from: $0) }
         totalClues = progress.totalClues
         isWeekly = progress.isWeekly
@@ -1505,7 +1516,8 @@ struct CloudCrosswordPayload: CloudProgressPayload {
             gaveUpScore: gaveUpScore,
             gaveUpRevealedCells: Set(gaveUpRevealedCells ?? []),
             releaseDateScore: releaseDateScore,
-            updatedAt: formatter.date(from: updatedAt) ?? completedAt.flatMap { formatter.date(from: $0) } ?? started
+            updatedAt: formatter.date(from: updatedAt) ?? completedAt.flatMap { formatter.date(from: $0) } ?? started,
+            activePlayMilliseconds: activePlayMilliseconds
         )
     }
 }
@@ -1535,6 +1547,19 @@ enum CloudProgressRanking {
         let remoteFilled = remote.entries.flatMap { $0 }.compactMap { $0 }.count
         if localFilled != remoteFilled { return remoteFilled > localFilled }
         return remote.updatedAt > local.updatedAt
+    }
+
+    static func preservingCrosswordMetadata(from source: UserProgress, in target: UserProgress) -> UserProgress {
+        var result = preservingReleaseDateScore(from: source, in: target)
+        if !source.isComplete && !target.isComplete {
+            result.activePlayMilliseconds = [source.activePlayMilliseconds, target.activePlayMilliseconds]
+                .compactMap { $0 }.max()
+        } else if source.completedAt == target.completedAt,
+                  (source.gaveUpAt == nil) == (target.gaveUpAt == nil),
+                  target.activePlayMilliseconds == nil {
+            result.activePlayMilliseconds = source.activePlayMilliseconds
+        }
+        return result
     }
 
     /// Crosswords keep their grids as whole records, while release-day points

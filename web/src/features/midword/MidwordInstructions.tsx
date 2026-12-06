@@ -7,7 +7,7 @@ export function MidwordInstructions() {
       <InstructionRow icon="cells">The empty letter cells show exactly how long the answer is.</InstructionRow>
       <InstructionRow icon="dictionary">Guesses must be valid English words. Invalid or repeated words are not accepted.</InstructionRow>
       <InstructionRow icon="hint">Each hint locks the next correct letter and adds 30 seconds to your scoring time.</InstructionRow>
-      <InstructionRow icon="attempts">You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game.</InstructionRow>
+      <InstructionRow icon="attempts">You have unlimited guesses. Press Start to begin. The clock runs while the puzzle is open and playable.</InstructionRow>
     </InstructionSection>
     <InstructionSection icon="example" title="Example"><p>Starting with two words, Bank and Book.</p>
       <p>NOTE is the answer because it completes both compounds.</p>

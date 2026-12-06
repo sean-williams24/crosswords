@@ -121,6 +121,13 @@ struct PuzzleView: View {
             recordLiveScore()
             showInstructionsTipOnFirstLaunch()
         }
+        .modifier(ActivePlayTimingModifier(
+            isPlayable: viewModel.progress.activePlayMilliseconds != nil
+                && !viewModel.progress.isComplete && !viewModel.showClueList && !showPaywall
+                && !showCrosswordStats && !showInstructions && !showGiveUpConfirmation
+                && !adService.isPresentingFullScreenAd,
+            setRunning: viewModel.setActivePlayRunning
+        ))
         .modifier(GameProgressRefreshModifier(
             game: viewModel.isDailyCrossword ? .dailyCrossword : .weeklyCrossword,
             contentKey: viewModel.puzzle.id,

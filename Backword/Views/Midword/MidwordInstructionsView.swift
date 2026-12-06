@@ -55,7 +55,7 @@ struct MidwordInstructionsView: View {
             )
             instructionRow(
                 icon: "rectangle.stack",
-                text: "You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game."
+                text: "You have unlimited guesses. Press Start to begin. The clock runs while the puzzle is open and playable."
             )
         }
     }

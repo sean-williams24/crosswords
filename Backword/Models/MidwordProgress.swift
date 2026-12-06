@@ -5,6 +5,7 @@ struct MidwordProgress: Codable, Equatable {
     var revealedLetterCount = 0
     var guesses: [String] = []
     var startedAt: Date?
+    var activePlayMilliseconds: Int?
     var elapsedSecondsAtCompletion: Int?
     var completedAt: Date?
     var won = false
@@ -21,7 +22,7 @@ struct MidwordProgress: Codable, Equatable {
     init(date: String) { self.date = date }
 
     enum CodingKeys: String, CodingKey {
-        case date, guesses, revealedLetterCount, startedAt, elapsedSecondsAtCompletion, completedAt, won, releaseDateScore, updatedAt
+        case date, guesses, revealedLetterCount, startedAt, activePlayMilliseconds, elapsedSecondsAtCompletion, completedAt, won, releaseDateScore, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -33,6 +34,7 @@ struct MidwordProgress: Codable, Equatable {
             throw DecodingError.dataCorruptedError(forKey: .revealedLetterCount, in: values, debugDescription: "Invalid hint count")
         }
         startedAt = try values.decodeIfPresent(Date.self, forKey: .startedAt)
+        activePlayMilliseconds = try values.decodeIfPresent(Int.self, forKey: .activePlayMilliseconds)
         elapsedSecondsAtCompletion = try values.decodeIfPresent(Int.self, forKey: .elapsedSecondsAtCompletion)
         completedAt = try values.decodeIfPresent(Date.self, forKey: .completedAt)
         won = try values.decodeIfPresent(Bool.self, forKey: .won) ?? false
@@ -46,8 +48,9 @@ struct MidwordProgress: Codable, Equatable {
         updatedAt = now
     }
 
-    func elapsedSeconds(at now: Date = Date()) -> Int {
-        elapsedSecondsAtCompletion ?? startedAt.map { max(0, Int(now.timeIntervalSince($0))) } ?? 0
+    func elapsedSeconds(at now: Date = Date(), runningMilliseconds: Int = 0) -> Int {
+        if let activePlayMilliseconds { return (activePlayMilliseconds + runningMilliseconds) / 1_000 }
+        return elapsedSecondsAtCompletion ?? startedAt.map { max(0, Int(now.timeIntervalSince($0))) } ?? 0
     }
 
     func canHint(for puzzle: MidwordPuzzle) -> Bool {
@@ -100,9 +103,15 @@ struct MidwordProgress: Codable, Equatable {
             winner.revealedLetterCount = candidates.map(\.revealedLetterCount).max() ?? 0
         }
         if let completed = winner.completedAt, let start = winner.startedAt {
-            winner.elapsedSecondsAtCompletion = max(0, Int(completed.timeIntervalSince(start)))
+            if a.completedAt == b.completedAt, a.won == b.won, winner.activePlayMilliseconds == nil {
+                winner.activePlayMilliseconds = a.activePlayMilliseconds ?? b.activePlayMilliseconds
+            }
+            winner.elapsedSecondsAtCompletion = winner.activePlayMilliseconds.map { $0 / 1_000 }
+                ?? max(0, Int(completed.timeIntervalSince(start)))
             winner.releaseDateScore = winner.isWon && winner.releaseDateScore > 0
                 ? points(for: winner.elapsedSecondsAtCompletion! + winner.penaltySeconds) : 0
+        } else {
+            winner.activePlayMilliseconds = candidates.compactMap(\.activePlayMilliseconds).max()
         }
         return winner
     }
@@ -147,7 +156,11 @@ extension MidwordProgress {
         var saved = self
         saved.updatedAt = Date()
         guard saved.persist() else { return }
-        Task { @MainActor in ProgressCloudSync.shared.scheduleUpload(saved) }
+        let accountID = ProgressStorageNamespace.accountID
+        Task { @MainActor in
+            guard ProgressStorageNamespace.accountID == accountID else { return }
+            ProgressCloudSync.shared.scheduleUpload(saved)
+        }
     }
 
     func saveFromCloud() {

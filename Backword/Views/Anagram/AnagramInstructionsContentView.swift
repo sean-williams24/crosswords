@@ -72,7 +72,7 @@ struct AnagramInstructionsContentView: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle(icon: "timer", title: "Timer")
 
-            Text("The timer starts when you tap Start and measures real elapsed time. It continues while the app is in the background or you leave the game, and stops when you solve or give up. There is no time limit.")
+            Text("The timer starts when you tap Start. It runs while the puzzle is open and playable, and stops when you solve or give up. There is no time limit.")
                 .font(AppFont.body(14))
                 .foregroundStyle(Color.anagramInk)
                 .fixedSize(horizontal: false, vertical: true)

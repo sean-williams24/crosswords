@@ -8,6 +8,7 @@ struct AnagramProgress: Codable, Equatable {
     let puzzleID: String
     let date: String
     private(set) var startedAt: Date
+    var activePlayMilliseconds: Int?
     var trayOrder: [Int]
     var placedTileIDs: [Int?]
     var placementHistory: [Int] = []
@@ -38,11 +39,13 @@ struct AnagramProgress: Codable, Equatable {
         placedTileIDs: [Int?], placementHistory: [Int], hintUsed: Bool,
         hintSource: HintSource?, penaltySeconds: Int, lockedCellIndex: Int?,
         lockedTileID: Int?, outcome: Outcome?, completedAt: Date?,
-        elapsedSecondsAtCompletion: Int?, releaseDateScore: Int, updatedAt: Date, additionalLockedCellIndices: [Int]? = nil
+        elapsedSecondsAtCompletion: Int?, releaseDateScore: Int, updatedAt: Date, additionalLockedCellIndices: [Int]? = nil,
+        activePlayMilliseconds: Int? = nil
     ) {
         self.puzzleID = puzzleID
         self.date = date
         self.startedAt = startedAt
+        self.activePlayMilliseconds = activePlayMilliseconds
         self.trayOrder = trayOrder
         self.placedTileIDs = placedTileIDs
         self.placementHistory = placementHistory
@@ -219,14 +222,15 @@ struct AnagramProgress: Codable, Equatable {
     mutating func finish(_ result: Outcome, now: Date) {
         outcome = result
         completedAt = now
-        elapsedSecondsAtCompletion = max(0, Int(now.timeIntervalSince(startedAt)))
+        elapsedSecondsAtCompletion = elapsedSeconds(at: now)
         releaseDateScore = result == .solved && Self.localDay(now) == date
             ? Self.points(for: (elapsedSecondsAtCompletion ?? 0) + penaltySeconds) : 0
         updatedAt = now
     }
 
-    func elapsedSeconds(at now: Date = Date()) -> Int {
-        elapsedSecondsAtCompletion ?? max(0, Int(now.timeIntervalSince(startedAt)))
+    func elapsedSeconds(at now: Date = Date(), runningMilliseconds: Int = 0) -> Int {
+        if let activePlayMilliseconds { return (activePlayMilliseconds + runningMilliseconds) / 1_000 }
+        return elapsedSecondsAtCompletion ?? max(0, Int(now.timeIntervalSince(startedAt)))
     }
 
     static func points(for seconds: Int) -> Int {
@@ -266,12 +270,18 @@ struct AnagramProgress: Codable, Equatable {
         winner.penaltySeconds = max(a.penaltySeconds, b.penaltySeconds)
         winner.releaseDateScore = max(a.releaseDateScore, b.releaseDateScore)
         if let completed = winner.completedAt {
-            winner.elapsedSecondsAtCompletion = max(0, Int(completed.timeIntervalSince(winner.startedAt)))
+            if a.completedAt == b.completedAt, a.outcome == b.outcome, winner.activePlayMilliseconds == nil {
+                winner.activePlayMilliseconds = a.activePlayMilliseconds ?? b.activePlayMilliseconds
+            }
+            winner.elapsedSecondsAtCompletion = winner.activePlayMilliseconds.map { $0 / 1_000 }
+                ?? max(0, Int(completed.timeIntervalSince(winner.startedAt)))
             if winner.outcome == .solved, Self.localDay(completed) == winner.date {
                 winner.releaseDateScore = Self.points(for: (winner.elapsedSecondsAtCompletion ?? 0) + winner.penaltySeconds)
             } else {
                 winner.releaseDateScore = 0
             }
+        } else {
+            winner.activePlayMilliseconds = [a.activePlayMilliseconds, b.activePlayMilliseconds].compactMap { $0 }.max()
         }
         return winner
     }

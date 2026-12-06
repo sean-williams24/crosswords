@@ -1,3 +1,4 @@
+import { isValidActivePlayTime } from "../timing/activePlay";
 import { emptyProgress } from "./engine";
 import type { CrosswordKind, CrosswordProgress, CrosswordPuzzle, CrosswordSettings } from "./types";
 
@@ -47,6 +48,7 @@ function isProgress(value: unknown, size: 9 | 13, isWeekly: boolean): value is C
     (progress.hintedClueIds === undefined || (Array.isArray(progress.hintedClueIds) && progress.hintedClueIds.every(Number.isInteger))) &&
     (progress.hintsUsed === undefined || (Number.isInteger(progress.hintsUsed) && progress.hintsUsed >= 0)) &&
     typeof progress.startedAt === "string" &&
+    isValidActivePlayTime(progress.activePlayMilliseconds) &&
     // Swift's JSONEncoder omits nil optionals, while browser saves use an
     // explicit null. Both represent an unfinished shared crossword.
     (progress.completedAt === undefined || progress.completedAt === null || typeof progress.completedAt === "string") &&
@@ -127,7 +129,7 @@ export function createCrosswordStorage(
 
     loadProgress(puzzle: Pick<CrosswordPuzzle, "id" | "date" | "size">): CrosswordProgress {
       const saved = this.loadSavedProgress(puzzle.id);
-      return saved?.date === puzzle.date && saved.size === puzzle.size ? saved : emptyProgress(puzzle);
+      return saved?.date === puzzle.date && saved.size === puzzle.size ? saved : { ...emptyProgress(puzzle), activePlayMilliseconds: 0 };
     },
 
     loadAllProgress(): CrosswordProgress[] {

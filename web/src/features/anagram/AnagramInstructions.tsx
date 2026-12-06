@@ -19,7 +19,7 @@ export function AnagramInstructions() {
     </InstructionSection>
 
     <InstructionSection icon="timer" title="Timer">
-      <p>The timer starts when you tap Start and measures real elapsed time. It continues while the app is in the background or you leave the game, and stops when you solve or give up. There is no time limit.</p>
+      <p>The timer starts when you tap Start. It runs while the puzzle is open and playable, and stops when you solve or give up. There is no time limit.</p>
     </InstructionSection>
 
     <InstructionSection icon="hint" title="Hint">

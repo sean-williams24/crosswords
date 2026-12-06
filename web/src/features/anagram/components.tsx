@@ -101,7 +101,7 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
     const hintNarrowsAnswers = puzzle && progress && hintPosition !== undefined && puzzle.acceptedAnswers.some((answer) =>
       lockedCellIndices(progress).every((index) => answer[index] === puzzle.answer[index])
       && answer[hintPosition] !== puzzle.answer[hintPosition]);
-    const description = "One correct letter will lock in place. A 30 second scoring penalty applies. The timer keeps running."
+    const description = "One correct letter will lock in place. A 30 second scoring penalty applies."
       + (hintNarrowsAnswers ? " The locked letter may rule out some other answers." : "");
     return <GameConfirmationDialog ariaLabel="Reveal a letter" description={description} game="anagram" kind="hint" onClose={onClose} onConfirm={onConfirmHint} />;
   }

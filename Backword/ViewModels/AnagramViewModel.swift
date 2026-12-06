@@ -8,6 +8,8 @@ final class AnagramViewModel: ObservableObject {
     private let persistsChanges: Bool
     private let haptics: HapticsPlaying
     private var hasEditedProgress = false
+    private var playClock = ActivePlayClock()
+    private let timingAccountID = ProgressStorageNamespace.accountID
 
     init(
         puzzle: AnagramPuzzle,
@@ -43,9 +45,34 @@ final class AnagramViewModel: ObservableObject {
         )
     }
 
-    func start(now: Date = Date()) {
+    func setActivePlayRunning(_ running: Bool) {
+        if running, progress?.isComplete == false, progress?.activePlayMilliseconds != nil {
+            playClock.resume()
+        } else {
+            let elapsed = playClock.checkpoint(pausing: true)
+            guard elapsed > 0, var next = progress, !next.isComplete,
+                  let accumulated = next.activePlayMilliseconds,
+                  ProgressStorageNamespace.accountID == timingAccountID else { return }
+            next.activePlayMilliseconds = accumulated + elapsed
+            next.updatedAt = Date()
+            progress = next
+            persist(markEdited: false)
+        }
+    }
+
+    func elapsedSeconds(at date: Date) -> Int {
+        progress?.elapsedSeconds(at: date, runningMilliseconds: playClock.elapsed()) ?? 0
+    }
+
+    private func checkpointActivePlay(_ next: inout AnagramProgress) {
+        guard let accumulated = next.activePlayMilliseconds else { return }
+        next.activePlayMilliseconds = accumulated + playClock.checkpoint()
+    }
+
+    func start(now: Date = Date(), tracksActivePlay: Bool = true) {
         guard progress == nil else { return }
         progress = AnagramProgress(puzzle: puzzle, now: now)
+        if tracksActivePlay { progress?.activePlayMilliseconds = 0 }
         persist()
         haptics.play(.letterEntered)
         BackwordAnalyticsService.shared.log(.gameStarted(game: .anagram))
@@ -53,6 +80,8 @@ final class AnagramViewModel: ObservableObject {
 
     func place(_ tileID: Int, now: Date = Date()) {
         guard var next = progress else { return }
+        guard next.availableTileIDs.contains(tileID), !next.isComplete else { return }
+        checkpointActivePlay(&next)
         let priorOutcome = next.outcome
         next.place(tileID, in: puzzle, now: now)
         guard next.placedTileIDs != progress?.placedTileIDs else { return }
@@ -70,6 +99,7 @@ final class AnagramViewModel: ObservableObject {
 
     func undo(now: Date = Date()) {
         guard var next = progress, next.canUndo else { return }
+        checkpointActivePlay(&next)
         next.undo(now: now)
         progress = next
         persist()
@@ -78,6 +108,7 @@ final class AnagramViewModel: ObservableObject {
 
     func restart(now: Date = Date()) {
         guard var next = progress, next.canRestart else { return }
+        checkpointActivePlay(&next)
         next.restart(now: now)
         progress = next
         persist()
@@ -93,6 +124,7 @@ final class AnagramViewModel: ObservableObject {
         }
         next.shuffle(using: order, in: puzzle, now: now)
         guard next.trayOrder != progress?.trayOrder else { return }
+        checkpointActivePlay(&next)
         progress = next
         persist()
         haptics.play(.clueNavigated)
@@ -100,6 +132,7 @@ final class AnagramViewModel: ObservableObject {
 
     func revealHint(source: AnagramProgress.HintSource, now: Date = Date()) {
         guard canHint, var next = progress else { return }
+        checkpointActivePlay(&next)
         next.revealHint(in: puzzle, source: source, now: now)
         guard next != progress else { return }
         progress = next
@@ -114,6 +147,7 @@ final class AnagramViewModel: ObservableObject {
 
     func giveUp(now: Date = Date()) {
         guard var next = progress, !next.isComplete else { return }
+        checkpointActivePlay(&next)
         next.giveUp(now: now)
         progress = next
         persist()
@@ -140,8 +174,8 @@ final class AnagramViewModel: ObservableObject {
         return true
     }
 
-    private func persist() {
-        hasEditedProgress = true
+    private func persist(markEdited: Bool = true) {
+        if markEdited { hasEditedProgress = true }
         guard persistsChanges else { return }
         guard let progress else { return }
         progress.save()

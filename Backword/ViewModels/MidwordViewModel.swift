@@ -11,6 +11,8 @@ final class MidwordViewModel: ObservableObject {
     private let persistsChanges: Bool
     private let logEvent: (BackwordAnalyticsEvent) -> Void
     private var hasEditedProgress = false
+    private var playClock = ActivePlayClock()
+    private let timingAccountID = ProgressStorageNamespace.accountID
 
     init(
         puzzle: MidwordPuzzle,
@@ -44,9 +46,32 @@ final class MidwordViewModel: ObservableObject {
         return true
     }
 
-    func start(now: Date = Date()) {
+    func setActivePlayRunning(_ running: Bool) {
+        if running, !isComplete, progress.activePlayMilliseconds != nil {
+            playClock.resume()
+        } else {
+            let elapsed = playClock.checkpoint(pausing: true)
+            guard elapsed > 0, !isComplete, let accumulated = progress.activePlayMilliseconds,
+                  ProgressStorageNamespace.accountID == timingAccountID else { return }
+            progress.activePlayMilliseconds = accumulated + elapsed
+            progress.updatedAt = Date()
+            persist(markEdited: false)
+        }
+    }
+
+    func elapsedSeconds(at date: Date) -> Int {
+        progress.elapsedSeconds(at: date, runningMilliseconds: playClock.elapsed())
+    }
+
+    private func checkpointActivePlay() {
+        guard let accumulated = progress.activePlayMilliseconds else { return }
+        progress.activePlayMilliseconds = accumulated + playClock.checkpoint()
+    }
+
+    func start(now: Date = Date(), tracksActivePlay: Bool = true) {
         guard !hasStarted, !isComplete else { return }
         progress.start(at: now)
+        if tracksActivePlay { progress.activePlayMilliseconds = 0 }
         persist()
         logEvent(.gameStarted(game: .midword))
     }
@@ -79,6 +104,7 @@ final class MidwordViewModel: ObservableObject {
 
     func revealHint(now: Date = Date()) {
         guard canHint else { return }
+        checkpointActivePlay()
         progress.revealHint(for: puzzle, at: now)
         input = ""
         clearMessage()
@@ -105,6 +131,7 @@ final class MidwordViewModel: ObservableObject {
 
     func giveUp(now: Date = Date()) {
         guard hasStarted, !isComplete else { return }
+        checkpointActivePlay()
         progress.giveUp(at: now)
         input = ""
         clearMessage()
@@ -126,6 +153,7 @@ final class MidwordViewModel: ObservableObject {
             showValidationMessage("Not in the dictionary")
             return
         }
+        checkpointActivePlay()
         progress.submit(guess, for: puzzle, at: now)
         if progress.isWon {
             haptics.play(.backwordGameWon)
@@ -161,8 +189,8 @@ final class MidwordViewModel: ObservableObject {
         }
     }
 
-    private func persist() {
-        hasEditedProgress = true
+    private func persist(markEdited: Bool = true) {
+        if markEdited { hasEditedProgress = true }
         if persistsChanges { progress.save() }
     }
 

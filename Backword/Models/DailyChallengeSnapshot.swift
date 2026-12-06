@@ -140,7 +140,7 @@ struct DailyChallengeSnapshot: Equatable {
             let finished = anagram.isComplete && anagram.completedAt != nil
             let intervals = min(anagram.elapsedSeconds(at: now) / Self.anagramIntervalSeconds,
                                 Self.anagramMaximumIntervals)
-            if !finished && intervals < Self.anagramMaximumIntervals {
+            if !finished && anagram.activePlayMilliseconds == nil && intervals < Self.anagramMaximumIntervals {
                 nextAnagramProgressTick = anagram.startedAt.addingTimeInterval(
                     TimeInterval((intervals + 1) * Self.anagramIntervalSeconds)
                 )
@@ -154,7 +154,7 @@ struct DailyChallengeSnapshot: Equatable {
             let finished = midword.isComplete
             let started = midword.startedAt != nil
             let intervals = min(6, midword.elapsedSeconds(at: now) / 30)
-            if !finished, let start = midword.startedAt, intervals < 6 {
+            if !finished, midword.activePlayMilliseconds == nil, let start = midword.startedAt, intervals < 6 {
                 let next = start.addingTimeInterval(TimeInterval((intervals + 1) * 30))
                 nextAnagramProgressTick = min(nextAnagramProgressTick ?? next, next)
             }

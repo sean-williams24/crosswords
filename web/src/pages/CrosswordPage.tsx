@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { Footer } from "../components/Footer";
 import { InfoTooltip } from "../components/InfoTooltip";
 import { GameActionButton } from "../components/GameActionButton";
@@ -9,6 +10,7 @@ import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "..
 import {
   activeClue,
   adjacentClue,
+  crosswordElapsedSeconds,
   crosswordScore,
   deleteLetter,
   deriveCrosswordStats,
@@ -159,17 +161,27 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
     [entitlement?.isPro, progress, user?.id]
   );
 
+  const { measure } = useActivePlayTime(progress, puzzle?.id,
+    !loading && !error && puzzle?.date === date && sheet === null && !isMenuOpen,
+    (next, previous) => {
+      storage.saveProgress(next);
+      setProgress((current) => current === previous ? next : current);
+    });
   const persist = useCallback((updated: CrosswordProgress, updatedSelection: CrosswordSelection) => {
+    const timing = measure(progress ?? updated);
+    const next = { ...updated, activePlayMilliseconds: timing.progress.activePlayMilliseconds };
+    timing.commit(next);
     markEdited();
-    storage.saveProgress(updated);
-    setProgress(updated);
+    storage.saveProgress(next);
+    setProgress(next);
     setSelection(updatedSelection);
-  }, [markEdited, storage]);
+    return next;
+  }, [markEdited, measure, progress, storage]);
 
   const handleLetter = useCallback((letter: string) => {
     if (!puzzle || !progress || !selection) return;
     const result = enterLetter(progress, puzzle, selection, letter, settings.correctHighlight);
-    persist(result.progress, result.selection);
+    const updated = persist(result.progress, result.selection);
     const startedBefore = progress.entries.flat().some((entry) => entry !== null);
     const startedAfter = result.progress.entries.flat().some((entry) => entry !== null);
     if (!startedBefore && startedAfter) {
@@ -177,14 +189,10 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
     }
     if (progress.completedAt === null && result.progress.completedAt !== null) {
       completionPresentedForDate.current = result.progress.date;
-      const startedAt = new Date(result.progress.startedAt).getTime();
-      const completedAt = new Date(result.progress.completedAt).getTime();
       track(gameCompleted("daily_crossword", "solved", {
         releaseDay: isCompletedOnReleaseDate(result.progress.date, result.progress.completedAt),
         score: result.progress.releaseDateScore,
-        durationSeconds: Number.isFinite(startedAt) && Number.isFinite(completedAt)
-          ? Math.max(0, Math.floor((completedAt - startedAt) / 1_000))
-          : null
+        durationSeconds: crosswordElapsedSeconds(updated)
       }));
       window.setTimeout(() => setSheet("completion"), 180);
     }
@@ -263,12 +271,11 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
 
   function confirmGiveUp() {
     if (!puzzle || !progress || !selection || progress.completedAt) return;
-    const updated = giveUp(progress, puzzle);
-    persist(updated, selection); setShowHint(false); setShowInstructionsTip(false);
+    const updated = persist(giveUp(progress, puzzle), selection); setShowHint(false); setShowInstructionsTip(false);
     completionPresentedForDate.current = updated.date;
     track(gameCompleted("daily_crossword", "gave_up", {
       releaseDay: isCompletedOnReleaseDate(updated.date, updated.completedAt), score: updated.releaseDateScore,
-      durationSeconds: Math.max(0, Math.floor((Date.parse(updated.completedAt!) - Date.parse(updated.startedAt)) / 1000)) }));
+      durationSeconds: crosswordElapsedSeconds(updated) }));
     setSheet("completion");
   }
   const clueText = showHint && currentClue ? currentClue.hint : currentClue?.text;

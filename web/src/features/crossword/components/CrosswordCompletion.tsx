@@ -8,7 +8,7 @@ import {
   secondsUntilNextLocalSunday,
   weeklyCountdownText
 } from "../../backword/date";
-import { completedInReleaseWindow, formatDuration } from "../engine";
+import { completedInReleaseWindow, crosswordElapsedSeconds, formatDuration } from "../engine";
 import type { WeeklyCrosswordStats } from "../engine";
 import type { CrosswordKind, CrosswordProgress, CrosswordPuzzle, CrosswordStats } from "../types";
 import { CrosswordStatsContent } from "./CrosswordStats";
@@ -30,9 +30,7 @@ export function CrosswordCompletion({ onClose, progress, puzzle, stats, kind = "
   const onTime = completedInReleaseWindow(kind, progress.date, progress.completedAt);
   const gaveUp = Boolean(progress.gaveUpAt);
   const title = gaveUp ? "Gave up" : onTime ? "Solved!" : "Finished";
-  const completedAt = new Date(progress.completedAt ?? "").getTime();
-  const startedAt = new Date(progress.startedAt).getTime();
-  const solveTime = Number.isFinite(completedAt - startedAt) ? Math.max(0, Math.floor((completedAt - startedAt) / 1000)) : null;
+  const solveTime = crosswordElapsedSeconds(progress);
   const shareResult = buildCrosswordShareResult({ progress, puzzle, stats, kind, rating });
 
   useEffect(() => {

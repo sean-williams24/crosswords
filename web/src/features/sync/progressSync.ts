@@ -1,6 +1,7 @@
+import { mergeActivePlayTime } from "../timing/activePlay";
 import { backwordScore } from "../backword/engine";
 import { localDateString } from "../backword/date";
-import { lockedCellIndices, normalizeAnagramProgress, pointsForSeconds, type AnagramProgress } from "../anagram/engine";
+import { elapsedSeconds, lockedCellIndices, normalizeAnagramProgress, pointsForSeconds, type AnagramProgress } from "../anagram/engine";
 import { decodeProgress, mergeProgress, type MidwordProgress } from "../midword/engine";
 import type { BackwordProgress } from "../backword/types";
 import type { CrosswordKind, CrosswordProgress } from "../crossword/types";
@@ -106,7 +107,16 @@ export function chooseBestProgress<T>(first: CloudRecord<T>, second: CloudRecord
   const winner = chooseWholeRecord(first, second);
   if (first.game_type === "daily_crossword" || first.game_type === "weekly_crossword") {
     const score = Math.max(first.release_score, second.release_score);
-    return { ...winner, release_score: score, payload: { ...winner.payload, releaseDateScore: score } };
+    const a = first.payload as CrosswordProgress;
+    const b = second.payload as CrosswordProgress;
+    let accumulated = (winner.payload as CrosswordProgress).activePlayMilliseconds;
+    if (first.status === "in_progress" && second.status === "in_progress") {
+      accumulated = mergeActivePlayTime(a.activePlayMilliseconds, b.activePlayMilliseconds);
+    } else if (first.status === second.status && Date.parse(a.completedAt ?? "") === Date.parse(b.completedAt ?? "")) {
+      accumulated ??= a.activePlayMilliseconds ?? b.activePlayMilliseconds;
+    }
+    return { ...winner, release_score: score, payload: { ...winner.payload, releaseDateScore: score,
+      ...(accumulated !== undefined ? { activePlayMilliseconds: accumulated } : {}) } };
   }
   return winner;
 }
@@ -139,10 +149,18 @@ function chooseWholeRecord<T>(first: CloudRecord<T>, second: CloudRecord<T>): Cl
       hintSource: chosen.hintSource ?? a.hintSource ?? b.hintSource, penaltySeconds,
       releaseDateScore: Math.max(a.releaseDateScore, b.releaseDateScore) };
     if (payload.completedAt) {
-      payload.elapsedSecondsAtCompletion = Math.max(0, Math.floor((Date.parse(payload.completedAt) - Date.parse(earliestStart)) / 1000));
+      if (a.outcome === b.outcome && Date.parse(a.completedAt ?? "") === Date.parse(b.completedAt ?? "")) {
+        payload.activePlayMilliseconds ??= a.activePlayMilliseconds ?? b.activePlayMilliseconds;
+      }
+      payload.elapsedSecondsAtCompletion = payload.activePlayMilliseconds === undefined
+        ? Math.max(0, Math.floor((Date.parse(payload.completedAt) - Date.parse(earliestStart)) / 1000))
+        : elapsedSeconds(payload);
       payload.releaseDateScore = payload.outcome === "solved"
         && localDateString(new Date(payload.completedAt)) === payload.date
         ? pointsForSeconds(payload.elapsedSecondsAtCompletion + penaltySeconds) : 0;
+    } else {
+      const accumulated = mergeActivePlayTime(a.activePlayMilliseconds, b.activePlayMilliseconds);
+      if (accumulated !== undefined) payload.activePlayMilliseconds = accumulated;
     }
     return { ...winner, release_score: payload.releaseDateScore, payload: payload as T };
   }

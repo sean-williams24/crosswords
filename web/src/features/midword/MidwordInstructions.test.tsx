@@ -23,7 +23,7 @@ describe("Midword info sheet", () => {
       expect(heading.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
     expect(dialog.querySelectorAll(".game-instructions__row")).toHaveLength(5);
-    expect(within(dialog).getByText("You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game.")).toBeInTheDocument();
+    expect(within(dialog).getByText("You have unlimited guesses. Press Start to begin. The clock runs while the puzzle is open and playable.")).toBeInTheDocument();
     expect(within(dialog).getByText(/Each hint locks the next correct letter/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Invalid or repeated words are not accepted/)).toBeInTheDocument();
     expect(within(dialog).getByText("BANK + NOTE = BANKNOTE")).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe("Midword info sheet", () => {
       expect(getComputedStyle(midwordHeading).fontSize).toBe("15px");
       expect(getComputedStyle(midwordHeading).textTransform).toBe("none");
       expect(getComputedStyle(midwordHeading.querySelector("svg")!).width).toBe("22px");
-      const paragraph = within(dialog).getByText("You have unlimited guesses. Press Start to begin; the clock keeps running if you leave the game.");
+      const paragraph = within(dialog).getByText("You have unlimited guesses. Press Start to begin. The clock runs while the puzzle is open and playable.");
       expect(getComputedStyle(paragraph).margin).toBe("0px");
       expect(getComputedStyle(paragraph).lineHeight).toBe("1.45");
       expect(getComputedStyle(within(dialog).getByText("5 pts")).fontWeight).toBe("700");

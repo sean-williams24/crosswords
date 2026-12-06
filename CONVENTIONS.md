@@ -717,8 +717,9 @@ Browser Midword progress uses the native **cloud** schema (`schemaVersion: 1`,
 An omitted `completedAt` normalises to `null`. Local saves precede queued
 account uploads; guest ownership protects Midword-only migrations too. Conflicts
 retain one whole guess list, the earliest start and the first terminal outcome.
-Timed release-day scores are recalculated after reconciling the start. Legacy
-completed results remain unchanged. Account/date changes remount gameplay, and pending
+Timed release-day scores use the selected completion duration and merged hint
+penalty. Legacy wall-time records recalculate elapsed seconds after reconciling
+the start. Older results without a timer retain their saved score. Account/date changes remount gameplay, and pending
 loads and syncs cannot update the new account's displayed game.
 
 Home refreshes all five game caches and presents them alongside one shared
@@ -966,9 +967,9 @@ puzzle can also identify a legacy record missing that metadata. Unknown legacy
 dates are not guessed. Markers are wide rounded rectangles with small gaps and
 no symbols. Started games use an outlined rectangle; finished games
 use a solid fill for either outcome. While unfinished, Backword fills one fifth per accepted guess. Anagram and
-Midword fill one step per elapsed 30 seconds
-through the first three minutes, then holds below full; its timer continues
-when the player leaves the game, and Home refreshes at each step while visible.
+Midword fill one step per elapsed 30 seconds through the first three minutes,
+then hold below full. Active-play attempts show the saved duration on Home.
+Legacy wall-time attempts still schedule refreshes while Home is visible.
 Anagram tile placements do not affect the marker. The crossword fills by
 completed clues. All partial fills build from the leading edge, retaining a
 visible gap until the game is finished. The celebration lifts, stretches, and
@@ -2113,9 +2114,9 @@ popover is open, the popover closes and the stats sheet waits for its dismissal;
 that automatic close does not consume the first-use tip. Manual stats and
 instructions requests also wait for the popover to dismiss before presenting.
 
-The timer measures wall time from Start, including app backgrounding, adverts,
-and navigation. The UI shows elapsed time as m:ss below one hour and h:mm:ss
-afterward; saved durations and scoring remain in seconds. Scoring adds any hint
+The timer starts at Start and follows the active play timing rules below. The
+UI shows elapsed time as m:ss below one hour and h:mm:ss afterward. The
+completion duration is recorded in whole seconds. Scoring adds any hint
 penalty to elapsed time and uses strict
 under-30/60/120/180-second thresholds for 5/4/3/2 points; later solves earn
 1 point. Give up is terminal and earns zero. Only an original-release-day
@@ -2125,10 +2126,9 @@ free or 220 Pro after 14 Anagram releases.
 
 Cloud conflicts keep a complete tile arrangement with its Undo history.
 Terminal outcomes take precedence. For in-progress branches, more locked letters
-win before progress rank and update time. The earliest start, largest penalty,
-and highest previously earned
-release score survive the merge, except that a newly discovered earlier start
-recalculates a terminal attempt's elapsed time and score. The production Home
+win before progress rank and update time. The earliest start and largest penalty survive the merge. Terminal scoring
+uses the selected completion's duration. Only legacy wall-time attempts
+reconcile duration using the earlier start. The production Home
 card appears only when a validated row for the current release date is
 available. That dated row is cached for offline play, and failed fetches can
 retry later. The earliest published date is cached as the rating start. The
@@ -2888,8 +2888,8 @@ Midword hints lock a prefix of the primary answer, revealing one new letter
 from left to right. A reveal clears unsubmitted input and retains earlier
 guesses. Players type the remaining suffix and press Submit, including after
 revealing the last letter. Each hint adds 30 seconds to the scoring time. The
-timer and completion duration still record raw wall time, with the penalty
-displayed separately during play. Solve-time scoring bands include the penalty.
+timer and completion duration record play time, with the penalty displayed
+separately during play. Solve-time scoring bands include the penalty.
 On iOS and web, the label below the Midword timer shows the cumulative penalty
 in seconds (for example, `+30 sec hint penalty`) using coral in Dark Mode and
 its darker brick-red variant in Light Mode.
@@ -2939,3 +2939,27 @@ hydrate synchronously, so background revalidation does not replace an
 introduction, running game, or completion with loading content. Optional Anagram
 first-release metadata loads independently of the puzzle. Changing the account
 or puzzle date remounts the game state so another game's content cannot flash.
+
+
+## Active play timing
+
+New Quick Crossword, Weekly Crossword, Anagram, and Midword attempts on iOS
+and web record cumulative active play in the optional
+`activePlayMilliseconds` field. Crosswords start timing when the grid becomes
+playable. Anagram and Midword start with the Start button. The clock pauses
+when the game leaves the foreground or a blocking overlay is open and resumes
+when the player can continue. Gameplay saves, pauses, and completions
+checkpoint the accumulated time. Hint penalties remain separate from the
+recorded duration.
+
+Crossword saves without the timing field and existing wall-time attempts use their
+original timestamp-based calculation. Quick's last 14 release days and
+Weekly's two most recent releases can contain both kinds of solve time as
+older results age out of the average. Completion, history, sharing, and
+analytics use the same timing source.
+
+Unfinished progress conflicts keep the higher cumulative duration, since two
+snapshots may cover the same play. The selected completion owns its duration.
+Same-outcome copies of the same completion can supply a missing duration.
+Deploy `20261206204500_track_active_play_time.sql` before releasing clients so
+cross-device merges use the saved active duration for timed scoring.

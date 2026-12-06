@@ -71,6 +71,12 @@ struct MidwordView: View {
         }
         .onDisappear { viewModel.clearMessage() }
         .onAppear { if viewModel.isComplete { sheetPresentation.showsCompletion = true } }
+        .modifier(ActivePlayTimingModifier(
+            isPlayable: viewModel.progress.activePlayMilliseconds != nil
+                && viewModel.hasStarted && !viewModel.isComplete && !sheetPresentation.isPresentingSheet
+                && !showGiveUpConfirmation && !showHintConfirmation,
+            setRunning: viewModel.setActivePlayRunning
+        ))
         .modifier(GameProgressRefreshModifier(
             game: .midword, contentKey: viewModel.puzzle.date,
             canRestore: { viewModel.canRestoreCloudProgress },
@@ -123,7 +129,7 @@ struct MidwordView: View {
     private var gameContent: some View {
         VStack(spacing: 24) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(viewModel.isComplete ? viewModel.progress.formattedCompletionTime : MidwordProgress.formatTime(viewModel.progress.elapsedSeconds(at: context.date)))
+                Text(viewModel.isComplete ? viewModel.progress.formattedCompletionTime : MidwordProgress.formatTime(viewModel.elapsedSeconds(at: context.date)))
                     .font(AppFont.midwordTimer)
                     .foregroundStyle(Color.midwordText)
                     .monospacedDigit()

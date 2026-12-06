@@ -46,7 +46,7 @@ struct TimedMidwordTests {
         model.revealHint(now: now)
         #expect(model.progress.penaltySeconds == 0)
         #expect(model.hintPenaltyText == nil)
-        model.start(now: now)
+        model.start(now: now, tracksActivePlay: false)
         model.enterLetter("P")
         model.revealHint(now: now)
         #expect(model.hintPenaltyText == "+30 sec hint penalty")

@@ -1,3 +1,4 @@
+import { isValidActivePlayTime } from "../timing/activePlay";
 import { localDateOffset, localDateString } from "../backword/date";
 
 export type AnagramPuzzle = {
@@ -16,6 +17,7 @@ export type AnagramProgress = {
   puzzleID: string;
   date: string;
   startedAt: string;
+  activePlayMilliseconds?: number;
   trayOrder: number[];
   placedTileIDs: (number | null)[];
   placementHistory: number[];
@@ -78,6 +80,7 @@ export function validProgress(progress: AnagramProgress, puzzle: AnagramPuzzle):
   progress = normalizeAnagramProgress(progress);
   const size = puzzle.answer.length;
   if (progress.schemaVersion !== 1 || progress.puzzleID !== puzzle.id || progress.date !== puzzle.date
+    || !isValidActivePlayTime(progress.activePlayMilliseconds)
     || !Number.isFinite(Date.parse(progress.startedAt)) || !Number.isFinite(Date.parse(progress.updatedAt))
     || ![null, "solved", "gave_up"].includes(progress.outcome)
     || ![null, "rewarded_ad", "time_penalty"].includes(progress.hintSource)
@@ -143,6 +146,7 @@ export function answerText(progress: AnagramProgress, puzzle: AnagramPuzzle): st
 }
 
 export function elapsedSeconds(progress: AnagramProgress, now = new Date()): number {
+  if (progress.activePlayMilliseconds !== undefined) return Math.floor(progress.activePlayMilliseconds / 1000);
   return progress.elapsedSecondsAtCompletion ?? Math.max(0, Math.floor((now.getTime() - Date.parse(progress.startedAt)) / 1000));
 }
 

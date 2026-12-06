@@ -73,10 +73,13 @@ describe("WeeklyCrosswordPage", () => {
     const storage = createCrosswordStorage(undefined, { kind: "weekly", userId: "pro-player" });
     const before = storage.loadProgressForDate(localWeekStartString());
     await user.click(button);
+    const paused = storage.loadProgressForDate(localWeekStartString());
+    expect(paused?.entries).toEqual(before?.entries);
+    expect(paused?.activePlayMilliseconds).toBeGreaterThanOrEqual(before?.activePlayMilliseconds ?? 0);
     await user.keyboard("B{Backspace}");
-    expect(storage.loadProgressForDate(localWeekStartString())).toEqual(before);
+    expect(storage.loadProgressForDate(localWeekStartString())).toEqual(paused);
     await user.click(screen.getByRole("button", { name: "Keep playing" }));
-    expect(storage.loadProgressForDate(localWeekStartString())).toEqual(before);
+    expect(storage.loadProgressForDate(localWeekStartString())).toEqual(paused);
     await user.click(button);
     await user.click(screen.getByRole("button", { name: "Give up and reveal" }));
     expect(await screen.findByRole("dialog", { name: "Gave up" })).toHaveTextContent("0/5");

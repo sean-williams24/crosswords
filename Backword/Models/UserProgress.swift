@@ -55,6 +55,7 @@ struct UserProgress: Codable, Equatable {
     var hintsUsed: Int
     var startedAt: Date
     var completedAt: Date?
+    var activePlayMilliseconds: Int?
     var puzzleDate: String?   // "yyyy-MM-dd" — added for rating backfill
     var totalClues: Int?      // total clue count — added for rating backfill
     var isWeekly: Bool?       // true if weekly puzzle — added for rating backfill
@@ -102,7 +103,8 @@ struct UserProgress: Codable, Equatable {
         gaveUpScore: Int?,
         gaveUpRevealedCells: Set<String>,
         releaseDateScore: Int = 0,
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        activePlayMilliseconds: Int? = nil
     ) {
         self.puzzleId = puzzleId
         self.entries = entries
@@ -119,6 +121,7 @@ struct UserProgress: Codable, Equatable {
         self.gaveUpRevealedCells = gaveUpRevealedCells
         self.releaseDateScore = releaseDateScore
         self.updatedAt = updatedAt
+        self.activePlayMilliseconds = activePlayMilliseconds
     }
 
     init(from decoder: Decoder) throws {
@@ -130,6 +133,7 @@ struct UserProgress: Codable, Equatable {
         hintsUsed = try container.decode(Int.self, forKey: .hintsUsed)
         startedAt = try container.decode(Date.self, forKey: .startedAt)
         completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
+        activePlayMilliseconds = try container.decodeIfPresent(Int.self, forKey: .activePlayMilliseconds)
         puzzleDate = try container.decodeIfPresent(String.self, forKey: .puzzleDate)
         totalClues = try container.decodeIfPresent(Int.self, forKey: .totalClues)
         isWeekly = try container.decodeIfPresent(Bool.self, forKey: .isWeekly)
@@ -141,6 +145,7 @@ struct UserProgress: Codable, Equatable {
     }
 
     var elapsedTime: TimeInterval {
+        if let activePlayMilliseconds { return TimeInterval(activePlayMilliseconds) / 1_000 }
         let end = completedAt ?? Date()
         return end.timeIntervalSince(startedAt)
     }
@@ -167,7 +172,9 @@ extension UserProgress {
         var progress = self
         progress.updatedAt = Date()
         progress.saveFromCloud()
+        let accountID = ProgressStorageNamespace.accountID
         Task { @MainActor in
+            guard ProgressStorageNamespace.accountID == accountID else { return }
             ProgressCloudSync.shared.scheduleUpload(progress)
         }
     }

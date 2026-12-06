@@ -2,7 +2,7 @@ import { brand } from "../brand/brand";
 import { backwordScore } from "../backword/engine";
 import { elapsedSeconds, type AnagramProgress, type AnagramPuzzle } from "../anagram/engine";
 import type { BackwordProgress, BackwordStats, BackwordWord } from "../backword/types";
-import { completedInReleaseWindow, formatDuration, type WeeklyCrosswordStats } from "../crossword/engine";
+import { completedInReleaseWindow, crosswordElapsedSeconds, formatDuration, type WeeklyCrosswordStats } from "../crossword/engine";
 import type { CrosswordKind, CrosswordProgress, CrosswordPuzzle, CrosswordStats } from "../crossword/types";
 import type { PlayerProfileRating } from "../profile/profileRating";
 import type { MidwordProgress, MidwordPuzzle, MidwordStats } from "../midword/engine";
@@ -142,11 +142,7 @@ export function buildCrosswordShareResult({
   rating: PlayerProfileRating;
   origin?: string;
 }): PuzzleShareResult {
-  const completedAt = new Date(progress.completedAt ?? "").getTime();
-  const startedAt = new Date(progress.startedAt).getTime();
-  const solveSeconds = Number.isFinite(completedAt - startedAt)
-    ? Math.max(0, Math.floor((completedAt - startedAt) / 1_000))
-    : null;
+  const solveSeconds = crosswordElapsedSeconds(progress);
   const game = kind === "weekly" ? "weekly_crossword" : "daily_crossword";
   const onTime = completedInReleaseWindow(kind, progress.date, progress.completedAt);
   return withCaption({

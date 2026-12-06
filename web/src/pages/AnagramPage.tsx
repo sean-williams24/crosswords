@@ -1,3 +1,4 @@
+import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { TimedGameStartCard } from "../components/TimedGameStartCard";
@@ -117,6 +118,22 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
   const rating = useMemo(() => buildPlayerProfileRating(loadLocalProfileRecords(user?.id), entitlement?.isPro === true), [progress, user?.id, entitlement?.isPro]);
   const shareResult = puzzle && progress?.outcome ? buildAnagramShareResult({ puzzle, progress, stats, rating }) : null;
 
+  const { measure, read } = useActivePlayTime(progress, puzzle?.id,
+    accessReady && !loading && !error && dialog === null,
+    (next, previous) => {
+      if (!isReview) storage.saveProgress(next);
+      setProgress((current) => current === previous ? next : current);
+    });
+
+  function apply(action: (current: AnagramProgress) => AnagramProgress) {
+    if (!progress) return;
+    const timing = measure(progress);
+    const next = action(timing.progress);
+    if (next === timing.progress) return;
+    timing.commit(next);
+    update(next);
+  }
+
   function update(next: AnagramProgress) {
     if (next === progress) return;
     markEdited();
@@ -132,7 +149,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
   }
   function begin() {
     if (!accessReady || !puzzle || progress) return;
-    const next = startProgress(puzzle);
+    const next = { ...startProgress(puzzle), activePlayMilliseconds: 0 };
     update(next);
     if (!isReview) track(gameStarted("anagram"));
     if (isReview || !storage.hasSeenTip()) {
@@ -147,7 +164,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
     const order = [...available];
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     if (order.join() === available.join() && order.length > 1) order.push(order.shift()!);
-    update(reshuffle(progress, puzzle, order));
+    apply((current) => reshuffle(current, puzzle, order));
   }
 
   return <div className="anagram-page">
@@ -163,23 +180,23 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
         {!loading && error ? <div role="alert"><p>{error}</p><button onClick={() => void loadPuzzle()} type="button">Try again</button></div> : null}
         {!progress && !error ? <div className="timed-game-start-body"><TimedGameStartCard game="anagram" loading={!accessReady || !puzzle}
           headings={["Unscramble the letters.", "Find the word."]}
-          explanation="Tap letters to build an answer. Your clock starts when you press Start and keeps running if you leave the game. Solve in under 30 seconds for five points."
+          explanation="Tap letters to build an answer. Your clock starts when you press Start and pauses when you leave the game. Solve in under 30 seconds for five points."
           detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}optional hints · no time limit`} onStart={begin} /></div> : null}
         {puzzle ? <>
           {offline ? <p className="anagram-note">Playing saved game offline</p> : null}
           {syncError ? <p className="anagram-note">{syncError}</p> : null}
           {progress ? <AnagramBoard now={now} onHint={() => setDialog("hint")}
-                onPlace={(tile) => update(placeTile(progress, puzzle, tile))} onRestart={() => update(restartTiles(progress))}
+                onPlace={(tile) => apply((current) => placeTile(current, puzzle, tile))} onRestart={() => apply(restartTiles)}
                 onResetReview={isReview ? () => { completionPresented.current = false; setProgress(null); setDialog(null); } : undefined}
-                onShuffle={shuffle} onUndo={() => update(undoTile(progress))} progress={progress} puzzle={puzzle}
+                onShuffle={shuffle} onUndo={() => apply(undoTile)} progress={read(progress)} puzzle={puzzle}
                 shareResult={dialog === null ? shareResult : null} /> : null}
         </> : null}
       </main>
     </div>
     <Footer />
     {dialog ? <AnagramDialog kind={dialog} onClose={() => setDialog(null)}
-      onConfirmHint={() => { setDialog(null); if (progress && puzzle) update(revealHint(progress, puzzle)); }}
-      onConfirmGiveUp={() => { if (progress) update(giveUp(progress)); setDialog("result"); }}
+      onConfirmHint={() => { setDialog(null); if (puzzle) apply((current) => revealHint(current, puzzle)); }}
+      onConfirmGiveUp={() => { apply(giveUp); setDialog("result"); }}
       progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats}
       history={history} now={now} /> : null}
   </div>;
