@@ -125852,8 +125852,8 @@
     {
       "answer": "BEEN",
       "field": "text",
-      "clue": "Word used after has or have in perfect constructions",
-      "fingerprint": "bdccbd7bdfeb20a203a0d39164cd5b3680a0f1cb0ce04e39f33469665460909c",
+      "clue": "Existed previously",
+      "fingerprint": "7fc56f9e708820d6b0a0e4f443462a56c758be111b32cff0e651ef607b52f317",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -125870,14 +125870,6 @@
       "field": "clues[0]",
       "clue": "Was in the past",
       "fingerprint": "32009e2b8c5c0a654859641cef265100f0a0f07da48999466b86306d0f0eae45",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "BEEN",
-      "field": "clues[1]",
-      "clue": "Existed previously",
-      "fingerprint": "f1798baa24b2ce3a46d3d288ea46e56e6d916e3705b078b15608aa2fa0118a13",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -171748,8 +171740,8 @@
     {
       "answer": "ROSE",
       "field": "text",
-      "clue": "Pete, baseball's all-time hits leader",
-      "fingerprint": "02d6eea640db99e131229402508b04b26ba77bcce8a50e5dc175096518e86f71",
+      "clue": "Popular flower often given on Valentine's Day",
+      "fingerprint": "8538f473dace94e20dd75b3405dc2e3c1314143d72c620c9d7ed9aab8bacc984",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -171764,24 +171756,16 @@
     {
       "answer": "ROSE",
       "field": "clues[0]",
-      "clue": "Popular flower often given on Valentine's Day",
-      "fingerprint": "50dba70e39857088a9571546b0961546650479364197afd46fc839fa40e2f26a",
+      "clue": "Blooming beauty or a color associated with affection",
+      "fingerprint": "c9f131337dc9880d2ee73d7ac1c2244bb419b75a3d96c335be8911edf866fdfe",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "ROSE",
       "field": "clues[1]",
-      "clue": "Blooming beauty or a color associated with affection",
-      "fingerprint": "31aecd95243539b716e742e01682ea96c310ad3e2b52b185e071653c70df85b4",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "ROSE",
-      "field": "clues[2]",
       "clue": "It flourished or a classic symbol of romance",
-      "fingerprint": "5b1330961a00f30daf8043e779c84223c7c1f69b8fbc6dd40d5720fc8c70a01f",
+      "fingerprint": "7d439d99bf9a591d83b641319996ced3c8a9434caeff7d2653848d394ba99a44",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },

@@ -34619,12 +34619,11 @@
     },
     {
         "word": "BEEN",
-        "text": "Word used after has or have in perfect constructions",
+        "text": "Existed previously",
         "hint": "Formerly present",
         "hard_text": "Formerly present",
         "clues": [
-            "Was in the past",
-            "Existed previously"
+            "Was in the past"
         ]
     },
     {
@@ -47256,10 +47255,9 @@
     },
     {
         "word": "rose",
-        "text": "Pete, baseball's all-time hits leader",
+        "text": "Popular flower often given on Valentine's Day",
         "hint": "Symbol of love in floral form",
         "clues": [
-            "Popular flower often given on Valentine's Day",
             "Blooming beauty or a color associated with affection",
             "It flourished or a classic symbol of romance"
         ],
