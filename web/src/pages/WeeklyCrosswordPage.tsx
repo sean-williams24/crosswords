@@ -150,6 +150,7 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
   }, [loading, progress?.completedAt, progress?.date]);
 
   const currentClue = puzzle && selection ? activeClue(puzzle, selection) : null;
+  const hintRevealed = !!currentClue && !!progress?.hintedClueIds.includes(currentClue.id);
   const stats = useMemo(() => deriveWeeklyCrosswordStats(storage.loadAllProgress()), [progress, storage]);
   const rating = useMemo(
     () => buildPlayerProfileRating(loadLocalProfileRecords(user?.id), entitlement?.isPro === true),
@@ -253,9 +254,9 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
           <h1 className="cw-header-title">PRO CROSSWORD</h1>
           <nav aria-label="Crossword actions" className="bw-game-actions--top">
             {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => setSheet("giveUp")} /> : null}
-            <GameActionButton action="hint" aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
+            <GameActionButton action="crossword-hint" data-revealed={hintRevealed} aria-description={hintRevealed ? "Hint already revealed for this clue" : undefined} aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
               if (!puzzle || !progress || !currentClue) return;
-              if (progress.hintedClueIds.includes(currentClue.id)) setShowHint((visible) => !visible);
+              if (hintRevealed) setShowHint((visible) => !visible);
               else setSheet("hint");
             }} />
             <GameActionButton action="clues" onClick={() => setSheet("clues")} />

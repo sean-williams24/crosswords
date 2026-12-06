@@ -2888,6 +2888,9 @@ Quick and Weekly Crossword on iOS and web ask before revealing a new alternate
 clue. The confirmation uses the puzzle’s saved hint count to explain the cost.
 The first two new hints in each group are free, and the third costs one point. Cancelling or revisiting a revealed hint does not advance the count.
 The active play clock pauses while the confirmation is open.
+On iOS and web, the hint button’s bulb and label stay green for a revealed clue,
+including when the player switches back to its original wording. Web uses the
+same bulb shape before and after reveal.
 
 For signed-in Quick and Weekly Crossword games, merge revealed clue IDs from
 both saves even when one grid has fewer filled cells. Each distinct clue counts

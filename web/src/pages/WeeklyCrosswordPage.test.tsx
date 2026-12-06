@@ -110,8 +110,16 @@ describe("WeeklyCrosswordPage", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Show hint" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("This hint and the next one are free. The third costs 1 point.");
+    const hintButton = screen.getByRole("button", { name: "Show hint" });
+    expect(hintButton).toHaveAttribute("data-revealed", "false");
+    const bulb = hintButton.querySelector("svg")?.outerHTML;
+    expect(bulb).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Reveal clue" }));
-    await user.click(screen.getByRole("button", { name: "Show clue" }));
+    const revealed = screen.getByRole("button", { name: "Show clue" });
+    expect(revealed).toHaveAttribute("data-revealed", "true");
+    expect(revealed.querySelector("svg")?.outerHTML).toBe(bulb);
+    await user.click(revealed);
+    expect(screen.getByRole("button", { name: "Show hint" })).toHaveAttribute("data-revealed", "true");
     await user.click(screen.getByRole("button", { name: "Show hint" }));
     expect(screen.getByText("Test hint")).toBeInTheDocument();
     await user.keyboard("AB");

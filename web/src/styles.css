@@ -615,7 +615,13 @@ a {
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 25px;
 }
-html[data-theme="dark"] .bw-game-action--hint:not(:disabled) { color: #d6be87; }
+html[data-theme="dark"] .bw-game-action--hint:not(:disabled),
+html[data-theme="dark"] .bw-game-action--crossword-hint[data-revealed="false"]:not(:disabled) { color: #d6be87; }
+
+.bw-game-action--crossword-hint[data-revealed="true"] { color: var(--app-correct); }
+html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
+  color: color-mix(in srgb, var(--app-correct) 57%, var(--app-text-primary));
+}
 
 .bw-info-tip-anchor { position: relative; display: inline-flex; }
 
