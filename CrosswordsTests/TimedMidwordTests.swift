@@ -45,9 +45,11 @@ struct TimedMidwordTests {
             persistsChanges: false, logEvent: { _ in })
         model.revealHint(now: now)
         #expect(model.progress.penaltySeconds == 0)
+        #expect(model.hintPenaltyText == nil)
         model.start(now: now)
         model.enterLetter("P")
         model.revealHint(now: now)
+        #expect(model.hintPenaltyText == "+30 sec hint penalty")
         model.revealHint(now: now)
         model.deleteLetter()
         #expect(model.currentGuess == "NO")
@@ -58,6 +60,7 @@ struct TimedMidwordTests {
         let resumed = MidwordViewModel(puzzle: puzzle, progress: saved, haptics: MidwordHistorySilentHaptics(),
             persistsChanges: false, logEvent: { _ in })
         #expect(resumed.currentGuess == "NO")
+        #expect(resumed.hintPenaltyText == "+60 sec hint penalty")
         #expect(resumed.canHint)
         for letter in "TE" { resumed.enterLetter(letter) }
         resumed.submitGuess(now: now.addingTimeInterval(12))
@@ -84,6 +87,25 @@ struct TimedMidwordTests {
         #expect(!model.canHint)
         #expect(!model.isComplete)
         #expect(model.canSubmit)
+    }
+
+    @Test("Gameplay controls appear after Start and for saved completions")
+    @MainActor func gameplayControlsAvailability() {
+        let model = MidwordViewModel(puzzle: puzzle, haptics: MidwordHistorySilentHaptics(),
+            persistsChanges: false, logEvent: { _ in })
+        #expect(!model.showsGameplay)
+
+        model.start(now: now)
+        #expect(model.showsGameplay)
+
+        var legacyProgress = MidwordProgress(date: puzzle.date)
+        legacyProgress.completedAt = now
+        legacyProgress.won = true
+        legacyProgress.guesses = [puzzle.answer]
+        let restored = MidwordViewModel(puzzle: puzzle, progress: legacyProgress,
+            haptics: MidwordHistorySilentHaptics(), persistsChanges: false, logEvent: { _ in })
+        #expect(!restored.hasStarted)
+        #expect(restored.showsGameplay)
     }
 
     @Test("Unlimited guesses and explicit give-up")

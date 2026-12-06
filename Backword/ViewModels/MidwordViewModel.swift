@@ -33,6 +33,7 @@ final class MidwordViewModel: ObservableObject {
     }
 
     var hasStarted: Bool { progress.startedAt != nil }
+    var showsGameplay: Bool { hasStarted || isComplete }
 
     var canRestoreCloudProgress: Bool { persistsChanges && !hasEditedProgress && input.isEmpty }
 
@@ -68,6 +69,10 @@ final class MidwordViewModel: ObservableObject {
         return progress.isGaveUp ? "You gave up,\nthe answer was..." : "Find the link that ends the top word and starts the bottom word to make 2 new words"
     }
     var canHint: Bool { progress.canHint(for: puzzle) }
+    var hintPenaltyText: String? {
+        let seconds = progress.penaltySeconds
+        return seconds > 0 ? "+\(seconds) sec hint penalty" : nil
+    }
     var revealedPrefix: String { String(puzzle.answer.prefix(progress.revealedLetterCount)) }
     var currentGuess: String { revealedPrefix + input }
     var canSubmit: Bool { hasStarted && !isComplete && currentGuess.count == puzzle.answer.count }

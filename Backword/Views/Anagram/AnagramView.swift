@@ -58,7 +58,7 @@ struct AnagramView: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
-            if viewModel.progress == nil {
+            if viewModel.canStart {
                 GameStartScreen {
                     header
                 } content: {
@@ -141,17 +141,16 @@ struct AnagramView: View {
         }
         .onAppear {
             isViewVisible = true
-            showInfoTip = AnagramFirstUseTipPresentation.shouldShow(
-                showsFirstUseTip: showsFirstUseTip,
-                hasSeenTip: UserDefaults.standard.bool(forKey: "Anagram.firstUseTipShown"),
-                isComplete: viewModel.progress?.isComplete == true
-            )
+            updateFirstUseTip()
             presentCompletionIfNeeded()
         }
         .onDisappear {
             isViewVisible = false
             isTipDismissing = false
             pendingSheet = nil
+        }
+        .onChange(of: viewModel.canStart) { _, _ in
+            updateFirstUseTip()
         }
         .onChange(of: showInfoTip) { wasShown, isShown in
             guard wasShown && !isShown else { return }
@@ -190,21 +189,21 @@ struct AnagramView: View {
     }
 
     private var navigationBar: some View {
-        ZStack {
-            HStack {
-                Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
-                        .font(AppFont.body(appLayout.iconGlyphSize))
-                        .frame(width: appLayout.iconSize)
-                        .foregroundStyle(Color.appTextPrimary)
-                        .padding(.vertical, 8)
-                }
-                .accessibilityLabel("Back")
+        HStack {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .font(AppFont.body(appLayout.iconGlyphSize))
+                    .frame(width: appLayout.iconSize)
+                    .foregroundStyle(Color.appTextPrimary)
+                    .padding(.vertical, 8)
+            }
+            .accessibilityLabel("Back")
 
-                Spacer()
+            Spacer()
 
+            if !viewModel.canStart {
                 HStack(spacing: 8) {
-                    if let progress = viewModel.progress, !progress.isComplete {
+                    if viewModel.progress?.isComplete == false {
                         GiveUpFlagButton(iconSize: appLayout.iconSize, glyphSize: appLayout.iconGlyphSize) {
                             showingGiveUp = true
                         }
@@ -242,6 +241,14 @@ struct AnagramView: View {
         .padding(.horizontal, AppLayout.screenPadding)
         .padding(.top, 4)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func updateFirstUseTip() {
+        showInfoTip = AnagramFirstUseTipPresentation.shouldShow(
+            showsFirstUseTip: showsFirstUseTip,
+            hasSeenTip: UserDefaults.standard.bool(forKey: "Anagram.firstUseTipShown"),
+            progress: viewModel.progress
+        )
     }
 
     private var instructionsSheet: some View {

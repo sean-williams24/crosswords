@@ -55,11 +55,12 @@ describe("Midword browser gameplay", () => {
     renderGame("/midword", false);
     const introduction = screen.getByRole("region", { name: "Midword introduction" });
     const logo = screen.getByRole("img", { name: "Midword" });
-    const issue = logo.closest("header")!.nextElementSibling!;
+    const header = logo.closest("header")!;
+    const issue = logo.closest("h1")!.nextElementSibling!;
     const main = screen.getByRole("main");
     const start = within(introduction).getByRole("button", { name: "Start" });
     expect(main).toHaveClass("timed-game-start-layout");
-    expect(issue.nextElementSibling).toBe(main);
+    expect(header.nextElementSibling).toBe(main);
     expect(introduction).toHaveAttribute("aria-busy", "true");
     expect(start).toBeDisabled();
     expect(screen.queryByText(/Loading Midword|Checking Midword access/)).not.toBeInTheDocument();
@@ -68,7 +69,7 @@ describe("Midword browser gameplay", () => {
     await act(async () => resolvePuzzle(puzzle()));
     expect(screen.getByRole("region", { name: "Midword introduction" })).toBe(introduction);
     expect(screen.getByRole("main")).toBe(main);
-    expect(logo.closest("header")!.nextElementSibling).toBe(issue);
+    expect(logo.closest("h1")!.nextElementSibling).toBe(issue);
     expect(issue).toHaveTextContent("Puzzle #11");
     expect(start).toBeEnabled();
     expect(introduction).toHaveAttribute("aria-busy", "false");
@@ -141,11 +142,11 @@ describe("Midword browser gameplay", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByText(/hint penalty/)).not.toBeInTheDocument();
 
-    for (let index = 0; index < 2; index++) {
+    for (const seconds of [30, 60]) {
       await user.click(hint);
       await user.click(screen.getByRole("button", { name: "Reveal letter (+30s)" }));
+      expect(screen.getByText(`+${seconds} sec hint penalty`)).toHaveClass("midword-hint-penalty");
     }
-    expect(screen.getByText("+00:01:00 hint penalty")).toBeInTheDocument();
     await user.keyboard("{Backspace}");
     expect(screen.getByRole("group", { name: /Locked letters N, O/ })).toHaveTextContent("NO__");
     await typeGuess(user, "TE");
@@ -225,9 +226,8 @@ describe("Midword browser gameplay", () => {
     const start = await screen.findByRole("button", { name: "Start" });
     const logo = screen.getByRole("img", { name: "Midword" });
     expect(logo).toHaveAttribute("src", "/brand/midword-logo.png");
-    expect(logo.closest("header")?.nextElementSibling).toBe(screen.getByText("Puzzle #11"));
-    expect(screen.getByText("Puzzle #11").nextElementSibling).toBe(screen.getByRole("main"));
-    expect(screen.getByText("Puzzle #11")).toBeInTheDocument();
+    expect(logo.closest("h1")?.nextElementSibling).toBe(screen.getByText("Puzzle #11"));
+    expect(logo.closest("header")?.nextElementSibling).toBe(screen.getByRole("main"));
     expect(screen.getByRole("region", { name: "Midword introduction" })).toContainElement(start);
     expect(start.closest("main")).toHaveClass("timed-game-start-layout");
     expect(screen.queryByRole("region", { name: "Midword board" })).not.toBeInTheDocument();
@@ -250,13 +250,31 @@ describe("Midword browser gameplay", () => {
     expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
     expect(createMidwordStorage().loadProgress(date).startedAt).toBe(saved.startedAt);
   });
-  it("uses Backword's centered large logo layout and header action placement", async () => {
-    renderGame();
-    const logo = await screen.findByRole("img", { name: "Midword" });
-    expect(logo).toHaveClass("bw-logo", "bw-logo--large");
-    expect(logo.parentElement).toHaveClass("bw-logo-lockup", "bw-logo-lockup--large");
-    expect(logo.closest("header")).toHaveClass("bw-game-header", "bw-game-header--offset");
-    expect(screen.getByRole("navigation", { name: "Midword actions" })).toHaveClass("bw-game-actions--top", "bw-game-actions--logo-header");
+  it("stacks the large logo, issue, and timer below the navigation like iOS", async () => {
+    const styles = document.createElement("style");
+    styles.textContent = readFileSync("src/features/midword/midword.css", "utf8");
+    document.head.append(styles);
+    try {
+      renderGame();
+      const logo = screen.getByRole("img", { name: "Midword" });
+      const header = logo.closest("header")!;
+      const issue = await screen.findByText("Puzzle #11");
+      const actions = screen.getByRole("navigation", { name: "Midword actions" });
+      const timer = screen.getByRole("timer", { name: "Elapsed time" });
+      const main = screen.getByRole("main");
+      expect(logo).toHaveClass("bw-logo", "bw-logo--large");
+      expect(logo.parentElement).toHaveClass("bw-logo-lockup", "bw-logo-lockup--large");
+      expect(header).toHaveClass("bw-game-header", "bw-game-header--offset");
+      expect(actions).toHaveClass("bw-game-actions--top", "bw-game-actions--logo-header");
+      expect(actions.nextElementSibling).toBe(logo.parentElement);
+      expect(logo.parentElement?.nextElementSibling).toBe(issue);
+      expect(header.nextElementSibling).toBe(main);
+      expect(main.firstElementChild).toBe(timer);
+      expect(getComputedStyle(header).paddingBottom).toBe("12px");
+      expect(getComputedStyle(main).paddingTop).toBe("8px");
+      expect(getComputedStyle(timer).fontSize).toBe("1.375rem");
+      expect(getComputedStyle(timer).fontWeight).toBe("700");
+    } finally { styles.remove(); }
   });
   it("uses the shared keyboard-width rating bar with a visible zero-score fill and no Today label", async () => {
     renderGame();

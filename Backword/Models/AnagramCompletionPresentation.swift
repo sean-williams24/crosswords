@@ -63,8 +63,8 @@ enum AnagramCompletionSheetPresentation {
 }
 
 enum AnagramFirstUseTipPresentation {
-    static func shouldShow(showsFirstUseTip: Bool, hasSeenTip: Bool, isComplete: Bool) -> Bool {
-        showsFirstUseTip && !hasSeenTip && !isComplete
+    static func shouldShow(showsFirstUseTip: Bool, hasSeenTip: Bool, progress: AnagramProgress?) -> Bool {
+        showsFirstUseTip && !hasSeenTip && progress?.isComplete == false
     }
 }
 

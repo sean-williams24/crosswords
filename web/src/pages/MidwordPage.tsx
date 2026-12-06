@@ -183,15 +183,15 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     <div className="bw-shell midword-shell">
       <header className="bw-game-header bw-game-header--offset midword-header">
         <GameMenu isOpen={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)} />
-        <h1 className="bw-logo-lockup bw-logo-lockup--large"><img alt="Midword" className="bw-logo bw-logo--large" src="/brand/midword-logo.png" /></h1>
         {hasGameControls ? <nav aria-label="Midword actions" className="bw-game-actions--top bw-game-actions--logo-header">
           {!progress.completedAt ? <GameActionButton action="give-up" onClick={() => setConfirmGiveUp(true)} /> : null}
           {canHint ? <GameActionButton action="hint" onClick={() => setSheet("hint")} /> : null}
           <GameActionButton action="stats" aria-label="Midword stats" onClick={() => setSheet("stats")} />
           <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
         </nav> : null}
+        <h1 className="bw-logo-lockup bw-logo-lockup--large"><img alt="Midword" className="bw-logo bw-logo--large" src="/brand/midword-logo.png" /></h1>
+        <p className="midword-issue">{puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
       </header>
-      <p className="midword-issue">{puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
       <main className={`midword-main${showsStart ? " timed-game-start-layout" : ""}`}>
         {showsStart ? <TimedGameStartCard game="midword" loading={!accessReady || !puzzle}
           headings={["Find the connection.", "Complete both words."]}
@@ -199,13 +199,13 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
           detail={`${puzzle ? `${puzzle.answer.length} letters · ` : ""}unlimited guesses · no time limit`} onStart={begin} /> : null}
         {error ? <div role="alert"><p>{error}</p><button className="bw-primary-button" onClick={() => { setError(""); setRetry((value) => value + 1); }} type="button">Try again</button></div>
           : puzzle ? <>
+            {!showsStart ? <>
+              <p className="midword-timer" role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(progress, now))}</p>
+              {penalty > 0 ? <p className="midword-hint-penalty">+{penalty} sec hint penalty</p> : null}
+            </> : null}
             {offline ? <p className="midword-note">Playing saved game offline</p> : null}
             {syncError ? <p className="midword-note">{syncError}</p> : null}
-            {!showsStart ? <>
-            <p role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(progress, now))}</p>
-            {penalty > 0 ? <p>+{formatTime(penalty)} hint penalty</p> : null}
-            <MidwordBoard input={prefix + input} inputError={inputError} message={message} progress={progress} puzzle={puzzle} />
-            </> : null}
+            {!showsStart ? <MidwordBoard input={prefix + input} inputError={inputError} message={message} progress={progress} puzzle={puzzle} /> : null}
             {shareResult && sheet === null ? <div className="midword-game-actions"><PuzzleResultShare compact result={shareResult} showPreview={false} /></div> : null}
           </> : null}
       </main>

@@ -39,7 +39,7 @@ struct MidwordView: View {
                     .foregroundStyle(Color.appTextSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 12)
-                if viewModel.hasStarted || viewModel.isComplete {
+                if viewModel.showsGameplay {
                     BottomFadingScrollView { gameContent }
                 } else {
                     MidwordStartView(
@@ -129,10 +129,10 @@ struct MidwordView: View {
                     .monospacedDigit()
                     .accessibilityLabel("Elapsed time")
             }
-            if viewModel.progress.penaltySeconds > 0 {
-                Text("+\(viewModel.progress.penaltySeconds.formattedTimeHHMMSS) hint penalty")
+            if let hintPenaltyText = viewModel.hintPenaltyText {
+                Text(hintPenaltyText)
                     .font(AppFont.caption())
-                    .foregroundStyle(Color.midwordText)
+                    .foregroundStyle(Color.appCoralText)
             }
             Text(viewModel.gameExplainer)
                 .font(AppFont.body())
@@ -164,7 +164,7 @@ struct MidwordView: View {
 
     @ViewBuilder
     private var inputControls: some View {
-        if viewModel.hasStarted || viewModel.isComplete {
+        if viewModel.showsGameplay {
             VStack(spacing: 0) {
                 if let result = viewModel.completionShareResult(rating: ratingService.rating, isPro: storeService.isProUser) {
                     PuzzleResultShareButton(result: result, compact: true)
@@ -209,26 +209,28 @@ struct MidwordView: View {
             }
             .accessibilityLabel("Back")
             Spacer()
-            if viewModel.canHint {
-                GameHintToolbarButton(title: "Hint") {
-                    showHintConfirmation = true
+            if viewModel.showsGameplay {
+                if viewModel.canHint {
+                    GameHintToolbarButton(title: "Hint") {
+                        showHintConfirmation = true
+                    }
                 }
-            }
-            if viewModel.hasStarted && !viewModel.isComplete {
-                GiveUpFlagButton(iconSize: appLayout.iconSize, glyphSize: appLayout.iconGlyphSize) {
-                    showGiveUpConfirmation = true
+                if !viewModel.isComplete {
+                    GiveUpFlagButton(iconSize: appLayout.iconSize, glyphSize: appLayout.iconGlyphSize) {
+                        showGiveUpConfirmation = true
+                    }
                 }
+                Button { sheetPresentation.showsStats = true } label: {
+                    Image(systemName: "brain.head.profile")
+                        .frame(width: appLayout.iconSize, height: appLayout.iconSize)
+                }
+                .accessibilityLabel("Statistics")
+                Button { sheetPresentation.showsInstructions = true } label: {
+                    Image(systemName: "info.circle")
+                        .frame(width: appLayout.iconSize, height: appLayout.iconSize)
+                }
+                .accessibilityLabel("How to play")
             }
-            Button { sheetPresentation.showsStats = true } label: {
-                Image(systemName: "brain.head.profile")
-                    .frame(width: appLayout.iconSize, height: appLayout.iconSize)
-            }
-            .accessibilityLabel("Statistics")
-            Button { sheetPresentation.showsInstructions = true } label: {
-                Image(systemName: "info.circle")
-                    .frame(width: appLayout.iconSize, height: appLayout.iconSize)
-            }
-            .accessibilityLabel("How to play")
         }
         .font(AppFont.body(appLayout.iconGlyphSize))
         .foregroundStyle(Color.midwordText)

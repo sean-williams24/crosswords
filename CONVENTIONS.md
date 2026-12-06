@@ -688,6 +688,9 @@ with another 4px above the bar inside the controls. The bar sits directly above 
 button when shown, moving up and down as the button appears and disappears.
 The gameplay wordmark shares Backword's centered large-logo dimensions,
 narrow-screen sizing, header offset, and action placement in both appearances.
+The puzzle number sits directly below the logo. A 20px gap separates it from
+the gameplay timer, which uses bold 22px text with tabular numerals at the
+default browser font size.
 Above the keyboard, Midword uses the shared rounded, keyboard-width rating
 bar and masked rating gradient, including the minimum visible fill at zero.
 The gameplay rating bar has no Today score label.
@@ -2103,7 +2106,7 @@ letter automatically. The Watch and Go ad-free buttons stay vertically stacked.
 The Anagram How to Play control presents the same 85%-height bottom sheet used
 by the other games. Its gameplay, timer, hint, and scoring sections use the
 Anagram orange palette and must stay aligned with `AnagramProgress` behaviour.
-The first-use info popover appears only for an unfinished puzzle. A completed
+The first-use info popover appears once an unfinished puzzle has started. A completed
 puzzle opens its stats sheet immediately and leaves the tip available for a
 later unfinished puzzle. If account sync completes the puzzle while the
 popover is open, the popover closes and the stats sheet waits for its dismissal;
@@ -2887,6 +2890,9 @@ guesses. Players type the remaining suffix and press Submit, including after
 revealing the last letter. Each hint adds 30 seconds to the scoring time. The
 timer and completion duration still record raw wall time, with the penalty
 displayed separately during play. Solve-time scoring bands include the penalty.
+On iOS and web, the label below the Midword timer shows the cumulative penalty
+in seconds (for example, `+30 sec hint penalty`) using coral in Dark Mode and
+its darker brick-red variant in Light Mode.
 On iOS, Midword uses the Crossword Hint button in the navigation row whenever
 a started game has letters left to reveal.
 On web, Midword and Anagram use the same centered hint confirmation layout,
@@ -2911,6 +2917,9 @@ keeps Anagram's header outside the centered, scrollable `GameStartContainer`.
 On iOS, Midword centers its logo below the navigation row with the issue label
 directly beneath it. Its introduction contains only the centered panel, so pressing
 Start does not move or duplicate either header element.
+The iOS Start screens for Anagram and Midword show only Back in the navigation
+row. Puzzle actions appear after Start. Statistics and How to play remain
+available on completed puzzles, including older Midword saves without a start time.
 Both iOS panels center horizontally and vertically in the full safe-area
 viewport, including the space occupied by navigation and titles. The screens
 name that coordinate space, and `GameStartContainer` balances the header height

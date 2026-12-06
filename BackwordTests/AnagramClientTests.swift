@@ -298,11 +298,13 @@ struct AnagramClientTests {
         let fresh = AnagramViewModel(puzzle: puzzle, persistsChanges: false)
         #expect(fresh.canStart)
         fresh.start(now: now)
+        #expect(!fresh.canStart)
         fresh.place(0, now: now.addingTimeInterval(2))
         fresh.place(1, now: now.addingTimeInterval(3))
         let restored = AnagramViewModel(
             puzzle: puzzle, initialProgress: fresh.progress, persistsChanges: false
         )
+        #expect(!restored.canStart)
         #expect(restored.progress?.placementHistory == [0, 1])
         restored.undo(now: now.addingTimeInterval(4))
         #expect(restored.progress?.placementHistory == [0])

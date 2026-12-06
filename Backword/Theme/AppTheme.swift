@@ -32,6 +32,7 @@ extension Color {
     static let appTextPrimary = Color("TextPrimary")
     static let appTextHeading = Color("TextHeading")
     static let appTextSecondary = Color("TextSecondary")
+    static let appCoralText = Color("HomeDailyCrossword")
     static let dailyCardTitle = Color("DailyCardTitle")
     static let dailyCardDescription = Color("DailyCardDescription")
     static let homeCardBrightnessOverlay = Color.white
@@ -60,7 +61,6 @@ extension Color {
     static let anagramInk = Color("AnagramInk")
     static let anagramOnOrange = Color("AnagramOnOrange")
     static let homeDailyBackword = Color("HomeDailyBackword")
-    static let homeDailyCrossword = Color("HomeDailyCrossword")
     static let homeDailyAnagram = Color("HomeDailyAnagram")
     static let homeDailyMidword = Color("HomeDailyMidword")
 }
@@ -69,7 +69,7 @@ extension DailyChallengeGame {
     var homeProgressColor: Color {
         switch self {
         case .backword: return .homeDailyBackword
-        case .crossword: return .homeDailyCrossword
+        case .crossword: return .appCoralText
         case .anagram: return .homeDailyAnagram
         case .midword: return .homeDailyMidword
         }

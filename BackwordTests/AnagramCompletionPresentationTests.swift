@@ -59,19 +59,24 @@ struct AnagramCompletionPresentationTests {
         #expect(!AnagramCompletionSheetPresentation.shouldPresent(isComplete: false, hasPresented: false))
     }
 
-    @Test("A completed puzzle skips the first-use popover while the completion sheet opens")
+    @Test("The first-use popover requires a started, unfinished puzzle")
     func firstUseTipPresentation() {
+        var progress = AnagramProgress(puzzle: puzzle)
+        #expect(!AnagramFirstUseTipPresentation.shouldShow(
+            showsFirstUseTip: true, hasSeenTip: false, progress: nil
+        ))
         #expect(AnagramFirstUseTipPresentation.shouldShow(
-            showsFirstUseTip: true, hasSeenTip: false, isComplete: false
+            showsFirstUseTip: true, hasSeenTip: false, progress: progress
         ))
         #expect(!AnagramFirstUseTipPresentation.shouldShow(
-            showsFirstUseTip: true, hasSeenTip: false, isComplete: true
+            showsFirstUseTip: true, hasSeenTip: true, progress: progress
         ))
         #expect(!AnagramFirstUseTipPresentation.shouldShow(
-            showsFirstUseTip: true, hasSeenTip: true, isComplete: false
+            showsFirstUseTip: false, hasSeenTip: false, progress: progress
         ))
+        progress.giveUp()
         #expect(!AnagramFirstUseTipPresentation.shouldShow(
-            showsFirstUseTip: false, hasSeenTip: false, isComplete: false
+            showsFirstUseTip: true, hasSeenTip: false, progress: progress
         ))
     }
 
