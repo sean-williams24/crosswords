@@ -6,6 +6,89 @@ import UIKit
 @MainActor
 @Suite("Home daily challenge layout")
 struct HomeDailyChallengeLayoutTests {
+    @Test("The enlarged next-game logo and smaller white Play now stay centered in both appearances",
+          arguments: DailyChallengeGame.allCases, [DynamicTypeSize.xSmall, .large, .accessibility5])
+    func nextGameRowLayout(game: DailyChallengeGame, size: DynamicTypeSize) throws {
+        for appearance in [ColorScheme.light, .dark] {
+            try checkNextGameRowLayout(game: game, size: size, appearance: appearance)
+        }
+    }
+
+    private func checkNextGameRowLayout(game: DailyChallengeGame, size: DynamicTypeSize, appearance: ColorScheme) throws {
+        let width: CGFloat = 280
+        let scale: CGFloat = 2
+        let button = DailyGameCompletionActions()
+            .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [.play(game)] }, open: { _ in }))
+            .environment(\.dynamicTypeSize, size)
+            .environment(\.colorScheme, appearance)
+        let renderer = ImageRenderer(content: button)
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        renderer.scale = scale
+        let buttonImage = try #require(renderer.cgImage)
+        let buttonPixels = try rgbaPixels(buttonImage)
+        #expect(CGFloat(buttonImage.width) / scale == width)
+        #expect(CGFloat(buttonImage.height) / scale >= AppLayout.minimumTouchTarget)
+
+        let label = Text("Play now")
+        func measure(_ view: some View) -> CGSize {
+            UIHostingController(rootView: view.environment(\.dynamicTypeSize, size))
+                .sizeThatFits(in: CGSize(width: width, height: 1_000))
+        }
+        let labelHeight = measure(label.font(AppFont.caption())).height
+        #expect(labelHeight < measure(label.font(AppFont.body())).height)
+        let labelTop = buttonImage.height - Int((labelHeight + AppLayout.homeDailyCelebrationRowSpacing) * scale)
+        let logoBottom = labelTop - Int(AppLayout.homeDailyCelebrationRowSpacing * scale)
+
+        func checkCenteredInk(in rows: Range<Int>, matching matches: ([UInt8].SubSequence) -> Bool) throws {
+            let inkColumns = (0..<buttonImage.width).filter { x in
+                rows.contains { y in
+                    let offset = (y * buttonImage.width + x) * 4
+                    return matches(buttonPixels[offset..<(offset + 3)])
+                }
+            }
+            let first = try #require(inkColumns.first)
+            let last = try #require(inkColumns.last)
+            let center = CGFloat(first + last) / (2 * scale)
+            #expect(abs(center - width / 2) <= 4)
+        }
+        try checkCenteredInk(in: 0..<logoBottom) { $0.contains { $0 > 100 } }
+        try checkCenteredInk(in: labelTop..<buttonImage.height) { $0.allSatisfy { $0 > 230 } }
+    }
+
+    @Test("Completion artwork is larger than the compact lineup artwork for each game",
+          arguments: DailyChallengeGame.allCases)
+    func completionArtworkSize(game: DailyChallengeGame) {
+        func measure(_ style: HomeDailyChallengeCelebrationLogo.Style) -> CGSize {
+            let logo = HomeDailyChallengeCelebrationLogo(game: game, style: style)
+                .environment(\.dynamicTypeSize, .large)
+            return UIHostingController(rootView: logo).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let compact = measure(.compact)
+        let completion = measure(.completion)
+        #expect(completion.width > compact.width)
+        #expect(completion.height > compact.height)
+    }
+
+    @Test("Archive and Pro Crossword fit as two separate full-width completion buttons",
+          arguments: [DynamicTypeSize.large, .accessibility5])
+    func finalCompletionActionsLayout(size: DynamicTypeSize) {
+        let proposal = CGSize(width: 280, height: 1_000)
+        func measure(_ actions: [DailyCompletionAction]) -> CGSize {
+            let view = DailyGameCompletionActions()
+                .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { actions }, open: { _ in }))
+                .environment(\.dynamicTypeSize, size)
+            return UIHostingController(rootView: view).sizeThatFits(in: proposal)
+        }
+
+        let archive = measure([.archive])
+        let pro = measure([.proCrossword])
+        let both = measure([.archive, .proCrossword])
+        #expect(archive.height >= AppLayout.minimumTouchTarget)
+        #expect(pro.height >= AppLayout.minimumTouchTarget)
+        #expect(both.width == proposal.width)
+        #expect(abs(both.height - archive.height - pro.height - AppLayout.homeDailyCelebrationRowSpacing) <= 1)
+    }
+
     @Test("Quick Crossword markers fill with the card gradient as progress advances",
           arguments: [ColorScheme.light, .dark], [DailyChallengeGameProgress.State.inProgress, .finished(won: true)])
     func crosswordMarkerPalette(appearance: ColorScheme, state: DailyChallengeGameProgress.State) throws {

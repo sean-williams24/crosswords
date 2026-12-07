@@ -131,7 +131,7 @@ struct PuzzleView: View {
             ClueListView(viewModel: viewModel)
                 .presentationDetents([.medium, .large])
         }
-        .sheet(
+        .dailyGameCompletionSheet(
             isPresented: $viewModel.isComplete,
             onDismiss: {
                 if shouldPopAfterCompletionSheet {

@@ -62,6 +62,8 @@ struct CompletionView: View {
                             PuzzleResultShareButton(result: shareResult)
                                 .padding(.horizontal, AppLayout.screenPadding)
 
+                            DailyGameCompletionActions()
+
                             if displayState.showsStats {
                                 statsCard
                             }

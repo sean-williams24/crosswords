@@ -240,19 +240,23 @@ struct HomeView: View {
                     .environmentObject(storeService)
                     .environmentObject(adService)
                     .environmentObject(ratingService)
+                    .environment(\.dailyCompletionNavigation, completionNavigation(for: .backword, date: word.date))
             }
         case "midword":
             if let puzzle = midwordService.todaysPuzzle {
                 MidwordView(puzzle: puzzle)
                     .environmentObject(ratingService)
+                    .environment(\.dailyCompletionNavigation, completionNavigation(for: .midword, date: puzzle.date))
             }
         case "anagram":
             if let puzzle = anagramService.todaysPuzzle {
                 anagramDestination(puzzle: puzzle)
+                    .environment(\.dailyCompletionNavigation, completionNavigation(for: .anagram, date: puzzle.date))
             }
         case "puzzle":
             if let puzzle = viewModel.todaysPuzzle {
                 crosswordDestination(puzzle: puzzle)
+                    .environment(\.dailyCompletionNavigation, completionNavigation(for: .crossword, date: puzzle.date))
             }
         default:
             EmptyView()
@@ -631,11 +635,7 @@ struct HomeView: View {
             loadFailed: midwordService.loadFailed,
             currentStreak: midwordService.currentStreak,
             retry: { Task { await midwordService.refreshIfNeeded(force: true) } },
-            play: {
-                cancelSettingsTipPresentation()
-                hasOpenedDailyGameThisSession = true
-                navigateToDailyChallenge(.midword, destination: "midword")
-            }
+            play: { navigateToDailyChallenge(.midword) }
         )
         .modifier(HomeDailyChallengeCardHighlight(
             progress: dailyChallenge.snapshot[.midword],
@@ -652,7 +652,7 @@ struct HomeView: View {
                     progress: anagramProgressRecords.first { $0.date == puzzle.date && $0.puzzleID == puzzle.id },
                     history: anagramProgressRecords
                 )
-            ) { navigateToDailyChallenge(.anagram, destination: "anagram") }
+            ) { navigateToDailyChallenge(.anagram) }
             .modifier(HomeDailyChallengeCardHighlight(
                 progress: dailyChallenge.snapshot[.anagram],
                 isCurrentRelease: puzzle.date == dailyChallenge.snapshot.date
@@ -939,16 +939,10 @@ struct HomeView: View {
     private func navigate(to game: DailyGame) {
         switch game {
         case .backword:
-            navigateToBackword()
+            navigateToDailyChallenge(.backword)
         case .crossword:
-            navigateToDailyCrossword()
+            navigateToDailyChallenge(.crossword)
         }
-    }
-
-    private func navigateToBackword() {
-        cancelSettingsTipPresentation()
-        hasOpenedDailyGameThisSession = true
-        navigateToDailyChallenge(.backword, destination: "backword")
     }
 
     private func refreshMidwordProgress() {
@@ -956,15 +950,71 @@ struct HomeView: View {
         midwordProgress = midwordService.todaysPuzzle.flatMap { MidwordProgress.load(date: $0.date) }
     }
 
-    private func navigateToDailyCrossword() {
+    private func navigateToDailyChallenge(_ game: DailyChallengeGame) {
         cancelSettingsTipPresentation()
         hasOpenedDailyGameThisSession = true
-        navigateToDailyChallenge(.crossword, destination: "puzzle")
+        dailyChallenge.beginGame(game, accountID: accountService.userID?.uuidString, dailyPuzzle: viewModel.todaysPuzzle)
+        navigationPath = [game.homeDestination]
     }
 
-    private func navigateToDailyChallenge(_ game: DailyChallengeGame, destination: String) {
-        dailyChallenge.beginGame(game, accountID: accountService.userID?.uuidString, dailyPuzzle: viewModel.todaysPuzzle)
-        navigationPath.append(destination)
+    private func completionNavigation(for game: DailyChallengeGame, date: String) -> DailyCompletionNavigation {
+        let accountID = accountService.userID
+        let actions: @MainActor () -> [DailyCompletionAction] = {
+            guard accountService.userID == accountID else { return [] }
+            return completionActions(after: game, date: date)
+        }
+        return DailyCompletionNavigation(actions: actions, open: { action in
+            let stillAvailable: @MainActor () -> Bool = {
+                navigationPath.last == game.homeDestination && actions().contains(action)
+            }
+            guard stillAvailable() else { return }
+            switch action {
+            case .play(.backword): openDailyGame(.backword)
+            case .play(.crossword): openDailyGame(.crossword)
+            case .play(let next): navigateToDailyChallenge(next)
+            case .archive:
+                openArchive()
+                navigationPath.removeAll()
+            case .proCrossword:
+                openProCrosswordFromCompletion(stillAvailable: stillAvailable)
+            }
+        })
+    }
+
+    private func completionActions(after game: DailyChallengeGame, date: String) -> [DailyCompletionAction] {
+        let releaseDates: [DailyChallengeGame: String?] = [
+            .backword: backwordService.todaysWord?.date,
+            .crossword: viewModel.todaysPuzzle?.date,
+            .anagram: anagramService.todaysPuzzle?.date,
+            .midword: midwordService.todaysPuzzle?.date
+        ]
+        return dailyChallenge.completionActions(
+            after: game,
+            releaseDate: date,
+            availableGames: Set(releaseDates.filter { $0.value == date }.keys),
+            dailyPuzzle: viewModel.todaysPuzzle
+        )
+    }
+
+    private func openProCrosswordFromCompletion(stillAvailable: @escaping @MainActor () -> Bool) {
+        guard storeService.isProUser else {
+            showPaywall = true
+            navigationPath.removeAll()
+            return
+        }
+        if viewModel.weeklyPuzzle?.date == ContentReleaseCalendar().weeklyDateString {
+            navigationPath = ["weekly"]
+            return
+        }
+        Task {
+            do {
+                try await viewModel.loadCurrentWeeklyPuzzle()
+                guard stillAvailable(), storeService.isProUser else { return }
+                navigationPath = ["weekly"]
+            } catch {
+                if stillAvailable() { viewModel.crosswordsFetchDidFail = true }
+            }
+        }
     }
 
     private func cancelSettingsTipPresentation() {
@@ -976,6 +1026,12 @@ struct HomeView: View {
 
     private func secondsUntilMidnight() -> TimeInterval? {
         ContentReleaseCalendar().secondsUntilDailyRefresh()
+    }
+}
+
+private extension DailyChallengeGame {
+    var homeDestination: String {
+        self == .crossword ? "puzzle" : rawValue
     }
 }
 

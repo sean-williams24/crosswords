@@ -1,6 +1,12 @@
 import Combine
 import Foundation
 
+enum DailyCompletionAction: Hashable {
+    case play(DailyChallengeGame)
+    case archive
+    case proCrossword
+}
+
 @MainActor
 final class HomeDailyChallengeViewModel: ObservableObject {
     enum RefreshSource { case local, restored }
@@ -97,6 +103,27 @@ final class HomeDailyChallengeViewModel: ObservableObject {
         guard let context else { return }
         attempt = Attempt(context: context, game: game, startedAt: now(), wasFinished: snapshot[game].isFinished)
         setHomeAvailable(false)
+    }
+
+    func completionActions(
+        after game: DailyChallengeGame,
+        releaseDate: String,
+        availableGames: Set<DailyChallengeGame>,
+        dailyPuzzle: Puzzle?
+    ) -> [DailyCompletionAction] {
+        let now = now()
+        guard ContentReleaseCalendar(now: now, calendar: calendar()).dailyDateString == releaseDate else { return [] }
+        let today = progressStore.load(date: releaseDate, dailyPuzzle: dailyPuzzle, now: now)
+        if today.isComplete {
+            let lastFinished = today.games.max { ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast) }
+            return lastFinished?.game == game ? [.archive, .proCrossword] : []
+        }
+
+        let laterGames = today.games.drop(while: { $0.game != game }).dropFirst()
+        let earlierGames = today.games.prefix(while: { $0.game != game })
+        let candidates = (laterGames + earlierGames).filter { !$0.isFinished && availableGames.contains($0.game) }
+        let next = candidates.first { $0.state == .notStarted } ?? candidates.first
+        return next.map { [.play($0.game)] } ?? []
     }
 
     func returnFromGame(accountID: String?, dailyPuzzle: Puzzle?) {

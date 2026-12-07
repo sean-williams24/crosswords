@@ -88,7 +88,7 @@ struct MidwordView: View {
                 sheetPresentation.showsCompletion = true
             }
         }
-        .sheet(
+        .dailyGameCompletionSheet(
             isPresented: $sheetPresentation.showsCompletion,
             onDismiss: {
                 if shouldPopAfterCompletionSheet { dismiss() }

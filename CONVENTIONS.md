@@ -1949,6 +1949,19 @@ Midword for each letter, including revealed give-up answers. Dismissing the shee
 stops remaining reveal impacts; Reduce Motion skips these per-letter impacts
 along with the staged reveal.
 
+The iOS daily completion sheet places the next game's large centered logo above
+the smaller white “Play now” label. The dark, game-tinted button sits directly
+below Share result and uses the same artwork colours in both appearances.
+It reads the active player's saved progress and follows the Daily Intervls lineup, wrapping from
+Midword to Backword. It prioritizes unstarted games and offers an unfinished
+game in progress when no unstarted game is available.
+Once all four are complete, the latest finish offers Archive and Pro Crossword
+buttons. They open those destinations for Pro players and the Pro paywall for
+free players. The sheet dismisses before opening a destination. Launching a game
+replaces the completed game on the Home navigation stack. The daily celebration
+still runs when the player returns to Home after the last finish. These actions
+apply to the current free daily releases opened from Home.
+
 ## Stats Sheet Home Bar
 
 All five games share `StatsHomeBar` in their stats and completion sheets. It floats

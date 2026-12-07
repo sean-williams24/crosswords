@@ -5,6 +5,64 @@ import Testing
 @MainActor
 @Suite("Home daily challenge lifecycle")
 struct HomeDailyChallengeViewModelTests {
+    @Test("The next unplayed game follows the daily lineup and wraps after Midword", arguments: zip(
+        DailyChallengeGame.allCases, [.crossword, .anagram, .midword, .backword] as [DailyChallengeGame]
+    ))
+    func completionActionOrder(current: DailyChallengeGame, expected: DailyChallengeGame) {
+        let fixture = Fixture()
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 0)
+
+        #expect(fixture.model.completionActions(
+            after: current, releaseDate: DailyChallengeFixtures.date,
+            availableGames: Set(DailyChallengeGame.allCases), dailyPuzzle: nil
+        ) == [.play(expected)])
+    }
+
+    @Test("The next action prefers an unstarted game and falls back to an available game in progress")
+    func completionActionEligibility() {
+        let fixture = Fixture()
+        let date = DailyChallengeFixtures.date
+        fixture.progress.snapshot = DailyChallengeSnapshot(date: date)
+        fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
+
+        var backword = BackwordProgress(date: date)
+        backword.completedAt = fixture.clock.now
+        fixture.progress.snapshot = DailyChallengeSnapshot(
+            date: date, backword: backword, crosswords: [DailyChallengeFixtures.crossword()]
+        )
+
+        #expect(fixture.model.completionActions(
+            after: .midword, releaseDate: date, availableGames: [.backword, .crossword, .anagram], dailyPuzzle: nil
+        ) == [.play(.anagram)])
+        #expect(fixture.model.completionActions(
+            after: .midword, releaseDate: date, availableGames: [.backword, .crossword, .midword], dailyPuzzle: nil
+        ) == [.play(.crossword)])
+        #expect(fixture.model.completionActions(
+            after: .midword, releaseDate: date, availableGames: [.backword, .midword], dailyPuzzle: nil
+        ).isEmpty)
+    }
+
+    @Test("When all games have been started, the next action resumes an unfinished game")
+    func completionActionWhenAllGamesStarted() {
+        let fixture = Fixture()
+        fixture.progress.snapshot = failedDay(lastGame: .crossword, finishLast: false, crosswordClues: [1])
+        #expect(fixture.model.completionActions(
+            after: .midword, releaseDate: DailyChallengeFixtures.date,
+            availableGames: Set(DailyChallengeGame.allCases), dailyPuzzle: nil
+        ) == [.play(.crossword)])
+    }
+
+    @Test("A completion from a previous local release day offers no actions")
+    func completionActionsAfterMidnight() {
+        let fixture = Fixture()
+        fixture.clock.now = fixture.clock.now.addingTimeInterval(86_400)
+        #expect(fixture.model.completionActions(
+            after: .backword, releaseDate: DailyChallengeFixtures.date,
+            availableGames: [.crossword], dailyPuzzle: nil
+        ).isEmpty)
+        #expect(fixture.progress.requestedDates.isEmpty)
+    }
+
     @Test("Any final game celebrates only on returning Home, even when the day earned zero points",
           arguments: DailyChallengeGame.allCases)
     func finalGameReturn(game: DailyChallengeGame) {
@@ -15,6 +73,14 @@ struct HomeDailyChallengeViewModelTests {
         fixture.model.beginGame(game, accountID: nil, dailyPuzzle: nil)
         fixture.clock.now = fixture.clock.now.addingTimeInterval(1)
         fixture.progress.snapshot = failedDay(lastGame: game, finishLast: true, at: fixture.clock.now)
+
+        for finishedGame in DailyChallengeGame.allCases {
+            let actions = fixture.model.completionActions(
+                after: finishedGame, releaseDate: DailyChallengeFixtures.date,
+                availableGames: Set(DailyChallengeGame.allCases), dailyPuzzle: nil
+            )
+            #expect(actions == (finishedGame == game ? [.archive, .proCrossword] : []))
+        }
 
         // Home's content and path refresh before its return transition settles.
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
@@ -434,21 +500,25 @@ struct HomeDailyChallengeViewModelTests {
         lastGame: DailyChallengeGame, finishLast: Bool,
         at: Date = DailyChallengeFixtures.now, crosswordClues: Set<Int> = []
     ) -> DailyChallengeSnapshot {
+        func finishTime(for game: DailyChallengeGame) -> Date {
+            game == lastGame ? at : at.addingTimeInterval(-1)
+        }
+
         var backword = BackwordProgress(date: DailyChallengeFixtures.date)
         backword.guesses = ["CASTLE"]
-        if lastGame != .backword || finishLast { backword.completedAt = at }
+        if lastGame != .backword || finishLast { backword.completedAt = finishTime(for: .backword) }
         var crossword = DailyChallengeFixtures.crossword()
         crossword.completedClueIds = crosswordClues
         if lastGame != .crossword || finishLast {
-            crossword.completedAt = at
-            crossword.gaveUpAt = at
+            crossword.completedAt = finishTime(for: .crossword)
+            crossword.gaveUpAt = crossword.completedAt
             crossword.gaveUpScore = 0
         }
-        var anagram = AnagramProgress(puzzle: DailyChallengeFixtures.anagram, now: at)
-        if lastGame != .anagram || finishLast { anagram.giveUp(now: at) }
+        var anagram = AnagramProgress(puzzle: DailyChallengeFixtures.anagram, now: at.addingTimeInterval(-2))
+        if lastGame != .anagram || finishLast { anagram.giveUp(now: finishTime(for: .anagram)) }
         var midword = MidwordProgress(date: DailyChallengeFixtures.date)
         midword.guesses = ["NOTE"]
-        if lastGame != .midword || finishLast { midword.completedAt = at }
+        if lastGame != .midword || finishLast { midword.completedAt = finishTime(for: .midword) }
         return DailyChallengeSnapshot(
             date: DailyChallengeFixtures.date, backword: backword, crosswords: [crossword],
             anagram: anagram, midword: midword, now: at

@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F7020246A560427BA31E0004 /* ../CrosswordsTests/ActivePlayTimingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7020246A560427BA31E0003 /* ../CrosswordsTests/ActivePlayTimingTests.swift */; };
 		02C1A6E50078D9539A02B6DE /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD9FF2FC2ECF11EDD31D930 /* PuzzleView.swift */; };
 		03ACF849F3B34FEBEB85B85D /* DailyChallengeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */; };
 		049A8A912FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */; };
@@ -254,7 +253,6 @@
 		C04D00010000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04D00020000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift */; };
 		C2A2E6FA90B85E2884F67538 /* ClueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84C8AB718DDE4C9E0EDDE1F /* ClueListView.swift */; };
 		C9B78241F73047C516573390 /* UserProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38BFC4B60EA86A8DF662F3E /* UserProgress.swift */; };
-		F7020246A560427BA31E0001 /* ActivePlayClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7020246A560427BA31E0002 /* ActivePlayClock.swift */; };
 		CDE7B3D1A8B803E660D8E10B /* ../CrosswordsTests/DailyChallengeSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B0C8EE5084C41DFB4EB830 /* ../CrosswordsTests/DailyChallengeSnapshotTests.swift */; };
 		CDFB51C30CE8784881171A9F /* RatingDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 963F153A2AC2B9E9E8D44DAF /* RatingDetailSheet.swift */; };
 		CF96B7A7D6669B73DBA8125E /* BackwordCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7143C2570D23B983CD7AF74 /* BackwordCard.swift */; };
@@ -301,6 +299,8 @@
 		F4F0000A3020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F000093020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift */; };
 		F4F0000C3020000000000001 /* ../CrosswordsTests/ScoringRuleViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F0000B3020000000000001 /* ../CrosswordsTests/ScoringRuleViewTests.swift */; };
 		F4F0000E3020000000000001 /* RatingScoringGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F0000D3020000000000001 /* RatingScoringGuideView.swift */; };
+		F7020246A560427BA31E0001 /* ActivePlayClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7020246A560427BA31E0002 /* ActivePlayClock.swift */; };
+		F7020246A560427BA31E0004 /* ../CrosswordsTests/ActivePlayTimingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7020246A560427BA31E0003 /* ../CrosswordsTests/ActivePlayTimingTests.swift */; };
 		F84C34B9EE4462A3EAF19616 /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5A3938FD382B86EEB78063 /* ArchiveView.swift */; };
 		FB8811D4DA46B6D23CDE6ED8 /* OverallRating.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26FDFB84159BB8E3A26031D0 /* OverallRating.swift */; };
 		FC2E739DC6045316AD55D0F4 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 9919F8A6B05C3D85B7C8E63E /* GoogleMobileAds */; };
@@ -317,7 +317,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		F7020246A560427BA31E0003 /* ../CrosswordsTests/ActivePlayTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/ActivePlayTimingTests.swift; sourceTree = "<group>"; };
 		038A68C6C4BF20D72379BD11 /* Backword.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Backword.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdFreeExperienceButtonTests.swift; sourceTree = "<group>"; };
 		04ADAE902FFD100000000001 /* AdExplainerPresentationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdExplainerPresentationPolicyTests.swift; sourceTree = "<group>"; };
@@ -498,7 +497,6 @@
 		A1C0A0023016000000000001 /* ArchiveIssueDateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveIssueDateView.swift; sourceTree = "<group>"; };
 		A234FBA2F3CD340B6DB2C102 /* BackwordViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordViewModelTests.swift; sourceTree = "<group>"; };
 		A38BFC4B60EA86A8DF662F3E /* UserProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProgress.swift; sourceTree = "<group>"; };
-		F7020246A560427BA31E0002 /* ActivePlayClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivePlayClock.swift; sourceTree = "<group>"; };
 		A476BC6A4DF0107699E2A1FD /* BackwordService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordService.swift; sourceTree = "<group>"; };
 		A4B100000000000000000003 /* ProfileDailyProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDailyProgressView.swift; sourceTree = "<group>"; };
 		A4B100000000000000000004 /* ProfileDailyProgressViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDailyProgressViewModel.swift; sourceTree = "<group>"; };
@@ -611,6 +609,8 @@
 		F4F000093020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/ViewHostingTestSupport.swift; sourceTree = "<group>"; };
 		F4F0000B3020000000000001 /* ../CrosswordsTests/ScoringRuleViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/ScoringRuleViewTests.swift; sourceTree = "<group>"; };
 		F4F0000D3020000000000001 /* RatingScoringGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingScoringGuideView.swift; sourceTree = "<group>"; };
+		F7020246A560427BA31E0002 /* ActivePlayClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivePlayClock.swift; sourceTree = "<group>"; };
+		F7020246A560427BA31E0003 /* ../CrosswordsTests/ActivePlayTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/ActivePlayTimingTests.swift; sourceTree = "<group>"; };
 		FF081FFFA920E4CFBA726F5C /* HomeDailyChallengeSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDailyChallengeSummary.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 

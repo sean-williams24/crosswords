@@ -2,16 +2,39 @@ import SwiftUI
 
 /// Aligns the visible artwork rather than the PNGs' differing transparent margins.
 struct HomeDailyChallengeCelebrationLogo: View {
+    enum Style {
+        case celebration, compact, completion
+
+        var logoHeight: CGFloat {
+            switch self {
+            case .celebration: AppLayout.homeDailyCelebrationLogoHeight
+            case .compact: AppLayout.profileDailyLogoHeight
+            case .completion: AppLayout.dailyCompletionLogoHeight
+            }
+        }
+
+        var anagramTitleSize: CGFloat {
+            switch self {
+            case .celebration: AppLayout.homeDailyCelebrationGameTitleSize
+            case .compact: AppLayout.profileDailyGameTitleSize
+            case .completion: AppLayout.dailyCompletionGameTitleSize
+            }
+        }
+    }
+
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric private var height: CGFloat
     let game: DailyChallengeGame
-    private let compact: Bool
+    private let style: Style
 
     init(game: DailyChallengeGame, compact: Bool = false) {
+        self.init(game: game, style: compact ? .compact : .celebration)
+    }
+
+    init(game: DailyChallengeGame, style: Style) {
         self.game = game
-        self.compact = compact
-        let logoHeight = compact ? AppLayout.profileDailyLogoHeight : AppLayout.homeDailyCelebrationLogoHeight
-        _height = ScaledMetric(wrappedValue: logoHeight)
+        self.style = style
+        _height = ScaledMetric(wrappedValue: style.logoHeight)
     }
 
     @ViewBuilder
@@ -27,7 +50,7 @@ struct HomeDailyChallengeCelebrationLogo: View {
             )
         case .crossword:
             let title = Text("QUICK CROSSWORD")
-                .font(AppFont.clueLabel())
+                .font(style == .completion ? AppFont.clueLabel(AppLayout.dailyCompletionGameTitleSize) : AppFont.clueLabel())
                 .tracking(2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)
@@ -39,9 +62,8 @@ struct HomeDailyChallengeCelebrationLogo: View {
                     .accessibilityHidden(true)
             }
         case .anagram:
-            let titleSize = compact ? AppLayout.profileDailyGameTitleSize : AppLayout.homeDailyCelebrationGameTitleSize
             Text("ANAGRAM")
-                .font(AppFont.clueLabel(titleSize))
+                .font(AppFont.clueLabel(style.anagramTitleSize))
                 .tracking(2)
                 .foregroundStyle(game.homeProgressColor)
                 .lineLimit(1)

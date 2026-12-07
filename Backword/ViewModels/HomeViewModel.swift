@@ -70,9 +70,7 @@ final class HomeViewModel: ObservableObject {
             let puzzle = try await puzzleService.fetchTodaysPuzzle()
             todaysPuzzle = puzzle
             todaysProgress = UserProgress.load(puzzleId: puzzle.id)
-            let weekly = try await puzzleService.fetchCurrentWeeklyPuzzle()
-            weeklyPuzzle = weekly
-            weeklyProgress = UserProgress.load(puzzleId: weekly.id)
+            try await loadCurrentWeeklyPuzzle()
             state = .success
         } catch {
             todaysPuzzle = nil
@@ -81,6 +79,12 @@ final class HomeViewModel: ObservableObject {
             state = .failed
         }
         isFetching = false
+    }
+
+    func loadCurrentWeeklyPuzzle() async throws {
+        let puzzle = try await puzzleService.fetchCurrentWeeklyPuzzle()
+        weeklyPuzzle = puzzle
+        weeklyProgress = UserProgress.load(puzzleId: puzzle.id)
     }
 
     func prefetchCurrentArchiveMonthIfNeeded() async {
@@ -167,9 +171,7 @@ extension HomeViewModel {
         weeklyPuzzle = nil
         weeklyProgress = nil
         do {
-            let weekly = try await puzzleService.fetchCurrentWeeklyPuzzle()
-            weeklyPuzzle = weekly
-            weeklyProgress = UserProgress.load(puzzleId: weekly.id)
+            try await loadCurrentWeeklyPuzzle()
         } catch {}
     }
 

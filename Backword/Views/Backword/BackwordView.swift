@@ -175,7 +175,7 @@ struct BackwordView: View {
                 }
             }
         }
-        .sheet(
+        .dailyGameCompletionSheet(
             isPresented: $showStats,
             onDismiss: {
                 if shouldPopAfterCompletionSheet {

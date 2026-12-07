@@ -103,6 +103,7 @@ struct AnagramStatsView: View {
                 foregroundColor: .anagramOrange
             )
             .padding(.horizontal, AppLayout.screenPadding)
+            DailyGameCompletionActions()
             completionStats(completion)
             statsContent
         }

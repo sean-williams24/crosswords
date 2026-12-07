@@ -105,7 +105,7 @@ struct AnagramView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .enableSwipeBack()
-        .sheet(
+        .dailyGameCompletionSheet(
             isPresented: $showingStats,
             onDismiss: {
                 if shouldPopAfterCompletionSheet {

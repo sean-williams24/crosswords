@@ -295,6 +295,8 @@ struct AppLayout {
     static let profileDailyGameTitleSize: CGFloat = 17
     static let profileDailyScoreSize: CGFloat = 22
     static let profileDailyMarkerWidth: CGFloat = 36
+    static let dailyCompletionLogoHeight: CGFloat = 38
+    static let dailyCompletionGameTitleSize: CGFloat = 22
     static let dailyIntervlsGuideScreenBlurRadius: CGFloat = 6
     static let dailyIntervlsGuidePointsSize: CGFloat = 12
     static let dailyIntervlsGuideMarkerWidth: CGFloat = 44

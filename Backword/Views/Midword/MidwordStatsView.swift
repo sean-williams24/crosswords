@@ -99,6 +99,7 @@ struct MidwordStatsView: View {
                 foregroundColor: .midwordAccent
             )
             .padding(.horizontal, AppLayout.screenPadding)
+            DailyGameCompletionActions()
             completionStats
             statsContent
         }
