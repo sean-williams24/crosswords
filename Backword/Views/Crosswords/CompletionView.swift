@@ -12,7 +12,7 @@ struct CompletionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showHeader = false
     @State private var showGrid = false
-    @State private var showCountdown = false
+    @State private var showControls = false
     @State private var showDetails = false
     @Binding var shouldPop: Bool
 
@@ -45,9 +45,11 @@ struct CompletionView: View {
                         .transition(.scale(scale: 0.88).combined(with: .opacity))
                     }
 
-                    if showCountdown {
-                        nextCrosswordCountdown
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    if showControls {
+                        GameCompletionControls(result: shareResult) {
+                            nextCrosswordCountdown
+                        }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
 
                     if showDetails {
@@ -58,11 +60,6 @@ struct CompletionView: View {
                                 category: category
                             )
                             .padding(.horizontal, AppLayout.screenPadding)
-
-                            PuzzleResultShareButton(result: shareResult)
-                                .padding(.horizontal, AppLayout.screenPadding)
-
-                            DailyGameCompletionActions()
 
                             if displayState.showsStats {
                                 statsCard
@@ -265,7 +262,7 @@ struct CompletionView: View {
         if reduceMotion {
             showHeader = true
             showGrid = true
-            showCountdown = true
+            showControls = true
             showDetails = true
             return
         }
@@ -288,7 +285,7 @@ struct CompletionView: View {
         guard !Task.isCancelled else { return }
 
         withAnimation(.easeOut(duration: 0.3)) {
-            showCountdown = true
+            showControls = true
         }
         try? await Task.sleep(nanoseconds: 180_000_000)
         guard !Task.isCancelled else { return }

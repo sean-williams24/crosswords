@@ -106,16 +106,12 @@ struct BackwordStatsView: View {
                         )
                     }
 
-                    nextBackwordCountdown
+                    GameCompletionControls(result: shareResult) {
+                        nextBackwordCountdown
+                    }
 
                     Group {
                         ratingBarView
-
-                        if let shareResult {
-                            PuzzleResultShareButton(result: shareResult)
-                                .padding(.horizontal, AppLayout.screenPadding)
-                            DailyGameCompletionActions()
-                        }
 
                         completionMessage
                         if displayState.showsStats {

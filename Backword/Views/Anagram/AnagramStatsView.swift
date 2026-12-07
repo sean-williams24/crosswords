@@ -96,14 +96,10 @@ struct AnagramStatsView: View {
             )
             .padding(.horizontal, AppLayout.screenPadding)
             .frame(maxWidth: 560)
-            nextAnagramCountdown
+            GameCompletionControls(result: shareResult(for: completion), foregroundColor: .anagramOrange) {
+                nextAnagramCountdown
+            }
             ratingBar
-            PuzzleResultShareButton(
-                result: shareResult(for: completion),
-                foregroundColor: .anagramOrange
-            )
-            .padding(.horizontal, AppLayout.screenPadding)
-            DailyGameCompletionActions()
             completionStats(completion)
             statsContent
         }

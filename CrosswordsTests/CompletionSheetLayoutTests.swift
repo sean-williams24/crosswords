@@ -6,6 +6,47 @@ import UIKit
 @MainActor
 @Suite("Completion sheet initial layout")
 struct CompletionSheetLayoutTests {
+    @Test("Share result and the available game buttons appear above the countdown",
+          arguments: [[DailyCompletionAction](), [.play(.anagram)], [.archive, .proCrossword]])
+    func controlsAreAboveCountdown(actions: [DailyCompletionAction]) throws {
+        let result = PuzzleShareResult(
+            game: .backword, issueNumber: 20, date: "2026-10-20", outcome: "SOLVED",
+            score: 5, streak: 1, totalGamesSolved: 1, ratingTier: "Novice",
+            ratingPoints: 5, ratingMaxPoints: 140,
+            primaryStat: .init(label: "ATTEMPTS", value: "1 / 5"), timeStat: nil
+        )
+        let navigation = actions.isEmpty ? nil : DailyCompletionNavigation(actions: { actions }, open: { _ in })
+        let size = CGSize(width: 390, height: 800)
+        let host = UIHostingController(rootView:
+            GameCompletionControls(result: result) {
+                Text("Next Backword in")
+                    .background(CompletionLayoutMarker(id: "countdown"))
+            }
+            .background(CompletionLayoutMarker(id: "controls"))
+            .environment(\.dailyCompletionNavigation, navigation)
+            .environment(\.dynamicTypeSize, .large)
+        )
+        let shareHeight = UIHostingController(rootView:
+            PuzzleResultShareButton(result: result)
+                .padding(.horizontal, AppLayout.screenPadding)
+                .environment(\.dynamicTypeSize, .large)
+        ).sizeThatFits(in: size).height
+        let navigationHeight = navigation.map { navigation in
+            UIHostingController(rootView:
+                DailyGameCompletionActions()
+                    .environment(\.dailyCompletionNavigation, navigation)
+                    .environment(\.dynamicTypeSize, .large)
+            ).sizeThatFits(in: size).height
+        } ?? 0
+
+        try withLaidOutHostingController(host, size: size) {
+            let countdown = try #require(marker("countdown", in: host.view))
+            let controls = try #require(marker("controls", in: host.view))
+            let countdownTop = countdown.convert(countdown.bounds, to: controls).minY
+            #expect(countdownTop >= shareHeight + navigationHeight + AppLayout.dailyCompletionCardSpacing - 1)
+        }
+    }
+
     @Test("Midword lays out its history before the answer animation starts",
           arguments: [false, true], [false, true])
     func midwordHistoryIsPresentImmediately(won: Bool, reduceMotion: Bool) throws {
@@ -93,4 +134,21 @@ struct CompletionSheetLayoutTests {
         if let scroll = view as? UIScrollView { return scroll }
         return view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
+
+    private func marker(_ id: String, in view: UIView) -> UIView? {
+        if view.accessibilityIdentifier == id { return view }
+        return view.subviews.lazy.compactMap { marker(id, in: $0) }.first
+    }
+}
+
+private struct CompletionLayoutMarker: UIViewRepresentable {
+    let id: String
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.accessibilityIdentifier = id
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

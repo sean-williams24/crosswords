@@ -1929,7 +1929,7 @@ In DEBUG builds, the Backword header includes a ladybug button that simulates a 
 ## iOS Completion Sheet Layout
 
 Midword and Anagram match Backword by laying out the full completion sheet
-immediately: header, answer cells, countdown, rating, sharing, metrics, history,
+immediately: header, answer cells, completion controls, rating, metrics, history,
 and footer. Answer cells retain their existing reveal and celebration animations.
 Do not insert or spring whole sections into the scroll view during that reveal:
 keeping the content height stable avoids layout jumps during presentation.
@@ -1948,6 +1948,10 @@ Anagram's iOS completion reveal plays the same light impact as Backword and
 Midword for each letter, including revealed give-up answers. Dismissing the sheet
 stops remaining reveal impacts; Reduce Motion skips these per-letter impacts
 along with the staged reveal.
+
+All five iOS completion sheets place Share result and any available navigation
+buttons directly above the next-release countdown. Both crossword sheets reveal
+these controls together after the grid reveal.
 
 The iOS daily completion sheet places the next game's large centered logo above
 the smaller white “Play now” label. The button sits directly below Share result
@@ -2115,10 +2119,10 @@ Completing an Anagram automatically presents that stats sheet in its finished
 state. Returning to a saved solved or given-up Anagram also opens that completion
 sheet, including when the web loads a cached puzzle offline. The browser presents
 it once per game-page visit, so Back to game keeps it closed until a later visit.
-The answer reveals one letter at a time. On iOS, the next-release countdown,
-refreshed Anagram rating bar, share action, completion metrics, summary, and
-14-day history are laid out immediately, matching Backword; the web retains
-its staged presentation. The completed game board remains visible behind the sheet,
+The answer reveals one letter at a time. On iOS, the share action, available game
+buttons, next-release countdown, refreshed Anagram rating bar, completion
+metrics, summary, and 14-day history are laid out immediately, matching Backword.
+The web retains its staged presentation. The completed game board remains visible behind the sheet,
 with its timer frozen and gameplay controls disabled. Before the first published
 Anagram, the countdown targets that launch date; afterward it targets the next
 local midnight. The DEBUG review

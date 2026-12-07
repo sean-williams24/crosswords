@@ -92,14 +92,10 @@ struct MidwordStatsView: View {
                 .foregroundStyle(Color.midwordText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, AppLayout.screenPadding)
-            nextMidwordCountdown
+            GameCompletionControls(result: shareResult, foregroundColor: .midwordAccent) {
+                nextMidwordCountdown
+            }
             ratingBar
-            PuzzleResultShareButton(
-                result: shareResult,
-                foregroundColor: .midwordAccent
-            )
-            .padding(.horizontal, AppLayout.screenPadding)
-            DailyGameCompletionActions()
             completionStats
             statsContent
         }
