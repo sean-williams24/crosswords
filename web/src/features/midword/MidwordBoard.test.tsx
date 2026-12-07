@@ -20,7 +20,7 @@ describe("Midword prompt alignment", () => {
       expect(getComputedStyle(screen.getByRole("alert")).marginTop).toBe("0px");
     } finally { style.remove(); }
   });
-  it("shares the explainer's responsive width and aligns the bottom prompt to the trailing edge", () => {
+  it("mirrors the prompt edges across the centered answer row", () => {
     const style = document.createElement("style");
     style.textContent = readFileSync("src/features/midword/midword.css", "utf8");
     document.head.append(style);
@@ -28,9 +28,20 @@ describe("Midword prompt alignment", () => {
       render(<MidwordBoard input="" message="" puzzle={puzzle} progress={emptyProgress(puzzle.date)} />);
       const explainer = screen.getByText("Find the link that ends the top word and starts the bottom word to make 2 new words");
       const board = screen.getByRole("region", { name: "Midword board" });
+      const top = getComputedStyle(within(board).getByText("BANK"));
+      const bottom = getComputedStyle(within(board).getByText("BOOK"));
+      const answer = getComputedStyle(within(board).getByRole("group"));
       expect(getComputedStyle(explainer).width).toBe("min(100%, 520px)");
       expect(getComputedStyle(board).width).toBe(getComputedStyle(explainer).width);
-      expect(getComputedStyle(within(board).getByText("BOOK")).textAlign).toBe("right");
+      expect(getComputedStyle(board).containerType).toBe("inline-size");
+      expect(getComputedStyle(board).gridTemplateColumns).toBe("minmax(0, 1fr) fit-content(50%)");
+      expect(top.gridColumn).toBe("2");
+      expect(bottom.gridColumn).toBe(top.gridColumn);
+      expect(top.textAlign).toBe("right");
+      expect(bottom.textAlign).toBe("left");
+      expect(top.transform).toBe("translateX(calc(100% - 100cqi))");
+      expect(answer.gridColumn).toBe("1 / -1");
+      expect(answer.marginInline).toBe("auto");
     } finally { style.remove(); }
   });
 });

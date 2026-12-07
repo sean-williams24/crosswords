@@ -703,8 +703,10 @@ Completion reveals the primary answer and both compounds; animation is removed
 when Reduce Motion is requested. Instructions, statistics, navigation, sharing,
 and Pro entry points use the established web game controls.
 Active answer cells retain their 56px cap and shrink to fit narrow viewports.
-The prompt-word board shares the explainer's responsive 520px maximum width,
-aligning the top word's leading edge and bottom word's trailing edge with it.
+The prompt-word board shares the explainer's responsive 520px maximum width.
+Both prompt words use the same track width, capped at half the board. The top
+word's trailing edge and the bottom word's leading edge mirror each other
+around the centered answer cells.
 
 Guesses are validated offline against a checked-in 3–6-letter wordfreq list,
 with reviewed name and explicit profanity exclusions. Approved answers bypass
