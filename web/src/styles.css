@@ -279,6 +279,8 @@ a {
   animation: bw-menu-fade-in 180ms ease-out;
 }
 
+.bw-menu-backdrop[hidden] { display: none; }
+
 .bw-menu-panel {
   --bw-menu-inline-end: 24px;
   display: flex;
@@ -337,60 +339,6 @@ a {
   font-weight: 700;
   letter-spacing: .14em;
   text-transform: uppercase;
-}
-
-.bw-menu-debug {
-  padding: 20px 0;
-  border-bottom: 1px solid rgb(var(--app-primary-rgb) / 15%);
-}
-
-.bw-menu-debug h2 {
-  margin: 0 0 10px;
-  color: var(--app-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.bw-menu-debug__toggle {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--bw-primary, var(--app-text-primary));
-  font-size: 14px;
-}
-
-.bw-menu-debug__toggle input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--app-accent);
-  cursor: pointer;
-}
-
-.bw-menu-debug__toggle input:disabled { cursor: not-allowed; opacity: .5; }
-
-.bw-menu-debug__action {
-  width: 100%;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px solid rgb(var(--app-primary-rgb) / 20%);
-  border-radius: 9px;
-  color: var(--app-text-primary);
-  background: var(--app-control);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-.bw-menu-debug__action:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
-
-.bw-menu-debug p {
-  margin: 8px 0 0;
-  color: var(--app-text-secondary);
-  font-size: 12px;
-  line-height: 1.35;
 }
 
 .bw-theme-picker {
@@ -484,6 +432,7 @@ a {
 
 .bw-menu-links__legal {
   display: flex;
+  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 26px;
   align-items: center;
@@ -497,6 +446,21 @@ a {
 
 .bw-menu-link--secondary:hover,
 .bw-menu-link--secondary:focus-visible { color: var(--bw-primary, var(--app-text-primary)); outline: none; }
+
+.bw-menu-debug-button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bw-menu-debug-button:focus-visible,
+.bw-debug-modal__controls button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
 
 @media (max-width: 680px), (max-height: 500px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
   .bw-menu-backdrop { background: var(--app-surface-raised); }
@@ -1279,6 +1243,57 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 .bw-modal-header h2 { grid-column: 2; margin: 0; font-size: 18px; text-align: center; }
 .bw-modal-close { grid-column: 3; color: var(--app-text-secondary); }
 .bw-modal-scroll { padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+
+.bw-modal-backdrop.bw-debug-backdrop {
+  z-index: 1000;
+  align-items: center;
+  padding: 20px;
+}
+
+.bw-debug-modal {
+  width: min(100%, 400px);
+  border-radius: 22px;
+}
+
+.bw-debug-modal__controls { display: grid; gap: 16px; }
+
+.bw-debug-modal__toggle {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.bw-debug-modal__toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--app-accent);
+  cursor: pointer;
+}
+
+.bw-debug-modal__toggle input:disabled { cursor: not-allowed; opacity: .5; }
+
+.bw-debug-modal__controls p {
+  margin: 4px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bw-debug-modal__controls button {
+  padding: 10px 12px;
+  border: 1px solid rgb(var(--app-primary-rgb) / 20%);
+  border-radius: 9px;
+  color: var(--app-text-primary);
+  background: var(--app-control);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bw-debug-modal__controls button:hover { background: var(--app-control-hover); }
 
 .bw-mode-row {
   display: flex;

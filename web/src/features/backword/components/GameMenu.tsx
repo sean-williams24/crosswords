@@ -1,27 +1,34 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { AppStoreBadge } from "../../../components/AppStoreBadge";
 import { AuthButton } from "../../auth/AuthButton";
 import { useAuth } from "../../auth/AuthProvider";
 import { useTheme, type ThemePreference } from "../../theme/ThemeProvider";
+import { DebugMenuModal } from "./DebugMenuModal";
 
 type GameMenuProps = {
   isOpen?: boolean;
   onClose?: () => void;
   onOpen?: () => void;
   onPreviewDailyCompletion?: () => void;
+  onFillAllButOneAnswer?: () => void;
 };
 
 const themeOptions = ["light", "dark", "system"] as const;
 
-export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: GameMenuProps) {
-  const { entitlement, user, debugProOverrideActive, debugProOverrideAvailable, setDebugProOverride } = useAuth();
+export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion, onFillAllButOneAnswer }: GameMenuProps) {
+  const { entitlement, debugProOverrideAvailable } = useAuth();
   const { preference, setPreference } = useTheme();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const debugButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusToDebug = useRef(false);
   const menuLinksRef = useRef<HTMLElement>(null);
   const [uncontrolledIsOpen, setUncontrolledIsOpen] = useState(false);
+  const [debugOpen, setDebugOpen] = useState(false);
   const menuIsOpen = isOpen ?? uncontrolledIsOpen;
+  const debugAvailable = import.meta.env.DEV && Boolean(debugProOverrideAvailable || onPreviewDailyCompletion || onFillAllButOneAnswer);
+  const showDebug = debugAvailable && debugOpen;
   const weeklyCrosswordDestination = entitlement?.isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword";
   const archiveDestination = entitlement?.isPro ? "/archive" : "/pro?return_to=%2Farchive";
 
@@ -32,11 +39,16 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
     onOpen?.();
   }
 
-  function closeMenu() {
+  const closeMenu = useCallback(() => {
     if (isOpen === undefined) {
       setUncontrolledIsOpen(false);
     }
     onClose?.();
+  }, [isOpen, onClose]);
+
+  function runDebugAction(action: () => void) {
+    closeMenu();
+    action();
   }
 
   function closeOnNavigation(event: ReactMouseEvent<HTMLElement>) {
@@ -58,25 +70,34 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
   }
 
   useLayoutEffect(() => {
-    if (menuIsOpen && menuLinksRef.current) {
+    if (!menuIsOpen) {
+      setDebugOpen(false);
+      returnFocusToDebug.current = false;
+    } else if (menuLinksRef.current) {
       menuLinksRef.current.scrollTop = 0;
     }
   }, [menuIsOpen]);
 
   useEffect(() => {
-    if (!menuIsOpen) {
+    if (!menuIsOpen || showDebug) {
       return;
     }
 
-    closeButtonRef.current?.focus();
+    (returnFocusToDebug.current ? debugButtonRef.current : closeButtonRef.current)?.focus();
+    returnFocusToDebug.current = false;
+  }, [menuIsOpen, showDebug]);
+
+  useEffect(() => {
+    if (!menuIsOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeMenu();
+        if (showDebug) setDebugOpen(false);
+        else closeMenu();
       }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuIsOpen]);
+  }, [closeMenu, menuIsOpen, showDebug]);
 
   useEffect(() => {
     if (!menuIsOpen) {
@@ -125,9 +146,10 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
         ☰
       </button>
 
-      {menuIsOpen ? createPortal(
+      {menuIsOpen ? createPortal(<>
         <div
           className="bw-menu-backdrop"
+          hidden={showDebug}
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               closeMenu();
@@ -148,23 +170,6 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
               </button>
             </div>
             <nav aria-label="Game navigation links" className="bw-menu-links" onClick={closeOnNavigation} ref={menuLinksRef}>
-              {(debugProOverrideAvailable || (import.meta.env.DEV && onPreviewDailyCompletion)) ? <section aria-labelledby="menu-debug-title" className="bw-menu-debug">
-                <h2 id="menu-debug-title">Debug</h2>
-                {debugProOverrideAvailable ? <>
-                  <label className="bw-menu-debug__toggle">
-                    <span>Force Pro access</span>
-                    <input
-                      aria-describedby="menu-debug-description"
-                      checked={debugProOverrideActive}
-                      disabled={!user}
-                      onChange={(event) => setDebugProOverride(event.target.checked)}
-                      type="checkbox"
-                    />
-                  </label>
-                  <p id="menu-debug-description">{user ? "Local browser only. This does not change the account subscription." : "Sign in with a test account to play protected games."}</p>
-                </> : null}
-                {import.meta.env.DEV && onPreviewDailyCompletion ? <button className="bw-menu-debug__action" onClick={() => { closeMenu(); onPreviewDailyCompletion(); }} type="button">Preview Daily Completion</button> : null}
-              </section> : null}
               <Link className="bw-menu-link bw-menu-link--primary" to="/">Home</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/backword">Backword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/crossword">Quick Crossword</Link>
@@ -198,13 +203,25 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion }: 
               <div className="bw-menu-links__legal">
                 <Link className="bw-menu-link bw-menu-link--secondary" to="/privacy">Privacy</Link>
                 <Link className="bw-menu-link bw-menu-link--secondary" to="/terms">Terms</Link>
+                {debugAvailable ? (
+                  <button aria-haspopup="dialog" className="bw-menu-link--secondary bw-menu-debug-button" onClick={() => {
+                    returnFocusToDebug.current = true;
+                    setDebugOpen(true);
+                  }} ref={debugButtonRef} type="button">Debug</button>
+                ) : null}
                 <div className="bw-menu-store-badge">
                   <AppStoreBadge />
                 </div>
               </div>
             </nav>
           </section>
-        </div>,
+        </div>
+        {showDebug ? <DebugMenuModal
+          onClose={() => setDebugOpen(false)}
+          onFillAllButOneAnswer={onFillAllButOneAnswer && (() => runDebugAction(onFillAllButOneAnswer))}
+          onPreviewDailyCompletion={onPreviewDailyCompletion && (() => runDebugAction(onPreviewDailyCompletion))}
+        /> : null}
+      </>,
         document.body
       ) : null}
     </div>

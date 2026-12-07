@@ -50,6 +50,24 @@ describe("WeeklyCrosswordPage", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
+  it("uses the Debug fill on the Pro Crossword and persists the unfinished board", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
+    await screen.findByRole("grid", { name: "Crossword grid" });
+    await user.keyboard("A");
+    await user.click(screen.getByRole("button", { name: "Open game menu" }));
+    await user.click(screen.getByRole("button", { name: "Debug" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Debug" })).getByRole("button", { name: "Fill All But One Answer" }));
+
+    const storage = createCrosswordStorage(undefined, { kind: "weekly", userId: "pro-player" });
+    const saved = storage.loadSavedProgress("weekly-crossword");
+    expect(saved).toMatchObject({ completedAt: null, completedClueIds: [], isWeekly: true });
+    expect(saved?.entries[0][0]).toBeNull();
+    expect(screen.getByRole("gridcell", { name: /Row 1, column 1/ })).toHaveClass("is-selected");
+    await user.keyboard("AB");
+    expect(storage.loadSavedProgress("weekly-crossword")?.completedAt).toBeTruthy();
+  });
+
   it("selects a clue from the sidebar while the grid stays playable", async () => {
     vi.stubGlobal("innerWidth", 1536);
     const user = userEvent.setup();

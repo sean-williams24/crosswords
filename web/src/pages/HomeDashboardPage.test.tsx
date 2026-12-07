@@ -227,8 +227,10 @@ describe("web home dashboard", () => {
       renderDashboard();
       const preview = () => {
         fireEvent.click(screen.getByRole("button", { name: "Open game menu" }));
+        fireEvent.click(screen.getByRole("button", { name: "Debug" }));
         fireEvent.click(screen.getByRole("button", { name: "Preview Daily Completion" }));
         expect(screen.queryByRole("dialog", { name: "Game navigation" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("dialog", { name: "Debug" })).not.toBeInTheDocument();
         const dialog = screen.getByRole("dialog", { name: "Todays Intervls Complete" });
         expect(within(dialog).getByText("DAILY TOTAL").parentElement).toHaveTextContent("12 / 20");
         expect(Array.from(dialog.querySelectorAll(".daily-celebration__score b"), element => element.textContent)).toEqual(["5", "4", "3", "0"]);
@@ -253,6 +255,7 @@ describe("web home dashboard", () => {
     try {
       renderDashboard();
       fireEvent.click(screen.getByRole("button", { name: "Open game menu" }));
+      fireEvent.click(screen.getByRole("button", { name: "Debug" }));
       fireEvent.click(screen.getByRole("button", { name: "Preview Daily Completion" }));
       fireEvent.click(within(screen.getByRole("dialog", { name: "Todays Intervls Complete" }))
         .getByRole("button", { name: "Explore the archive" }));
@@ -269,7 +272,7 @@ describe("web home dashboard", () => {
     try {
       renderDashboard();
       fireEvent.click(screen.getByRole("button", { name: "Open game menu" }));
-      expect(screen.queryByRole("button", { name: "Preview Daily Completion" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Debug" })).not.toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();
     }

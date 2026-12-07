@@ -9,7 +9,7 @@ import { emptyProgress } from "../features/crossword/engine";
 import { createCrosswordStorage } from "../features/crossword/storage";
 import { CrosswordPage } from "./CrosswordPage";
 
-const repositoryDates = vi.hoisted(() => ({ values: [] as string[] }));
+const repositoryDates = vi.hoisted(() => ({ values: [] as string[], hasCrossingClue: false }));
 
 vi.mock("../features/crossword/repository", async () => {
   const actual = await vi.importActual<typeof import("../features/crossword/repository")>("../features/crossword/repository");
@@ -21,9 +21,17 @@ vi.mock("../features/crossword/repository", async () => {
     createCrosswordRepository: () => ({
       getByDate: async (date: string) => {
         repositoryDates.values.push(date);
+        const puzzleCells = cells.map((row) => row.map((cell) => ({ ...cell })));
+        const clues: import("../features/crossword/types").CrosswordPuzzle["clues"] = [
+          { id: 0, direction: "across", number: 1, text: "Test answer", hint: "Test hint", answer: "AB", startRow: 0, startCol: 0, length: 2 }
+        ];
+        if (repositoryDates.hasCrossingClue) {
+          puzzleCells[0][0].downClueId = 1;
+          puzzleCells[1][0] = { letter: "C", clueNumber: null, acrossClueId: null, downClueId: 1 };
+          clues.push({ ...clues[0], id: 1, direction: "down", text: "Crossing answer", answer: "AC" });
+        }
         return {
-        id: "today-crossword", puzzleNumber: 1, date, size: 9, cells,
-        clues: [{ id: 0, direction: "across", number: 1, text: "Test answer", hint: "Test hint", answer: "AB", startRow: 0, startCol: 0, length: 2 }]
+          id: "today-crossword", puzzleNumber: 1, date, size: 9, cells: puzzleCells, clues
         };
       }
     })
@@ -31,7 +39,29 @@ vi.mock("../features/crossword/repository", async () => {
 });
 
 describe("CrosswordPage", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    repositoryDates.hasCrossingClue = false;
+    vi.unstubAllGlobals();
+  });
+
+  it("fills Quick Crossword from the Debug modal and leaves the final answer ready to play", async () => {
+    repositoryDates.hasCrossingClue = true;
+    const user = userEvent.setup();
+    render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+    await screen.findByRole("grid", { name: "Crossword grid" });
+    await user.click(screen.getByRole("button", { name: "Open game menu" }));
+    await user.click(screen.getByRole("button", { name: "Debug" }));
+    const dialog = screen.getByRole("dialog", { name: "Debug" });
+    await user.click(within(dialog).getByRole("button", { name: "Fill All But One Answer" }));
+
+    expect(dialog).not.toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { name: /Row 1, column 2/ })).toHaveTextContent("B");
+    expect(screen.getByRole("gridcell", { name: /Row 2, column 1/ })).toHaveClass("is-selected");
+    const storage = createCrosswordStorage();
+    expect(storage.loadSavedProgress("today-crossword")).toMatchObject({ completedClueIds: [0], completedAt: null });
+    await user.keyboard("C");
+    expect(storage.loadSavedProgress("today-crossword")?.completedAt).toBeTruthy();
+  });
 
   it("selects a clue from the sidebar while the grid stays playable", async () => {
     vi.stubGlobal("innerWidth", 1536);

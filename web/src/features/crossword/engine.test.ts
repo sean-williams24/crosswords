@@ -1,5 +1,6 @@
 import {
   crosswordScore,
+  debugFillAllButOne,
   deleteLetter,
   deriveCrosswordStats,
   deriveWeeklyCrosswordStats,
@@ -23,6 +24,45 @@ function puzzle(): CrosswordPuzzle {
 }
 
 describe("crossword engine", () => {
+  it.each(["daily", "weekly"] as const)("leaves one playable answer even when the last %s clue is fully crossed", kind => {
+    const currentPuzzle = puzzle();
+    const firstAcross = currentPuzzle.clues[0];
+    currentPuzzle.clues.push(
+      { ...firstAcross, id: 1, answer: "CD", startRow: 1 },
+      { ...firstAcross, id: 2, answer: "AC", direction: "down" }
+    );
+    currentPuzzle.date = kind === "weekly" ? "2026-08-02" : "2026-08-05";
+    currentPuzzle.cells[0][0].downClueId = 2;
+    currentPuzzle.cells[1][0] = { letter: "C", clueNumber: 2, acrossClueId: 1, downClueId: 2 };
+    currentPuzzle.cells[1][1] = { letter: "D", clueNumber: null, acrossClueId: 1, downClueId: null };
+    const before = {
+      ...emptyProgress(currentPuzzle, new Date("2026-08-05T09:00:00")),
+      completedClueIds: [1], hintedClueIds: [1], hintsUsed: 1, releaseDateScore: 2
+    };
+    before.entries[1][0] = "C";
+    before.entries[1][1] = "D";
+    const now = new Date("2026-08-05T10:00:00");
+    const filled = debugFillAllButOne(before, currentPuzzle, now, kind)!;
+
+    expect(filled.progress).toMatchObject({
+      completedClueIds: [0, 2], completedAt: null, hintedClueIds: [1], hintsUsed: 1,
+      releaseDateScore: 3, startedAt: before.startedAt, updatedAt: now.toISOString()
+    });
+    expect(filled.progress.entries[0].slice(0, 3)).toEqual(["A", "B", null]);
+    expect(filled.progress.entries[1].slice(0, 3)).toEqual(["C", null, null]);
+    expect(filled.selection).toEqual({ row: 1, col: 1, direction: "across" });
+    expect(before.entries[1][1]).toBe("D");
+    const solved = enterLetter(filled.progress, currentPuzzle, filled.selection, "D", true, now, kind).progress;
+    expect(solved).toMatchObject({ completedClueIds: [0, 2, 1], completedAt: now.toISOString(), releaseDateScore: 5 });
+    expect(debugFillAllButOne(solved, currentPuzzle, now, kind)).toBeNull();
+    expect(debugFillAllButOne(before, currentPuzzle, new Date("2026-08-12T10:00:00"), kind)?.progress.releaseDateScore).toBe(2);
+
+    currentPuzzle.clues.push({ ...firstAcross, id: 3, answer: "BD", direction: "down", startCol: 1 });
+    currentPuzzle.cells[0][1].downClueId = 3;
+    currentPuzzle.cells[1][1].downClueId = 3;
+    expect(debugFillAllButOne(before, currentPuzzle, now, kind)).toBeNull();
+  });
+
   it.each(["daily", "weekly"] as const)("giving up a %s crossword reveals and locks it without increasing earned points", kind => {
     const currentPuzzle = puzzle();
     // Four crossing clues leave one genuinely solved answer before reveal.

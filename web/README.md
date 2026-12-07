@@ -79,11 +79,16 @@ To regenerate its offline guess dictionary from the attributed wordfreq data:
 ../Backend/.venv/bin/python scripts/generate_midword_guesses.py
 ```
 
-While running `npm run dev`, the game menu includes a **Debug → Force Pro
-access** switch. It requires a signed-in test account, is saved only in that
+While running `npm run dev`, select **Debug** beside **Privacy** and **Terms** at
+the bottom of the game menu. Home offers **Preview Daily Completion**, and
+unfinished Quick and Pro Crosswords offer **Fill All But One Answer** when an
+answer can be left blank without clearing its crossing letters. The fill action
+saves the resulting progress.
+
+The **Force Pro access** switch requires a signed-in test account, is saved only in that
 browser, and affects only the client-side entitlement used to exercise protected
 web routes. It does not write to Supabase or change Stripe/Apple subscription
-state. The switch is unavailable in built, preview, and production deployments.
+state. The Debug modal is unavailable in built, preview, and production deployments.
 
 Web Pro purchases use Stripe Managed Payments through Supabase Edge Functions.
 Set Stripe's server secrets and the deployed `WEB_ORIGIN` through the Supabase

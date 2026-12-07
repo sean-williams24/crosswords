@@ -140,13 +140,43 @@ describe("GameMenu account actions", () => {
     renderMenu();
     await user.click(screen.getByRole("button", { name: "Open game menu" }));
 
-    const toggle = screen.getByRole("checkbox", { name: "Force Pro access" });
+    const terms = screen.getByRole("link", { name: "Terms" });
+    const debug = screen.getByRole("button", { name: "Debug" });
+    expect(terms.nextElementSibling).toBe(debug);
+    expect(screen.queryByRole("checkbox", { name: "Force Pro access" })).not.toBeInTheDocument();
+    await user.click(debug);
+
+    const dialog = screen.getByRole("dialog", { name: "Debug" });
+    expect(screen.queryByRole("dialog", { name: "Game navigation" })).not.toBeInTheDocument();
+    const close = within(dialog).getByRole("button", { name: "Close Debug" });
+    expect(close).toHaveFocus();
+    const toggle = within(dialog).getByRole("checkbox", { name: "Force Pro access" });
     expect(toggle).not.toBeChecked();
     expect(screen.getByText("Local browser only. This does not change the account subscription.")).toBeInTheDocument();
 
     await user.click(toggle);
 
     expect(testAuth.value.setDebugProOverride).toHaveBeenCalledWith(true);
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(debug).toHaveFocus();
+    expect(dialog).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+    await user.keyboard("{Escape}");
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("hides the Debug button in production", async () => {
+    vi.stubEnv("DEV", false);
+    try {
+      const user = userEvent.setup();
+      renderMenu();
+      await user.click(screen.getByRole("button", { name: "Open game menu" }));
+      expect(screen.queryByRole("button", { name: "Debug" })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("shows separate Stats and Sign in links to guests without account actions", async () => {
@@ -167,10 +197,11 @@ describe("GameMenu account actions", () => {
     const upgrade = screen.getByRole("link", { name: "Get full access" });
     expect(upgrade).toHaveAttribute("href", "/pro");
     expect(upgrade).toHaveClass("bw-menu-upgrade");
-    expect(screen.getByRole("checkbox", { name: "Force Pro access" })).toBeDisabled();
-    expect(screen.getByText("Sign in with a test account to play protected games.")).toBeInTheDocument();
     expect(stats.compareDocumentPosition(signInLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(signInLink.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Debug" }));
+    expect(screen.getByRole("checkbox", { name: "Force Pro access" })).toBeDisabled();
+    expect(screen.getByText("Sign in with a test account to play protected games.")).toBeInTheDocument();
   });
 
   it("locks the page at its current position until the menu closes", async () => {

@@ -13,6 +13,7 @@ import {
   adjacentClue,
   crosswordElapsedSeconds,
   crosswordScore,
+  debugFillAllButOne,
   deleteLetter,
   deriveCrosswordStats,
   enterLetter,
@@ -290,6 +291,9 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
     setSheet("completion");
   }
   const clueText = showHint && currentClue ? currentClue.hint : currentClue?.text;
+  const debugFill = import.meta.env.DEV && isMenuOpen && showPlayLayout && puzzle.date === date
+    ? debugFillAllButOne(progress, puzzle)
+    : null;
   const shareResult = puzzle && progress?.completedAt
     ? buildCrosswordShareResult({ progress, puzzle, stats, kind: "daily", rating })
     : null;
@@ -298,7 +302,16 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
     <div className="bw-page cw-page">
       <div className="bw-shell">
         <header className="bw-game-header bw-game-header--offset">
-          <GameMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} onOpen={() => setIsMenuOpen(true)} />
+          <GameMenu
+            isOpen={isMenuOpen}
+            onClose={() => setIsMenuOpen(false)}
+            onOpen={() => setIsMenuOpen(true)}
+            onFillAllButOneAnswer={debugFill ? () => {
+              persist(debugFill.progress, debugFill.selection);
+              setShowHint(false);
+              setShowInstructionsTip(false);
+            } : undefined}
+          />
           <h1 className="cw-header-title">QUICK CROSSWORD</h1>
           <nav aria-label="Crossword actions" className="bw-game-actions--top">
             {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => {

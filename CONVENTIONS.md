@@ -343,7 +343,7 @@ allows the web checkout CTA to say “Subscribe now” after a trial without
 exposing the otherwise server-only trial-redemption records.
 
 Vite development builds expose a browser-local **Force Pro access** switch in
-the game menu for signed-in test accounts. It is gated by Vite's compile-time
+the game's Debug modal for signed-in test accounts. It is gated by Vite's compile-time
 `import.meta.env.DEV`, persists only in that browser, and overlays the effective
 client entitlement after the normal entitlement RPC runs. It never changes the
 server entitlement, Apple/Stripe state, or production/preview builds.
@@ -2024,6 +2024,16 @@ the result metrics for every outcome. Pro Crossword displays its history on its
 stats sheet.
 
 Giving up from an unfinished crossword completes and saves the revealed puzzle before setting the same `isComplete` presentation trigger used by a solve. This presents the red `Gave up` completion experience immediately without recording a successful completion.
+
+## Web Debug Menu
+
+In Vite development builds, the Debug button beside Privacy and Terms opens a
+modal for Force Pro access and actions relevant to the current page. Home
+offers Preview Daily Completion. An unfinished Quick or Pro Crossword offers
+Fill All But One Answer when at least one clue has an uncrossed cell. The
+action leaves the last eligible clue unfinished, keeps its crossing letters
+filled, and selects its first blank. The resulting grid is saved through the
+regular progress path and the final answer uses normal gameplay scoring.
 
 ## Quick Crossword Naming
 

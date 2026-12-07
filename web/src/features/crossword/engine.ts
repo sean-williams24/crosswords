@@ -226,6 +226,35 @@ function saveReleaseDateScore(progress: CrosswordProgress, puzzle: CrosswordPuzz
   };
 }
 
+export function debugFillAllButOne(
+  progress: CrosswordProgress,
+  puzzle: CrosswordPuzzle,
+  now = new Date(),
+  kind: CrosswordKind = "daily"
+): { progress: CrosswordProgress; selection: CrosswordSelection } | null {
+  if (progress.completedAt || progress.gaveUpAt) return null;
+
+  const entries = puzzle.cells.map((row) => row.map((cell) => cell.letter));
+  for (const clue of [...puzzle.clues].reverse()) {
+    const blanks = clueCells(clue).filter(({ row, col }) => {
+      const cell = puzzle.cells[row][col];
+      return (clue.direction === "across" ? cell.downClueId : cell.acrossClueId) === null;
+    });
+    if (blanks.length === 0) continue;
+
+    for (const { row, col } of blanks) entries[row][col] = null;
+    const updated = saveReleaseDateScore({
+      ...progress,
+      entries,
+      completedClueIds: puzzle.clues.filter((candidate) => candidate.id !== clue.id).map((candidate) => candidate.id),
+      totalClues: puzzle.clues.length,
+      updatedAt: now.toISOString()
+    }, puzzle, now, kind);
+    return { progress: updated, selection: navigateToClue(updated, clue) };
+  }
+  return null;
+}
+
 export function enterLetter(
   progress: CrosswordProgress,
   puzzle: CrosswordPuzzle,
