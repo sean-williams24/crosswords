@@ -53,20 +53,16 @@
 .six-letter-masthead .brand-logo > img { width: 7rem; }
 .six-letter-masthead-actions { display: flex; gap: 4px; }
 
-.six-letter-intro,
-.six-letter-play-area {
+.six-letter-intro {
   width: min(100%, 29rem);
   margin-inline: auto;
-}
-
-.six-letter-intro {
   margin-block: clamp(1.5rem, 4vw, 2.5rem) 1.25rem;
   text-align: center;
 }
 
 .six-letter-intro h1 {
   margin: 0;
-  font-size: clamp(2.125rem, 6vw, 3.625rem);
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
   font-weight: 600;
   letter-spacing: -.055em;
   line-height: 1;
@@ -76,7 +72,7 @@
   max-width: 33rem;
   margin: .75rem 0 0;
   color: var(--six-letter-unmatched);
-  font-size: clamp(.9375rem, 2vw, 1.125rem);
+  font-size: clamp(.8125rem, 1.6vw, .875rem);
 }
 
 .six-letter-main,
@@ -103,6 +99,11 @@
   margin-bottom: auto;
 }
 
+.six-letter-play-area {
+  width: min(96%, 22rem);
+  margin-inline: auto;
+}
+
 .six-letter-play-area:focus { outline: none; }
 
 .six-letter-controls {
@@ -124,6 +125,8 @@
   gap: var(--six-letter-gap);
   margin-top: 1rem;
 }
+
+.six-letter-play-area .six-letter-board { --six-letter-gap: clamp(.25rem, 1.3vw, .4375rem); }
 
 .six-letter-guesses {
   display: grid;
@@ -149,6 +152,8 @@
   font-size: clamp(1.25rem, 4.25vw, 2.25rem);
   font-weight: 700;
 }
+
+.six-letter-play-area .six-letter-cell { font-size: clamp(1rem, 3.2vw, 1.5rem); }
 
 .six-letter-draft > [data-active="true"] {
   background: color-mix(in srgb, var(--six-letter-focus) 24%, var(--app-control));
@@ -200,20 +205,22 @@
   100% { transform: none; box-shadow: none; }
 }
 
+.six-letter-controls .bw-key { font-size: clamp(.8125rem, 3.2vw, .9375rem); }
+.six-letter-controls .bw-key-delete { font-size: 1.0625rem; }
 .six-letter-controls .bw-key[data-feedback] { transition-property: transform; }
 .six-letter-controls .bw-key[data-feedback]:disabled { opacity: 1; }
-.six-letter-controls .bw-submit { color: var(--six-letter-on-right); }
+.six-letter-controls .bw-submit { color: var(--six-letter-on-right); font-size: .875rem; }
 .six-letter-shell :is(a, button):focus-visible { outline: 2px solid var(--six-letter-focus); outline-offset: 2px; }
 
 .six-letter-message {
   margin: .75rem auto 0;
   color: var(--app-text-primary);
-  font-size: .875rem;
+  font-size: .8125rem;
   text-align: center;
 }
 
 .six-letter-result { margin-top: 1.25rem; text-align: center; }
-.six-letter-result > p { margin: 0 0 .75rem; font-size: 1.125rem; }
+.six-letter-result > p { margin: 0 0 .75rem; font-size: .875rem; }
 
 .six-letter-page .bw-distribution-track span {
   background: linear-gradient(90deg, color-mix(in srgb, var(--six-letter-right) 70%, transparent), var(--six-letter-right));

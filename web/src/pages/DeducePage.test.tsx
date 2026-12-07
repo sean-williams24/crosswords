@@ -70,7 +70,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("centres the title and subtitle and reserves room for the logo beside the menu", async () => {
+it("centres the compact game board and title and reserves room for the logo beside the menu", async () => {
   const stylesheet = document.createElement("style");
   stylesheet.textContent = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
   document.head.append(stylesheet);
@@ -78,9 +78,19 @@ it("centres the title and subtitle and reserves room for the logo beside the men
   try {
     render(page());
     const subtitle = await screen.findByText("Find the hidden word in six guesses.");
-    const intro = screen.getByRole("heading", { name: "Deduce" }).parentElement!;
+    const title = screen.getByRole("heading", { name: "Deduce" });
+    const intro = title.parentElement!;
     expect(intro).toContainElement(subtitle);
     expect(getComputedStyle(intro).textAlign).toBe("center");
+    expect(getComputedStyle(title).fontSize).toBe("clamp(1.5rem, 4.5vw, 2.25rem)");
+    expect(getComputedStyle(subtitle).fontSize).toBe("clamp(.8125rem, 1.6vw, .875rem)");
+
+    const draft = screen.getByRole("group", { name: "Current guess, empty" });
+    const playArea = draft.closest(".six-letter-play-area")!;
+    expect(getComputedStyle(playArea).width).toBe("min(96%, 22rem)");
+    expect(getComputedStyle(draft.children[0]).fontSize).toBe("clamp(1rem, 3.2vw, 1.5rem)");
+    const keyboard = within(screen.getByRole("group", { name: "Letter keyboard" }));
+    expect(getComputedStyle(keyboard.getByRole("button", { name: "Q" })).fontSize).toBe("clamp(.8125rem, 3.2vw, .9375rem)");
 
     const logo = screen.getByRole("link", { name: "Intervls home" });
     const masthead = logo.parentElement!;
@@ -221,9 +231,11 @@ it("restores a completion from another device and offers one daily attempt", asy
   expect(results.getByText("In 2 guesses")).toBeInTheDocument();
   expect(results.getByText("NEXT DEDUCE IN")).toBeInTheDocument();
   expect(results.getByText("12:00:00")).toBeInTheDocument();
-  expect(within(results.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(2);
+  expect(results.getByRole("table", { name: "Last 14 days" })).toBeInTheDocument();
+  expect(results.queryByRole("list", { name: "Submitted guesses" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Next puzzle" })).toBeNull();
   await user.click(results.getByRole("button", { name: /back to game/i }));
+  expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("button", { name: "L, Right place" })).toBeDisabled();
   expect(server.requests).toEqual([]);
 });

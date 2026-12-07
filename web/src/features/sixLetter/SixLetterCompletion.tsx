@@ -38,10 +38,12 @@ export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
 
         {stats ? <StatsContent gameName="Deduce" guessLimit={attemptLimit} highlightGuessCount={won ? guesses : undefined} stats={stats} /> : null}
 
-        <section aria-label="Guess history" className="bw-stats-card six-letter-completion-history">
-          <h3>Guess history</h3>
-          <GuessBoard draft={null} guesses={round.guesses} />
-        </section>
+        {onNextPuzzle ? (
+          <section aria-label="Guess history" className="bw-stats-card six-letter-completion-history">
+            <h3>Guess history</h3>
+            <GuessBoard draft={null} guesses={round.guesses} />
+          </section>
+        ) : null}
       </div>
       <StatsSheetActions autoFocusHome onClose={onClose} />
     </BackwordModal>

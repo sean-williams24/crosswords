@@ -1409,17 +1409,19 @@ site footer. The Intervls wordmark sits to the right of the menu and aligns
 with the leading edge of the header divider when there is room. The divider
 retains its width and position as the wordmark moves. Rules sits on the right
 when a puzzle is playable. The Deduce title and subtitle are centred above the
-board. Appearance is controlled from the shared menu. The game uses the first
+board. The play area caps the six-column grid at 22rem and scales it down on
+narrow screens. Compact keyboard labels sit inside the standard touch targets.
+Appearance is controlled from the shared menu. The game uses the first
 viewport and the footer follows in document flow at the site's usual desktop
 widths.
 
 A new Deduce win flips each tile side to side, staggered from left to right on
-the board, before opening the completion sheet. The sheet shows the answer,
-guess count and feedback history. Daily play includes the local-midnight
-countdown, and the practice route offers Next puzzle. Saved results reopen on
-entry, and losses and Reduce Motion show the sheet immediately. Players can
-reopen a dismissed result from Stats. If Rules or the menu is open, the sheet
-waits for dismissal.
+the board, before opening the completion sheet. The daily sheet shows the
+answer, guess count, and local-midnight countdown. Submitted guesses appear
+on the board and in the web practice result, which offers Next puzzle. Saved
+results reopen on entry, and losses and Reduce Motion show the sheet
+immediately. Players can reopen a dismissed result from Stats. If Rules or the
+menu is open, the sheet waits for dismissal.
 
 Daily play on both platforms accepts the existing Intervls six-letter English
 dictionary. Regenerate the attributed iOS resource from the web list with
