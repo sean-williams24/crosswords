@@ -27,6 +27,20 @@ vi.mock("../features/anagram/repository", () => ({
 }));
 
 describe("Anagram browser game", () => {
+  it("keeps the stopwatch and elapsed time together above the hint penalty", () => {
+    const puzzle = reviewAnagramPuzzle(localDateString());
+    const now = new Date();
+    const progress = { ...startProgress(puzzle, now), activePlayMilliseconds: 2000, penaltySeconds: 30 };
+    render(<AnagramBoard puzzle={puzzle} progress={progress} now={now}
+      onPlace={vi.fn()} onUndo={vi.fn()} onRestart={vi.fn()} onShuffle={vi.fn()} onHint={vi.fn()} />);
+
+    const timer = screen.getByRole("timer", { name: "Elapsed time" });
+    expect(timer).toHaveClass("game-timer");
+    expect(timer).toHaveTextContent("0:02");
+    expect(timer.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(timer.nextElementSibling).toBe(screen.getByText("+0:30 hint penalty"));
+  });
+
   it.each([
     [null, "YOUR ANSWER"],
     ["solved", "You got it, the answer was..."],

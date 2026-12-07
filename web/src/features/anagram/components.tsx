@@ -1,21 +1,17 @@
 import { StatsSheetActions } from "../../components/StatsSheetActions";
 import { GameConfirmationDialog } from "../../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../../components/GameGiveUpDialog";
+import { GameTimer } from "../../components/GameTimer";
 import { useEffect, useRef } from "react";
 import { localDateString } from "../backword/date";
 import type { PuzzleShareResult } from "../share/puzzleResult";
 import { PuzzleResultShare } from "../share/PuzzleResultShare";
+import { formatCompactDuration } from "../timing/formatCompactDuration";
 import { answerText, availableTileIDs, elapsedSeconds, lockedCellIndices, nextHintCellIndex, type AnagramProgress, type AnagramPuzzle } from "./engine";
 import { AnagramCompletion, anagramCompletionTitle } from "./AnagramCompletion";
 import { AnagramInstructions } from "./AnagramInstructions";
 
 type Stats = { solved: number; played: number; streak: number; bestStreak: number; rollingScore: number };
-
-function duration(seconds: number) {
-  if (seconds >= 3600) return `${Math.floor(seconds / 3600)}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 function countdownDuration(seconds: number) {
   return `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -43,10 +39,8 @@ export function AnagramBoard({ puzzle, progress, now, onPlace, onUndo, onRestart
   const answer = answerText(progress, puzzle);
   return <section aria-label="Anagram board" className="anagram-board">
     <div className="anagram-gameplay-content">
-      <div className="anagram-timer">
-        <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 13V8m-3-5h6M7 6 5.5 4.5" /></svg><strong>{duration(elapsedSeconds(progress, now))}</strong></span>
-        {progress.penaltySeconds > 0 ? <span className="anagram-penalty">+{duration(progress.penaltySeconds)} hint penalty</span> : null}
-      </div>
+      <GameTimer seconds={elapsedSeconds(progress, now)} />
+      {progress.penaltySeconds > 0 ? <p className="anagram-penalty">+{formatCompactDuration(progress.penaltySeconds)} hint penalty</p> : null}
       <div className="anagram-answer-block">
         <p>{progress.outcome === "solved" ? "You got it, the answer was..." : progress.outcome === "gave_up" ? "You gave up, the answer was..." : "YOUR ANSWER"}</p>
         <div aria-label="Answer cells" className={`anagram-answer anagram-answer--${puzzle.answer.length}${progress.outcome === "gave_up" ? " is-gave-up" : ""}`}>
@@ -122,7 +116,7 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
         ? localDateString(new Date(record.completedAt)) === date
         : false;
       const result = record?.outcome === "solved"
-        ? duration(record.elapsedSecondsAtCompletion ?? 0)
+        ? formatCompactDuration(record.elapsedSecondsAtCompletion ?? 0)
         : "–";
       const outcome = record?.outcome === "solved"
         ? "SOLVED"
@@ -144,7 +138,7 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
   </section>;
   const statsSummary = <section aria-label="Anagram statistics summary" className="anagram-stats">
     <div className="anagram-stats__primary"><span><strong>{stats.streak}</strong><small>Current<br />Streak</small></span><span><strong>{stats.solved}</strong><small>Total<br />Solved</small></span><span><strong>{stats.bestStreak}</strong><small>Best<br />Streak</small></span></div>
-    <span className="anagram-stats__average"><strong>{stats.averageSeconds === null ? "–" : duration(stats.averageSeconds)}</strong><small>Avg Time</small></span>
+    <span className="anagram-stats__average"><strong>{stats.averageSeconds === null ? "–" : formatCompactDuration(stats.averageSeconds)}</strong><small>Avg Time</small></span>
   </section>;
   return <div className="anagram-dialog-backdrop anagram-dialog-backdrop--stats" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section aria-label={kind === "result" && progress && puzzle ? anagramCompletionTitle(progress, puzzle) : kind === "stats" ? "Anagram stats" : kind === "instructions" ? "How to Play" : "Give up"} aria-modal="true" className={`anagram-dialog${kind === "stats" ? " anagram-dialog--stats" : kind === "instructions" ? " anagram-dialog--instructions" : " anagram-dialog--completion"}`} role="dialog">

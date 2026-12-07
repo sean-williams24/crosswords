@@ -81,14 +81,9 @@ html[data-theme="dark"] .midword-header h1::after {
   line-height: 1.2;
   text-align: center;
 }
-.midword-timer {
-  margin: 0;
+.midword-page .game-timer {
+  color: var(--midword-accent);
   font-family: var(--midword-font);
-  font-size: 1.375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  text-align: center;
 }
 .midword-hint-penalty { color: var(--midword-hint-penalty); }
 .midword-explainer, .midword-board { width: min(100%, 520px); }

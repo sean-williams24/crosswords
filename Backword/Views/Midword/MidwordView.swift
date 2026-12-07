@@ -129,11 +129,10 @@ struct MidwordView: View {
     private var gameContent: some View {
         VStack(spacing: 24) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(viewModel.isComplete ? viewModel.progress.formattedCompletionTime : MidwordProgress.formatTime(viewModel.elapsedSeconds(at: context.date)))
-                    .font(AppFont.midwordTimer)
-                    .foregroundStyle(Color.midwordText)
-                    .monospacedDigit()
-                    .accessibilityLabel("Elapsed time")
+                GameTimerView(
+                    seconds: viewModel.isComplete ? viewModel.progress.elapsedSecondsAtCompletion : viewModel.elapsedSeconds(at: context.date),
+                    accent: .midwordAccent
+                )
             }
             if let hintPenaltyText = viewModel.hintPenaltyText {
                 Text(hintPenaltyText)

@@ -689,8 +689,7 @@ button when shown, moving up and down as the button appears and disappears.
 The gameplay wordmark shares Backword's centered large-logo dimensions,
 narrow-screen sizing, header offset, and action placement in both appearances.
 The puzzle number sits directly below the logo. A 20px gap separates it from
-the gameplay timer, which uses bold 22px text with tabular numerals at the
-default browser font size.
+the gameplay timer.
 Above the keyboard, Midword uses the shared rounded, keyboard-width rating
 bar and masked rating gradient, including the minimum visible fill at zero.
 The gameplay rating bar has no Today score label.
@@ -3026,6 +3025,11 @@ or puzzle date remounts the game state so another game's content cannot flash.
 
 
 ## Active play timing
+
+On iOS and web, Anagram and Midword use Anagram's stopwatch icon and bold,
+compact elapsed time, centred together in each game's accent colour. The
+display uses `m:ss` under an hour and `h:mm:ss` from one hour onward. Hint penalties sit
+below the timer so they do not shift it horizontally.
 
 New Quick Crossword, Weekly Crossword, Anagram, and Midword attempts on iOS
 and web record cumulative active play in the optional

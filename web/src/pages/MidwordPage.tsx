@@ -7,6 +7,7 @@ import { Footer } from "../components/Footer";
 import { GameConfirmationDialog } from "../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { GameSubmitButton } from "../components/GameSubmitButton";
+import { GameTimer } from "../components/GameTimer";
 import { useAuth } from "../features/auth/AuthProvider";
 import { ProAccessRedirect } from "../features/pro/ProAccessRedirect";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
@@ -14,7 +15,7 @@ import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboa
 import { GameMenu } from "../features/backword/components/GameMenu";
 import { createMidwordRepository } from "../features/midword/repository";
 import { createMidwordStorage } from "../features/midword/storage";
-import { canRevealHint, hintedPrefix, hintPenaltySeconds, revealHint, midwordStats, submitGuess, startProgress, elapsedSeconds, formatTime, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
+import { canRevealHint, hintedPrefix, hintPenaltySeconds, revealHint, midwordStats, submitGuess, startProgress, elapsedSeconds, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
 import { validMidwordGuesses } from "../features/midword/validGuesses";
 import { MidwordBoard } from "../features/midword/MidwordBoard";
 import { MidwordDialog } from "../features/midword/MidwordDialog";
@@ -216,7 +217,7 @@ function MidwordGame({ date, accessReady = true, dailyReleaseDate }: { date: str
         {error ? <div role="alert"><p>{error}</p><button className="bw-primary-button" onClick={() => { setError(""); setRetry((value) => value + 1); }} type="button">Try again</button></div>
           : puzzle ? <>
             {!showsStart ? <>
-              <p className="midword-timer" role="timer" aria-label="Elapsed time">{formatTime(progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(read(progress), now))}</p>
+              <GameTimer seconds={progress.completedAt ? progress.elapsedSecondsAtCompletion : elapsedSeconds(read(progress), now)} />
               {penalty > 0 ? <p className="midword-hint-penalty">+{penalty} sec hint penalty</p> : null}
             </> : null}
             {offline ? <p className="midword-note">Playing saved game offline</p> : null}

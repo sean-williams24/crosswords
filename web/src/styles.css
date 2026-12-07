@@ -2687,38 +2687,16 @@ html[data-theme="light"] {
   flex: 0 0 auto;
 }
 
-.anagram-timer {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
+.anagram-page .game-timer {
   color: var(--anagram-accent);
 }
 
-.anagram-timer > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.anagram-timer svg {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.5;
-}
-
-.anagram-timer strong {
-  font-size: clamp(23px, 2.5vw, 29px);
-  line-height: 1;
-}
-
 .anagram-penalty {
+  margin: 8px 0 0;
+  color: var(--anagram-accent);
   font-size: 15px;
   font-weight: 600;
+  text-align: center;
 }
 
 .anagram-answer-block {

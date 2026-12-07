@@ -145,7 +145,9 @@ describe("Midword browser gameplay", () => {
     for (const seconds of [30, 60]) {
       await user.click(hint);
       await user.click(screen.getByRole("button", { name: "Reveal letter (+30s)" }));
-      expect(screen.getByText(`+${seconds} sec hint penalty`)).toHaveClass("midword-hint-penalty");
+      const penalty = screen.getByText(`+${seconds} sec hint penalty`);
+      expect(penalty).toHaveClass("midword-hint-penalty");
+      expect(screen.getByRole("timer", { name: "Elapsed time" }).nextElementSibling).toBe(penalty);
     }
     await user.keyboard("{Backspace}");
     expect(screen.getByRole("group", { name: /Locked letters N, O/ })).toHaveTextContent("NO__");
@@ -252,7 +254,8 @@ describe("Midword browser gameplay", () => {
   });
   it("stacks the large logo, issue, and timer below the navigation like iOS", async () => {
     const styles = document.createElement("style");
-    styles.textContent = readFileSync("src/features/midword/midword.css", "utf8");
+    styles.textContent = ["src/components/GameTimer.css", "src/features/midword/midword.css"]
+      .map(path => readFileSync(path, "utf8")).join("\n");
     document.head.append(styles);
     try {
       renderGame();
@@ -272,8 +275,11 @@ describe("Midword browser gameplay", () => {
       expect(main.firstElementChild).toBe(timer);
       expect(getComputedStyle(header).paddingBottom).toBe("12px");
       expect(getComputedStyle(main).paddingTop).toBe("8px");
-      expect(getComputedStyle(timer).fontSize).toBe("1.375rem");
-      expect(getComputedStyle(timer).fontWeight).toBe("700");
+      expect(timer).toHaveClass("game-timer");
+      expect(timer.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+      expect(getComputedStyle(timer).justifyContent).toBe("center");
+      expect(getComputedStyle(timer.querySelector("strong")!).fontWeight).toBe("700");
+      expect(timer).toHaveTextContent(/^\d+:\d{2}$/);
     } finally { styles.remove(); }
   });
   it("uses the shared keyboard-width rating bar with a visible zero-score fill and no Today label", async () => {

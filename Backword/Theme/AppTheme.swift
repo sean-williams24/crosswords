@@ -180,7 +180,7 @@ enum AppFont {
     static let settingsRowChevron: Font = .caption.weight(.semibold)
     static let dailyCompletionChevron: Font = .caption2.weight(.semibold)
     static let backwordInstruction = body(14)
-    static let midwordTimer = header(22)
+    static let timedGameTimer = header(20)
 
     static func header(_ size: CGFloat = 32) -> Font {
         .custom("Outfit-Bold", size: size, relativeTo: .largeTitle)
@@ -262,6 +262,7 @@ struct AppLayout {
     static let anagramTrayTileSpacing: CGFloat = 8
     static let anagramBottomDockInset: CGFloat = 40
     static let anagramTrayPreferredTileSize: CGFloat = 52
+    static let timedGameTimerPenaltySpacing: CGFloat = 8
     static let statsHistoryRowInset: CGFloat = 14
     static let statsHomeButtonVerticalPadding: CGFloat = 14
     static let statsHomeButtonHorizontalPadding: CGFloat = 8

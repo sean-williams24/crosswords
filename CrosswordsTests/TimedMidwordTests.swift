@@ -12,10 +12,17 @@ struct TimedMidwordTests {
             puzzleNumber: 1, firstWord: "BANK", secondWord: "BOOK", answer: "NOTE", alternatives: [])
     }
 
-    @Test("The iOS gameplay timer uses compact spacing and type")
+    @Test("The shared gameplay timer uses Anagram's typography")
     func timerAppearance() {
         #expect(AppLayout.midwordGameplayTopPadding == 8)
-        #expect(AppFont.midwordTimer == AppFont.header(22))
+        #expect(AppFont.timedGameTimer == AppFont.header(20))
+    }
+
+    @Test("The gameplay timer shows compact times and handles legacy completions",
+          arguments: [(nil as Int?, "–"), (0, "0:00"), (2, "0:02"), (65, "1:05"), (3602, "1:00:02")])
+    @MainActor func compactTimer(seconds: Int?, expected: String) {
+        let timer = GameTimerView(seconds: seconds, accent: .midwordAccent)
+        #expect(timer.timeText == expected)
     }
 
     @Test("Scoring boundaries", arguments: [(0,5),(29,5),(30,4),(59,4),(60,3),(119,3),(120,2),(179,2),(180,1),(3600,1)])

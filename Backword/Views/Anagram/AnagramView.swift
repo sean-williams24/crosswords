@@ -308,14 +308,16 @@ struct AnagramView: View {
 
     private func activeGame(_ progress: AnagramProgress) -> some View {
         VStack(alignment: .leading, spacing: 24) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack {
-                    Label(viewModel.elapsedSeconds(at: context.date).formattedTimeHHMMSS, systemImage: "timer")
-                    Spacer()
-                    if progress.penaltySeconds > 0 { Text("+\(progress.penaltySeconds.formattedTimeHHMMSS) hint penalty") }
+            VStack(spacing: AppLayout.timedGameTimerPenaltySpacing) {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    GameTimerView(seconds: viewModel.elapsedSeconds(at: context.date), accent: .anagramOrange)
                 }
-                .font(AppFont.header(20))
-                .foregroundStyle(Color.anagramOrange)
+                if progress.penaltySeconds > 0 {
+                    Text("+\(progress.penaltySeconds.formattedTimeHHMMSS) hint penalty")
+                        .font(AppFont.caption())
+                        .foregroundStyle(Color.anagramOrange)
+                        .multilineTextAlignment(.center)
+                }
             }
             AnagramLetterGrid(puzzle: viewModel.puzzle, progress: progress, section: .answer)
             if !progress.isComplete,
