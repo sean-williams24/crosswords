@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 const actions = {
   "give-up": {
@@ -18,7 +18,7 @@ const actions = {
   rules: { label: "Rules", icon: "ⓘ" }
 };
 
-type GameActionButtonProps = Omit<ComponentPropsWithoutRef<"button">, "children" | "className" | "type"> & {
+type GameActionButtonProps = Omit<ComponentPropsWithRef<"button">, "children" | "className" | "type"> & {
   action: keyof typeof actions;
   label?: string;
 };

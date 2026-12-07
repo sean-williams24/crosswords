@@ -54,6 +54,8 @@
   --bw-game-action-height: 44px;
   --bw-game-actions-offset: 14px;
   --bw-game-actions-bottom: calc(var(--bw-game-action-height) + var(--bw-game-actions-offset));
+  --bw-menu-inset: clamp(16px, 4vw, 60px);
+  --bw-menu-button-size: 48px;
   --app-background: #111111;
   --app-elevated: #171717;
   --app-surface: #1a1a1a;
@@ -258,12 +260,12 @@ a {
   position: absolute;
   z-index: 5;
   top: max(8px, env(safe-area-inset-top));
-  left: clamp(16px, 4vw, 60px);
+  left: var(--bw-menu-inset);
 }
 
 .bw-icon-button.bw-menu-button {
-  width: 48px;
-  height: 48px;
+  width: var(--bw-menu-button-size);
+  height: var(--bw-menu-button-size);
   font-size: 28px;
 }
 

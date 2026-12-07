@@ -13,6 +13,19 @@ final class DeduceDayViewModel: ObservableObject {
     @Published private(set) var game: SixfoldViewModel?
     @Published private(set) var availability: Availability = .loading
 
+    func homeStatus(for account: UUID?) -> String {
+        guard self.account == account else { return "Loading puzzle…" }
+        switch availability {
+        case .loading: return "Loading puzzle…"
+        case .unavailable: return "Puzzle unavailable"
+        case .offline: return "Tap to retry"
+        case .ready:
+            if game?.outcome == .won { return "Solved" }
+            if game?.outcome == .lost { return "Unsolved" }
+            return progress == nil ? "New" : "In Progress"
+        }
+    }
+
     func refreshWhileActive(account: UUID?, service: DeduceService, isPlaying: Bool) async {
         while !Task.isCancelled {
             let release = ContentReleaseCalendar()

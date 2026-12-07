@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthProvider";
 import { localDateString, secondsUntilNextLocalMidnight } from "../features/backword/date";
 import { saveDeduceProgress, syncDeduceProgress, type DeduceProgress, type DeducePuzzle } from "../features/sixLetter/daily";
-import { restoreRound, updateRound, type Action } from "../features/sixLetter/round";
+import { restoreRound, updateRound, type Action, type Round } from "../features/sixLetter/round";
 import { useDeduceDay } from "../features/sixLetter/useDeduceDay";
-import { SixLetterGame } from "../features/sixLetter/SixLetterGame";
+import { SixLetterPageLayout } from "../features/sixLetter/SixLetterPageLayout";
 
 export function DeducePage() {
   const { ready, user } = useAuth();
@@ -28,47 +28,46 @@ export function DeducePage() {
   }, []);
   const account = ready ? user?.id : undefined;
   const { puzzle, progress, status } = useDeduceDay(account, date);
-  if (ready && puzzle) {
-    return <DailyDeduceGame key={`${account ?? "guest"}:${date}`} account={account} puzzle={puzzle} progress={progress} />;
-  }
   return (
-    <main className="six-letter-unavailable">
-      <h1>Deduce</h1>
-      {!ready || status === "loading" ? <p role="status">Loading today’s puzzle…</p>
-        : status === "offline" ? <p>Today’s puzzle couldn’t load. Reconnect to try again.</p>
-        : <p>Today’s puzzle is unavailable.</p>}
-      <Link to="/">Back to Intervls</Link>
-    </main>
+    <DailyDeduceGame key={`${account ?? "guest"}:${date}`} account={account} puzzle={ready ? puzzle : null} progress={progress}>
+      <div className="six-letter-unavailable">
+        <h1>Deduce</h1>
+        {!ready || status === "loading" ? <p role="status">Loading today’s puzzle…</p>
+          : status === "offline" ? <p>Today’s puzzle couldn’t load. Reconnect to try again.</p>
+          : <p>Today’s puzzle is unavailable.</p>}
+        <Link to="/">Back to Intervls</Link>
+      </div>
+    </DailyDeduceGame>
   );
 }
 
-function DailyDeduceGame({ account, puzzle, progress }: {
+function DailyDeduceGame({ account, puzzle, progress, children }: {
   account?: string;
-  puzzle: DeducePuzzle;
+  puzzle: DeducePuzzle | null;
   progress: DeduceProgress | null;
+  children: ReactNode;
 }) {
-  const [round, setRound] = useState(() => restoreRound(puzzle.answer, progress?.guesses));
+  const answer = puzzle?.answer;
+  const date = puzzle?.date;
+  const restored = useMemo(() => answer ? restoreRound(answer, progress?.guesses) : null, [answer, progress]);
+  const [played, setPlayed] = useState<Round | null>(null);
+  const round = played ?? restored;
   const activeRound = useRef(round);
-  const hasInput = useRef(false);
-  useEffect(() => {
-    if (hasInput.current || !progress) return;
-    const restored = restoreRound(puzzle.answer, progress.guesses);
-    activeRound.current = restored;
-    setRound(restored);
-  }, [progress, puzzle.answer]);
+  useLayoutEffect(() => { activeRound.current = round; }, [round]);
 
   const dispatch = useCallback((action: Action) => {
     const previous = activeRound.current;
+    if (!previous || !date) return;
     const next = updateRound(previous, action);
     if (next === previous) return;
-    hasInput.current = true;
     activeRound.current = next;
-    setRound(next);
+    setPlayed(next);
     if (next.guesses !== previous.guesses) {
-      const submission = saveDeduceProgress(account, puzzle.date, next.guesses.map((guess) => guess.word));
-      if (account) void syncDeduceProgress(account, puzzle.date, submission).catch(() => undefined);
+      const submission = saveDeduceProgress(account, date, next.guesses.map((guess) => guess.word));
+      if (account) void syncDeduceProgress(account, date, submission).catch(() => undefined);
     }
-  }, [account, puzzle.date]);
+  }, [account, date]);
 
-  return <SixLetterGame round={round} dispatch={dispatch} />;
+  const game = puzzle && round ? { round, dispatch, animateWin: played !== null } : undefined;
+  return <SixLetterPageLayout game={game}>{children}</SixLetterPageLayout>;
 }

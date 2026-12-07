@@ -1,9 +1,19 @@
+import Foundation
 import Testing
 @testable import Backword
 
 @MainActor
 @Suite("Deduce rounds")
 struct SixfoldViewModelTests {
+    @Test("Deduce has a Home card status before the first puzzle loads")
+    func homeStatusBeforePuzzleLoads() {
+        let model = DeduceDayViewModel()
+
+        #expect(model.puzzle == nil)
+        #expect(model.homeStatus(for: nil) == "Loading puzzle…")
+        #expect(model.homeStatus(for: UUID()) == "Loading puzzle…")
+    }
+
     @Test("Exact matches reserve duplicate letters before elsewhere matches")
     func scoresDuplicates() {
         let guess = SixfoldGuess(word: "TELLER", answer: "LETTER")

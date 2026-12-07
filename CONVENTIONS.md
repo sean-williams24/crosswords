@@ -1393,8 +1393,27 @@ The Deduce Home card and web route `/deduce` open the same daily puzzle for
 guests and signed-in players. Supabase makes released puzzles publicly readable
 from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
 their exact local date and switch at local midnight, including during play.
-The Home card appears when today's puzzle is available. The public puzzle cache
-can be reused across sign-in changes and during offline play.
+The web Home card appears when today's puzzle is available. iOS puts Deduce
+first in the Home game grid and shows the load status before the puzzle is
+ready. The iOS dashboard owns the refresh task so the card can load even when
+it is below the visible part of the grid. The public puzzle cache can be reused
+across sign-in changes and during offline play.
+
+The daily and practice web screens share the standard top-left game menu and
+site footer. The Intervls wordmark sits to the right of the menu and aligns
+with the leading edge of the header divider when there is room. The divider
+retains its width and position as the wordmark moves. Rules sits on the right
+when a puzzle is playable. The Deduce title and subtitle are centred above the
+board. Appearance is controlled from the shared menu. The game uses the first
+viewport and the footer follows in document flow at the site's usual desktop
+widths.
+
+A new Deduce win flips the six tiles from left to right on the board before
+opening the completion sheet. The sheet shows the answer, guess count and
+feedback history. Daily play includes the local-midnight countdown, and the
+practice route offers Next puzzle. Saved results reopen on entry, and losses
+and Reduce Motion show the sheet immediately. Players can reopen a dismissed
+result from Stats. If Rules or the menu is open, the sheet waits for dismissal.
 
 Daily play on both platforms accepts the existing Intervls six-letter English
 dictionary. Regenerate the attributed iOS resource from the web list with

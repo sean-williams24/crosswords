@@ -6,21 +6,33 @@ export const feedbackLabels: Record<LetterFeedback, string> = {
   noMatch: "No remaining match"
 };
 
-export function GuessBoard({ guesses, draft }: { guesses: readonly Guess[]; draft: string | null }) {
+const winLetterStaggerMs = 110;
+const winLetterDurationMs = 360;
+export const winRevealDurationMs = (wordLength - 1) * winLetterStaggerMs + winLetterDurationMs;
+
+export function GuessBoard({ guesses, draft, celebrating = false }: {
+  guesses: readonly Guess[];
+  draft: string | null;
+  celebrating?: boolean;
+}) {
   return (
     <div className="six-letter-board">
       {guesses.length > 0 ? (
         <ol aria-label="Submitted guesses" className="six-letter-guesses" role="list">
-          {guesses.map(({ word, feedback }) => (
-            <li key={word} className="six-letter-row">
-              {feedback.map((status, index) => (
-                <span className="bw-letter-cell six-letter-cell" data-feedback={status} key={index}>
-                  <span aria-hidden="true">{word[index]}</span>
-                  <span className="sr-only">{word[index]}, {feedbackLabels[status]}</span>
-                </span>
-              ))}
-            </li>
-          ))}
+          {guesses.map(({ word, feedback }, guessIndex) => {
+            const winningRow = celebrating && guessIndex === guesses.length - 1;
+            return (
+              <li key={word} className={`six-letter-row${winningRow ? " six-letter-row--win" : ""}`}>
+                {feedback.map((status, index) => (
+                  <span className="bw-letter-cell six-letter-cell" data-feedback={status} key={index}
+                    style={winningRow ? { animationDelay: `${index * winLetterStaggerMs}ms`, animationDuration: `${winLetterDurationMs}ms` } : undefined}>
+                    <span aria-hidden="true">{word[index]}</span>
+                    <span className="sr-only">{word[index]}, {feedbackLabels[status]}</span>
+                  </span>
+                ))}
+              </li>
+            );
+          })}
         </ol>
       ) : null}
 

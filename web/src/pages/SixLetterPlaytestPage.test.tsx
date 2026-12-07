@@ -1,7 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import SixLetterPlaytestPage from "./SixLetterPlaytestPage";
 
 function openPlaytest() {
@@ -64,7 +64,8 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   const scrollArea = screen.getByRole("list", { name: "Submitted guesses" })
     .closest(".six-letter-game-content") as HTMLDivElement;
   scrollArea.scrollTop = -400;
-  await user.click(screen.getByRole("button", { name: "Next puzzle" }));
+  const results = await screen.findByRole("dialog", { name: "Solved!" }, { timeout: 2500 });
+  await user.click(within(results).getByRole("button", { name: "Next puzzle" }));
   expect(scrollArea.scrollTop).toBe(0);
   expectGuessesUsed(0);
   expect(screen.queryByRole("list", { name: "Submitted guesses" })).toBeNull();
@@ -72,6 +73,71 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   expect(screen.getByRole("button", { name: "L", exact: true })).toBeEnabled();
   await user.keyboard("planet{Enter}");
   expect(screen.getByText("You found PLANET in 1 guess.")).toBeInTheDocument();
+  expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getByRole("listitem"))
+    .toHaveClass("six-letter-row--win");
+});
+
+it("flips the winning tiles in sequence, pauses, then opens a dismissible, reopenable result", () => {
+  vi.useFakeTimers();
+  try {
+    openPlaytest();
+    for (const key of [..."letter", "Enter"]) fireEvent.keyDown(window, { key });
+
+    const winningRow = within(screen.getByRole("list", { name: "Submitted guesses" })).getByRole("listitem");
+    expect(winningRow).toHaveClass("six-letter-row--win");
+    expect(Array.from(winningRow.children, (tile) => (tile as HTMLElement).style.animationDelay))
+      .toEqual(["0ms", "110ms", "220ms", "330ms", "440ms", "550ms"]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1129); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+
+    const dialog = screen.getByRole("dialog", { name: "Solved!" });
+    const results = within(dialog);
+    expect(results.getByRole("group", { name: "Answer: LETTER" })).toBeInTheDocument();
+    expect(results.getByRole("button", { name: /home/i })).toHaveFocus();
+    expect(winningRow).not.toHaveClass("six-letter-row--win");
+    expect(screen.getByRole("main")).toHaveAttribute("inert");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dialog).not.toBeInTheDocument();
+    const stats = screen.getByRole("button", { name: "Deduce stats" });
+    expect(stats).toHaveFocus();
+    fireEvent.click(stats);
+    expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+    expect(winningRow).not.toHaveClass("six-letter-row--win");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("opens a fresh result immediately with reduced motion", async () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)" }));
+  try {
+    const user = openPlaytest();
+    await user.keyboard("letter{Enter}");
+    expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+    expect(document.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("waits for Rules to close if it is opened during the winning reveal", () => {
+  vi.useFakeTimers();
+  try {
+    openPlaytest();
+    for (const key of [..."letter", "Enter"]) fireEvent.keyDown(window, { key });
+    fireEvent.click(screen.getByRole("button", { name: "Rules" }));
+
+    const rules = screen.getByRole("dialog", { name: "How to Play" });
+    act(() => { vi.advanceTimersByTime(1200); });
+    expect(screen.getAllByRole("dialog")).toEqual([rules]);
+    fireEvent.click(within(rules).getByRole("button", { name: "Close How to Play" }));
+    expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("adds one staggered row after an accepted guess and keeps the current row on rejection", async () => {
@@ -140,7 +206,9 @@ it("rejects a short physical submission and reveals the answer after six misses"
   }
   expect(screen.getByText("The word was LETTER.")).toBeInTheDocument();
   expectGuessesUsed(6);
-  expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(6);
+  const results = within(screen.getByRole("dialog", { name: "Not this time" }));
+  expect(results.getByRole("group", { name: "Answer: LETTER" })).toBeInTheDocument();
+  expect(within(results.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(6);
   expect(screen.queryByRole("group", { name: /^Current guess/ })).toBeNull();
-  expect(screen.getByRole("button", { name: "Next puzzle" })).toHaveFocus();
+  expect(results.getByRole("button", { name: "Next puzzle" })).toBeEnabled();
 });

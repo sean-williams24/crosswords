@@ -1,4 +1,5 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -65,6 +66,60 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("centres the title and subtitle and reserves room for the logo beside the menu", async () => {
+  const stylesheet = document.createElement("style");
+  stylesheet.textContent = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
+  document.head.append(stylesheet);
+
+  try {
+    render(page());
+    const subtitle = await screen.findByText("Find the hidden word in six guesses.");
+    const intro = screen.getByRole("heading", { name: "Deduce" }).parentElement!;
+    expect(intro).toContainElement(subtitle);
+    expect(getComputedStyle(intro).textAlign).toBe("center");
+
+    const logo = screen.getByRole("link", { name: "Intervls home" });
+    const masthead = logo.parentElement!;
+    expect(masthead.firstElementChild).toBe(logo);
+    expect(masthead.lastElementChild).toContainElement(screen.getByRole("button", { name: "Rules" }));
+    expect(getComputedStyle(masthead).justifyContent).toBe("space-between");
+    expect(getComputedStyle(masthead).minHeight).toBe("4.5rem");
+    expect(getComputedStyle(masthead).alignItems).toBe("center");
+    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead-inner\s*\{[^}]*padding-inline-start:\s*max\(0px, var\(--bw-menu-inset\) \+ var\(--bw-menu-button-size\)/);
+    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead\s*\{[^}]*padding-top:\s*env\(safe-area-inset-top\);/);
+    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead-inner\s*\{[^}]*border-bottom:/);
+  } finally {
+    stylesheet.remove();
+  }
+});
+
+it("uses the shared navigation and keeps the draft while the menu is open", async () => {
+  const user = userEvent.setup();
+  render(page());
+  await screen.findByRole("group", { name: "Letter keyboard" });
+
+  const header = within(screen.getByRole("banner"));
+  const home = header.getByRole("link", { name: "Intervls home" });
+  expect(home).toHaveAttribute("href", "/");
+  expect(within(home).getByRole("img", { name: "Intervls" })).toBeInTheDocument();
+  expect(header.getByRole("button", { name: "Rules" })).toBeInTheDocument();
+  expect(header.queryByRole("combobox", { name: "Appearance" })).not.toBeInTheDocument();
+  const footer = within(screen.getByRole("contentinfo"));
+  expect(footer.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
+  expect(footer.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+
+  await user.keyboard("tell");
+  await user.click(header.getByRole("button", { name: "Open game menu" }));
+  const menu = screen.getByRole("dialog", { name: "Game navigation" });
+  expect(within(menu).getByRole("link", { name: "Backword" })).toHaveAttribute("href", "/backword");
+  expect(within(menu).getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
+  await user.keyboard("er{Backspace}{Escape}");
+  expect(menu).not.toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Current guess, T E L L" })).toBeInTheDocument();
+  await user.keyboard("er{Enter}");
+  expect(screen.getByRole("status", { name: "Guesses used" })).toHaveTextContent("1 of 6");
+});
+
 it("shows the Home card to guests and lets them finish without signing in", async () => {
   server.account = undefined;
   const card = render(<MemoryRouter><DeduceHomeCard date="2026-12-07" /></MemoryRouter>);
@@ -76,28 +131,43 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   await screen.findByRole("group", { name: "Letter keyboard" });
   await user.keyboard("letter{Enter}");
   expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
+  expect(game.container.querySelector(".six-letter-row--win")).toBeInTheDocument();
+  expect(screen.queryByRole("dialog", { name: "Solved!" })).not.toBeInTheDocument();
   expect(server.requests).toEqual([]);
   game.unmount();
 
   server.online = false;
-  render(page());
+  const restored = render(page());
+  expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+  expect(restored.container.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
   expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
 });
 
 it("reports when the daily schedule has no puzzle", async () => {
   vi.setSystemTime(new Date(2026, 11, 9, 12));
   render(page());
+  const menu = screen.getByRole("button", { name: "Open game menu" });
+  expect(screen.getByRole("status")).toHaveTextContent("Loading today’s puzzle…");
   expect(await screen.findByText("Today’s puzzle is unavailable.")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Open game menu" })).toBe(menu);
+  expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
   expect(screen.queryByRole("group", { name: "Letter keyboard" })).toBeNull();
 });
 
 it("restores a completion from another device and offers one daily attempt", async () => {
+  const user = userEvent.setup();
   server.saved.set("player:2026-12-07", {
     schemaVersion: 1, date: "2026-12-07", guesses: ["TELLER", "LETTER"], updatedAt: "2026-12-07T08:00:00Z"
   });
   render(page());
-  expect(await screen.findByText("You found LETTER in 2 guesses.")).toBeInTheDocument();
+  const results = within(await screen.findByRole("dialog", { name: "Solved!" }));
+  expect(results.getByRole("group", { name: "Answer: LETTER" })).toBeInTheDocument();
+  expect(results.getByText("In 2 guesses")).toBeInTheDocument();
+  expect(results.getByText("NEXT DEDUCE IN")).toBeInTheDocument();
+  expect(results.getByText("12:00:00")).toBeInTheDocument();
+  expect(within(results.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(2);
   expect(screen.queryByRole("button", { name: "Next puzzle" })).toBeNull();
+  await user.click(results.getByRole("button", { name: /back to game/i }));
   expect(screen.getByRole("button", { name: "L, Right place" })).toBeDisabled();
   expect(server.requests).toEqual([]);
 });

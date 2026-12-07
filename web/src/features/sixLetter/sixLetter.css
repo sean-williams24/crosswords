@@ -1,4 +1,5 @@
 .six-letter-page {
+  --six-letter-content-inset: max(1rem, (100% - 68rem) / 2);
   --six-letter-right: #9b80c7;
   --six-letter-on-right: #231735;
   --six-letter-elsewhere: #ffbfb5;
@@ -6,12 +7,11 @@
   --six-letter-focus: #d0b6ff;
   --six-letter-unmatched: var(--app-text-muted);
   --bw-accent: var(--six-letter-right);
-  width: min(100% - 2rem, 68rem);
+}
+
+.six-letter-shell {
   height: 100svh;
   height: 100dvh;
-  min-height: 0;
-  margin-inline: auto;
-  overflow: hidden;
 }
 
 [data-theme="light"] .six-letter-page {
@@ -21,43 +21,37 @@
 }
 
 .six-letter-masthead {
+  position: relative;
+  flex: 0 0 auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+.six-letter-masthead .bw-game-menu {
+  top: calc(50% + env(safe-area-inset-top) / 2);
+  transform: translateY(-50%);
+}
+
+.six-letter-masthead-inner,
+.six-letter-main {
+  width: calc(100% - 2 * var(--six-letter-content-inset));
+  margin-inline: auto;
+}
+
+.six-letter-masthead-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  flex: 0 0 auto;
   min-height: 4.5rem;
+  /* Leave the divider in place while giving the menu and wordmark room side by side. */
+  padding-inline-start: max(0px, var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - var(--six-letter-content-inset));
   border-bottom: 1px solid var(--app-border);
 }
 
+.six-letter-masthead-inner > a { display: flex; min-width: 0; }
+.six-letter-masthead .brand-logo { min-width: 0; flex-shrink: 1; }
 .six-letter-masthead .brand-logo > img { width: 7rem; }
-
-.six-letter-masthead-actions {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-}
-
-.six-letter-appearance {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-  color: var(--six-letter-unmatched);
-  font-size: .875rem;
-}
-
-.six-letter-appearance select {
-  min-height: 2.25rem;
-  padding-inline: .5rem;
-  border: 1px solid var(--app-border-strong);
-  border-radius: .5rem;
-  background: var(--app-surface);
-  color: var(--app-text-primary);
-}
-
-@media (max-width: 26rem) {
-  .six-letter-appearance span { display: none; }
-}
+.six-letter-masthead-actions { display: flex; gap: 4px; }
 
 .six-letter-intro,
 .six-letter-play-area {
@@ -67,6 +61,7 @@
 
 .six-letter-intro {
   margin-block: clamp(1.5rem, 4vw, 2.5rem) 1.25rem;
+  text-align: center;
 }
 
 .six-letter-intro h1 {
@@ -84,6 +79,7 @@
   font-size: clamp(.9375rem, 2vw, 1.125rem);
 }
 
+.six-letter-main,
 .six-letter-layout {
   display: flex;
   flex: 1 1 auto;
@@ -177,6 +173,12 @@
   .six-letter-draft--reveal .six-letter-cell {
     animation: six-letter-cell-in 180ms ease-out both;
   }
+
+  .six-letter-row--win > .six-letter-cell {
+    animation-name: six-letter-win-flip;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+  }
 }
 
 @keyframes six-letter-cell-in {
@@ -184,10 +186,24 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes six-letter-win-flip {
+  0% {
+    transform: none;
+    background: var(--app-control);
+    color: var(--app-text-primary);
+  }
+  35% { transform: perspective(16rem) rotateX(-78deg); }
+  68% {
+    transform: perspective(16rem) translateY(-.4rem) rotateX(12deg) scale(1.06);
+    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--six-letter-right) 70%, transparent);
+  }
+  100% { transform: none; box-shadow: none; }
+}
+
 .six-letter-controls .bw-key[data-feedback] { transition-property: transform; }
 .six-letter-controls .bw-key[data-feedback]:disabled { opacity: 1; }
 .six-letter-controls .bw-submit { color: var(--six-letter-on-right); }
-.six-letter-page :is(a, button, select):focus-visible { outline: 2px solid var(--six-letter-focus); outline-offset: 2px; }
+.six-letter-shell :is(a, button):focus-visible { outline: 2px solid var(--six-letter-focus); outline-offset: 2px; }
 
 .six-letter-message {
   margin: .75rem auto 0;
@@ -198,6 +214,24 @@
 
 .six-letter-result { margin-top: 1.25rem; text-align: center; }
 .six-letter-result > p { margin: 0 0 .75rem; font-size: 1.125rem; }
+
+.six-letter-completion .bw-completion-scroll > h2:not(.is-failed),
+.six-letter-completion .bw-countdown span,
+.six-letter-completion-history h3 { color: var(--six-letter-focus); }
+
+.six-letter-completion-answer {
+  --six-letter-gap: clamp(.3rem, 1.6vw, .625rem);
+  width: min(100%, 20rem);
+  margin-inline: auto;
+}
+
+.six-letter-completion-answer .six-letter-cell:not([data-feedback]) {
+  background: color-mix(in srgb, var(--bw-failed) 18%, var(--app-control));
+}
+
+.six-letter-next-puzzle { align-self: center; color: var(--six-letter-on-right); }
+.six-letter-completion-history .six-letter-board { width: min(100%, 19rem); margin-inline: auto; }
+.six-letter-completion-history .six-letter-cell { font-size: clamp(1rem, 4vw, 1.375rem); }
 
 .six-letter-instructions > p { margin: 0; }
 
@@ -220,7 +254,7 @@
 }
 
 .six-letter-unavailable {
-  width: min(100% - 2rem, 29rem);
+  width: min(100%, 29rem);
   margin: 4rem auto;
   color: var(--app-text-primary);
 }

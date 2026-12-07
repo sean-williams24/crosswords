@@ -18,6 +18,7 @@ struct HomeView: View {
     @State private var midwordProgress: MidwordProgress?
     @StateObject private var anagramService = AnagramService()
     @StateObject private var deduceService = DeduceService()
+    @StateObject private var deduceDay = DeduceDayViewModel()
     @StateObject private var backwordStatsService = BackwordStatsService()
     @StateObject private var dailyChallenge = HomeDailyChallengeViewModel()
     @State private var anagramProgressRecords: [AnagramProgress] = []
@@ -176,6 +177,7 @@ struct HomeView: View {
                     homeContent(isExpanded: false)
                 }
             }
+            .modifier(DeduceRefreshModifier(model: deduceDay, isPlaying: false))
             .onAppear(perform: handleHomeAppear)
             .onDisappear {
                 homeHasAppeared = false
@@ -626,7 +628,7 @@ struct HomeView: View {
         case .midword:
             midwordCard
         case .deduce:
-            DeduceHomeCard()
+            DeduceHomeCard(status: deduceDay.homeStatus(for: accountService.userID))
         case .proCrossword:
             WeeklyCrosswordCard(viewModel: viewModel, isProUser: storeService.isProUser)
                 .environmentObject(storeService)
@@ -1043,12 +1045,12 @@ private extension DailyChallengeGame {
 
 enum HomeGamesLayout {
     enum Game: CaseIterable, Hashable, Sendable {
+        case deduce
         case backword
         case quickCrossword
         case midword
         case anagram
         case proCrossword
-        case deduce
     }
 
     static let games = Game.allCases
