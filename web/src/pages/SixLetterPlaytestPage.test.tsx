@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -77,7 +78,11 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
     .toHaveClass("six-letter-row--win");
 });
 
-it("flips the winning tiles in sequence, pauses, then opens a dismissible, reopenable result", () => {
+it("flips the winning tiles side to side in sequence, pauses, then opens a dismissible, reopenable result", () => {
+  const styles = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
+  const keyframes = /@keyframes six-letter-win-flip\s*\{([\s\S]*?)^}/m.exec(styles)?.[1] ?? "";
+  expect(Array.from(keyframes.matchAll(/rotate([XY])\(/g), ([, axis]) => axis)).toEqual(["Y", "Y"]);
+
   vi.useFakeTimers();
   try {
     openPlaytest();

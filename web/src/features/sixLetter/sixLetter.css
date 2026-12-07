@@ -192,9 +192,9 @@
     background: var(--app-control);
     color: var(--app-text-primary);
   }
-  35% { transform: perspective(16rem) rotateX(-78deg); }
+  35% { transform: perspective(16rem) rotateY(-78deg); }
   68% {
-    transform: perspective(16rem) translateY(-.4rem) rotateX(12deg) scale(1.06);
+    transform: perspective(16rem) translateY(-.4rem) rotateY(12deg) scale(1.06);
     box-shadow: 0 0 1.25rem color-mix(in srgb, var(--six-letter-right) 70%, transparent);
   }
   100% { transform: none; box-shadow: none; }
