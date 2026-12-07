@@ -1124,7 +1124,7 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   display: grid;
   width: 100%;
   flex: 1 0 auto;
-  --cw-play-width: min(54%, 650px);
+  --cw-play-width: min(100%, 650px);
   --cw-clue-gutter: clamp(9px, 4vw, 80px);
   grid-template-columns: minmax(0, 1fr) var(--cw-grid-width, var(--cw-play-width)) minmax(0, 1fr);
 }
@@ -1156,14 +1156,6 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 @media (max-width: 699px) {
   .cw-play-layout { --cw-clue-gutter: clamp(9px, 2vw, 14px); }
-  .cw-clue-sidebar .cw-clue-list section > button {
-    display: block;
-    padding-block: 8px;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-  }
-  .cw-clue-sidebar button strong { margin-right: 0.4em; }
-  .cw-clue-sidebar button small { margin-left: 0.4em; }
 }
 .cw-grid { display: grid; width: min(100%, clamp(245px, calc(100svh - 414px), 430px)); grid-template-columns: repeat(var(--cw-grid-size, 9), 1fr); gap: 2px; padding: 2px; background: transparent; }
 .cw-grid--weekly { width: min(100%, clamp(260px, calc(100svh - 400px), 500px)); }

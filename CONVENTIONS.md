@@ -1293,20 +1293,21 @@ compact grid sizes.
 
 ### Web Crossword Clue List
 
-Quick and Pro Crossword keep a scrollable Across and Down list to the right
-of the grid at all viewport widths. The grid, clue bar, and keyboard share the
-page centre line. The list is centred between the rendered grid’s right edge
-and the page edge, with a maximum width of 480px. Its top aligns with the
-clue bar. At widths of 700px and above, the panel ends just below the last
-clue or at the bottom of the keyboard, whichever comes first. On smaller
-screens it spans the full play area. Selecting a clue in the sidebar or the
-Clues modal moves the grid selection to that answer.
+Quick and Pro Crossword show the Across and Down sidebar at viewport widths of
+1536px and above. Below that width, the Clues button in the header opens the
+same list in a modal. The grid, clue bar, and keyboard share the page centre
+line at both sizes. The sidebar is centred between the grid’s right edge and
+the page edge, with a maximum width of 480px. Its top aligns with the clue
+bar and it ends just below the last clue or at the bottom of the keyboard,
+whichever comes first. Selecting a clue in either view moves the grid
+selection to that answer.
 
 ### Web Game Header Actions
 
 Web game navigation puts each action label below its icon on desktop and
 mobile. The flag is labelled Give up. The crossword Hint action reads Clue
-while a hint is shown, and Clues opens the full list.
+while a hint is shown. The header hides Clues whenever the play area displays
+the clue list.
 Midword and Anagram show only the menu in the header on the Start screen.
 Stats and Rules appear when play begins and remain available for completed
 games. Anagram shows its Rules tip on the first Start.

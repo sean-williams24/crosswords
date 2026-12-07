@@ -27,6 +27,7 @@ import {
 import { CrosswordConfigurationError, createCrosswordRepository } from "../features/crossword/repository";
 import { createCrosswordStorage } from "../features/crossword/storage";
 import type { CrosswordClue, CrosswordProgress, CrosswordPuzzle, CrosswordSelection } from "../features/crossword/types";
+import { useWideCrosswordViewport } from "../features/crossword/useWideCrosswordViewport";
 import { CrosswordClueList } from "../features/crossword/components/CrosswordClueList";
 import { CrosswordCompletion } from "../features/crossword/components/CrosswordCompletion";
 import { CrosswordGrid } from "../features/crossword/components/CrosswordGrid";
@@ -69,6 +70,12 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
   const [settings, setSettings] = useState(() => storage.loadSettings());
   const [sheet, setSheet] = useState<Sheet>(null);
   const [loading, setLoading] = useState(() => !puzzle);
+  const showPlayLayout = !loading && puzzle !== null && progress !== null && selection !== null;
+  const wideViewport = useWideCrosswordViewport();
+  const showClueSidebar = showPlayLayout && wideViewport;
+  useEffect(() => {
+    if (showClueSidebar && sheet === "clues") setSheet(null);
+  }, [showClueSidebar, sheet]);
   const [error, setError] = useState("");
   const [usingCache, setUsingCache] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -302,7 +309,9 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
               if (hintRevealed) setShowHint((visible) => !visible);
               else setSheet("hint");
             }} />
-            <GameActionButton action="clues" onClick={() => setSheet("clues")} />
+            {!showClueSidebar && puzzle && progress ? (
+              <GameActionButton action="clues" onClick={() => setSheet("clues")} />
+            ) : null}
             <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
             <span className="bw-info-tip-anchor">
               <GameActionButton
@@ -325,12 +334,12 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
         </header>
         {loading ? <StatusPanel title="Loading today’s crossword…" /> : null}
         {!loading && error ? <StatusPanel title={error}><button className="bw-primary-button" onClick={() => void loadPuzzle(date)} type="button">Try again</button></StatusPanel> : null}
-        {!loading && puzzle && progress && selection ? (
+        {showPlayLayout ? (
           <main className="bw-game-main cw-game-main">
             {usingCache ? <p className="bw-offline-note">Playing saved crossword offline</p> : null}
             {syncError ? <p className="bw-offline-note">{syncError}</p> : null}
             <p className="cw-puzzle-issue">#{puzzle.puzzleNumber}</p>
-            <CrosswordPlayLayout activeClueId={currentClue?.id ?? null} onSelect={selectClue} progress={progress} puzzle={puzzle}>
+            <CrosswordPlayLayout showClueSidebar={showClueSidebar} activeClueId={currentClue?.id ?? null} onSelect={selectClue} progress={progress} puzzle={puzzle}>
               <button
                 aria-label={`Current clue ${currentClue?.number ?? ""} ${currentClue?.direction ?? ""}: ${clueText ?? ""}`}
                 className="cw-clue-bar"

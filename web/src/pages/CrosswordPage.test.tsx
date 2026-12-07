@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
@@ -31,10 +31,15 @@ vi.mock("../features/crossword/repository", async () => {
 });
 
 describe("CrosswordPage", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("selects a clue from the sidebar while the grid stays playable", async () => {
+    vi.stubGlobal("innerWidth", 1536);
     const user = userEvent.setup();
     render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
     const sidebar = await screen.findByRole("complementary", { name: "Crossword clues" });
+    const actions = screen.getByRole("navigation", { name: "Crossword actions" });
+    expect(within(actions).queryByRole("button", { name: "Clues" })).not.toBeInTheDocument();
     const row = within(sidebar).getByRole("button", { name: /Test answer/ });
     expect(within(sidebar).getByRole("heading", { name: "ACROSS" })).toBeVisible();
     expect(within(sidebar).getByRole("heading", { name: "DOWN" })).toBeVisible();
@@ -46,6 +51,34 @@ describe("CrosswordPage", () => {
     expect(row).toHaveAttribute("aria-current", "true");
     await user.keyboard("A");
     expect(first).toHaveTextContent("A");
+  });
+
+  it("switches between the Clues modal and sidebar when the viewport crosses the cutoff", async () => {
+    vi.stubGlobal("innerWidth", 1535);
+    const user = userEvent.setup();
+    render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+    const actions = screen.getByRole("navigation", { name: "Crossword actions" });
+    await user.click(await within(actions).findByRole("button", { name: "Clues" }));
+    expect(screen.getByRole("dialog", { name: "Clues" })).toBeVisible();
+    expect(screen.queryByRole("complementary", { name: "Crossword clues" })).toBeNull();
+
+    const resize = (width: number) => act(() => {
+      vi.stubGlobal("innerWidth", width);
+      window.dispatchEvent(new Event("resize"));
+    });
+    resize(1536);
+    const sidebar = screen.getByRole("complementary", { name: "Crossword clues" });
+    expect(within(sidebar).getByRole("button", { name: /Test answer/ })).toHaveAttribute("aria-current", "true");
+    expect(within(actions).queryByRole("button", { name: "Clues" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Clues" })).toBeNull();
+
+    resize(390);
+    expect(screen.queryByRole("dialog", { name: "Clues" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Crossword clues" })).toBeNull();
+    await user.click(within(actions).getByRole("button", { name: "Clues" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Clues" })).getByRole("button", { name: /Test answer/ }));
+    expect(screen.queryByRole("dialog", { name: "Clues" })).toBeNull();
+    expect(screen.getByRole("gridcell", { name: /Row 1, column 1/ })).toHaveClass("is-selected");
   });
 
   it.each([false, true])("reveals from a navigation flag, keeps earned scores and stays locked after reload with archive=%s", async archive => {
@@ -258,6 +291,7 @@ describe("CrosswordPage", () => {
   });
 
   it("lets the desktop grid grow into the remaining space above the keyboard", async () => {
+    vi.stubGlobal("innerWidth", 1536);
     const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
     const sizingRules = new Map<string, string>();
     styles.walkAtRules("media", (media) => {

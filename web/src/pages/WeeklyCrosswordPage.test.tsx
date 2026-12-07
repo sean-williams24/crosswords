@@ -48,10 +48,15 @@ describe("WeeklyCrosswordPage", () => {
     fetchProgress.mockReset().mockResolvedValue(null);
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it("selects a clue from the sidebar while the grid stays playable", async () => {
+    vi.stubGlobal("innerWidth", 1536);
     const user = userEvent.setup();
     render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
     const sidebar = await screen.findByRole("complementary", { name: "Crossword clues" });
+    const actions = screen.getByRole("navigation", { name: "Crossword actions" });
+    expect(within(actions).queryByRole("button", { name: "Clues" })).not.toBeInTheDocument();
     const row = within(sidebar).getByRole("button", { name: /Test clue/ });
     expect(within(sidebar).getByRole("heading", { name: "ACROSS" })).toBeVisible();
     expect(within(sidebar).getByRole("heading", { name: "DOWN" })).toBeVisible();
@@ -63,6 +68,19 @@ describe("WeeklyCrosswordPage", () => {
     expect(row).toHaveAttribute("aria-current", "true");
     await user.keyboard("A");
     expect(first).toHaveTextContent("A");
+  });
+
+  it("opens clues from the navigation on a narrow viewport", async () => {
+    vi.stubGlobal("innerWidth", 390);
+    const user = userEvent.setup();
+    render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
+    const actions = screen.getByRole("navigation", { name: "Crossword actions" });
+    await user.click(await within(actions).findByRole("button", { name: "Clues" }));
+    expect(screen.queryByRole("complementary", { name: "Crossword clues" })).toBeNull();
+    const dialog = screen.getByRole("dialog", { name: "Clues" });
+    await user.click(within(dialog).getByRole("button", { name: /Test clue/ }));
+    expect(screen.queryByRole("dialog", { name: "Clues" })).toBeNull();
+    expect(screen.getByRole("gridcell", { name: /Row 1, column 1/ })).toHaveClass("is-selected");
   });
 
   it("opens the weekly grid while fetching only its progress and restores that save", async () => {

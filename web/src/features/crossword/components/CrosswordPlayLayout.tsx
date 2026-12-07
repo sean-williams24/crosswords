@@ -3,9 +3,10 @@ import { CrosswordClueList } from "./CrosswordClueList";
 
 type CrosswordPlayLayoutProps = Omit<ComponentProps<typeof CrosswordClueList>, "onClose"> & {
   children: ReactNode;
+  showClueSidebar: boolean;
 };
 
-export function CrosswordPlayLayout({ children, ...clues }: CrosswordPlayLayoutProps) {
+export function CrosswordPlayLayout({ children, showClueSidebar, ...clues }: CrosswordPlayLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -27,7 +28,7 @@ export function CrosswordPlayLayout({ children, ...clues }: CrosswordPlayLayoutP
   return (
     <div className="cw-play-layout" ref={layoutRef}>
       <div className="cw-play-column">{children}</div>
-      <CrosswordClueList {...clues} />
+      {showClueSidebar && <CrosswordClueList {...clues} />}
     </div>
   );
 }
