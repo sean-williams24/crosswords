@@ -1113,14 +1113,58 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 
 /* Quick Crossword game */
 .cw-page { --cw-grid-line: var(--app-grid); }
-.cw-game-main { gap: clamp(12px, 2vw, 20px); padding-top: 6px; }
+.cw-game-main { gap: clamp(12px, 2vw, 20px); padding-top: 6px; padding-inline: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .cw-header-title { grid-column: 2; margin: 0; justify-self: center; color: #d6be87; font-size: clamp(14px, 3.8vw, 18px); font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
 .cw-puzzle-issue { width: min(100%, 430px); margin: 0; color: var(--app-text-secondary); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-align: center; }
 .cw-clue-bar { display: grid; width: min(100%, 430px); grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 10px 16px; border: 0; border-radius: 12px; color: var(--app-text-primary); background: var(--app-surface); font: inherit; text-align: left; cursor: pointer; touch-action: pan-y; }
 .cw-clue-bar:hover, .cw-clue-bar:focus-visible { background: var(--app-surface-hover); outline: 1px solid rgb(var(--app-accent-rgb) / 65%); }
 .cw-clue-bar > span { color: #5fa4dc; font-family: "Outfit", sans-serif; font-size: 12px; font-weight: 700; }
 .cw-clue-bar > strong { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 300; line-height: 1.25; }
-.cw-grid-frame { display: contents; }
+.cw-play-layout {
+  display: grid;
+  width: 100%;
+  flex: 1 0 auto;
+  --cw-play-width: min(54%, 650px);
+  --cw-clue-gutter: clamp(9px, 4vw, 80px);
+  grid-template-columns: minmax(0, 1fr) var(--cw-grid-width, var(--cw-play-width)) minmax(0, 1fr);
+}
+.cw-play-column {
+  display: flex;
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
+  width: var(--cw-play-width);
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+}
+.cw-grid-frame { display: grid; width: 100%; justify-items: center; }
+.cw-play-column .cw-game-controls { width: 100%; margin-top: auto; padding-bottom: 0; }
+.cw-play-column > :is(.cw-clue-bar, .cw-game-controls) {
+  max-width: calc(var(--cw-grid-width, 100%) + var(--cw-clue-gutter));
+}
+.cw-keyboard { padding-bottom: 0; }
+.cw-clue-sidebar {
+  grid-area: 1 / 3;
+  justify-self: center;
+  width: min(480px, calc(100% - 2 * var(--cw-clue-gutter)));
+  min-height: 0;
+  contain: size;
+  overflow-y: auto;
+  padding: clamp(6px, 1.5vw, 16px);
+  border-radius: 12px;
+  background: var(--app-surface);
+}
+@media (max-width: 699px) {
+  .cw-play-layout { --cw-clue-gutter: clamp(9px, 2vw, 14px); }
+  .cw-clue-sidebar .cw-clue-list section > button {
+    display: block;
+    padding-block: 8px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .cw-clue-sidebar button strong { margin-right: 0.4em; }
+  .cw-clue-sidebar button small { margin-left: 0.4em; }
+}
 .cw-grid { display: grid; width: min(100%, clamp(245px, calc(100svh - 414px), 430px)); grid-template-columns: repeat(var(--cw-grid-size, 9), 1fr); gap: 2px; padding: 2px; background: transparent; }
 .cw-grid--weekly { width: min(100%, clamp(260px, calc(100svh - 400px), 500px)); }
 .cw-cell { position: relative; display: grid; min-width: 0; aspect-ratio: 1; place-items: center; padding: 0; border: 0; border-radius: 2px; color: var(--app-text-primary); background: var(--app-surface); font: inherit; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
@@ -1141,7 +1185,10 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 .cw-clue-list { display: flex; flex-direction: column; gap: 24px; }
 .cw-clue-list section { display: flex; flex-direction: column; }
 .cw-clue-list h3, .cw-scoring h3 { margin: 0 0 9px; color: var(--app-accent); font-size: 12px; letter-spacing: .18em; }
-.cw-clue-list section > button { display: grid; grid-template-columns: 30px 1fr auto; gap: 9px; padding: 12px 3px; border: 0; border-bottom: 1px solid var(--app-grid); color: var(--app-text-primary); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.cw-clue-list section > button { display: grid; grid-template-columns: 30px 1fr auto; gap: 9px; margin-inline: -6px; padding: 12px 9px; border: 0; border-bottom: 1px solid var(--app-grid); color: var(--app-text-primary); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+@media (max-width: 699px) {
+  .cw-clue-list section > button { margin-inline: -4px; padding-inline: 6px; }
+}
 .cw-clue-list section > button:hover, .cw-clue-list section > button:focus-visible, .cw-clue-list section > button.is-active { color: #5fa4dc; outline: none; background: rgb(var(--app-accent-rgb) / 10%); }
 .cw-clue-list section > button.is-completed span { color: var(--app-text-secondary); text-decoration: line-through; }
 .cw-clue-list section > button small { color: var(--app-text-secondary); }
@@ -1443,7 +1490,7 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   .cw-page .bw-game-actions--top { transform: none; }
   .cw-page .cw-game-main {
     padding-top: 4px;
-    padding-inline: 8px;
+    padding-inline: 0;
   }
   .cw-page:not(.cw-page--weekly) .cw-grid {
     width: min(100%, clamp(245px, calc(100svh - 320px), 430px));

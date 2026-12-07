@@ -48,6 +48,23 @@ describe("WeeklyCrosswordPage", () => {
     fetchProgress.mockReset().mockResolvedValue(null);
   });
 
+  it("selects a clue from the sidebar while the grid stays playable", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
+    const sidebar = await screen.findByRole("complementary", { name: "Crossword clues" });
+    const row = within(sidebar).getByRole("button", { name: /Test clue/ });
+    expect(within(sidebar).getByRole("heading", { name: "ACROSS" })).toBeVisible();
+    expect(within(sidebar).getByRole("heading", { name: "DOWN" })).toBeVisible();
+    const first = screen.getByRole("gridcell", { name: /Row 1, column 1/ });
+    await user.click(screen.getByRole("gridcell", { name: /Row 1, column 2/ }));
+    expect(first).not.toHaveClass("is-selected");
+    await user.click(row);
+    expect(first).toHaveClass("is-selected");
+    expect(row).toHaveAttribute("aria-current", "true");
+    await user.keyboard("A");
+    expect(first).toHaveTextContent("A");
+  });
+
   it("opens the weekly grid while fetching only its progress and restores that save", async () => {
     const date = localWeekStartString();
     const saved = emptyProgress({ id: "weekly-crossword", date, size: 13 });

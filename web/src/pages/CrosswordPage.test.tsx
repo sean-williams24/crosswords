@@ -31,6 +31,23 @@ vi.mock("../features/crossword/repository", async () => {
 });
 
 describe("CrosswordPage", () => {
+  it("selects a clue from the sidebar while the grid stays playable", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+    const sidebar = await screen.findByRole("complementary", { name: "Crossword clues" });
+    const row = within(sidebar).getByRole("button", { name: /Test answer/ });
+    expect(within(sidebar).getByRole("heading", { name: "ACROSS" })).toBeVisible();
+    expect(within(sidebar).getByRole("heading", { name: "DOWN" })).toBeVisible();
+    const first = screen.getByRole("gridcell", { name: /Row 1, column 1/ });
+    await user.click(screen.getByRole("gridcell", { name: /Row 1, column 2/ }));
+    expect(first).not.toHaveClass("is-selected");
+    await user.click(row);
+    expect(first).toHaveClass("is-selected");
+    expect(row).toHaveAttribute("aria-current", "true");
+    await user.keyboard("A");
+    expect(first).toHaveTextContent("A");
+  });
+
   it.each([false, true])("reveals from a navigation flag, keeps earned scores and stays locked after reload with archive=%s", async archive => {
     const user = userEvent.setup();
     const date = archive ? localDateOffset(localDateString(), -1) : localDateString();
@@ -164,12 +181,24 @@ describe("CrosswordPage", () => {
     expect(shell?.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
   });
 
+  it("applies matching highlight spacing to sidebar and modal clue rows", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
+    const rules: string[] = [];
+    styles.walkRules(".cw-clue-list section > button", rule => {
+      rules.push(rule.toString());
+    });
+    expect(rules).toEqual([
+      expect.stringMatching(/margin-inline: -6px;\s*padding: 12px 9px;/),
+      expect.stringMatching(/margin-inline: -4px;\s*padding-inline: 6px;/)
+    ]);
+  });
+
   it("uses iOS-aligned compact spacing for the mobile puzzle", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toMatch(/\.cw-clue-bar\s*\{[^}]*grid-template-columns:\s*30px 1fr;[^}]*gap:\s*12px;[^}]*padding:\s*10px 16px;/);
     expect(styles).toMatch(/\.cw-page \.cw-header-title\s*\{\s*display:\s*none;/);
-    expect(styles).toMatch(/\.cw-page \.cw-game-main\s*\{\s*padding-top:\s*4px;\s*padding-inline:\s*8px;/);
+    expect(styles).toMatch(/\.cw-page \.cw-game-main\s*\{\s*padding-top:\s*4px;\s*padding-inline:\s*0;/);
     expect(styles).toMatch(/\.cw-page:not\(\.cw-page--weekly\) \.cw-grid\s*\{\s*width:\s*min\(100%, clamp\(245px, calc\(100svh - 320px\), 430px\)\);/);
     expect(styles).toMatch(/\.cw-page--weekly \.cw-grid--weekly\s*\{\s*width:\s*min\(100%, clamp\(260px, calc\(100svh - 320px\), 500px\)\);/);
   });
@@ -186,6 +215,30 @@ describe("CrosswordPage", () => {
     expect(styles).toMatch(/\.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-bottom\)/);
     expect(styles).toMatch(/\.cw-page \.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-offset\)/);
     expect(styles).toMatch(/\.anagram-header > nav\s*\{[^}]*margin-top:\s*var\(--bw-game-actions-offset\)/);
+  });
+
+  it("uses the rendered grid edge to centre the clue list after a resize", async () => {
+    let notifyResize!: () => void;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(callback: () => void) { notifyResize = callback; }
+      observe = observe;
+      disconnect = disconnect;
+    });
+    try {
+      const page = render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
+      const grid = await screen.findByRole("grid", { name: "Crossword grid" });
+      expect(observe).toHaveBeenCalledWith(grid);
+      vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 408, 408));
+      notifyResize();
+      const layout = grid.closest<HTMLElement>(".cw-play-layout");
+      expect(layout?.style.getPropertyValue("--cw-grid-width")).toBe("408px");
+      page.unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("lets the desktop grid grow into the remaining space above the keyboard", async () => {
@@ -207,8 +260,14 @@ describe("CrosswordPage", () => {
     render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
     const grid = await screen.findByRole("grid", { name: "Crossword grid" });
     expect(grid.parentElement).toHaveClass("cw-grid-frame");
-    expect(grid.parentElement?.closest("main")?.nextElementSibling).toContainElement(
-      screen.getByRole("group", { name: "Crossword keyboard" })
-    );
+    const column = grid.closest(".cw-play-column");
+    expect(column?.firstElementChild).toBe(screen.getByRole("button", { name: /^Current clue/ }));
+    expect(column?.lastElementChild).toContainElement(screen.getByRole("group", { name: "Crossword keyboard" }));
+    expect(column?.nextElementSibling).toBe(screen.getByRole("complementary", { name: "Crossword clues" }));
+    const css = new Map<string, string>();
+    styles.walkRules(".cw-play-layout", rule => {
+      rule.walkDecls(decl => { css.set(decl.prop, decl.value); });
+    });
+    expect(css.get("grid-template-columns")).toBe("minmax(0, 1fr) var(--cw-grid-width, var(--cw-play-width)) minmax(0, 1fr)");
   });
 });

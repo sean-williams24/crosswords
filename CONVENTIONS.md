@@ -1291,6 +1291,15 @@ use the space left after the header, clue, and keyboard are laid out. The grid
 stays square and grows up to 650px. Narrower or shorter viewports use the
 compact grid sizes.
 
+### Web Crossword Clue List
+
+Quick and Pro Crossword keep a scrollable Across and Down list to the right
+of the grid at all viewport widths. The grid, clue bar, and keyboard share the
+page centre line. The list is centred between the rendered grid’s right edge
+and the page edge, with a maximum width of 480px. It spans from the top of the clue bar to the bottom
+of the keyboard. Selecting a clue in the sidebar or the
+Clues modal moves the grid selection to that answer.
+
 ### Web Game Header Actions
 
 Web game navigation puts each action label below its icon on desktop and

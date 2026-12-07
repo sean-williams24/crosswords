@@ -30,6 +30,7 @@ import type { CrosswordClue, CrosswordProgress, CrosswordPuzzle, CrosswordSelect
 import { CrosswordClueList } from "../features/crossword/components/CrosswordClueList";
 import { CrosswordCompletion } from "../features/crossword/components/CrosswordCompletion";
 import { CrosswordGrid } from "../features/crossword/components/CrosswordGrid";
+import { CrosswordPlayLayout } from "../features/crossword/components/CrosswordPlayLayout";
 import { CrosswordInstructions } from "../features/crossword/components/CrosswordInstructions";
 import { CrosswordKeyboard } from "../features/crossword/components/CrosswordKeyboard";
 import { CrosswordStats } from "../features/crossword/components/CrosswordStats";
@@ -325,11 +326,11 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
         {loading ? <StatusPanel title="Loading today’s crossword…" /> : null}
         {!loading && error ? <StatusPanel title={error}><button className="bw-primary-button" onClick={() => void loadPuzzle(date)} type="button">Try again</button></StatusPanel> : null}
         {!loading && puzzle && progress && selection ? (
-          <>
-            <main className="bw-game-main cw-game-main">
-              {usingCache ? <p className="bw-offline-note">Playing saved crossword offline</p> : null}
-              {syncError ? <p className="bw-offline-note">{syncError}</p> : null}
-              <p className="cw-puzzle-issue">#{puzzle.puzzleNumber}</p>
+          <main className="bw-game-main cw-game-main">
+            {usingCache ? <p className="bw-offline-note">Playing saved crossword offline</p> : null}
+            {syncError ? <p className="bw-offline-note">{syncError}</p> : null}
+            <p className="cw-puzzle-issue">#{puzzle.puzzleNumber}</p>
+            <CrosswordPlayLayout activeClueId={currentClue?.id ?? null} onSelect={selectClue} progress={progress} puzzle={puzzle}>
               <button
                 aria-label={`Current clue ${currentClue?.number ?? ""} ${currentClue?.direction ?? ""}: ${clueText ?? ""}`}
                 className="cw-clue-bar"
@@ -349,14 +350,14 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
                 <strong>{clueText}</strong>
               </button>
               <CrosswordGrid activeClue={currentClue} correctHighlight={settings.correctHighlight} onSelect={(row, col) => { setSelection((current) => current ? selectCell(puzzle, current, row, col) : current); setShowHint(false); }} progress={progress} puzzle={puzzle} selection={selection} />
-              {shareResult && sheet === null ? <PuzzleResultShare compact result={shareResult} showPreview={false} /> : null}
-            </main>
-            <footer className="bw-game-controls cw-game-controls">
-              <div aria-label={`${stats.rollingScore} of 70 crossword points`} className="bw-game-score bw-game-score--keyboard-width"><span style={{ clipPath: `inset(0 ${100 - Math.max(1, (stats.rollingScore / 70) * 100)}% 0 0)` }} /></div>
-              <p className="cw-score-label">Today: {liveScore}/5</p>
-              <CrosswordKeyboard disabled={progress.completedAt !== null} onDelete={handleDelete} onLetter={handleLetter} />
-            </footer>
-          </>
+              <footer className="bw-game-controls cw-game-controls">
+                <div aria-label={`${stats.rollingScore} of 70 crossword points`} className="bw-game-score bw-game-score--keyboard-width"><span style={{ clipPath: `inset(0 ${100 - Math.max(1, (stats.rollingScore / 70) * 100)}% 0 0)` }} /></div>
+                <p className="cw-score-label">Today: {liveScore}/5</p>
+                <CrosswordKeyboard disabled={progress.completedAt !== null} onDelete={handleDelete} onLetter={handleLetter} />
+              </footer>
+            </CrosswordPlayLayout>
+            {shareResult && sheet === null ? <PuzzleResultShare compact result={shareResult} showPreview={false} /> : null}
+          </main>
         ) : null}
       </div>
       <Footer />

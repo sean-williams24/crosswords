@@ -30,6 +30,7 @@ import type { CrosswordClue, CrosswordProgress, CrosswordPuzzle, CrosswordSelect
 import { CrosswordClueList } from "../features/crossword/components/CrosswordClueList";
 import { CrosswordCompletion } from "../features/crossword/components/CrosswordCompletion";
 import { CrosswordGrid } from "../features/crossword/components/CrosswordGrid";
+import { CrosswordPlayLayout } from "../features/crossword/components/CrosswordPlayLayout";
 import { CrosswordInstructions } from "../features/crossword/components/CrosswordInstructions";
 import { CrosswordKeyboard } from "../features/crossword/components/CrosswordKeyboard";
 import { CrosswordStats } from "../features/crossword/components/CrosswordStats";
@@ -232,6 +233,13 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
     : crosswordScore(progress.completedClueIds.length, puzzle.clues.length, progress.hintsUsed) : 0;
   const giveUpScore = progress ? progress.date === localWeekStartString() ? liveScore : progress.releaseDateScore : 0;
 
+  function selectClue(clue: CrosswordClue) {
+    if (!progress) return;
+    setSelection(navigateToClue(progress, clue));
+    setShowHint(false);
+    setSheet(null);
+  }
+
   function confirmGiveUp() {
     if (!puzzle || !progress || progress.completedAt) return;
     const updated = persist(giveUp(progress, puzzle, new Date(), "weekly")); setShowHint(false);
@@ -266,21 +274,23 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
         </header>
         {loading ? <StatusPanel title="Loading this week’s Pro Crossword…" /> : null}
         {!loading && error ? <StatusPanel title={error}><button className="bw-primary-button" onClick={() => void loadPuzzle(weekDate)} type="button">Try again</button></StatusPanel> : null}
-        {!loading && puzzle && progress && selection ? <>
+        {!loading && puzzle && progress && selection ? (
           <main className="bw-game-main cw-game-main">
             {usingCache ? <p className="bw-offline-note">Playing saved crossword offline</p> : null}
             {syncError ? <p className="bw-offline-note">{syncError}</p> : null}
             <p className="cw-puzzle-issue">#{puzzle.puzzleNumber}</p>
-            <button aria-label={`Current clue ${currentClue?.number ?? ""} ${currentClue?.direction ?? ""}: ${clueText ?? ""}`} className="cw-clue-bar" onClick={() => { if (skipClueToggle.current) { skipClueToggle.current = false; return; } setSelection((current) => current ? toggleDirection(puzzle, current) : current); setShowHint(false); }} onPointerDown={(event) => setClueDragStart(event.clientX)} onPointerUp={(event) => { if (clueDragStart === null) return; const delta = event.clientX - clueDragStart; if (delta > 50) { skipClueToggle.current = true; moveClue(-1); } if (delta < -50) { skipClueToggle.current = true; moveClue(1); } setClueDragStart(null); }} type="button"><span>{currentClue ? `${currentClue.number}${currentClue.direction === "across" ? "A" : "D"}` : ""}</span><strong>{clueText}</strong></button>
-            <CrosswordGrid activeClue={currentClue} correctHighlight={settings.correctHighlight} onSelect={(row, col) => { setSelection((current) => current ? selectCell(puzzle, current, row, col) : current); setShowHint(false); }} progress={progress} puzzle={puzzle} selection={selection} />
+            <CrosswordPlayLayout activeClueId={currentClue?.id ?? null} onSelect={selectClue} progress={progress} puzzle={puzzle}>
+              <button aria-label={`Current clue ${currentClue?.number ?? ""} ${currentClue?.direction ?? ""}: ${clueText ?? ""}`} className="cw-clue-bar" onClick={() => { if (skipClueToggle.current) { skipClueToggle.current = false; return; } setSelection((current) => current ? toggleDirection(puzzle, current) : current); setShowHint(false); }} onPointerDown={(event) => setClueDragStart(event.clientX)} onPointerUp={(event) => { if (clueDragStart === null) return; const delta = event.clientX - clueDragStart; if (delta > 50) { skipClueToggle.current = true; moveClue(-1); } if (delta < -50) { skipClueToggle.current = true; moveClue(1); } setClueDragStart(null); }} type="button"><span>{currentClue ? `${currentClue.number}${currentClue.direction === "across" ? "A" : "D"}` : ""}</span><strong>{clueText}</strong></button>
+              <CrosswordGrid activeClue={currentClue} correctHighlight={settings.correctHighlight} onSelect={(row, col) => { setSelection((current) => current ? selectCell(puzzle, current, row, col) : current); setShowHint(false); }} progress={progress} puzzle={puzzle} selection={selection} />
+              <footer className="bw-game-controls cw-game-controls"><div aria-label={`${stats.rollingScore} of 10 weekly crossword points`} className="bw-game-score bw-game-score--keyboard-width"><span style={{ clipPath: `inset(0 ${100 - Math.max(1, (stats.rollingScore / 10) * 100)}% 0 0)` }} /></div><p className="cw-score-label">This week: {liveScore}/5</p><CrosswordKeyboard disabled={progress.completedAt !== null} onDelete={handleDelete} onLetter={handleLetter} /></footer>
+            </CrosswordPlayLayout>
             {shareResult && sheet === null ? <PuzzleResultShare compact result={shareResult} showPreview={false} /> : null}
           </main>
-          <footer className="bw-game-controls cw-game-controls"><div aria-label={`${stats.rollingScore} of 10 weekly crossword points`} className="bw-game-score bw-game-score--keyboard-width"><span style={{ clipPath: `inset(0 ${100 - Math.max(1, (stats.rollingScore / 10) * 100)}% 0 0)` }} /></div><p className="cw-score-label">This week: {liveScore}/5</p><CrosswordKeyboard disabled={progress.completedAt !== null} onDelete={handleDelete} onLetter={handleLetter} /></footer>
-        </> : null}
+        ) : null}
       </div>
       <Footer />
       {sheet === "instructions" ? <CrosswordInstructions onClose={() => setSheet(null)} onCorrectHighlightChange={changeCorrectHighlight} settings={settings} /> : null}
-      {sheet === "clues" && puzzle && progress ? <CrosswordClueList activeClueId={currentClue?.id ?? null} onClose={() => setSheet(null)} onSelect={(clue: CrosswordClue) => { setSelection(navigateToClue(progress, clue)); setShowHint(false); setSheet(null); }} progress={progress} puzzle={puzzle} /> : null}
+      {sheet === "clues" && puzzle && progress ? <CrosswordClueList activeClueId={currentClue?.id ?? null} onClose={() => setSheet(null)} onSelect={selectClue} progress={progress} puzzle={puzzle} /> : null}
       {sheet === "stats" ? <CrosswordStats kind="weekly" onClose={() => setSheet(null)} stats={stats} /> : null}
       {sheet === "hint" && puzzle && progress && currentClue && selection ? <GameConfirmationDialog
         game="weekly_crossword" kind="crosswordHint" description={hintConfirmationMessage(progress.hintsUsed)}
