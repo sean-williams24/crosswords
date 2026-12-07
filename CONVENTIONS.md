@@ -1353,7 +1353,7 @@ submission clears Midword feedback immediately, and repeated rejections restart
 the dismissal timers; clearing feedback or leaving the game cancels them.
 Validation and guess counts stay unchanged. Reduce Motion also skips the shake.
 
-## Web Sixfold Playtest
+## Web Deduce Playtest
 
 The Vite development route `/playtest/six-letter` starts at LETTER. Next puzzle
 cycles through LETTER, PLANET, and VIOLET after a completed round. Round state
@@ -1376,6 +1376,47 @@ The standard Backword keyboard stays at the bottom of the playtest viewport.
 The board scrolls above it and brings the newest row into view after each
 accepted guess. Cells have no borders. The active cell uses a tinted fill, and
 submitted cells and keys share the feedback fills and screen-reader labels.
+
+## iOS Deduce Playtest
+
+In DEBUG builds, triple-tap the Home logo and open **Playtests → Deduce** in
+Debug Settings. The playtest cycles through the same three puzzles as the web
+version, with in-memory progress and the existing iOS English word validator.
+The six capsules, three feedback colours, and staggered row reveal follow the
+web playtest. The standard iOS keyboard stays docked below the scrolling board.
+The info button opens the How to Play sheet with the colour key. Practice
+rounds on both platforms remain in memory.
+
+## Daily Deduce
+
+The Deduce Home card and web route `/deduce` open the same daily puzzle for
+guests and signed-in players. Supabase makes released puzzles publicly readable
+from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
+their exact local date and switch at local midnight, including during play.
+The Home card appears when today's puzzle is available. The public puzzle cache
+can be reused across sign-in changes and during offline play.
+
+Daily play on both platforms accepts the existing Intervls six-letter English
+dictionary. Regenerate the attributed iOS resource from the web list with
+`python3 Backend/prepare_deduce_schedule.py dictionary`. Practice validation on iOS
+continues to use the system dictionary.
+
+Only submitted guesses are stored. Guests save on their device or browser.
+Signed-in saves are scoped by account and date and saved locally before sync.
+Pending saves retry after connectivity returns or the game is reopened,
+including after their release date. A cloud conflict
+keeps one complete sequence of guesses. A solve takes priority, then any
+terminal round, then more accepted guesses, then the latest update. The merge
+function derives outcome from the answer and awards zero rating points. An
+active board with typed input defers cloud restores until reopened. Deduce is
+outside Daily Intervls, archive, streaks and ratings.
+
+Apply the migration to the configured Supabase project before releasing the
+clients. Run the transactional checks in `Backend/test_deduce.sql` against an
+isolated database. Generate the initial 28-day schedule with
+`python3 Backend/prepare_deduce_schedule.py schedule YYYY-MM-DD`. Review the SQL
+before applying it and keep the schedule server-side. Keep each published
+answer fixed so clients with cached content play the same round.
 
 ## Website Backword Parity
 

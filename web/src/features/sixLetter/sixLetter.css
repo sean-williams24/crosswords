@@ -218,3 +218,21 @@
   margin-top: .25rem;
   border-radius: .25rem;
 }
+
+.six-letter-unavailable {
+  width: min(100% - 2rem, 29rem);
+  margin: 4rem auto;
+  color: var(--app-text-primary);
+}
+
+.six-letter-unavailable a {
+  text-decoration: underline;
+}
+
+.home-game-card--deduce {
+  background: #9b80c7;
+  color: #231735;
+}
+@media (min-width: 681px) {
+  .home-dashboard__game--deduce { order: 6; }
+}

@@ -34,12 +34,12 @@ struct HomeGamesLayoutTests {
     @Test("Archive button follows Quick Crossword and sits above Midword")
     func archiveButtonPosition() {
         #expect(HomeGamesLayout.gamesBeforeArchiveButton == [.backword, .quickCrossword])
-        #expect(HomeGamesLayout.gamesAfterArchiveButton == [.midword, .anagram, .proCrossword])
+        #expect(HomeGamesLayout.gamesAfterArchiveButton == [.midword, .anagram, .proCrossword, .deduce])
         #expect(HomeGamesLayout.gamesBeforeArchiveButton + HomeGamesLayout.gamesAfterArchiveButton
                 == HomeGamesLayout.games)
     }
 
-    @Test("Regular width arranges the five games in two columns")
+    @Test("Regular width arranges the games in two columns")
     func regularWidthGames() {
         #expect(HomeGamesLayout.usesTwoColumns(for: .regular))
         #expect(HomeGamesLayout.columns(for: .regular).count == 2)
@@ -48,7 +48,8 @@ struct HomeGamesLayoutTests {
             .quickCrossword,
             .midword,
             .anagram,
-            .proCrossword
+            .proCrossword,
+            .deduce
         ])
     }
 

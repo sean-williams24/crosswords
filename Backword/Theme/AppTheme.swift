@@ -61,9 +61,32 @@ extension Color {
     static let anagramSurface = Color("AnagramSurface")
     static let anagramInk = Color("AnagramInk")
     static let anagramOnOrange = Color("AnagramOnOrange")
+    static let sixfoldRightPlace = Color(red: 155 / 255, green: 128 / 255, blue: 199 / 255)
+    static let sixfoldOnRightPlace = Color(red: 35 / 255, green: 23 / 255, blue: 53 / 255)
+    static let sixfoldElsewhere = Color(red: 255 / 255, green: 191 / 255, blue: 181 / 255)
+    static let sixfoldOnElsewhere = Color(red: 72 / 255, green: 39 / 255, blue: 35 / 255)
+    static let sixfoldNoMatch = Color("SixfoldNoMatch")
     static let homeDailyBackword = Color("HomeDailyBackword")
     static let homeDailyAnagram = Color("HomeDailyAnagram")
     static let homeDailyMidword = Color("HomeDailyMidword")
+}
+
+extension SixfoldLetterFeedback {
+    var fill: Color {
+        switch self {
+        case .rightPlace: .sixfoldRightPlace
+        case .elsewhere: .sixfoldElsewhere
+        case .noMatch: .sixfoldNoMatch
+        }
+    }
+
+    var textColor: Color {
+        switch self {
+        case .rightPlace: .sixfoldOnRightPlace
+        case .elsewhere: .sixfoldOnElsewhere
+        case .noMatch: .appTextPrimary
+        }
+    }
 }
 
 extension DailyChallengeGame {
@@ -369,6 +392,12 @@ struct AppLayout {
     static let midwordGuessCellSpacing: CGFloat = 6
     static let midwordCompletionCellSpacing: CGFloat = 8
     static let midwordCompletionCelebrationScale: CGFloat = 1.06
+    static let sixfoldBoardMaxWidth: CGFloat = 464
+    static let sixfoldPreferredCellSize: CGFloat = 68
+    static let sixfoldLetterFontSize: CGFloat = 21
+    static let sixfoldCapsuleWidth: CGFloat = 36
+    static let sixfoldCapsuleHeight: CGFloat = 10
+    static let sixfoldCapsuleCornerRadius: CGFloat = 3
 
     var isiPad: Bool {
         sizeClass == .regular

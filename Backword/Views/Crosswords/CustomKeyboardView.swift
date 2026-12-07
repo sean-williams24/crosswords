@@ -15,6 +15,7 @@ struct CustomKeyboardView: View {
     var specialKeyColor: Color = .appGridLine.opacity(0.8)
     var textColor: Color = .appTextPrimary
     var specialTextColor: Color? = nil
+    var letterAppearance: (String) -> KeyboardRowsView.LetterAppearance? = { _ in nil }
 
     var body: some View {
         GameDynamicTypeContainer {
@@ -24,7 +25,8 @@ struct CustomKeyboardView: View {
                 keyColor: keyColor,
                 specialKeyColor: specialKeyColor,
                 textColor: textColor,
-                specialTextColor: specialTextColor
+                specialTextColor: specialTextColor,
+                letterAppearance: letterAppearance
             )
         }
         .padding(AppLayout.keyboardPadding)

@@ -12,8 +12,9 @@ const feedbackStrength: Record<LetterFeedback, number> = {
 };
 
 export type Guess = { word: string; feedback: LetterFeedback[] };
-type Round = {
-  answerIndex: number;
+export type Round = {
+  answer: string;
+  answerIndex: number | null;
   draft: string;
   guesses: Guess[];
   message: string;
@@ -27,11 +28,17 @@ export type Action =
   | { type: "next" };
 
 export function startRound(answerIndex = 0): Round {
-  return { answerIndex, draft: "", guesses: [], message: "", status: "playing" };
+  return { ...restoreRound(answers[answerIndex]), answerIndex };
+}
+
+export function restoreRound(answer: string, words: readonly string[] = []): Round {
+  const guesses = words.map((word) => ({ word, feedback: scoreGuess(answer, word) }));
+  const status = words.at(-1) === answer ? "won" : words.length === attemptLimit ? "lost" : "playing";
+  return { answer, answerIndex: null, draft: "", guesses, message: "", status };
 }
 
 export function roundAnswer(round: Round): string {
-  return answers[round.answerIndex];
+  return round.answer;
 }
 
 export function scoreGuess(answer: string, guess: string): LetterFeedback[] {
@@ -70,21 +77,24 @@ export function keyboardFeedback(guesses: readonly Guess[]) {
 
 export function updateRound(round: Round, action: Action): Round {
   if (round.status !== "playing") {
-    return action.type === "next" ? startRound((round.answerIndex + 1) % answers.length) : round;
+    return action.type === "next" && round.answerIndex !== null ? startRound((round.answerIndex + 1) % answers.length) : round;
   }
 
   switch (action.type) {
     case "next":
       return round;
     case "letter":
-      if (round.draft.length === wordLength) return round;
+      if (round.draft.length === wordLength || !/^[A-Z]$/.test(action.letter)) return round;
       return { ...round, draft: round.draft + action.letter, message: "" };
     case "delete":
       return { ...round, draft: round.draft.slice(0, -1), message: "" };
     case "submit": {
       const word = round.draft;
       if (word.length !== wordLength) return { ...round, message: "Enter six letters." };
-      if (!validEnglishWords.has(word)) return { ...round, message: "That word is outside the practice dictionary." };
+      if (word !== round.answer && !validEnglishWords.has(word)) {
+        const message = round.answerIndex === null ? "Not a valid word." : "That word is outside the practice dictionary.";
+        return { ...round, message };
+      }
       if (round.guesses.some((guess) => guess.word === word)) {
         return { ...round, message: "You’ve already tried that word." };
       }

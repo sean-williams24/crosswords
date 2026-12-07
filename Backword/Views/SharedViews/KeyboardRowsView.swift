@@ -2,6 +2,12 @@ import SwiftUI
 
 /// Keeps scaled spacing below the keyboard's Dynamic Type boundary.
 struct KeyboardRowsView: View {
+    struct LetterAppearance {
+        let fill: Color
+        let textColor: Color
+        let accessibilityLabel: String
+    }
+
     @ScaledMetric private var rowSpacing: CGFloat = 8
     @ScaledMetric private var keySpacing: CGFloat = 6
 
@@ -17,14 +23,21 @@ struct KeyboardRowsView: View {
     var specialKeyColor: Color
     var textColor: Color
     var specialTextColor: Color?
+    var letterAppearance: (String) -> LetterAppearance? = { _ in nil }
 
     var body: some View {
         VStack(spacing: rowSpacing) {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: keySpacing) {
                     ForEach(row, id: \.self) { char in
+                        let appearance = letterAppearance(char)
                         Button(char) { onKeyTap(char) }
-                            .buttonStyle(KeyButtonStyle(keyColor: keyColor, specialKeyColor: specialKeyColor, textColor: textColor))
+                            .buttonStyle(KeyButtonStyle(
+                                keyColor: appearance?.fill ?? keyColor,
+                                specialKeyColor: specialKeyColor,
+                                textColor: appearance?.textColor ?? textColor
+                            ))
+                            .accessibilityLabel(appearance?.accessibilityLabel ?? char)
                     }
 
                     if row == rows.last {

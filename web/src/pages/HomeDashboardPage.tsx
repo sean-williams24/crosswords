@@ -10,6 +10,7 @@ import { createAnagramStorage } from "../features/anagram/storage";
 import { anagramStats } from "../features/anagram/engine";
 import { AnagramHomeCard } from "../features/anagram/AnagramHomeCard";
 import { createMidwordStorage } from "../features/midword/storage";
+import { DeduceHomeCard } from "../features/sixLetter/DeduceHomeCard";
 import { MidwordHomeCard } from "../features/midword/MidwordHomeCard";
 import { backwordDashboardScore, backwordDashboardStatus } from "../features/home/backwordStatus";
 import { HomeProfileRatingLink } from "../features/home/HomeProfileRatingLink";
@@ -287,6 +288,7 @@ export function HomeDashboardPage() {
                     </Link>
                   )}
                 </div>
+                <DeduceHomeCard account={user?.id} date={today} />
               </>
             )}
           </div>

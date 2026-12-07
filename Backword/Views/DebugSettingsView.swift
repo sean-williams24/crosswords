@@ -36,6 +36,14 @@ struct DebugSettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Playtests") {
+                    NavigationLink {
+                        SixfoldPracticeView()
+                    } label: {
+                        Label("Deduce", systemImage: "square.grid.3x3")
+                            .font(AppFont.body())
+                    }
+                }
                 if previewDailyCelebration != nil || replayDailyCelebration != nil {
                     Section {
                         if let previewDailyCelebration {

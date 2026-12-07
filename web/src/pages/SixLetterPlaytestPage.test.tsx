@@ -38,8 +38,8 @@ it("shows the colour key only in How to Play and preserves the draft while it is
 
 it("accepts both keyboards, exposes letter feedback in text and clears it on the next puzzle", async () => {
   const user = openPlaytest();
-  expect(screen.getByRole("heading", { level: 1, name: "Sixfold" })).toBeInTheDocument();
-  expect(document.title).toBe("Sixfold | Intervls");
+  expect(screen.getByRole("heading", { level: 1, name: "Deduce" })).toBeInTheDocument();
+  expect(document.title).toBe("Deduce | Intervls");
   expectGuessesUsed(0);
   expect(screen.queryByText("Your guesses")).toBeNull();
   await user.keyboard("tellerr{Backspace}r{Enter}");

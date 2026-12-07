@@ -59,6 +59,7 @@ targets:
       - path: CrosswordsTests/CompletedBackwordCardLayoutTests.swift
       - path: CrosswordsTests/TimedGameStartLayoutTests.swift
       - path: CrosswordsTests/TimedMidwordTests.swift
+      - path: CrosswordsTests/SixfoldViewModelTests.swift
       - path: CrosswordsTests/ScoringRuleViewTests.swift
       - path: CrosswordsTests/DailyChallengeSnapshotTests.swift
       - path: CrosswordsTests/HomeDailyChallengeViewModelTests.swift

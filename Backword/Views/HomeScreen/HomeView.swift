@@ -17,6 +17,7 @@ struct HomeView: View {
     @StateObject private var midwordService = MidwordService()
     @State private var midwordProgress: MidwordProgress?
     @StateObject private var anagramService = AnagramService()
+    @StateObject private var deduceService = DeduceService()
     @StateObject private var backwordStatsService = BackwordStatsService()
     @StateObject private var dailyChallenge = HomeDailyChallengeViewModel()
     @State private var anagramProgressRecords: [AnagramProgress] = []
@@ -138,6 +139,7 @@ struct HomeView: View {
 
     var body: some View {
         homeLifecycleView
+            .environmentObject(deduceService)
             .modifier(AnalyticsConsentBannerPresentation(
                 isAvailable: offersAnalyticsConsentBanner && dailyIntervlsOnboarding.pendingStep == nil
                     && dailyIntervlsGuideMode?.isOnboarding != true
@@ -248,6 +250,8 @@ struct HomeView: View {
                     .environmentObject(ratingService)
                     .environment(\.dailyCompletionNavigation, completionNavigation(for: .midword, date: puzzle.date))
             }
+        case "deduce":
+            DeduceDailyView()
         case "anagram":
             if let puzzle = anagramService.todaysPuzzle {
                 anagramDestination(puzzle: puzzle)
@@ -621,6 +625,8 @@ struct HomeView: View {
             anagramCard
         case .midword:
             midwordCard
+        case .deduce:
+            DeduceHomeCard()
         case .proCrossword:
             WeeklyCrosswordCard(viewModel: viewModel, isProUser: storeService.isProUser)
                 .environmentObject(storeService)
@@ -1042,6 +1048,7 @@ enum HomeGamesLayout {
         case midword
         case anagram
         case proCrossword
+        case deduce
     }
 
     static let games = Game.allCases

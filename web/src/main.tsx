@@ -8,6 +8,7 @@ import { AnalyticsProvider, AnalyticsRouteTracker } from "./features/analytics/A
 import { ThemeProvider } from "./features/theme/ThemeProvider";
 import "./styles.css";
 import "./features/midword/midword.css";
+import "./features/sixLetter/sixLetter.css";
 
 const SixLetterPlaytestPage = import.meta.env.DEV
   ? lazy(() => import("./pages/SixLetterPlaytestPage"))

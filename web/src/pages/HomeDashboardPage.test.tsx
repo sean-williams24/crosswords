@@ -31,10 +31,19 @@ const testIssueNumbers = vi.hoisted(() => ({
   value: { backword: 121, anagram: 1 as number | null, midword: 11, crossword: 122, weeklyCrossword: 23 }
 }));
 
+const testDeduce = vi.hoisted(() => ({ hasPuzzle: false }));
+
 const sync = vi.hoisted(() => ({
   refreshAccountProgress: vi.fn().mockResolvedValue(undefined)
 }));
 
+vi.mock("../features/sixLetter/useDeduceDay", () => ({
+  useDeduceDay: (_account: string | undefined, date: string) => ({
+    puzzle: testDeduce.hasPuzzle ? { date, answer: "LETTER" } : null,
+    progress: null,
+    status: testDeduce.hasPuzzle ? "ready" : "unavailable"
+  })
+}));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => testAuth.value }));
 vi.mock("../features/home/useHomeGameIssueNumbers", () => ({ useHomeGameIssueNumbers: () => testIssueNumbers.value }));
 vi.mock("../features/sync/progressSync", async () => {
@@ -84,6 +93,7 @@ describe("web home dashboard", () => {
     localStorage.setItem(dailyIntervlsOnboardingKey, "complete");
     sessionStorage.clear();
     testAuth.value = { entitlement: null, ready: true, user: null };
+    testDeduce.hasPuzzle = false;
     testWordOfTheDay.notify = null;
     testWordOfTheDay.state = "loaded";
     testIssueNumbers.value = { backword: 121, anagram: 1, midword: 11, crossword: 122, weeklyCrossword: 23 };
@@ -92,6 +102,13 @@ describe("web home dashboard", () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it("adds Deduce to the standard Home grid for signed-out players", () => {
+    testDeduce.hasPuzzle = true;
+    const { container } = renderDashboard();
+    const gamesGrid = container.querySelector(".home-dashboard__games-grid") as HTMLElement;
+    expect(within(gamesGrid).getByRole("link", { name: "Deduce" })).toHaveAttribute("href", "/deduce");
+  });
 
   it("uses a 6px corner radius for the shared Daily Intervls guide card and buttons", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/dailyIntervlsGuide.css"), "utf8");
