@@ -5,6 +5,7 @@ struct SixfoldBoardRow: View {
     var feedback: [SixfoldLetterFeedback]?
     let sizing: LetterRowSizing
     var revealsCells = false
+    var flipsWinningTiles = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var visibleCount = 0
@@ -17,7 +18,7 @@ struct SixfoldBoardRow: View {
                 let letter = index < letters.count ? String(letters[index]) : ""
                 let state = feedback?[index]
                 let isActive = feedback == nil && index == letters.count
-                cell(letter, feedback: state, isActive: isActive)
+                tile(letter, feedback: state, isActive: isActive, index: index)
                     .opacity(visible ? 1 : 0)
                     .offset(y: visible ? 0 : sizing.spacing)
             }
@@ -40,14 +41,31 @@ struct SixfoldBoardRow: View {
         }
     }
 
-    private func cell(_ letter: String, feedback: SixfoldLetterFeedback?, isActive: Bool) -> some View {
+    @ViewBuilder
+    private func tile(_ letter: String, feedback: SixfoldLetterFeedback?, isActive: Bool, index: Int) -> some View {
+        if flipsWinningTiles {
+            SixfoldWinningTile(index: index) { showsFeedback in
+                cell(letter, feedback: feedback, isActive: isActive, showsFeedback: showsFeedback)
+            }
+        } else {
+            cell(letter, feedback: feedback, isActive: isActive)
+        }
+    }
+
+    private func cell(
+        _ letter: String,
+        feedback: SixfoldLetterFeedback?,
+        isActive: Bool,
+        showsFeedback: Bool = true
+    ) -> some View {
         let shape = RoundedRectangle(cornerRadius: AppLayout.keyboardKeyCornerRadius)
+        let visibleFeedback = showsFeedback ? feedback : nil
         return ZStack {
-            shape.fill(feedback?.fill ?? .appGridLine)
+            shape.fill(visibleFeedback?.fill ?? .appGridLine)
             if isActive { shape.fill(Color.sixfoldRightPlace.opacity(0.24)) }
             Text(letter)
                 .font(AppFont.header(AppLayout.sixfoldLetterFontSize))
-                .foregroundStyle(feedback?.textColor ?? .appTextPrimary)
+                .foregroundStyle(visibleFeedback?.textColor ?? .appTextPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }

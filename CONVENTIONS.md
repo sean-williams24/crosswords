@@ -1387,6 +1387,11 @@ web playtest. The standard iOS keyboard stays docked below the scrolling board.
 The info button opens the How to Play sheet with the colour key. Practice
 rounds on both platforms remain in memory.
 
+Daily and practice Deduce on iOS flip each newly won tile side to side with a
+purple glow, staggered from left to right to match the web animation. Reduce
+Motion shows the finished row immediately. Saved wins render the finished row
+when reopened.
+
 ## Daily Deduce
 
 The Deduce Home card and web route `/deduce` open the same daily puzzle for

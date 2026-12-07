@@ -81,10 +81,12 @@ struct SixfoldViewModelTests {
             submit(word, to: model)
             #expect(model.outcome == .playing)
         }
-        submit("FAMILY", to: model)
+        let lastMiss = submit("FAMILY", to: model)
+        #expect(lastMiss == nil)
         #expect(model.outcome == .lost)
         #expect(model.result == "The word was LETTER.")
-        submit("LETTER", to: model)
+        let afterLoss = submit("LETTER", to: model)
+        #expect(afterLoss == nil)
         #expect(model.guesses.count == 6)
 
         model.nextPuzzle()
@@ -102,13 +104,15 @@ struct SixfoldViewModelTests {
         let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL"]
         let model = SixfoldViewModel(isValidWord: { misses.contains($0) })
         for word in misses { submit(word, to: model) }
-        submit("LETTER", to: model)
+        let winningGuess = submit("LETTER", to: model)
+        #expect(winningGuess?.id == "LETTER")
         #expect(model.outcome == .won)
         #expect(model.result == "You found LETTER in 6 guesses.")
 
         for answer in ["PLANET", "VIOLET", "LETTER"] {
             model.nextPuzzle()
-            submit(answer, to: model)
+            let winningGuess = submit(answer, to: model)
+            #expect(winningGuess?.id == answer)
             #expect(model.outcome == .won)
             #expect(model.result == "You found \(answer) in 1 guess.")
         }
@@ -127,16 +131,34 @@ struct SixfoldViewModelTests {
         #expect(model.keyboardFeedback["L"] == .elsewhere)
         #expect(writes.isEmpty)
 
-        submit("ZZZZZZ", to: model)
+        let rejected = submit("ZZZZZZ", to: model)
+        #expect(rejected == nil)
         #expect(model.message == "Not a valid word.")
         #expect(writes.isEmpty)
         for _ in model.draft { model.deleteLetter() }
-        submit("STREAM", to: model)
-        submit("LETTER", to: model)
+        let accepted = submit("STREAM", to: model)
+        #expect(accepted == nil)
+        let winningGuess = submit("LETTER", to: model)
+        #expect(winningGuess?.id == "LETTER")
         #expect(writes == [["TELLER", "STREAM"], ["TELLER", "STREAM", "LETTER"]])
         #expect(model.result == "You found LETTER in 3 guesses.")
         model.nextPuzzle()
         #expect(model.outcome == .won)
+    }
+
+    @Test("A restored daily win cannot request another winning reveal")
+    func restoredWinIsAlreadyComplete() {
+        let date = "2026-12-07"
+        let puzzle = DeduceDailyPuzzle(date: date, answer: "LETTER")
+        let saved = DeduceProgress(date: date, guesses: ["TELLER", "LETTER"], updatedAt: "2026-12-07T12:00:00Z")
+        let model = SixfoldViewModel(puzzle: puzzle, progress: saved) { _ in
+            Issue.record("Restored guesses must not be re-submitted")
+        }
+
+        #expect(model.outcome == .won)
+        let winningGuess = model.submitGuess()
+        #expect(winningGuess == nil)
+        #expect(model.guesses.map(\.word) == ["TELLER", "LETTER"])
     }
 
     @Test("Late sync only restores the current daily puzzle before the player enters letters")
@@ -155,8 +177,9 @@ struct SixfoldViewModelTests {
         #expect(model.draft == "P")
     }
 
-    private func submit(_ word: String, to model: SixfoldViewModel) {
+    @discardableResult
+    private func submit(_ word: String, to model: SixfoldViewModel) -> SixfoldGuess? {
         for letter in word { model.enterLetter(String(letter)) }
-        model.submitGuess()
+        return model.submitGuess()
     }
 }

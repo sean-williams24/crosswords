@@ -3,6 +3,7 @@ import SwiftUI
 struct SixfoldView: View {
     @ObservedObject var viewModel: SixfoldViewModel
     @State private var showsInstructions = false
+    @State private var winningGuessID: String?
 
     var body: some View {
         GameDynamicTypeContainer {
@@ -10,7 +11,8 @@ struct SixfoldView: View {
                 SixfoldBoardView(
                     guesses: viewModel.guesses,
                     draft: viewModel.outcome == .playing ? viewModel.draft : nil,
-                    message: viewModel.message
+                    message: viewModel.message,
+                    winningGuessID: winningGuessID
                 )
                 controls
             }
@@ -46,15 +48,17 @@ struct SixfoldView: View {
                         GameSubmitButton(
                             backgroundColor: .sixfoldRightPlace,
                             textColor: .sixfoldOnRightPlace,
-                            title: "Next puzzle",
-                            action: viewModel.nextPuzzle
-                        )
+                            title: "Next puzzle"
+                        ) {
+                            winningGuessID = nil
+                            viewModel.nextPuzzle()
+                        }
                     }
                 }
                 .padding(.horizontal, AppLayout.screenPadding)
             } else if viewModel.canSubmit {
                 GameSubmitButton(backgroundColor: .sixfoldRightPlace, textColor: .sixfoldOnRightPlace) {
-                    viewModel.submitGuess()
+                    winningGuessID = viewModel.submitGuess()?.id
                 }
                 .padding(.horizontal, AppLayout.screenPadding)
             }

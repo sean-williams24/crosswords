@@ -6,6 +6,7 @@ struct SixfoldBoardView: View {
     let guesses: [SixfoldGuess]
     let draft: String?
     let message: String?
+    let winningGuessID: String?
 
     var body: some View {
         GeometryReader { geometry in
@@ -22,7 +23,12 @@ struct SixfoldBoardView: View {
                         introduction.id(ScrollTarget.top)
                         attempts.padding(.vertical, AppLayout.backwordLetterCellSpacing)
                         ForEach(guesses) { guess in
-                            SixfoldBoardRow(word: guess.word, feedback: guess.feedback, sizing: sizing)
+                            SixfoldBoardRow(
+                                word: guess.word,
+                                feedback: guess.feedback,
+                                sizing: sizing,
+                                flipsWinningTiles: guess.id == winningGuessID
+                            )
                         }
                         if let draft {
                             SixfoldBoardRow(word: draft, sizing: sizing, revealsCells: !guesses.isEmpty)

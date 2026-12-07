@@ -20,6 +20,7 @@
 		A5F010000000000000000103 /* SixfoldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000003 /* SixfoldView.swift */; };
 		A5F010000000000000000104 /* SixfoldBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000004 /* SixfoldBoardView.swift */; };
 		A5F010000000000000000105 /* SixfoldBoardRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000005 /* SixfoldBoardRow.swift */; };
+		A5F010000000000000000111 /* SixfoldWinningTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000011 /* SixfoldWinningTile.swift */; };
 		A5F010000000000000000106 /* SixfoldInstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000006 /* SixfoldInstructionsView.swift */; };
 		A5F010000000000000000107 /* ../CrosswordsTests/SixfoldViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000007 /* ../CrosswordsTests/SixfoldViewModelTests.swift */; };
 		02C1A6E50078D9539A02B6DE /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD9FF2FC2ECF11EDD31D930 /* PuzzleView.swift */; };
@@ -346,6 +347,7 @@
 		A5F010000000000000000003 /* SixfoldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldView.swift; sourceTree = "<group>"; };
 		A5F010000000000000000004 /* SixfoldBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldBoardView.swift; sourceTree = "<group>"; };
 		A5F010000000000000000005 /* SixfoldBoardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldBoardRow.swift; sourceTree = "<group>"; };
+		A5F010000000000000000011 /* SixfoldWinningTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldWinningTile.swift; sourceTree = "<group>"; };
 		A5F010000000000000000006 /* SixfoldInstructionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldInstructionsView.swift; sourceTree = "<group>"; };
 		A5F010000000000000000007 /* ../CrosswordsTests/SixfoldViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/SixfoldViewModelTests.swift; sourceTree = "<group>"; };
 		038A68C6C4BF20D72379BD11 /* Backword.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Backword.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1177,6 +1179,7 @@
 				A5F010000000000000000003 /* SixfoldView.swift */,
 				A5F010000000000000000004 /* SixfoldBoardView.swift */,
 				A5F010000000000000000005 /* SixfoldBoardRow.swift */,
+				A5F010000000000000000011 /* SixfoldWinningTile.swift */,
 				A5F010000000000000000006 /* SixfoldInstructionsView.swift */,
 			);
 			path = Sixfold;
@@ -1426,6 +1429,7 @@
 				A5F010000000000000000103 /* SixfoldView.swift in Sources */,
 				A5F010000000000000000104 /* SixfoldBoardView.swift in Sources */,
 				A5F010000000000000000105 /* SixfoldBoardRow.swift in Sources */,
+				A5F010000000000000000111 /* SixfoldWinningTile.swift in Sources */,
 				A5F010000000000000000106 /* SixfoldInstructionsView.swift in Sources */,
 				A82CFBD4790ADB40E195ADD8 /* MidwordCard.swift in Sources */,
 				F4B000023016000000000001 /* MidwordHomeCardLogo.swift in Sources */,

@@ -92,25 +92,30 @@ final class SixfoldViewModel: ObservableObject {
         message = nil
     }
 
-    func submitGuess() {
-        guard outcome == .playing else { return }
+    /// Returns a newly submitted winning guess for the board's reveal.
+    @discardableResult
+    func submitGuess() -> SixfoldGuess? {
+        guard outcome == .playing else { return nil }
         guard canSubmit else {
             message = "Enter six letters."
-            return
+            return nil
         }
         guard !guesses.contains(where: { $0.word == draft }) else {
             message = "You’ve already tried that word."
-            return
+            return nil
         }
-        guard draft == answer || ((!isPractice || Set(draft).count > 1) && isValidWord(draft)) else {
+        let isWinning = draft == answer
+        guard isWinning || ((!isPractice || Set(draft).count > 1) && isValidWord(draft)) else {
             message = isPractice ? "That word is outside the practice dictionary." : "Not a valid word."
-            return
+            return nil
         }
 
-        guesses.append(SixfoldGuess(word: draft, answer: answer))
+        let guess = SixfoldGuess(word: draft, answer: answer)
+        guesses.append(guess)
         draft = ""
         message = nil
         onSubmission(guesses.map(\.word))
+        return isWinning ? guess : nil
     }
 
     func nextPuzzle() {

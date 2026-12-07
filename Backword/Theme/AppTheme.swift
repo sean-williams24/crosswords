@@ -398,6 +398,9 @@ struct AppLayout {
     static let sixfoldCapsuleWidth: CGFloat = 36
     static let sixfoldCapsuleHeight: CGFloat = 10
     static let sixfoldCapsuleCornerRadius: CGFloat = 3
+    static let sixfoldWinningTileScale: CGFloat = 1.06
+    static let sixfoldWinningTileLift: CGFloat = 6
+    static let sixfoldWinningTileGlowRadius: CGFloat = 20
 
     var isiPad: Bool {
         sizeClass == .regular
