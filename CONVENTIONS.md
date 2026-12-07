@@ -1296,8 +1296,10 @@ compact grid sizes.
 Quick and Pro Crossword keep a scrollable Across and Down list to the right
 of the grid at all viewport widths. The grid, clue bar, and keyboard share the
 page centre line. The list is centred between the rendered grid’s right edge
-and the page edge, with a maximum width of 480px. It spans from the top of the clue bar to the bottom
-of the keyboard. Selecting a clue in the sidebar or the
+and the page edge, with a maximum width of 480px. Its top aligns with the
+clue bar. At widths of 700px and above, the panel ends just below the last
+clue or at the bottom of the keyboard, whichever comes first. On smaller
+screens it spans the full play area. Selecting a clue in the sidebar or the
 Clues modal moves the grid selection to that answer.
 
 ### Web Game Header Actions

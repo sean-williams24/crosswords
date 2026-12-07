@@ -1447,6 +1447,16 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 
 @media (min-width: 700px) {
+  .cw-play-layout { position: relative; }
+  /* The play column sets the row height, which caps the scrollable list. */
+  .cw-clue-sidebar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    max-height: 100%;
+    contain: none;
+  }
   .bw-shell { max-width: none; border-inline: 0; box-shadow: none; }
   .bw-game-controls { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }

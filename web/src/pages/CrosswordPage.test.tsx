@@ -181,6 +181,22 @@ describe("CrosswordPage", () => {
     expect(shell?.nextElementSibling).toBe(screen.getByRole("navigation", { name: "Footer" }).closest("footer"));
   });
 
+  it("fits the desktop clue sidebar to its content and caps it at the play area height", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
+    const desktop = new Map<string, string>();
+    styles.walkAtRules("media", media => {
+      if (media.params !== "(min-width: 700px)") return;
+      media.walkRules(".cw-clue-sidebar", rule => {
+        rule.walkDecls(decl => { desktop.set(decl.prop, decl.value); });
+      });
+    });
+    expect(desktop.get("position")).toBe("absolute");
+    expect(desktop.get("inset-block-start")).toBe("0");
+    expect(desktop.get("contain")).toBe("none");
+    expect(desktop.get("max-height")).toBe("100%");
+    expect(desktop.has("height")).toBe(false);
+  });
+
   it("applies matching highlight spacing to sidebar and modal clue rows", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
     const rules: string[] = [];
