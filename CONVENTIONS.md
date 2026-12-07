@@ -1935,6 +1935,10 @@ Do not insert or spring whole sections into the scroll view during that reveal:
 keeping the content height stable avoids layout jumps during presentation.
 Reduce Motion still shows the answer immediately.
 
+The shared Backword and crossword rating track uses the theme's primary text
+colour at 12% opacity over the web completion and stats sheets, matching the
+strength of Midword's track tint in both appearances.
+
 iOS layout tests override Reduce Motion with `\._accessibilityReduceMotion`.
 SwiftUI's `\.accessibilityReduceMotion` is read-only; keep the underscored writable
 override confined to test code.

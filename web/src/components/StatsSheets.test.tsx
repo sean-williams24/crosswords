@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { parse } from "postcss";
 import { describe, expect, it } from "vitest";
 import { AnagramDialog } from "../features/anagram/components";
 import { anagramStats } from "../features/anagram/engine";
@@ -30,6 +32,14 @@ function StatsSheetHarness({ game }: { game: Game }) {
 
   return <><p>{game} game remains open</p>{open ? sheet : null}</>;
 }
+
+it("uses a contrasting theme tint for the shared Backword and crossword rating track", () => {
+  const stylesheet = parse(readFileSync("src/styles.css", "utf8"));
+  const track = stylesheet.nodes.find((node) => node.type === "rule" && node.selector === ".bw-rating-track");
+  const background = track?.nodes.find((node) => node.type === "decl" && node.prop === "background");
+
+  expect(background?.value).toBe("rgb(var(--app-primary-rgb) / 12%)");
+});
 
 describe("Stats sheet dismissal", () => {
   it.each<Game>(["Backword", "Quick Crossword", "Pro Crossword", "Anagram", "Midword"])(
