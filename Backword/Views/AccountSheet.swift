@@ -4,10 +4,13 @@ import SwiftUI
 struct AccountSheet: View {
     @EnvironmentObject private var accountService: AccountService
     @Environment(\.dismiss) private var dismiss
+    let initialDestination: AccountPresentationDestination
     var previewsSignIn = false
+    var onSignIn: () -> Void = {}
 
     private var destination: AccountPresentationDestination {
-        AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn && !previewsSignIn)
+        if initialDestination == .signIn { return .signIn }
+        return AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn)
     }
 
     var body: some View {
@@ -33,6 +36,13 @@ struct AccountSheet: View {
                     }
                 }
             }
+        }
+        .onChange(of: accountService.isSignedIn, initial: true) { wasSignedIn, isSignedIn in
+            guard !previewsSignIn,
+                  initialDestination.shouldDismissAfterSignIn(wasSignedIn: wasSignedIn, isSignedIn: isSignedIn)
+            else { return }
+            onSignIn()
+            dismiss()
         }
     }
 

@@ -18,4 +18,28 @@ struct PlayerAccountNavigationTests {
         #expect(destination == .playerProfile)
         #expect(destination.title == "Your Account")
     }
+
+    @Test("Creating a session closes the sign-in sheet")
+    func successfulSignIn() {
+        let destination = AccountPresentationDestination.signIn
+
+        #expect(destination.shouldDismissAfterSignIn(wasSignedIn: false, isSignedIn: true))
+        #expect(destination.shouldDismissAfterSignIn(wasSignedIn: true, isSignedIn: true))
+    }
+
+    @Test("Sign-in stays open while the player is signed out")
+    func noSession() {
+        #expect(!AccountPresentationDestination.signIn.shouldDismissAfterSignIn(
+            wasSignedIn: false,
+            isSignedIn: false
+        ))
+    }
+
+    @Test("Opening Your Account with an active session keeps the sheet open")
+    func existingSession() {
+        #expect(!AccountPresentationDestination.playerProfile.shouldDismissAfterSignIn(
+            wasSignedIn: true,
+            isSignedIn: true
+        ))
+    }
 }

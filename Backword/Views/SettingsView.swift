@@ -13,7 +13,8 @@ struct SettingsView: View {
     @State private var isShowingMailComposer = false
     @State private var isFeedbackRowPressed = false
     @State private var isAdPrivacyChoicesRowPressed = false
-    @State private var showAccount = false
+    @State private var accountDestination: AccountPresentationDestination?
+    @State private var returnHomeAfterAccountDismiss = false
     @State private var showDeletionConfirmation = false
     private let onSubscribe: () -> Void
 
@@ -164,8 +165,10 @@ struct SettingsView: View {
                     isPresented: $isShowingMailComposer
                 )
             }
-            .sheet(isPresented: $showAccount) {
-                AccountSheet()
+            .sheet(item: $accountDestination, onDismiss: finishAccountDismissal) { destination in
+                AccountSheet(initialDestination: destination) {
+                    returnHomeAfterAccountDismiss = true
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -205,7 +208,7 @@ struct SettingsView: View {
 
     private var accountRow: some View {
         Button {
-            showAccount = true
+            accountDestination = AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn)
         } label: {
             SettingsAccountRowContent(
                 title: accountService.isSignedIn ? "Account" : "Create Account or Sign In",
@@ -216,6 +219,12 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.appSurface)
+    }
+
+    private func finishAccountDismissal() {
+        guard returnHomeAfterAccountDismiss else { return }
+        returnHomeAfterAccountDismiss = false
+        dismiss()
     }
 
     private var subscribeRow: some View {

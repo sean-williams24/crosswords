@@ -371,11 +371,10 @@ session, presents the deletion summary above the current route, and goes to
 sign-in after acknowledgement. Transient network failures leave the cached
 session intact.
 
-Successful Apple and Google authentication replaces the sign-in screen with
-Your Account as soon as Supabase creates the local session. Guest-progress migration, cloud sync,
-and entitlement checks run through that same coalesced account refresh in the
-background, so slow network work never leaves the provider button in a loading
-state. A repeated auth event for the active account must not restart guest
+On iOS, successful Apple and Google authentication dismisses the sign-in sheet
+as soon as Supabase creates the local session. Guest-progress migration, cloud
+sync, and entitlement checks run through the coalesced account refresh in the
+background. A repeated auth event for the active account must not restart guest
 migration.
 
 On iOS and web, sign-in uses the transparent coral Intervls artwork in both
@@ -448,13 +447,10 @@ does not change the Google button theme selected by the native rendering API.
 The iframe remains focusable, and the container shows a focus outline when it
 has focus.
 
-The signed-in account surface is the Overall Rating sheet. Home and Settings
-send signed-in users there directly; a successful sign-in dismisses its
-sign-in sheet before that sheet is presented. When sign-in starts from
-Settings, Settings also dismisses first so Rating Details is always presented
-from Home rather than stacked over another sheet. Account deletion is the
-exception: it is deliberately the final signed-in Settings action, separate
-from the Rating Details sign-out control.
+When successful sign-in starts from Settings on iOS, Settings dismisses after
+the sign-in sheet to return the player to Home. Closing sign-in manually
+returns the player to the screen they opened it from. Account deletion is the
+final signed-in Settings action.
 
 On the web, Player Profile is also available while signed out. It derives its
 rating and 14-day breakdown only from this browser's unscoped local game
@@ -633,9 +629,9 @@ fonts all use the bounded environment, while smaller text settings still scale.
 ## Your Account and Stats
 
 On iOS, the Home person icon and Settings account row open Your Account
-for signed-in players and sign-in for guests. Successful sign-in shows Your
-Account in the account sheet. The account screen contains email, sync, Pro
-status, and sign-out. The rating bar opens Stats for either auth state.
+for signed-in players and sign-in for guests. The account screen contains
+email, sync, Pro status, and sign-out. The rating bar opens Stats for either
+auth state.
 
 On the web, general account links show **Your Account** for signed-in players
 and **Sign in** for guests. `/player-profile` requires sign-in and contains

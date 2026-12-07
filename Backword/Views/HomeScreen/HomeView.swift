@@ -34,7 +34,7 @@ struct HomeView: View {
     @State private var showWOTD = false
     @State private var showSettings = false
     @State private var showPaywallAfterSettingsDismiss = false
-    @State private var showAccount = false
+    @State private var accountDestination: AccountPresentationDestination?
     @State private var logoVisible = false
     @State private var proLogoVisible = false
     @State private var showRatingDetails = false
@@ -338,8 +338,8 @@ struct HomeView: View {
                 )
                 .environmentObject(storeService)
             }
-            .sheet(isPresented: $showAccount) {
-                AccountSheet()
+            .sheet(item: $accountDestination) { destination in
+                AccountSheet(initialDestination: destination)
             }
     }
 
@@ -692,7 +692,7 @@ struct HomeView: View {
 
             HStack {
                 Button {
-                    showAccount = true
+                    accountDestination = AccountPresentationDestination.destination(isSignedIn: accountService.isSignedIn)
                 } label: {
                     Image(systemName: accountService.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle")
                         .font(AppFont.body(AppLayout.homeNavigationIconGlyphSize))
@@ -840,7 +840,7 @@ struct HomeView: View {
             || showWOTD
             || showAdExplainer
             || showSettings
-            || showAccount
+            || accountDestination != nil
             || showRatingDetails
             || dailyIntervlsGuideMode != nil
     }

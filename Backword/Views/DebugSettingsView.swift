@@ -457,7 +457,7 @@ struct DebugSettingsView: View {
             .navigationTitle("Debug Settings")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showSignInErrorPreview) {
-                AccountSheet(previewsSignIn: true)
+                AccountSheet(initialDestination: .signIn, previewsSignIn: true)
                     .environmentObject(accountService)
             }
             .toolbar {

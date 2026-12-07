@@ -1,6 +1,8 @@
-enum AccountPresentationDestination: Equatable {
+enum AccountPresentationDestination: Identifiable {
     case signIn
     case playerProfile
+
+    var id: Self { self }
 
     var title: String {
         switch self {
@@ -11,5 +13,9 @@ enum AccountPresentationDestination: Equatable {
 
     static func destination(isSignedIn: Bool) -> Self {
         isSignedIn ? .playerProfile : .signIn
+    }
+
+    func shouldDismissAfterSignIn(wasSignedIn: Bool, isSignedIn: Bool) -> Bool {
+        isSignedIn && (self == .signIn || !wasSignedIn)
     }
 }
