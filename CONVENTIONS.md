@@ -570,6 +570,9 @@ Midword input and completion rows never scroll horizontally.
 available width, keeping shorter rows centered at their preferred size. Cell
 letter sizes follow the fitted cell size. Completion rows reserve enough width
 for their celebration scale so the animation also stays within the screen.
+On iOS and web, the top prompt's trailing edge and the bottom prompt's leading
+edge mirror each other around the centered answer cells. The wider prompt sets
+the shared width, capped at half the board so longer words fit on narrow screens.
 
 Midword gameplay, stats, and completion follow the app's selected appearance,
 as its instructions already do. Light Mode uses the same warm background and
@@ -704,9 +707,6 @@ when Reduce Motion is requested. Instructions, statistics, navigation, sharing,
 and Pro entry points use the established web game controls.
 Active answer cells retain their 56px cap and shrink to fit narrow viewports.
 The prompt-word board shares the explainer's responsive 520px maximum width.
-Both prompt words use the same track width, capped at half the board. The top
-word's trailing edge and the bottom word's leading edge mirror each other
-around the centered answer cells.
 
 Guesses are validated offline against a checked-in 3–6-letter wordfreq list,
 with reviewed name and explicit profanity exclusions. Approved answers bypass

@@ -359,6 +359,7 @@ struct AppLayout {
     static let midwordInputCellSize: CGFloat = 56
     static let midwordCompletionCellSize: CGFloat = 44
     static let midwordInputCellSpacing: CGFloat = 7
+    static let midwordBoardRowSpacing: CGFloat = 18
     static let midwordGameplayTopPadding: CGFloat = 8
     static let gameScrollFadeHeight: CGFloat = 32
     static let midwordGuessCellSize: CGFloat = 38

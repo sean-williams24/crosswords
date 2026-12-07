@@ -60,6 +60,60 @@ struct LetterRowSizingTests {
         #expect(abs(6 * sizing.cellSize + 5 * sizing.spacing - 280) < 0.001)
     }
 
+    @MainActor
+    @Test("Midword prompt edges mirror each other around the fitted answer cells", arguments: [false, true])
+    func midwordPromptAlignment(isCompact: Bool) {
+        let width: CGFloat = isCompact ? 280 : 520
+        let count = isCompact ? 6 : 3
+        let top = UIView()
+        let bottom = UIView()
+        let cells = (0..<count).map { _ in UIView() }
+
+        let host = UIHostingController(rootView:
+            MidwordBoardLayout {
+                Text(isCompact ? "COUNTERCLOCKWISE" : "HIT")
+                    .font(AppFont.clueLabel(26))
+                    .lineLimit(2)
+                    .background(BoardMarker(view: top))
+                FittedLetterRow(count: count, preferredCellSize: AppLayout.midwordInputCellSize,
+                                spacing: AppLayout.midwordInputCellSpacing) { index, size in
+                    BoardMarker(view: cells[index]).frame(width: size, height: size)
+                }
+                Text("HOOD")
+                    .font(AppFont.clueLabel(26))
+                    .background(BoardMarker(view: bottom))
+            }
+            .frame(width: width)
+            .environment(\.layoutDirection, .leftToRight)
+            .environment(\.dynamicTypeSize, .large)
+        )
+        let size = host.sizeThatFits(in: CGSize(width: width, height: 1_000))
+        withLaidOutHostingController(host, size: size) {
+            for view in [top, bottom] + cells {
+                #expect(view.isDescendant(of: host.view))
+            }
+            let topFrame = top.convert(top.bounds, to: host.view)
+            let bottomFrame = bottom.convert(bottom.bounds, to: host.view)
+            let answerFrame = cells[0].convert(cells[0].bounds, to: host.view)
+                .union(cells[count - 1].convert(cells[count - 1].bounds, to: host.view))
+
+            #expect(abs(answerFrame.midX - width / 2) < 0.5)
+            #expect(abs((answerFrame.minX - topFrame.maxX) - (bottomFrame.minX - answerFrame.maxX)) < 0.5)
+            if isCompact {
+                #expect(abs(topFrame.maxX - width / 2) < 0.5)
+            } else {
+                #expect(abs(bottomFrame.maxX - width) < 0.5)
+            }
+        }
+    }
+
+    private struct BoardMarker: UIViewRepresentable {
+        let view: UIView
+
+        func makeUIView(context: Context) -> UIView { view }
+        func updateUIView(_ uiView: UIView, context: Context) {}
+    }
+
     @Test("Completion celebration stays within the row width", arguments: 3...6)
     func celebrationFits(count: Int) {
         let scale = AppLayout.midwordCompletionCelebrationScale

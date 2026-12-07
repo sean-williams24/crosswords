@@ -9,18 +9,15 @@ struct MidwordBoardView: View {
     @ScaledMetric private var cellSize = AppLayout.midwordInputCellSize
 
     var body: some View {
-        VStack(spacing: 18) {
+        MidwordBoardLayout() {
             prompt(puzzle.firstWord)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .multilineTextAlignment(.trailing)
             guessCells
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(accessibilitySummary)
             prompt(puzzle.secondWord)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .multilineTextAlignment(.leading)
         }
-        .frame(maxWidth: .infinity)
     }
 
     private var accessibilitySummary: String {

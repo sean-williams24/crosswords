@@ -200,6 +200,7 @@
 		A87593C9AEA8FA0C03E315E7 /* MidwordStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A87188026ADFE52E10DA7994 /* MidwordStatsView.swift */; };
 		A8B82A5874D65009EBF8F772 /* MidwordArchiveRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E256D89F4E7DE3DFD5A5AF /* MidwordArchiveRow.swift */; };
 		A8B927B73ABB0E4C3B21B75A /* MidwordBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81BADC74D85E195F31F646D /* MidwordBoardView.swift */; };
+		349C6572BD27D43B2060ABB2 /* MidwordBoardLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */; };
 		A8C7F36D88E76EDF2BADA86A /* MidwordGuessRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A805A92C3A0ABD469811475E /* MidwordGuessRow.swift */; };
 		A8C8B52EC75BCACC3BADB7A8 /* MidwordInstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A879468F72D819D636F0E298 /* MidwordInstructionsView.swift */; };
 		A8C9A673F6B624C5D7673E8C /* MidwordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85BAE372EF092378192E9B2 /* MidwordService.swift */; };
@@ -503,6 +504,7 @@
 		A8013956F1CB59F9C80F81AB /* MidwordCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordCard.swift; sourceTree = "<group>"; };
 		A805A92C3A0ABD469811475E /* MidwordGuessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordGuessRow.swift; sourceTree = "<group>"; };
 		A81BADC74D85E195F31F646D /* MidwordBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordBoardView.swift; sourceTree = "<group>"; };
+		349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordBoardLayout.swift; sourceTree = "<group>"; };
 		A821CFAEED5E90B1ABE4E8DD /* MidwordGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordGameTests.swift; sourceTree = "<group>"; };
 		A821CFAEED5E90B1ABE4E8DE /* MidwordInstructionsViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordInstructionsViewTests.swift; sourceTree = "<group>"; };
 		A8220AB384E18F7E4E984338 /* MidwordViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordViewModel.swift; sourceTree = "<group>"; };
@@ -997,6 +999,7 @@
 				AD602F7C819B45D0A146E1B4 /* MidwordAttemptCounterView.swift */,
 				A8AB82BBFACA33CA3778BC1A /* MidwordCompletionWordView.swift */,
 				A81BADC74D85E195F31F646D /* MidwordBoardView.swift */,
+				349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */,
 				A879468F72D819D636F0E298 /* MidwordInstructionsView.swift */,
 				A87188026ADFE52E10DA7994 /* MidwordStatsView.swift */,
 				A0B000000000000000000002 /* MidwordStatsHistoryView.swift */,
@@ -1360,6 +1363,7 @@
 				F4B000023016000000000001 /* MidwordHomeCardLogo.swift in Sources */,
 				A8B82A5874D65009EBF8F772 /* MidwordArchiveRow.swift in Sources */,
 				A8B927B73ABB0E4C3B21B75A /* MidwordBoardView.swift in Sources */,
+				349C6572BD27D43B2060ABB2 /* MidwordBoardLayout.swift in Sources */,
 				A8C8B52EC75BCACC3BADB7A8 /* MidwordInstructionsView.swift in Sources */,
 				A87593C9AEA8FA0C03E315E7 /* MidwordStatsView.swift in Sources */,
 				A83D7E3FB67BDC4A73E32933 /* MidwordView.swift in Sources */,
