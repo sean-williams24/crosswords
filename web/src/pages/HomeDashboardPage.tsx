@@ -29,7 +29,8 @@ import { buildPlayerProfileRating } from "../features/profile/profileRating";
 import { syncPlayerProgress } from "../features/profile/refreshPlayerProgress";
 import { anagramCloudRecord, midwordCloudRecord, backwordCloudRecord, crosswordCloudRecord } from "../features/sync/progressSync";
 
-import { dailyAttemptStorageKey, dailyChallenge, dailyChallengePreview, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
+import { beginDailyAttempt, dailyAttemptContext, dailyAttemptStorageKey, dailyChallengePreview, dailyGamePaths, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
+import { loadDailyChallenge } from "../features/home/loadDailyChallenge";
 import { DailyChallengeSummary, DailyChallengeCelebration } from "../features/home/DailyChallengeViews";
 import { DailyIntervlsGuide } from "../features/home/DailyIntervlsGuide";
 import { useDailyIntervlsOnboarding } from "../features/home/useDailyIntervlsOnboarding";
@@ -134,16 +135,8 @@ export function HomeDashboardPage() {
       weeklyCrossword: weeklyCrosswordStorage.loadAllProgress().map((progress) => crosswordCloudRecord(progress))
     }, entitlement?.isPro === true);
   }, [entitlement?.isPro, user?.id, today, issueNumbers.firstAnagramRelease, syncRevision]);
-  const daily = useMemo(() => {
-    const crossword = createCrosswordStorage(window.localStorage, { userId: user?.id });
-    return dailyChallenge(today, {
-      backword: createBackwordStorage(window.localStorage, { userId: user?.id }).loadProgress(today),
-      crossword: crossword.loadProgressForDate(today), puzzle: crossword.loadCachedPuzzle(today),
-      anagram: createAnagramStorage(window.localStorage, { userId: user?.id }).loadAllProgress().find(p => p.date === today) ?? null,
-      midword: midwordProgress
-    }, new Date(clock));
-  }, [today, user?.id, syncRevision, midwordProgress, clock]);
-  const context = `${user?.id ?? "guest"}:${today}`;
+  const daily = useMemo(() => loadDailyChallenge(today, user?.id, new Date(clock)), [today, user?.id, syncRevision, clock]);
+  const context = dailyAttemptContext(user?.id, today);
   const previousContext = useRef(context);
   useEffect(() => {
     if (isLoading || showsGuide) return;
@@ -168,9 +161,10 @@ export function HomeDashboardPage() {
   const beginDailyGame = (event: MouseEvent<HTMLDivElement>) => {
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const game = ({ '/backword': 'backword', '/crossword': 'crossword', '/anagram': 'anagram', '/midword': 'midword' } as Record<string, DailyGame>)[new URL(link.href).pathname];
+    const path = new URL(link.href).pathname;
+    const game = (Object.keys(dailyGamePaths) as DailyGame[]).find(game => dailyGamePaths[game] === path);
     if (!game) return;
-    try { sessionStorage.setItem(dailyAttemptStorageKey, JSON.stringify({ context, game, started: Date.now(), wasFinished: daily.games.find(g => g.game === game)?.state === 'finished' })); } catch { /* Storage unavailable. */ }
+    beginDailyAttempt(game, daily, user?.id);
   };
   const isSyncing = Boolean(homeSyncKey && syncedSessionKey !== homeSyncKey);
 

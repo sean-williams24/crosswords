@@ -38,11 +38,11 @@ export function AnagramPage() {
     if (!isReview && date > today) return <main className="anagram-page"><p>This Anagram has not been released yet.</p><Link to="/anagram">Today’s Anagram</Link></main>;
     if (date < today && !entitlement?.isPro) return <ProAccessRedirect feature="archive" returnTo={`/anagram/${date}`} />;
   }
-  return <AnagramGame accessReady={accessReady} date={date} isReview={isReview}
+  return <AnagramGame accessReady={accessReady} date={date} dailyReleaseDate={routeDate ? undefined : date} isReview={isReview}
     key={`${accessReady ? user?.id ?? "guest" : "pending"}:${date}`} />;
 }
 
-function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: boolean; accessReady: boolean }) {
+function AnagramGame({ date, isReview, accessReady, dailyReleaseDate }: { date: string; isReview: boolean; accessReady: boolean; dailyReleaseDate?: string }) {
   const { entitlement, user } = useAuth();
   const { track } = useAnalytics();
   const storage = useMemo(() => createAnagramStorage(window.localStorage, { userId: user?.id,
@@ -194,7 +194,7 @@ function AnagramGame({ date, isReview, accessReady }: { date: string; isReview: 
       </main>
     </div>
     <Footer />
-    {dialog ? <AnagramDialog kind={dialog} onClose={() => setDialog(null)}
+    {dialog ? <AnagramDialog dailyReleaseDate={dailyReleaseDate} kind={dialog} onClose={() => setDialog(null)}
       onConfirmHint={() => { setDialog(null); if (puzzle) apply((current) => revealHint(current, puzzle)); }}
       onConfirmGiveUp={() => { apply(giveUp); setDialog("result"); }}
       progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats}

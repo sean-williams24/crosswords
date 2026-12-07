@@ -1926,9 +1926,9 @@ The completion sheet also shows a live `NEXT BACKWORD IN` countdown. It must der
 
 In DEBUG builds, the Backword header includes a ladybug button that simulates a five-guess failure and presents the real failure completion flow. The simulation is intentionally in-memory only: it must not save progress or record player stats.
 
-## iOS Completion Sheet Layout
+## Completion Sheet Layout
 
-Midword and Anagram match Backword by laying out the full completion sheet
+On iOS and web, Midword and Anagram match Backword by laying out the full completion sheet
 immediately: header, answer cells, completion controls, rating, metrics, history,
 and footer. Answer cells retain their existing reveal and celebration animations.
 Do not insert or spring whole sections into the scroll view during that reveal:
@@ -1949,11 +1949,11 @@ Midword for each letter, including revealed give-up answers. Dismissing the shee
 stops remaining reveal impacts; Reduce Motion skips these per-letter impacts
 along with the staged reveal.
 
-All five iOS completion sheets place Share result and any available navigation
-buttons directly above the next-release countdown. Both crossword sheets reveal
-these controls together after the grid reveal.
+On iOS and web, all five completion sheets place Share result and any available
+navigation buttons directly above the next-release countdown. Both crossword
+sheets reveal these controls together after the grid reveal.
 
-The iOS daily completion sheet places the next game's large centered logo above
+The daily completion sheet places the next game's large centered logo above
 the smaller white “Play now” label. The button sits directly below Share result
 and shares each game's Home card surface and artwork colours in both appearances.
 A small white chevron is centered vertically at the trailing edge. Equal space
@@ -1974,7 +1974,10 @@ destinations for Pro players and the Pro paywall for free players. The sheet
 dismisses before opening a destination. Launching a game
 replaces the completed game on the Home navigation stack. The daily celebration
 still runs when the player returns to Home after the last finish. These actions
-apply to the current free daily releases opened from Home.
+apply to the current free daily releases opened from Home on iOS or through the
+undated game routes on web. The web reads the same account-scoped daily progress
+as Home and replaces the completed game in browser history when opening an action.
+Choosing another daily game records the new attempt for the Home celebration.
 
 ## Stats Sheet Home Bar
 
@@ -1996,6 +1999,8 @@ highlight. Stats content scrolls beneath it with bottom clearance for the final
 row and device safe area. Browsers without backdrop-filter support, and players
 requesting reduced transparency, receive an opaque surface instead.
 Individual web footer buttons keep square edges inside the rounded glass bar.
+Their labels stay on one line, cap at 16 CSS pixels and keep a 44-pixel minimum
+touch target. Browser page zoom remains available.
 Keyboard focus uses the same neutral fill as hover, without a coloured outline;
 this overrides game-specific focus rings, including Midword's autofocus state.
 
@@ -2007,11 +2012,16 @@ On the web, completion grids are centred within the sheet, and empty cells and g
 
 Returning to any persisted terminal crossword, including an archive give-up, opens its completion sheet with result sharing available. The web presents it once per game-page visit so a manual dismissal remains respected.
 
-All crossword completion outcomes show a live release countdown derived from `ContentReleaseCalendar` on every tick. Daily puzzles count down to the next local midnight; weekly puzzles count down to the next local Sunday at midnight and include days in the display. A late `Finished` result shows its no-points message above the standard stats card and displays a score of zero.
+All crossword completion outcomes show a live release countdown using the local
+release calendar on every tick. Daily puzzles count down to the next local midnight
+and weekly puzzles count down to the next local Sunday at midnight, including days
+in the display. A late `Finished` result shows its release-window message below
+the stats card and displays a score of zero.
 
-On iOS, Quick Crossword puts the same `Last 14 Days` score and solve-time
+On iOS and web, Quick Crossword puts the same `Last 14 Days` score and solve-time
 table on its completion and stats sheets. The completion sheet shows it below
-the result metrics for every outcome.
+the result metrics for every outcome. Pro Crossword displays its history on its
+stats sheet.
 
 Giving up from an unfinished crossword completes and saves the revealed puzzle before setting the same `isComplete` presentation trigger used by a solve. This presents the red `Gave up` completion experience immediately without recording a successful completion.
 
@@ -2123,10 +2133,10 @@ Completing an Anagram automatically presents that stats sheet in its finished
 state. Returning to a saved solved or given-up Anagram also opens that completion
 sheet, including when the web loads a cached puzzle offline. The browser presents
 it once per game-page visit, so Back to game keeps it closed until a later visit.
-The answer reveals one letter at a time. On iOS, the share action, available game
+The answer reveals one letter at a time. On iOS and web, the share action, available game
 buttons, next-release countdown, refreshed Anagram rating bar, completion
 metrics, summary, and 14-day history are laid out immediately, matching Backword.
-The web retains its staged presentation. The completed game board remains visible behind the sheet,
+The completed game board remains visible behind the sheet,
 with its timer frozen and gameplay controls disabled. Before the first published
 Anagram, the countdown targets that launch date; afterward it targets the next
 local midnight. The DEBUG review

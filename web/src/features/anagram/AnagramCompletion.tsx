@@ -1,6 +1,6 @@
 import { StatsSheetActions } from "../../components/StatsSheetActions";
+import { GameCompletionControls } from "../../components/GameCompletionControls";
 import type { CSSProperties, ReactNode } from "react";
-import { PuzzleResultShare } from "../share/PuzzleResultShare";
 import type { PuzzleShareResult } from "../share/puzzleResult";
 import { answerText, pointsForSeconds, type AnagramProgress, type AnagramPuzzle } from "./engine";
 
@@ -16,6 +16,7 @@ export function anagramCompletionTitle(progress: AnagramProgress, puzzle: Anagra
 
 export function AnagramCompletion({
   countdown,
+  dailyReleaseDate,
   historyTable,
   onClose,
   progress,
@@ -25,6 +26,7 @@ export function AnagramCompletion({
   statsSummary
 }: {
   countdown: string;
+  dailyReleaseDate?: string;
   historyTable: ReactNode;
   onClose: () => void;
   progress: AnagramProgress;
@@ -43,10 +45,7 @@ export function AnagramCompletion({
   const score = solved
     ? isReview ? pointsForSeconds(elapsed + progress.penaltySeconds) : progress.releaseDateScore
     : 0;
-  const countdownDelay = 220 + letters.length * 120 + (celebrates ? 600 : 150);
   const presentationStyle = {
-    "--anagram-countdown-delay": `${countdownDelay}ms`,
-    "--anagram-details-delay": `${countdownDelay + 180}ms`,
     "--anagram-celebration-delay": `${220 + letters.length * 120 + 280}ms`
   } as CSSProperties;
   const introduction = progress.outcome === "gave_up"
@@ -67,14 +66,15 @@ export function AnagramCompletion({
         </div>
       </div>
 
-      <div className="anagram-completion-countdown">
-        <span>NEXT ANAGRAM IN</span>
-        <strong>{countdown}</strong>
-      </div>
+      <GameCompletionControls dailyReleaseDate={dailyReleaseDate} game="anagram" onClose={onClose} result={shareResult}>
+        <div className="anagram-completion-countdown">
+          <span>NEXT ANAGRAM IN</span>
+          <strong>{countdown}</strong>
+        </div>
+      </GameCompletionControls>
 
       <div className="anagram-completion-details">
         {ratingBar}
-        {shareResult ? <PuzzleResultShare result={shareResult} showPreview={false} /> : null}
         <section aria-label="Anagram completion statistics" className="anagram-completion-stats">
           <span><strong>{duration(elapsed)}</strong><small>TIME</small></span>
           <span><strong>+{duration(progress.penaltySeconds)}</strong><small>PENALTY</small></span>

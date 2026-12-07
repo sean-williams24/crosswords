@@ -1,0 +1,149 @@
+.game-completion-controls,
+.completion-navigation {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.game-completion-controls .puzzle-result-share__button {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--completion-share-foreground, var(--app-text-primary));
+  background: var(--app-control);
+  font: 400 1rem/1.25 "Outfit", sans-serif;
+}
+
+.game-completion-controls .puzzle-result-share__button:hover {
+  background: var(--app-control-hover);
+}
+
+.game-completion-controls .puzzle-result-share__icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+.game-completion-controls .bw-share-status:empty {
+  display: none;
+}
+
+.game-completion-controls .puzzle-result-share__fallback {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.completion-navigation .completion-navigation__card {
+  position: relative;
+  height: auto;
+  min-height: 44px;
+  border-radius: 12px;
+  font-family: "Outfit", sans-serif;
+}
+
+.completion-navigation .completion-navigation__play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 32px;
+  text-align: center;
+}
+
+.completion-navigation__label,
+.completion-navigation__chevron {
+  color: #fff;
+  text-shadow: 0 0 2px rgb(0 0 0 / 75%);
+}
+
+.completion-navigation__label {
+  font-size: .75rem;
+}
+
+.completion-navigation__chevron {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 75%));
+}
+
+.completion-navigation__backword-logo,
+.completion-navigation__midword-logo {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.completion-navigation__backword-logo { height: 54px; }
+.completion-navigation__midword-logo { height: 46px; }
+
+.completion-navigation__anagram-title,
+.completion-navigation__quick-title {
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1.15;
+}
+
+.completion-navigation__anagram-title { font-size: 1.375rem; }
+.completion-navigation__quick-title { font-size: 1.0625rem; }
+
+.completion-navigation .weekly-card__title {
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.completion-navigation .completion-navigation__archive {
+  display: grid;
+  min-height: 72px;
+  grid-template: auto / 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px 16px 24px;
+  border: 1px solid var(--app-accent);
+  box-shadow: 0 4px 10px rgb(var(--app-accent-rgb) / 16%);
+}
+
+.completion-navigation__archive-icon {
+  display: grid;
+  height: 38px;
+  place-items: center;
+  color: var(--app-accent);
+}
+
+.completion-navigation__archive-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.completion-navigation__archive-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--app-text-primary);
+  font-size: .75rem;
+  line-height: 1.25;
+}
+
+.completion-navigation__archive-text strong {
+  font-size: .8125rem;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completion-navigation .completion-navigation__card {
+    transition: none;
+  }
+}

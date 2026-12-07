@@ -30,7 +30,7 @@ const emptyIssueNumbers: HomeGameIssueNumbers = {
 /** Loads stable issue numbers without making the dashboard unavailable when content is offline. */
 export function useHomeGameIssueNumbers(
   date = localDateString(),
-  weekDate = localWeekStartString()
+  weekDate: string | null = localWeekStartString()
 ): HomeGameIssueNumbers {
   const [issueNumbers, setIssueNumbers] = useState<HomeGameIssueNumbers>(emptyIssueNumbers);
 
@@ -48,7 +48,7 @@ export function useHomeGameIssueNumbers(
       midword: midwordStorage.loadCachedPuzzle(date)?.puzzleNumber ?? null,
       firstAnagramRelease: anagramStorage.firstReleaseDate(),
       crossword: crosswordStorage.loadCachedPuzzle(date)?.puzzleNumber ?? null,
-      weeklyCrossword: weeklyStorage.loadCachedPuzzle(weekDate)?.puzzleNumber ?? null
+      weeklyCrossword: weekDate ? weeklyStorage.loadCachedPuzzle(weekDate)?.puzzleNumber ?? null : null
     });
 
     const updateIssueNumber = (game: keyof HomeGameIssueNumbers, issueNumber: number) => {
@@ -97,15 +97,17 @@ export function useHomeGameIssueNumbers(
         // The card remains usable when a release is unavailable or the player is offline.
       }
     })();
-    void (async () => {
-      try {
-        const puzzle = await createCrosswordRepository().getCurrentWeekly(weekDate);
-        weeklyStorage.cachePuzzle(puzzle);
-        updateIssueNumber("weeklyCrossword", puzzle.puzzleNumber);
-      } catch {
-        // The card remains usable when a release is unavailable or the player is offline.
-      }
-    })();
+    if (weekDate) {
+      void (async () => {
+        try {
+          const puzzle = await createCrosswordRepository().getCurrentWeekly(weekDate);
+          weeklyStorage.cachePuzzle(puzzle);
+          updateIssueNumber("weeklyCrossword", puzzle.puzzleNumber);
+        } catch {
+          // The card remains usable when a release is unavailable or the player is offline.
+        }
+      })();
+    }
 
     return () => { cancelled = true; };
   }, [date, weekDate]);

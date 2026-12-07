@@ -42,10 +42,10 @@ export function MidwordPage() {
   if (routeDate && !isLocalDateString(routeDate)) return <main className="midword-page"><p>Invalid Midword date.</p><Link to="/midword">Today’s Midword</Link></main>;
   if (date > today) return <main className="midword-page"><p>This Midword has not been released yet.</p><Link to="/midword">Today’s Midword</Link></main>;
   if (date < today && !entitlement?.isPro) return <ProAccessRedirect feature="archive" returnTo={`/midword/${date}`} />;
-  return <MidwordGame date={date} key={`${user?.id ?? "guest"}:${date}`} />;
+  return <MidwordGame date={date} dailyReleaseDate={routeDate ? undefined : date} key={`${user?.id ?? "guest"}:${date}`} />;
 }
 
-function MidwordGame({ date, accessReady = true }: { date: string; accessReady?: boolean }) {
+function MidwordGame({ date, accessReady = true, dailyReleaseDate }: { date: string; accessReady?: boolean; dailyReleaseDate?: string }) {
   const { user, entitlement } = useAuth();
   const { track } = useAnalytics();
   const storage = useMemo(() => createMidwordStorage(window.localStorage, { userId: user?.id,
@@ -235,6 +235,6 @@ function MidwordGame({ date, accessReady = true }: { date: string; accessReady?:
     {confirmGiveUp ? <GameGiveUpDialog game="midword" onClose={() => setConfirmGiveUp(false)} onConfirm={abandon} /> : null}
     {sheet === "hint" ? <GameConfirmationDialog description="The next correct letter will lock in place. This adds 30 seconds to your scoring time."
       game="midword" kind="hint" onClose={() => setSheet(null)} onConfirm={confirmHint} />
-      : sheet ? <MidwordDialog kind={sheet} now={now} onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats} /> : null}
+      : sheet ? <MidwordDialog dailyReleaseDate={dailyReleaseDate} kind={sheet} now={now} onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} shareResult={shareResult} stats={stats} /> : null}
   </div>;
 }

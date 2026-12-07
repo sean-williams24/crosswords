@@ -57,7 +57,10 @@ describe("Stats sheet actions", () => {
         expect(styles.flexGrow).toBe("1");
         expect(styles.flexBasis).toBe("0px");
         expect(styles.minHeight).toBe("44px");
+        expect(styles.whiteSpace).toBe("nowrap");
       }
+      expect(style.textContent).toContain("font-size: min(1rem, 16px)");
+      expect(style.textContent).toContain("text-size-adjust: none");
     } finally {
       style.remove();
     }

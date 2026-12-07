@@ -383,7 +383,7 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
       /> : null}
       {sheet === "giveUp" ? <GameGiveUpDialog game="daily_crossword" onClose={() => setSheet(null)} onConfirm={confirmGiveUp}
         description={`This reveals every answer and ends your attempt. You keep ${giveUpScore} of 5 points earned before giving up. You cannot continue this attempt after revealing the grid.`} /> : null}
-      {sheet === "completion" && puzzle && progress ? <CrosswordCompletion onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} rating={rating} stats={stats} /> : null}
+      {sheet === "completion" && puzzle && progress ? <CrosswordCompletion dailyReleaseDate={archiveDate ? undefined : puzzle.date} onClose={() => setSheet(null)} progress={progress} puzzle={puzzle} rating={rating} stats={stats} /> : null}
     </div>
   );
 }

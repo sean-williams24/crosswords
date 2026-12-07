@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BackwordCompletion } from "./BackwordCompletion";
 
 vi.mock("../../share/PuzzleResultShare", () => ({
-  PuzzleResultShare: () => null
+  PuzzleResultShare: () => <button type="button">Share result</button>
 }));
 
 vi.mock("./BackwordStats", () => ({
@@ -54,5 +54,7 @@ describe("BackwordCompletion", () => {
 
     expect(screen.getByRole("dialog", { name: "Not this time" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Not this time" })).toHaveClass("is-failed");
+    const share = screen.getByRole("button", { name: "Share result" });
+    expect(share.compareDocumentPosition(screen.getByText("NEXT BACKWORD IN")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

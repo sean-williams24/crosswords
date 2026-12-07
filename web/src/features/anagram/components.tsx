@@ -80,12 +80,13 @@ export function AnagramBoard({ puzzle, progress, now, onPlace, onUndo, onRestart
   </section>;
 }
 
-export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, progress, puzzle, shareResult, stats, history, now }: {
+export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, progress, puzzle, shareResult, stats, history, now, dailyReleaseDate }: {
   kind: "instructions" | "hint" | "giveUp" | "stats" | "result";
   onClose: () => void; onConfirmHint: () => void; onConfirmGiveUp: () => void;
   progress: AnagramProgress | null; puzzle: AnagramPuzzle | null;
   shareResult: PuzzleShareResult | null; stats: Stats & { averageSeconds: number | null };
   history: AnagramProgress[]; now: Date;
+  dailyReleaseDate?: string;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -150,7 +151,7 @@ export function AnagramDialog({ kind, onClose, onConfirmHint, onConfirmGiveUp, p
       {kind === "instructions" ? <button aria-label="Close How to Play" className="anagram-dialog-close" onClick={onClose} ref={closeRef} type="button">×</button> : null}
       {kind === "instructions" ? <><header className="anagram-instructions-header"><h2>How to Play</h2></header><div className="anagram-instructions-scroll"><AnagramInstructions /></div></> : null}
       {kind === "stats" ? <><header className="anagram-stats-header"><h2>Anagram Stats</h2></header><div className="anagram-stats-scroll stats-sheet-scroll">{ratingBar}{statsSummary}{historyTable}</div><StatsSheetActions onClose={onClose} showHome={false} /></> : null}
-      {kind === "result" && progress && puzzle ? <AnagramCompletion countdown={countdown} historyTable={historyTable} onClose={onClose} progress={progress} puzzle={puzzle} ratingBar={ratingBar} shareResult={shareResult} statsSummary={statsSummary} /> : null}
+      {kind === "result" && progress && puzzle ? <AnagramCompletion countdown={countdown} dailyReleaseDate={dailyReleaseDate} historyTable={historyTable} onClose={onClose} progress={progress} puzzle={puzzle} ratingBar={ratingBar} shareResult={shareResult} statsSummary={statsSummary} /> : null}
     </section>
   </div>;
 }

@@ -4,6 +4,7 @@ import { elapsedSeconds, type AnagramProgress } from '../anagram/engine';
 import { elapsedSeconds as midwordElapsed, type MidwordProgress } from '../midword/engine';
 import { crosswordScore } from '../crossword/engine';
 import type { CrosswordProgress, CrosswordPuzzle } from '../crossword/types';
+import { localDateString } from '../backword/date';
 
 export type DailyGame = 'backword' | 'crossword' | 'anagram' | 'midword';
 export const dailyGameNames = {
@@ -13,6 +14,12 @@ export const dailyGameNames = {
   midword: 'Midword'
 } satisfies Record<DailyGame, string>;
 export const maximumPointsPerDailyGame = 5;
+export const dailyGamePaths = {
+  backword: '/backword',
+  crossword: '/crossword',
+  anagram: '/anagram',
+  midword: '/midword'
+} satisfies Record<DailyGame, string>;
 export const maximumDailyPoints = Object.keys(dailyGameNames).length * maximumPointsPerDailyGame;
 export type DailyItem = { game: DailyGame; name: string; state: 'notStarted' | 'inProgress' | 'finished'; won: boolean; fraction: number; detail?: string; points: number; completedAt?: string | null };
 export type DailySnapshot = { games: DailyItem[]; points: number; complete: boolean };
@@ -38,6 +45,46 @@ export function dailyChallenge(date: string, data: { backword: BackwordProgress 
 
 export type DailyAttempt = { context: string; game: DailyGame; started: number; wasFinished: boolean };
 export const dailyAttemptStorageKey = "intervls:daily-attempt";
+
+export type DailyCompletionAction = DailyGame | 'archive' | 'proCrossword';
+
+export function dailyCompletionActions(
+  snapshot: DailySnapshot,
+  game: DailyGame,
+  available: ReadonlySet<DailyGame>
+): DailyCompletionAction[] {
+  if (snapshot.complete) {
+    const lastFinished = snapshot.games.reduce((latest, item) =>
+      completionTime(item) > completionTime(latest) ? item : latest
+    );
+    return lastFinished.game === game ? ['archive', 'proCrossword'] : [];
+  }
+
+  const index = snapshot.games.findIndex(item => item.game === game);
+  const ordered = [...snapshot.games.slice(index + 1), ...snapshot.games.slice(0, index)];
+  const candidates = ordered.filter(item => item.state !== 'finished' && available.has(item.game));
+  const next = candidates.find(item => item.state === 'notStarted') ?? candidates[0];
+  return next ? [next.game] : [];
+}
+
+function completionTime(item: DailyItem): number {
+  const time = Date.parse(item.completedAt ?? '');
+  return Number.isFinite(time) ? time : -Infinity;
+}
+
+export function dailyAttemptContext(userId: string | undefined, date: string) {
+  return `${userId ?? 'guest'}:${date}`;
+}
+
+export function beginDailyAttempt(game: DailyGame, snapshot: DailySnapshot, userId: string | undefined, now = new Date()) {
+  const attempt: DailyAttempt = {
+    context: dailyAttemptContext(userId, localDateString(now)),
+    game,
+    started: now.getTime(),
+    wasFinished: snapshot.games.find(item => item.game === game)?.state === 'finished'
+  };
+  try { sessionStorage.setItem(dailyAttemptStorageKey, JSON.stringify(attempt)); } catch { /* Storage may be unavailable. */ }
+}
 
 export function clearRestoredDailyAttempt(game: DailyGame, context: string) {
   try {

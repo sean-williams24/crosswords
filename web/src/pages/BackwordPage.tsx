@@ -444,6 +444,7 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
         description="This ends your attempt for zero points and reveals the answer. You cannot replay it for a higher score." /> : null}
       {sheet === "completion" && word ? (
         <BackwordCompletion
+          dailyReleaseDate={archiveDate ? undefined : word.date}
           onClose={() => setSheet(null)}
           progress={progress}
           rating={rating}

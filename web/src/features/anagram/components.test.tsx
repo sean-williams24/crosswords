@@ -177,9 +177,10 @@ describe("Anagram accessible controls", () => {
     expect(screen.getByRole("dialog", { name: "Solved!" })).toHaveClass("anagram-dialog--completion");
     expect(screen.getByRole("heading", { name: "Solved!" })).toBeInTheDocument();
     expect(screen.getByText(`PUZZLE #${puzzle.puzzleNumber}`)).toBeInTheDocument();
-    expect(screen.getByText("NEXT ANAGRAM IN")).toBeInTheDocument();
     expect(screen.getByText(/^\d{2}:\d{2}:\d{2}$/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Share result" })).toHaveClass("puzzle-result-share__button");
+    const share = screen.getByRole("button", { name: "Share result" });
+    expect(share).toHaveClass("puzzle-result-share__button");
+    expect(share.compareDocumentPosition(screen.getByText("NEXT ANAGRAM IN")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const completionStats = screen.getByLabelText("Anagram completion statistics");
     expect(completionStats).toHaveTextContent("0:06");
     expect(completionStats).toHaveTextContent("+0:00");

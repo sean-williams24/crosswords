@@ -1,10 +1,10 @@
 import { StatsSheetActions } from "../../../components/StatsSheetActions";
+import { GameCompletionControls } from "../../../components/GameCompletionControls";
 import { useEffect, useMemo, useState } from "react";
 import { countdownText, secondsUntilNextLocalMidnight } from "../date";
 import { isCompletedOnReleaseDate } from "../date";
 import type { BackwordProgress, BackwordStats, BackwordWord } from "../types";
 import type { PlayerProfileRating } from "../../profile/profileRating";
-import { PuzzleResultShare } from "../../share/PuzzleResultShare";
 import { buildBackwordShareResult } from "../../share/puzzleResult";
 import { BackwordModal } from "./BackwordModal";
 import { StatsContent } from "./BackwordStats";
@@ -15,6 +15,7 @@ type BackwordCompletionProps = {
   word: BackwordWord;
   rating: PlayerProfileRating;
   onClose: () => void;
+  dailyReleaseDate?: string;
 };
 
 export function BackwordCompletion({
@@ -22,7 +23,8 @@ export function BackwordCompletion({
   stats,
   word,
   rating,
-  onClose
+  onClose,
+  dailyReleaseDate
 }: BackwordCompletionProps) {
   const [seconds, setSeconds] = useState(() => secondsUntilNextLocalMidnight());
   const failed = progress.outcome === "failed";
@@ -66,16 +68,16 @@ export function BackwordCompletion({
             </span>
           ))}
         </div>
-        <div className="bw-countdown">
-          <span>NEXT BACKWORD IN</span>
-          <strong>{countdownText(seconds)}</strong>
-        </div>
+        <GameCompletionControls dailyReleaseDate={dailyReleaseDate} game="backword" onClose={onClose} result={shareResult}>
+          <div className="bw-countdown">
+            <span>NEXT BACKWORD IN</span>
+            <strong>{countdownText(seconds)}</strong>
+          </div>
+        </GameCompletionControls>
 
         {!failed && !onTime ? (
           <p className="bw-late-message">Complete Backword on its release date to earn points.</p>
         ) : null}
-
-        <PuzzleResultShare result={shareResult} showPreview={false} />
 
         <StatsContent
           highlightGuessCount={progress.outcome === "won" ? progress.guesses.length : undefined}

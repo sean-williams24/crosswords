@@ -208,15 +208,14 @@ html[data-theme="dark"] .midword-header h1::after {
 .midword-completion-answer .is-incorrect > span { color: var(--midword-text); border-color: color-mix(in srgb, var(--bw-failed) 75%, transparent); background: color-mix(in srgb, var(--bw-failed) 15%, var(--midword-background)); }
 .midword-completion-answer.is-celebrating .midword-letter-row { animation: midword-celebrate 660ms 550ms both; }
 .midword-completion-answer p { margin: 0; font-size: 16px; font-weight: 400; overflow-wrap: anywhere; }
-.midword-countdown { display: flex; flex-direction: column; gap: 6px; text-align: center; animation: midword-enter 300ms 1120ms both; }
+.midword-completion-scroll > .game-completion-controls { margin-inline: 20px; --completion-share-foreground: var(--midword-accent); }
+.midword-countdown { display: flex; flex-direction: column; gap: 6px; text-align: center; }
 .midword-countdown span { color: var(--midword-accent); font-size: 12px; font-weight: 900; letter-spacing: 2px; }
 .midword-countdown strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.midword-completion-details { display: flex; flex-direction: column; gap: 20px; animation: midword-enter 500ms 1300ms both; }
+.midword-completion-details { display: flex; flex-direction: column; gap: 20px; }
 .midword-completion-details > .midword-rating-section { margin: 12px 20px 0; }
-.midword-completion-details > .puzzle-result-share, .midword-completion-details > .midword-summary { margin-inline: 20px; }
-.midword-completion-details > .puzzle-result-share .puzzle-result-share__button { display: flex; width: 100%; min-height: 50px; margin: 0; align-items: center; justify-content: center; gap: 8px; color: var(--midword-accent); background: var(--app-control); font: 400 16px var(--midword-font); }
-.midword-completion-details .bw-share-status:empty { display: none; }
-.midword-completion-details > .puzzle-result-share .bw-share-status { color: var(--midword-text); }
+.midword-completion-details > .midword-summary { margin-inline: 20px; }
+.midword-completion-scroll .game-completion-controls .bw-share-status { color: var(--midword-text); }
 .midword-completion-statistics { display: flex; flex-direction: column; gap: 28px; }
 .midword-completion-statistics > .midword-summary, .midword-completion-statistics > .midword-distribution { margin-inline: 20px; }
 .midword-completion-statistics .midword-history h3 { margin-inline: 20px; }

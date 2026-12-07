@@ -1195,13 +1195,34 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 .cw-completion-grid > span { display: grid; aspect-ratio: 1; place-items: center; border-radius: 1px; color: #fff; background: rgb(var(--app-correct-rgb) / 37%); font-family: ui-monospace, monospace; font-size: clamp(11px, 4vw, 20px); font-weight: 700; animation: cw-grid-reveal 350ms both cubic-bezier(.2,.8,.2,1); }
 .cw-completion-grid > .is-black { background: transparent; animation: none; }
 .cw-completion-grid.is-gave-up > span:not(.is-black) { background: rgb(236 84 84 / 30%); }
-.cw-completion-summary-card { display: grid; grid-template-columns: repeat(3, 1fr); padding: 17px 9px; border-radius: 12px; background: var(--app-surface); }
-.cw-completion-summary-card > div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; border-right: 1px solid var(--app-grid); }
-.cw-completion-summary-card > div:last-child { border: 0; }
-.cw-completion-summary-card strong { font-size: clamp(17px, 5vw, 25px); }
-.cw-completion-summary-card span { color: var(--app-text-secondary); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+.cw-completion-modal .game-completion-controls {
+  position: relative;
+  z-index: 1;
+  animation: cw-completion-reveal 300ms var(--cw-reveal-delay) both ease-out;
+}
+.cw-completion-details {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 20px;
+  animation: cw-completion-reveal 300ms calc(var(--cw-reveal-delay) + 180ms) both ease-out;
+}
+.cw-completion-summary-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; padding: 20px clamp(12px, 5vw, 32px); border-radius: 12px; background: var(--app-surface); }
+.cw-completion-summary-card > div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; }
+.cw-completion-summary-card > div:nth-child(odd) { border-inline-end: 1px solid var(--app-grid); }
+.cw-completion-summary-card strong { font-size: clamp(18px, 5vw, 28px); }
+.cw-completion-summary-card span { color: var(--app-text-secondary); font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+.cw-completion-message { margin: 0; padding: 24px 32px; border-radius: 12px; color: var(--app-text-secondary); background: var(--app-surface); text-align: center; }
+.cw-completion-details .bw-history { margin-inline: -20px; }
+.cw-completion-details .bw-history h3 { margin-inline: 20px; }
 .cw-history-table .bw-history-heading, .cw-history-table .bw-history-row { grid-template-columns: 1fr 54px 76px; }
+.cw-history-table .bw-history-row > span:last-child { font-variant-numeric: tabular-nums; }
+.cw-history-table .is-no-time { color: rgb(var(--app-text-secondary-rgb) / 45%); }
 @keyframes cw-grid-reveal { from { opacity: 0; transform: scale(.55); } 75% { transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+@keyframes cw-completion-reveal { from { opacity: 0; visibility: hidden; transform: translateY(10px); } to { opacity: 1; visibility: visible; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cw-completion-modal .game-completion-controls, .cw-completion-details, .cw-completion-grid > span { animation: none; }
+}
 
 .bw-status-panel {
   display: flex;
@@ -1364,8 +1385,8 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 .bw-completion-word { display: flex; justify-content: center; gap: clamp(5px, 1.5vw, 8px); }
 .bw-completion-word span { display: grid; width: clamp(41px, 12vw, 48px); aspect-ratio: 1; place-items: center; border: 1px solid rgb(var(--app-correct-rgb) / 65%); border-radius: 7px; color: var(--app-correct); background: rgb(var(--app-correct-rgb) / 15%); font-family: ui-monospace, monospace; font-size: 20px; font-weight: 700; animation: bw-letter-reveal 420ms both cubic-bezier(.2,.8,.2,1); }
 .bw-completion-word.is-failed span { border-color: rgb(236 84 84 / 75%); color: var(--app-text-primary); background: rgb(236 84 84 / 15%); }
-.bw-countdown { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.bw-countdown span { color: var(--app-accent); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; }
+.bw-countdown { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.bw-countdown span { color: var(--app-accent); font-size: 12px; font-weight: 900; letter-spacing: 2px; }
 .bw-countdown strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .bw-late-message { margin: 0; text-align: center; }
 .bw-share-status { min-height: 18px; margin-top: -16px; color: var(--app-text-secondary); font-size: 12px; text-align: center; }
@@ -3338,14 +3359,13 @@ html[data-theme="light"] {
   align-items: center;
   gap: 6px;
   text-align: center;
-  animation: anagram-completion-detail-in 300ms var(--anagram-countdown-delay) both ease-out;
 }
 
 .anagram-completion-countdown span {
   color: var(--anagram-accent);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .18em;
+  font-weight: 900;
+  letter-spacing: 2px;
 }
 
 .anagram-completion-countdown strong {
@@ -3358,21 +3378,13 @@ html[data-theme="light"] {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: anagram-completion-detail-in 500ms var(--anagram-details-delay) both cubic-bezier(.2, .8, .2, 1);
 }
 
-.anagram-completion-details > .puzzle-result-share .puzzle-result-share__button {
-  width: 100%;
-  min-height: 58px;
-  margin: 0;
-  border: 0;
-  border-radius: 18px;
-  color: var(--anagram-accent);
-  background: var(--app-control);
-  font: 400 18px "Outfit", sans-serif;
+.anagram-completion-scroll > .game-completion-controls {
+  --completion-share-foreground: var(--anagram-accent);
 }
 
-.anagram-completion-details > .puzzle-result-share .bw-share-status {
+.anagram-completion-scroll .game-completion-controls .bw-share-status {
   color: var(--anagram-ink);
 }
 
@@ -3428,11 +3440,6 @@ html[data-theme="light"] {
 @keyframes anagram-completion-celebrate {
   0%, 100% { filter: drop-shadow(0 0 0 transparent); transform: translateY(0) scale(1); }
   45% { filter: drop-shadow(0 7px 14px color-mix(in srgb, var(--anagram-accent) 40%, transparent)); transform: translateY(-5px) scale(1.04); }
-}
-
-@keyframes anagram-completion-detail-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .anagram-rating-section {

@@ -20,7 +20,7 @@ vi.mock("../crossword/repository", () => ({
   createCrosswordRepository: () => repositories.crossword
 }));
 
-function IssueNumbers({ date, weekDate }: { date: string; weekDate: string }) {
+function IssueNumbers({ date, weekDate }: { date: string; weekDate: string | null }) {
   const issues = useHomeGameIssueNumbers(date, weekDate);
 
   return <output>{`${issues.midword}/${issues.backword}/${issues.anagram}/${issues.crossword}/${issues.weeklyCrossword}/${issues.firstAnagramRelease}`}</output>;
@@ -57,5 +57,13 @@ describe("useHomeGameIssueNumbers", () => {
 
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("11/121/1/122/23/null"));
     expect(repositories.anagram.getByDate).toHaveBeenCalledWith("2026-09-16");
+  });
+
+  it("checks only the daily releases for completion navigation", async () => {
+    repositories.crossword.getCurrentWeekly.mockClear();
+    render(<IssueNumbers date="2026-09-16" weekDate={null} />);
+
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("11/121/1/122/null/2026-09-16"));
+    expect(repositories.crossword.getCurrentWeekly).not.toHaveBeenCalled();
   });
 });

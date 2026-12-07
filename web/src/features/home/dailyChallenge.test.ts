@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyChallenge, shouldCelebrate } from './dailyChallenge';
+import { dailyChallenge, dailyCompletionActions, dailyGamePaths, shouldCelebrate, type DailyGame } from './dailyChallenge';
 import type { BackwordProgress } from '../backword/types';
 import type { CrosswordProgress, CrosswordPuzzle } from '../crossword/types';
 import type { AnagramProgress } from '../anagram/engine';
@@ -36,6 +36,32 @@ describe('daily challenge', () => {
     expect(result.games.map(g => g.state)).toEqual(['finished', 'notStarted', 'finished', 'finished']);
     expect(result.points).toBe(5);
     expect(dailyChallenge('2026-11-11', { backword: b, crossword: c, anagram: a, midword: m, puzzle: null }).games.every(g => g.state === 'notStarted')).toBe(true);
+  });
+});
+
+describe('daily completion actions', () => {
+  const available = new Set(Object.keys(dailyGamePaths) as DailyGame[]);
+
+  it('wraps through the lineup and picks an unstarted release before a game in progress', () => {
+    const snapshot = dailyChallenge(date, empty);
+    snapshot.games[0].state = 'inProgress';
+    snapshot.games[3].state = 'finished';
+
+    expect(dailyCompletionActions(snapshot, 'midword', available)).toEqual(['crossword']);
+    expect(dailyCompletionActions(snapshot, 'midword', new Set(['backword', 'anagram']))).toEqual(['anagram']);
+    expect(dailyCompletionActions(snapshot, 'midword', new Set(['backword']))).toEqual(['backword']);
+    expect(dailyCompletionActions(snapshot, 'midword', new Set())).toEqual([]);
+  });
+
+  it('offers the Archive and Pro Crossword only from the most recent finish', () => {
+    const snapshot = dailyChallenge(date, empty);
+    snapshot.complete = true;
+    snapshot.games.forEach((game, index) => {
+      game.state = 'finished';
+      game.completedAt = index === 1 ? `${date}T13:00:00Z` : `${date}T12:00:00Z`;
+    });
+    expect(dailyCompletionActions(snapshot, 'crossword', available)).toEqual(['archive', 'proCrossword']);
+    expect(dailyCompletionActions(snapshot, 'midword', available)).toEqual([]);
   });
 });
 
