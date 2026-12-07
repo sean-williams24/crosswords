@@ -1,8 +1,18 @@
 import SwiftUI
 
 struct SixfoldView: View {
+    private enum Sheet: String, Identifiable {
+        case rules, stats, completion
+        var id: String { rawValue }
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var viewModel: SixfoldViewModel
-    @State private var showsInstructions = false
+    var daily: DeduceDayViewModel? = nil
+    @State private var sheet: Sheet?
+    @State private var completionPending = false
+    @State private var returnHome = false
     @State private var winningGuessID: String?
 
     var body: some View {
@@ -18,22 +28,65 @@ struct SixfoldView: View {
             }
         }
         .background(Color.appBackground.ignoresSafeArea())
-        .blur(radius: showsInstructions ? AppLayout.sheetBackgroundBlurRadius : 0)
+        .blur(radius: sheet == .rules ? AppLayout.sheetBackgroundBlurRadius : 0)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showsInstructions = true } label: {
+                Button { sheet = .rules } label: {
                     Image(systemName: "info.circle")
                 }
                 .accessibilityLabel("How to Play")
             }
+            if daily != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        sheet = viewModel.outcome == .playing ? .stats : .completion
+                    } label: {
+                        Image(systemName: "chart.bar")
+                    }
+                    .accessibilityLabel("Deduce stats")
+                    .disabled(winningGuessID != nil && !reduceMotion)
+                }
+            }
         }
         .toolbarBackground(Color.appBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .sheet(isPresented: $showsInstructions) {
-            SixfoldInstructionsView()
-                .presentationDetents([.fraction(0.85)])
-                .presentationDragIndicator(.visible)
+        .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
+            if sheet == .rules {
+                SixfoldInstructionsView()
+                    .presentationDetents([.fraction(0.85)])
+                    .presentationDragIndicator(.visible)
+            } else if let daily {
+                DeduceStatsSheet(day: daily, game: viewModel, isCompletion: sheet == .completion) {
+                    returnHome = true
+                    self.sheet = nil
+                }
+            }
+        }
+        .task(id: viewModel.outcome) { await showCompletion() }
+    }
+
+    private func showCompletion() async {
+        guard daily != nil, viewModel.outcome != .playing else { return }
+        if winningGuessID != nil && !reduceMotion {
+            do { try await Task.sleep(for: .milliseconds(SixfoldWinReveal.totalMilliseconds)) }
+            catch { return }
+        }
+        winningGuessID = nil
+        if sheet == nil {
+            sheet = .completion
+        } else if sheet != .completion {
+            completionPending = true
+        }
+    }
+
+    private func sheetDidDismiss() {
+        if returnHome {
+            returnHome = false
+            dismiss()
+        } else if completionPending {
+            completionPending = false
+            sheet = .completion
         }
     }
 
@@ -44,6 +97,10 @@ struct SixfoldView: View {
                     Text(result)
                         .font(AppFont.body())
                         .multilineTextAlignment(.center)
+                    if let score = viewModel.dailyScore {
+                        Text("\(score) / 5 points")
+                            .font(AppFont.caption())
+                    }
                     if viewModel.isPractice {
                         GameSubmitButton(
                             backgroundColor: .sixfoldRightPlace,

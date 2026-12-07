@@ -11,6 +11,8 @@ import { anagramStats } from "../features/anagram/engine";
 import { AnagramHomeCard } from "../features/anagram/AnagramHomeCard";
 import { createMidwordStorage } from "../features/midword/storage";
 import { DeduceHomeCard } from "../features/sixLetter/DeduceHomeCard";
+import { deduceStreak } from "../features/sixLetter/deduceStats";
+import { useDeduceHistory } from "../features/sixLetter/useDeduceHistory";
 import { MidwordHomeCard } from "../features/midword/MidwordHomeCard";
 import { backwordDashboardScore, backwordDashboardStatus } from "../features/home/backwordStatus";
 import { HomeProfileRatingLink } from "../features/home/HomeProfileRatingLink";
@@ -27,8 +29,8 @@ import { useAuth } from "../features/auth/AuthProvider";
 import { HomeDashboardLoadingCard } from "../features/home/HomeDashboardLoadingCard";
 import { HomeArchiveCard } from "../features/home/HomeArchiveCard";
 import { buildPlayerProfileRating } from "../features/profile/profileRating";
+import { loadLocalProfileRecords } from "../features/profile/profileRecords";
 import { syncPlayerProgress } from "../features/profile/refreshPlayerProgress";
-import { anagramCloudRecord, midwordCloudRecord, backwordCloudRecord, crosswordCloudRecord } from "../features/sync/progressSync";
 
 import { beginDailyAttempt, dailyAttemptContext, dailyAttemptStorageKey, dailyChallengePreview, dailyGamePaths, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
 import { loadDailyChallenge } from "../features/home/loadDailyChallenge";
@@ -123,19 +125,11 @@ export function HomeDashboardPage() {
     const now = new Date();
     return weeklyCrosswordDashboardStatus(storage.loadProgressForDate(localWeekStartString(now)), now, storage.loadAllProgress());
   }, [syncRevision, today, user?.id]);
-  const profileRating = useMemo(() => {
-    const backwordStorage = createBackwordStorage(window.localStorage, { userId: user?.id });
-    const anagramStorage = createAnagramStorage(window.localStorage, { userId: user?.id });
-    const dailyCrosswordStorage = createCrosswordStorage(window.localStorage, { userId: user?.id });
-    const weeklyCrosswordStorage = createCrosswordStorage(window.localStorage, { kind: "weekly", userId: user?.id });
-    return buildPlayerProfileRating({
-      backword: backwordStorage.loadAllProgress().map(backwordCloudRecord),
-      anagram: anagramStorage.loadAllProgress().map(anagramCloudRecord),
-      midword: createMidwordStorage(window.localStorage, { userId: user?.id }).loadAllProgress().map(midwordCloudRecord),
-      dailyCrossword: dailyCrosswordStorage.loadAllProgress().map((progress) => crosswordCloudRecord(progress)),
-      weeklyCrossword: weeklyCrosswordStorage.loadAllProgress().map((progress) => crosswordCloudRecord(progress))
-    }, entitlement?.isPro === true);
-  }, [entitlement?.isPro, user?.id, today, issueNumbers.firstAnagramRelease, syncRevision]);
+  const deduceHistory = useDeduceHistory(user?.id, today, ready);
+  const profileRecords = useMemo(() => loadLocalProfileRecords(user?.id), [user?.id, today, syncRevision]);
+  const profileRating = useMemo(() => buildPlayerProfileRating({
+    ...profileRecords, deduce: deduceHistory
+  }, entitlement?.isPro === true), [entitlement?.isPro, profileRecords, issueNumbers.firstAnagramRelease, deduceHistory]);
   const daily = useMemo(() => loadDailyChallenge(today, user?.id, new Date(clock)), [today, user?.id, syncRevision, clock]);
   const context = dailyAttemptContext(user?.id, today);
   const previousContext = useRef(context);
@@ -288,7 +282,7 @@ export function HomeDashboardPage() {
                     </Link>
                   )}
                 </div>
-                <DeduceHomeCard account={user?.id} date={today} />
+                <DeduceHomeCard account={user?.id} date={today} streak={deduceStreak(deduceHistory, today)} />
               </>
             )}
           </div>

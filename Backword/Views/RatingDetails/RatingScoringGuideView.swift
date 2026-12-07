@@ -34,6 +34,11 @@ struct RatingScoringGuideView: View {
 
                 Divider().background(Color.appGridLine.opacity(0.5))
 
+                ScoringRuleView.deduce()
+                    .padding(.leading, 8)
+
+                Divider().background(Color.appGridLine.opacity(0.5))
+
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Rolling 14-day window")
                         .font(AppFont.clueLabel(13))

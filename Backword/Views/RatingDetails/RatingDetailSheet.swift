@@ -4,6 +4,7 @@ struct RatingDetailSheet: View {
     nonisolated static let title = "Stats"
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var accountService: AccountService
     @Environment(\.dismiss) private var dismiss
@@ -309,6 +310,9 @@ struct RatingDetailSheet: View {
                         .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
                 }
 
+                Text("Deduce")
+                    .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
+
                 Text("Total")
                     .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
 
@@ -333,12 +337,12 @@ struct RatingDetailSheet: View {
     }
 
     private var useHorizontalScroll: Bool {
-        dynamicTypeSize >= .medium
+        sizeClass == .compact || dynamicTypeSize >= .medium
     }
 
     private func breakdownRow(day: DailyScore, isScrolling: Bool) -> some View {
         let weeklyScore = isPro ? (day.weeklyCrossword ?? 0) : 0
-        let total = day.dailyCrossword + weeklyScore + day.backword + day.midword + day.anagram
+        let total = day.dailyCrossword + weeklyScore + day.backword + day.midword + day.anagram + (day.deduce ?? 0)
         let isToday = day.date == ContentReleaseCalendar().dailyDateString
         let hasWeekly = day.weeklyCrossword != nil
 
@@ -388,6 +392,15 @@ struct RatingDetailSheet: View {
                 ScoreChipView(score: day.anagram)
                     .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
             }
+
+            Group {
+                if let score = day.deduce {
+                    ScoreChipView(score: score)
+                } else {
+                    Text("—").foregroundColor(.appTextSecondary)
+                }
+            }
+            .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
 
             Text("\(total)")
                 .font(AppFont.clueLabel(13))

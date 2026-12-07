@@ -79,6 +79,20 @@ struct ScoringRuleView: View {
         )
     }
 
+    static func deduce() -> ScoringRuleView {
+        ScoringRuleView(
+            title: "Deduce",
+            rows: [
+                ("Win in 1 or 2 guesses", "5 pts"),
+                ("Win in 3 guesses", "4 pts"),
+                ("Win in 4 guesses", "3 pts"),
+                ("Win in 5 guesses", "2 pts"),
+                ("Win in 6 guesses", "1 pt"),
+                ("Loss or missed", "0 pts"),
+            ]
+        )
+    }
+
     static func anagram() -> ScoringRuleView {
         ScoringRuleView(
             title: "Anagram & Midword",

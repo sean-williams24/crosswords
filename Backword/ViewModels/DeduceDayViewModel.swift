@@ -12,6 +12,7 @@ final class DeduceDayViewModel: ObservableObject {
     @Published private(set) var progress: DeduceProgress?
     @Published private(set) var game: SixfoldViewModel?
     @Published private(set) var availability: Availability = .loading
+    @Published private(set) var history: [String: DeduceHistoryEntry] = [:]
 
     func homeStatus(for account: UUID?) -> String {
         guard self.account == account else { return "Loading puzzle…" }
@@ -26,11 +27,14 @@ final class DeduceDayViewModel: ObservableObject {
         }
     }
 
-    func refreshWhileActive(account: UUID?, service: DeduceService, isPlaying: Bool) async {
+    func refreshWhileActive(
+        account: UUID?, service: DeduceService, isPlaying: Bool,
+        onHistoryChanged: @escaping @MainActor () -> Void
+    ) async {
         while !Task.isCancelled {
             let release = ContentReleaseCalendar()
             let date = release.dailyDateString
-            let retry = await refresh(account: account, date: date, service: service)
+            let retry = await refresh(account: account, date: date, service: service, onHistoryChanged: onHistoryChanged)
             guard !Task.isCancelled, ContentReleaseCalendar().dailyDateString == date else { continue }
             guard let untilMidnight = ContentReleaseCalendar().secondsUntilDailyRefresh() else { return }
             let pending = account.map { service.hasPendingSaves(account: $0) } ?? false
@@ -41,11 +45,27 @@ final class DeduceDayViewModel: ObservableObject {
         }
     }
 
-    private func refresh(account: UUID?, date: String, service: DeduceService) async -> Bool {
+    private func refresh(
+        account: UUID?, date: String, service: DeduceService, onHistoryChanged: @escaping @MainActor () -> Void
+    ) async -> Bool {
+        history = service.cachedHistory(account: account)
+        async let historyRefresh: Void = service.refreshHistory(account: account, today: date)
+        let retryPuzzle = await refreshPuzzle(account: account, date: date, service: service, onHistoryChanged: onHistoryChanged)
+        let retryHistory = (try? await historyRefresh) == nil
+        if !Task.isCancelled {
+            history = service.cachedHistory(account: account)
+            onHistoryChanged()
+        }
+        return retryPuzzle || retryHistory
+    }
+
+    private func refreshPuzzle(
+        account: UUID?, date: String, service: DeduceService, onHistoryChanged: @escaping @MainActor () -> Void
+    ) async -> Bool {
         if self.account != account || puzzle?.date != date {
             if self.account != account { game = nil }
             self.account = account
-            show(service.cachedPuzzle(date: date), account: account, service: service)
+            show(service.cachedPuzzle(date: date), account: account, service: service, onHistoryChanged: onHistoryChanged)
         } else {
             progress = service.cachedProgress(account: account, date: date)
         }
@@ -53,7 +73,7 @@ final class DeduceDayViewModel: ObservableObject {
         do {
             let puzzle = try await service.loadPuzzle(date: date)
             try Task.checkCancellation()
-            show(puzzle, account: account, service: service)
+            show(puzzle, account: account, service: service, onHistoryChanged: onHistoryChanged)
             availability = puzzle == nil ? .unavailable : .ready
             guard let account else { return false }
             // Earlier offline saves can still sync on a day without a scheduled puzzle.
@@ -71,7 +91,10 @@ final class DeduceDayViewModel: ObservableObject {
         }
     }
 
-    private func show(_ puzzle: DeduceDailyPuzzle?, account: UUID?, service: DeduceService) {
+    private func show(
+        _ puzzle: DeduceDailyPuzzle?, account: UUID?, service: DeduceService,
+        onHistoryChanged: @escaping @MainActor () -> Void
+    ) {
         let changed = puzzle != self.puzzle
         self.puzzle = puzzle
         guard let puzzle else {
@@ -85,9 +108,17 @@ final class DeduceDayViewModel: ObservableObject {
         if changed || game == nil {
             game = SixfoldViewModel(puzzle: puzzle, progress: cached) { [weak self] guesses in
                 service.saveProgress(account: account, date: puzzle.date, guesses: guesses)
-                self?.progress = service.cachedProgress(account: account, date: puzzle.date)
+                let progress = service.cachedProgress(account: account, date: puzzle.date)
+                self?.progress = progress
+                self?.history = service.cachedHistory(account: account)
+                let finished = progress?.score(for: puzzle) != nil
+                if finished { onHistoryChanged() }
                 if let account {
-                    Task { try? await service.syncProgress(account: account, date: puzzle.date) }
+                    Task {
+                        _ = try? await service.syncProgress(account: account, date: puzzle.date)
+                        if self?.account == account { self?.history = service.cachedHistory(account: account) }
+                        if finished { onHistoryChanged() }
+                    }
                 }
             }
         } else {

@@ -53,6 +53,11 @@ final class SixfoldViewModel: ObservableObject {
 
     var canSubmit: Bool { outcome == .playing && draft.count == Self.wordLength }
 
+    var dailyScore: Int? {
+        guard !isPractice, outcome != .playing else { return nil }
+        return outcome == .won ? DeduceDailyPuzzle.points(forWinningGuess: guesses.count) : 0
+    }
+
     var result: String? {
         switch outcome {
         case .playing: nil

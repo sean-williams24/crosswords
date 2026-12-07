@@ -1,6 +1,6 @@
 import Foundation
 
-struct BackwordStatsHistoryRow {
+struct GuessStatsHistoryRow {
     enum Outcome: Equatable {
         case unplayed
         case inProgress
@@ -19,7 +19,7 @@ struct BackwordStatsHistoryRow {
 struct BackwordStatsHistory {
     static let dayCount = 14
 
-    let rows: [BackwordStatsHistoryRow]
+    let rows: [GuessStatsHistoryRow]
 
     static func make(
         rating: OverallRating,
@@ -36,7 +36,7 @@ struct BackwordStatsHistory {
         )
         let today = releaseCalendar.dailyDateString
 
-        let rows = (0..<dayCount).compactMap { offset -> BackwordStatsHistoryRow? in
+        let rows = (0..<dayCount).compactMap { offset -> GuessStatsHistoryRow? in
             guard
                 let dateStr = releaseCalendar.dailyDateString(offsetByDays: -offset),
                 let date = date(from: dateStr, calendar: releaseCalendar.calendar)
@@ -50,7 +50,7 @@ struct BackwordStatsHistory {
             // can show guesses, a status, or a score in this surface.
             let progress = progressByDate[dateStr]
             let statsProgress = progress?.wasCompletedOnReleaseDate == true ? progress : nil
-            return BackwordStatsHistoryRow(
+            return GuessStatsHistoryRow(
                 dateStr: dateStr,
                 date: date,
                 isToday: dateStr == today,
@@ -63,7 +63,7 @@ struct BackwordStatsHistory {
         return BackwordStatsHistory(rows: rows)
     }
 
-    private static func outcome(for progress: BackwordProgress?) -> BackwordStatsHistoryRow.Outcome {
+    private static func outcome(for progress: BackwordProgress?) -> GuessStatsHistoryRow.Outcome {
         guard let progress else { return .unplayed }
         if progress.isWon { return .solved }
         if progress.isFailed { return .failed }

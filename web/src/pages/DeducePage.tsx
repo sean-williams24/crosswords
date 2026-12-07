@@ -6,6 +6,8 @@ import { saveDeduceProgress, syncDeduceProgress, type DeduceProgress, type Deduc
 import { restoreRound, updateRound, type Action, type Round } from "../features/sixLetter/round";
 import { useDeduceDay } from "../features/sixLetter/useDeduceDay";
 import { SixLetterPageLayout } from "../features/sixLetter/SixLetterPageLayout";
+import { buildDeduceStats } from "../features/sixLetter/deduceStats";
+import { useDeduceHistory } from "../features/sixLetter/useDeduceHistory";
 
 export function DeducePage() {
   const { ready, user } = useAuth();
@@ -28,8 +30,10 @@ export function DeducePage() {
   }, []);
   const account = ready ? user?.id : undefined;
   const { puzzle, progress, status } = useDeduceDay(account, date);
+  const history = useDeduceHistory(account, date, ready);
+  const stats = useMemo(() => buildDeduceStats(history, date), [date, history]);
   return (
-    <DailyDeduceGame key={`${account ?? "guest"}:${date}`} account={account} puzzle={ready ? puzzle : null} progress={progress}>
+    <DailyDeduceGame key={`${account ?? "guest"}:${date}`} account={account} puzzle={ready ? puzzle : null} progress={progress} stats={stats}>
       <div className="six-letter-unavailable">
         <h1>Deduce</h1>
         {!ready || status === "loading" ? <p role="status">Loading today’s puzzle…</p>
@@ -41,10 +45,11 @@ export function DeducePage() {
   );
 }
 
-function DailyDeduceGame({ account, puzzle, progress, children }: {
+function DailyDeduceGame({ account, puzzle, progress, stats, children }: {
   account?: string;
   puzzle: DeducePuzzle | null;
   progress: DeduceProgress | null;
+  stats: ReturnType<typeof buildDeduceStats>;
   children: ReactNode;
 }) {
   const answer = puzzle?.answer;
@@ -69,5 +74,5 @@ function DailyDeduceGame({ account, puzzle, progress, children }: {
   }, [account, date]);
 
   const game = puzzle && round ? { round, dispatch, animateWin: played !== null } : undefined;
-  return <SixLetterPageLayout game={game}>{children}</SixLetterPageLayout>;
+  return <SixLetterPageLayout game={game} stats={stats}>{children}</SixLetterPageLayout>;
 }

@@ -1,16 +1,19 @@
 import { supabase } from "../../lib/supabase";
 import { isLocalDateString } from "../backword/date";
 import { storageKeys } from "../sync/progressQueue";
-import { attemptLimit } from "./round";
+import { attemptLimit, deducePoints } from "./round";
 
 export type DeducePuzzle = { date: string; answer: string };
 export type DeduceProgress = { schemaVersion: 1; date: string; guesses: string[]; updatedAt: string };
 type SavedProgress = { progress: DeduceProgress; pending: boolean };
+export type DeduceHistoryEntry = { date: string; score: number | null; updatedAt: number | null; guessCount?: number | null };
+export const deduceHistoryChanged = "intervls:deduce-history-changed";
 
 const sixLetters = /^[A-Z]{6}$/;
 const prefix = (id: string | undefined) => `intervls:deduce:v1:${id ?? "guest"}:`;
 const puzzleKey = (date: string) => `intervls:deduce:v1:puzzle:${date}`;
 const progressKey = (id: string | undefined, date: string) => `${prefix(id)}progress:${date}`;
+const historyKey = (id: string | undefined) => `${prefix(id)}history`;
 
 function read<T>(key: string): T | null {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
@@ -42,19 +45,73 @@ export function cachedDeduceProgress(account: string | undefined, date: string):
   return decodeProgress(read<SavedProgress>(progressKey(account, date))?.progress, date);
 }
 
+export function cachedDeduceHistory(account: string | undefined): DeduceHistoryEntry[] {
+  const saved = read<DeduceHistoryEntry[]>(historyKey(account));
+  const history = new Map((Array.isArray(saved) ? saved : []).map((entry) => [entry.date, entry]));
+  const puzzlePrefix = puzzleKey("");
+  let keys: string[];
+  try { keys = storageKeys(localStorage); } catch { return [...history.values()]; }
+  for (const key of keys) {
+    if (!key.startsWith(puzzlePrefix)) continue;
+    const date = key.slice(puzzlePrefix.length);
+    if (!isLocalDateString(date)) continue;
+    const puzzle = cachedDeducePuzzle(date);
+    if (!puzzle) continue;
+    const existing = history.get(date) ?? { date, score: null, updatedAt: null };
+    const progress = cachedDeduceProgress(account, date);
+    if (!progress) {
+      history.set(date, existing);
+      continue;
+    }
+    const guessCount = progress.guesses.length;
+    const score = progress.guesses.at(-1) === puzzle.answer ? deducePoints(guessCount)
+      : guessCount === attemptLimit ? 0 : null;
+    const updatedAt = Date.parse(progress.updatedAt) / 1000;
+    history.set(date, preferredHistoryEntry(existing, { date, score, updatedAt, guessCount }));
+  }
+  return [...history.values()];
+}
+
+function preferredHistoryEntry(saved: DeduceHistoryEntry, local: DeduceHistoryEntry): DeduceHistoryEntry {
+  const rank = ({ score, guessCount, updatedAt }: DeduceHistoryEntry) => [
+    score === null ? 0 : score === 0 ? 1 : 2,
+    (score ?? 0) > 0 ? 0 : guessCount ?? 0,
+    updatedAt ?? 0
+  ];
+  const localRank = rank(local);
+  const savedRank = rank(saved);
+  for (const [index, field] of localRank.entries()) {
+    if (field !== savedRank[index]) return field > savedRank[index] ? local : saved;
+  }
+  return saved.guessCount == null ? local : saved;
+}
+
+export async function refreshDeduceHistory(account: string | undefined, today: string, signal: AbortSignal) {
+  if (!supabase) return;
+  const { data, error } = await supabase.rpc("deduce_rating_history", {
+    p_today: today, p_account_id: account ?? null
+  }).abortSignal(signal);
+  if (error) throw error;
+  signal.throwIfAborted();
+  write(historyKey(account), data);
+}
+
 export async function loadDeducePuzzle(date: string, signal: AbortSignal): Promise<DeducePuzzle | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.from("deduce_puzzles").select("date,answer").eq("date", date).abortSignal(signal).maybeSingle();
   if (error) throw error;
   signal.throwIfAborted();
   const puzzle = data?.date === date && typeof data.answer === "string" && sixLetters.test(data.answer) ? data as DeducePuzzle : null;
+  const previous = cachedDeducePuzzle(date);
   write(puzzleKey(date), puzzle);
+  if (previous?.answer !== puzzle?.answer) window.dispatchEvent(new Event(deduceHistoryChanged));
   return puzzle;
 }
 
 export function saveDeduceProgress(account: string | undefined, date: string, guesses: string[]): DeduceProgress {
   const progress: DeduceProgress = { schemaVersion: 1, date, guesses, updatedAt: new Date().toISOString() };
   write(progressKey(account, date), { progress, pending: account !== undefined } satisfies SavedProgress);
+  window.dispatchEvent(new Event(deduceHistoryChanged));
   return progress;
 }
 
@@ -75,7 +132,10 @@ export async function syncDeduceProgress(account: string, date: string, submitte
   if (JSON.stringify(read<SavedProgress>(key)) !== JSON.stringify(snapshot)) {
     return cachedDeduceProgress(account, date);
   }
-  if (resolved) write(key, { progress: resolved, pending: false } satisfies SavedProgress);
+  if (resolved) {
+    write(key, { progress: resolved, pending: false } satisfies SavedProgress);
+    if (JSON.stringify(resolved) !== JSON.stringify(snapshot?.progress)) window.dispatchEvent(new Event(deduceHistoryChanged));
+  }
   return resolved ?? cachedDeduceProgress(account, date);
 }
 

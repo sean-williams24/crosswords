@@ -38,7 +38,11 @@ vi.mock("../lib/supabase", () => ({
         }
       };
     },
-    async rpc(_name: string, params: { p_account_id: string; p_date: string; p_guesses: string[]; p_updated_at: string }) {
+    rpc(name: string, params: { p_account_id: string; p_date: string; p_guesses: string[]; p_updated_at: string }) {
+      if (name === "deduce_rating_history") return { abortSignal: async () => ({ data: [] }) };
+      return this.merge(params);
+    },
+    async merge(params: { p_account_id: string; p_date: string; p_guesses: string[]; p_updated_at: string }) {
       if (!server.online) return { error: new Error("offline") };
       const key = `${params.p_account_id}:${params.p_date}`;
       server.requests.push(key);
@@ -139,8 +143,60 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   server.online = false;
   const restored = render(page());
   expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
+  expect(screen.getByText("5 / 5 points")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "14 day Deduce score" })).toHaveTextContent("5/70");
+  const table = screen.getByRole("table", { name: "Last 14 days" });
+  expect(within(table).getAllByRole("row")).toHaveLength(15);
+  expect(within(within(table).getAllByRole("row")[1]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+    expect.stringContaining("TODAYSOLVED"), "5", "1"
+  ]);
   expect(restored.container.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
   expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
+});
+
+it("opens stats before completion and shows the submitted guess count", async () => {
+  server.account = undefined;
+  const user = userEvent.setup();
+  render(page());
+  await screen.findByRole("group", { name: "Letter keyboard" });
+  await user.keyboard("teller{Enter}");
+  await user.click(screen.getByRole("button", { name: "Deduce stats" }));
+  const stats = screen.getByRole("dialog", { name: "Deduce Stats" });
+  expect(within(stats).getByRole("region", { name: "14 day Deduce score" })).toHaveTextContent("0/70");
+  expect(stats.querySelectorAll(".bw-distribution > div")).toHaveLength(6);
+  const dates = within(stats).getByRole("table", { name: "Last 14 days" });
+  expect(within(within(dates).getAllByRole("row")[1]).getAllByRole("cell")[2]).toHaveTextContent("1");
+  await user.click(within(stats).getByRole("button", { name: "BACK TO GAME" }));
+  expect(stats).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Deduce stats" })).toHaveFocus();
+});
+
+it("uses Deduce purple for the guess distribution bars and winning count", async () => {
+  server.saved.set("player:2026-12-07", {
+    schemaVersion: 1, date: "2026-12-07", guesses: ["LETTER"], updatedAt: "2026-12-07T08:00:00Z"
+  });
+  const stylesheet = document.createElement("style");
+  stylesheet.textContent = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
+  document.head.append(stylesheet);
+
+  try {
+    render(page());
+    const results = await screen.findByRole("dialog", { name: "Solved!" });
+    const distribution = results.querySelector(".bw-distribution")!;
+    const rules = Array.from(stylesheet.sheet!.cssRules).filter(rule => rule instanceof CSSStyleRule);
+    for (const [selector, property] of [
+      ["div:not(.is-highlighted) .bw-distribution-track span", "background"],
+      [".is-highlighted .bw-distribution-track span", "background"],
+      [".is-highlighted strong", "color"]
+    ]) {
+      const element = distribution.querySelector(selector)!;
+      const matchingRules = rules.filter(rule => element.matches(rule.selectorText));
+      expect(matchingRules.map(rule => rule.style.getPropertyValue(property)).filter(Boolean).at(-1))
+        .toContain("var(--six-letter-right)");
+    }
+  } finally {
+    stylesheet.remove();
+  }
 });
 
 it("reports when the daily schedule has no puzzle", async () => {

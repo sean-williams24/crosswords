@@ -7,6 +7,10 @@ struct DeduceDailyPuzzle: Codable, Equatable {
     static func isSixLetterWord(_ word: String) -> Bool {
         word.utf8.count == 6 && word.utf8.allSatisfy { (65...90).contains($0) }
     }
+
+    static func points(forWinningGuess count: Int) -> Int {
+        (1...6).contains(count) ? min(5, 7 - count) : 0
+    }
 }
 
 struct DeduceProgress: Codable, Equatable {
@@ -18,5 +22,42 @@ struct DeduceProgress: Codable, Equatable {
     func isValid(for date: String) -> Bool {
         schemaVersion == 1 && self.date == date && (1...6).contains(guesses.count)
             && Set(guesses).count == guesses.count && guesses.allSatisfy(DeduceDailyPuzzle.isSixLetterWord)
+    }
+
+    func score(for puzzle: DeduceDailyPuzzle) -> Int? {
+        guard isValid(for: puzzle.date) else { return nil }
+        if guesses.last == puzzle.answer { return DeduceDailyPuzzle.points(forWinningGuess: guesses.count) }
+        return guesses.count == 6 ? 0 : nil
+    }
+}
+
+struct DeduceHistoryEntry: Codable, Equatable {
+    let date: String
+    var score: Int?
+    var updatedAt: TimeInterval?
+    var guessCount: Int?
+
+    mutating func mergeLocalProgress(score: Int?, guessCount: Int, updatedAt: TimeInterval) {
+        let local = Self(date: date, score: score, updatedAt: updatedAt, guessCount: guessCount)
+        if local.rank > rank || (self.guessCount == nil && local.rank == rank) {
+            self = local
+        }
+    }
+
+    private var rank: (Int, Int, TimeInterval) {
+        let priority = score.map { $0 > 0 ? 2 : 1 } ?? 0
+        return (priority, priority == 2 ? 0 : guessCount ?? 0, updatedAt ?? 0)
+    }
+
+    static func currentStreak(in history: [String: DeduceHistoryEntry], release: ContentReleaseCalendar) -> Int {
+        let todayScore = history[release.dailyDateString]?.score
+        if todayScore == 0 { return 0 }
+        var offset = todayScore == nil ? -1 : 0
+        var streak = 0
+        while let day = release.dailyDateString(offsetByDays: offset), (history[day]?.score ?? 0) > 0 {
+            streak += 1
+            offset -= 1
+        }
+        return streak
     }
 }

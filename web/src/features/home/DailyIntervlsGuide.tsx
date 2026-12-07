@@ -64,7 +64,7 @@ export function DailyIntervlsGuide({ isPro, onClose, onboarding }: GuideProps) {
             <DailyIntervlsRatingDemo isPro={isPro} reduceMotion={reduceMotion} />
             <ul className="daily-intervls-guide__bullets">
               <li>Your rating is based on the points you earned over the last {ratingWindowDays} days.</li>
-              <li>Complete your Intervls everyday to reach the highest tier and stay there.</li>
+              <li>Play your Daily Intervls and Deduce to earn points toward the highest tier.</li>
               <li>Each new day replaces the oldest.</li>
             </ul>
           </>}

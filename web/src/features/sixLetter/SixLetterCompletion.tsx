@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { StatsSheetActions } from "../../components/StatsSheetActions";
 import { BackwordModal } from "../backword/components/BackwordModal";
+import { StatsContent } from "../backword/components/BackwordStats";
+import type { BackwordStats as GuessGameStats } from "../backword/types";
 import { countdownText, secondsUntilNextLocalMidnight } from "../backword/date";
 import { GuessBoard } from "./GuessBoard";
-import { roundAnswer, type Round } from "./round";
+import { attemptLimit, deducePoints, roundAnswer, type Round } from "./round";
 
-export function SixLetterCompletion({ round, onClose, onNextPuzzle }: {
+export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
   round: Round;
   onClose: () => void;
   onNextPuzzle?: () => void;
+  stats?: GuessGameStats;
 }) {
   const won = round.status === "won";
   const title = won ? "Solved!" : "Not this time";
@@ -27,10 +30,13 @@ export function SixLetterCompletion({ round, onClose, onNextPuzzle }: {
             </span>
           ))}
         </div>
+        {!onNextPuzzle ? <p className="bw-completion-summary">{won ? deducePoints(guesses) : 0} / 5 points</p> : null}
 
         {onNextPuzzle ? (
           <button className="bw-submit six-letter-next-puzzle" onClick={onNextPuzzle} type="button">Next puzzle</button>
         ) : <NextDeduceCountdown />}
+
+        {stats ? <StatsContent gameName="Deduce" guessLimit={attemptLimit} highlightGuessCount={won ? guesses : undefined} stats={stats} /> : null}
 
         <section aria-label="Guess history" className="bw-stats-card six-letter-completion-history">
           <h3>Guess history</h3>

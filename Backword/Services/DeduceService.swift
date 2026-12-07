@@ -57,6 +57,36 @@ final class DeduceService: ObservableObject {
         return progress
     }
 
+    func cachedHistory(account: UUID?) -> [String: DeduceHistoryEntry] {
+        let cloud: [DeduceHistoryEntry]? = read(key(account, "history", ""))
+        var history = Dictionary((cloud ?? []).map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
+        let prefix = puzzleKey("")
+        for storageKey in defaults.dictionaryRepresentation().keys where storageKey.hasPrefix(prefix) {
+            let date = String(storageKey.dropFirst(prefix.count))
+            guard let puzzle = cachedPuzzle(date: date) else { continue }
+            var entry = history[date] ?? DeduceHistoryEntry(date: date)
+            if let progress = cachedProgress(account: account, date: date) {
+                let updatedAt = timestamp.date(from: progress.updatedAt)
+                    ?? ISO8601DateFormatter().date(from: progress.updatedAt)
+                entry.mergeLocalProgress(
+                    score: progress.score(for: puzzle), guessCount: progress.guesses.count,
+                    updatedAt: updatedAt?.timeIntervalSince1970 ?? 0
+                )
+            }
+            history[date] = entry
+        }
+        return history
+    }
+
+    func refreshHistory(account: UUID?, today: String) async throws {
+        try requireActiveAccount(account)
+        let rows: [DeduceHistoryEntry] = try await client.rpc(
+            "deduce_rating_history", params: ["p_today": today, "p_account_id": account?.uuidString]
+        ).execute().value
+        try requireActiveAccount(account)
+        write(rows, key(account, "history", ""))
+    }
+
     func loadPuzzle(date: String) async throws -> DeduceDailyPuzzle? {
         try Task.checkCancellation()
         let rows: [DeduceDailyPuzzle] = try await client.from("deduce_puzzles")
@@ -118,7 +148,7 @@ final class DeduceService: ObservableObject {
         }
     }
 
-    private func requireActiveAccount(_ account: UUID) throws {
+    private func requireActiveAccount(_ account: UUID?) throws {
         try Task.checkCancellation()
         guard client.auth.currentSession?.user.id == account else { throw CancellationError() }
     }

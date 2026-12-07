@@ -628,7 +628,7 @@ struct HomeView: View {
         case .midword:
             midwordCard
         case .deduce:
-            DeduceHomeCard(status: deduceDay.homeStatus(for: accountService.userID))
+            DeduceHomeCard(status: deduceDay.homeStatus(for: accountService.userID), streak: ratingService.deduceStreak)
         case .proCrossword:
             WeeklyCrosswordCard(viewModel: viewModel, isProUser: storeService.isProUser)
                 .environmentObject(storeService)

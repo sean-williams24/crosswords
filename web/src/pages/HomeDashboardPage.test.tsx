@@ -13,6 +13,7 @@ import { createMidwordStorage } from "../features/midword/storage";
 import { createCrosswordStorage } from "../features/crossword/storage";
 import { HomeDashboardPage } from "./HomeDashboardPage";
 import { dailyIntervlsOnboardingKey } from "../features/home/dailyIntervlsOnboarding";
+import { saveDeduceProgress } from "../features/sixLetter/daily";
 
 const testAuth = vi.hoisted(() => ({
   value: {
@@ -103,11 +104,16 @@ describe("web home dashboard", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("adds Deduce to the standard Home grid for signed-out players", () => {
+  it("shows Deduce and the current guest streak in the standard Home grid", () => {
     testDeduce.hasPuzzle = true;
+    const yesterday = localDateOffset(localDateString(), -1);
+    localStorage.setItem(`intervls:deduce:v1:puzzle:${yesterday}`, JSON.stringify({ date: yesterday, answer: "PLANET" }));
+    saveDeduceProgress(undefined, yesterday, ["PLANET"]);
     const { container } = renderDashboard();
     const gamesGrid = container.querySelector(".home-dashboard__games-grid") as HTMLElement;
-    expect(within(gamesGrid).getByRole("link", { name: "Deduce" })).toHaveAttribute("href", "/deduce");
+    const deduce = within(gamesGrid).getByRole("link", { name: "Deduce" });
+    expect(deduce).toHaveAttribute("href", "/deduce");
+    expect(within(deduce).getByLabelText("1-day streak")).toBeInTheDocument();
   });
 
   it("uses a 6px corner radius for the shared Daily Intervls guide card and buttons", () => {
@@ -161,7 +167,7 @@ describe("web home dashboard", () => {
       testWordOfTheDay.state = "unavailable";
       const resumed = renderDashboard();
       const scoring = screen.getByRole("dialog", { name: "Points and Rating" });
-      expect(within(scoring).getByText("280 / 280 pts")).toBeInTheDocument();
+      expect(within(scoring).getByText("350 / 350 pts")).toBeInTheDocument();
       expect(within(scoring).getByText(/last 14 days/)).toBeInTheDocument();
       fireEvent.click(within(scoring).getByRole("button", { name: "Lets play" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

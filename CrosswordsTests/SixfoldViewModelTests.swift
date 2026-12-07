@@ -108,6 +108,7 @@ struct SixfoldViewModelTests {
         #expect(winningGuess?.id == "LETTER")
         #expect(model.outcome == .won)
         #expect(model.result == "You found LETTER in 6 guesses.")
+        #expect(model.dailyScore == nil)
 
         for answer in ["PLANET", "VIOLET", "LETTER"] {
             model.nextPuzzle()
@@ -130,6 +131,7 @@ struct SixfoldViewModelTests {
         #expect(model.guesses.map(\.word) == ["TELLER"])
         #expect(model.keyboardFeedback["L"] == .elsewhere)
         #expect(writes.isEmpty)
+        #expect(model.dailyScore == nil)
 
         let rejected = submit("ZZZZZZ", to: model)
         #expect(rejected == nil)
@@ -142,6 +144,7 @@ struct SixfoldViewModelTests {
         #expect(winningGuess?.id == "LETTER")
         #expect(writes == [["TELLER", "STREAM"], ["TELLER", "STREAM", "LETTER"]])
         #expect(model.result == "You found LETTER in 3 guesses.")
+        #expect(model.dailyScore == 4)
         model.nextPuzzle()
         #expect(model.outcome == .won)
     }
@@ -156,9 +159,87 @@ struct SixfoldViewModelTests {
         }
 
         #expect(model.outcome == .won)
+        #expect(model.dailyScore == 5)
         let winningGuess = model.submitGuess()
         #expect(winningGuess == nil)
         #expect(model.guesses.map(\.word) == ["TELLER", "LETTER"])
+    }
+
+    @Test("All daily solves earn the matching score", arguments: [5, 5, 4, 3, 2, 1].enumerated().map { [$0.offset + 1, $0.element] })
+    func scoresByGuessCount(testCase: [Int]) {
+        let count = testCase[0]
+        let puzzle = DeduceDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL"]
+        let guesses = Array(misses.prefix(count - 1)) + [puzzle.answer]
+        let progress = DeduceProgress(date: puzzle.date, guesses: guesses, updatedAt: "2026-12-07T12:00:00Z")
+        #expect(progress.score(for: puzzle) == testCase[1])
+        let model = SixfoldViewModel(puzzle: puzzle, progress: progress) { _ in }
+        #expect(model.dailyScore == testCase[1])
+    }
+
+    @Test("Today's loss resets a streak, and an unfinished or unplayed day keeps yesterday's wins")
+    func dailyStreak() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T12:00:00Z"))
+        let release = ContentReleaseCalendar(now: now, timeZone: .gmt)
+        var history = [
+            "2026-12-04": DeduceHistoryEntry(date: "2026-12-04", score: 5),
+            "2026-12-06": DeduceHistoryEntry(date: "2026-12-06", score: 1),
+            "2026-12-07": DeduceHistoryEntry(date: "2026-12-07")
+        ]
+        #expect(DeduceHistoryEntry.currentStreak(in: history, release: release) == 1)
+        history["2026-12-07"]?.score = 0
+        #expect(DeduceHistoryEntry.currentStreak(in: history, release: release) == 0)
+        history["2026-12-07"]?.mergeLocalProgress(score: 3, guessCount: 4, updatedAt: 2)
+        #expect(DeduceHistoryEntry.currentStreak(in: history, release: release) == 2)
+        history["2026-12-07"]?.mergeLocalProgress(score: 5, guessCount: 2, updatedAt: 1)
+        #expect(history["2026-12-07"]?.score == 3)
+        history["2026-12-07"]?.mergeLocalProgress(score: 0, guessCount: 6, updatedAt: 3)
+        #expect(history["2026-12-07"]?.score == 3)
+    }
+
+    @Test("Deduce stats show actual guesses, include losses, and separate lifetime stats from the rolling score")
+    func deduceStatsHistory() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T12:00:00Z"))
+        let release = ContentReleaseCalendar(now: now, timeZone: .gmt)
+        let entries = [
+            DeduceHistoryEntry(date: "2026-12-07", guessCount: 3),
+            DeduceHistoryEntry(date: "2026-12-06", score: 5, guessCount: 2),
+            DeduceHistoryEntry(date: "2026-12-05", score: 1, guessCount: 6),
+            DeduceHistoryEntry(date: "2026-12-04", score: 0, guessCount: 6),
+            DeduceHistoryEntry(date: "2026-11-11", score: 5, guessCount: 1)
+        ]
+        let stats = DeduceStats(history: Dictionary(uniqueKeysWithValues: entries.map { ($0.date, $0) }), release: release)
+        #expect(stats.rows.count == 14)
+        #expect(stats.rows.prefix(5).map(\.outcome) == [.inProgress, .solved, .solved, .failed, .unplayed])
+        #expect(stats.rows.prefix(5).map(\.guessCount) == [3, 2, 6, 6, nil])
+        #expect(stats.rollingScore == 6)
+        #expect(stats.guessDistribution == [1: 1, 2: 1, 6: 1])
+        #expect(stats.currentStreak == 2)
+        #expect(stats.longestStreak == 2)
+        #expect(stats.gamesWon == 3)
+        #expect(stats.winRate == 75)
+    }
+
+    @Test("Overall rating counts points and possible points only for Deduce releases in the window")
+    func dailyRating() throws {
+        let release = ContentReleaseCalendar()
+        let today = release.dailyDateString
+        let yesterday = try #require(release.dailyDateString(offsetByDays: -1))
+        let old = try #require(release.dailyDateString(offsetByDays: -14))
+        let future = try #require(release.dailyDateString(offsetByDays: 1))
+        var rating = OverallRating()
+        let base = rating.maxPoints(isPro: false, firstAnagramRelease: nil)
+        rating.applyDeduceHistory([
+            today: DeduceHistoryEntry(date: today, score: 4),
+            yesterday: DeduceHistoryEntry(date: yesterday),
+            old: DeduceHistoryEntry(date: old, score: 5),
+            future: DeduceHistoryEntry(date: future, score: 5)
+        ])
+        #expect(rating.totalPoints(isPro: false) == 4)
+        #expect(rating.maxPoints(isPro: false, firstAnagramRelease: nil) == base + 10)
+        #expect(rating.dailyScores.first { $0.date == yesterday }?.deduce == 0)
+        let restored = try JSONDecoder().decode(OverallRating.self, from: JSONEncoder().encode(rating))
+        #expect(restored.totalPoints(isPro: false) == 4)
     }
 
     @Test("Late sync only restores the current daily puzzle before the player enters letters")

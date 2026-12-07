@@ -11,10 +11,12 @@
 		A5F01000000000000000010F /* DeduceHomeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000F /* DeduceHomeCard.swift */; };
 		A5F01000000000000000010E /* SixfoldPracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000E /* SixfoldPracticeView.swift */; };
 		A5F01000000000000000010D /* DeduceDailyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000D /* DeduceDailyView.swift */; };
+		A5F020000000000000000102 /* DeduceStatsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000002 /* DeduceStatsSheet.swift */; };
 		A5F01000000000000000010C /* DeduceRefreshModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000C /* DeduceRefreshModifier.swift */; };
 		A5F01000000000000000010B /* DeduceDayViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000B /* DeduceDayViewModel.swift */; };
 		A5F01000000000000000010A /* DeduceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000A /* DeduceService.swift */; };
 		A5F010000000000000000109 /* DeduceDailyPuzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000009 /* DeduceDailyPuzzle.swift */; };
+		A5F020000000000000000101 /* DeduceStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000001 /* DeduceStats.swift */; };
 		A5F010000000000000000101 /* SixfoldGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000001 /* SixfoldGuess.swift */; };
 		A5F010000000000000000102 /* SixfoldViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000002 /* SixfoldViewModel.swift */; };
 		A5F010000000000000000103 /* SixfoldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000003 /* SixfoldView.swift */; };
@@ -338,10 +340,12 @@
 		A5F01000000000000000000F /* DeduceHomeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceHomeCard.swift; sourceTree = "<group>"; };
 		A5F01000000000000000000E /* SixfoldPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldPracticeView.swift; sourceTree = "<group>"; };
 		A5F01000000000000000000D /* DeduceDailyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDailyView.swift; sourceTree = "<group>"; };
+		A5F020000000000000000002 /* DeduceStatsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceStatsSheet.swift; sourceTree = "<group>"; };
 		A5F01000000000000000000C /* DeduceRefreshModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceRefreshModifier.swift; sourceTree = "<group>"; };
 		A5F01000000000000000000B /* DeduceDayViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDayViewModel.swift; sourceTree = "<group>"; };
 		A5F01000000000000000000A /* DeduceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceService.swift; sourceTree = "<group>"; };
 		A5F010000000000000000009 /* DeduceDailyPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDailyPuzzle.swift; sourceTree = "<group>"; };
+		A5F020000000000000000001 /* DeduceStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceStats.swift; sourceTree = "<group>"; };
 		A5F010000000000000000001 /* SixfoldGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldGuess.swift; sourceTree = "<group>"; };
 		A5F010000000000000000002 /* SixfoldViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldViewModel.swift; sourceTree = "<group>"; };
 		A5F010000000000000000003 /* SixfoldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldView.swift; sourceTree = "<group>"; };
@@ -791,6 +795,7 @@
 			isa = PBXGroup;
 			children = (
 				A5F010000000000000000009 /* DeduceDailyPuzzle.swift */,
+				A5F020000000000000000001 /* DeduceStats.swift */,
 				ADA140003011000000000001 /* AnalyticsConsent.swift */,
 				DA1172026111900000000001 /* DailyIntervlsGuide.swift */,
 				362D2D4894EDDE74EF4570D2 /* DailyChallengeSnapshot.swift */,
@@ -1175,6 +1180,7 @@
 			children = (
 				A5F01000000000000000000E /* SixfoldPracticeView.swift */,
 				A5F01000000000000000000D /* DeduceDailyView.swift */,
+				A5F020000000000000000002 /* DeduceStatsSheet.swift */,
 				A5F01000000000000000000C /* DeduceRefreshModifier.swift */,
 				A5F010000000000000000003 /* SixfoldView.swift */,
 				A5F010000000000000000004 /* SixfoldBoardView.swift */,
@@ -1418,10 +1424,12 @@
 				A8C9A673F6B624C5D7673E8C /* MidwordService.swift in Sources */,
 				A8E5B970FFA351CAFAACA37B /* MidwordViewModel.swift in Sources */,
 				A5F010000000000000000109 /* DeduceDailyPuzzle.swift in Sources */,
+				A5F020000000000000000101 /* DeduceStats.swift in Sources */,
 				A5F01000000000000000010A /* DeduceService.swift in Sources */,
 				A5F01000000000000000010B /* DeduceDayViewModel.swift in Sources */,
 				A5F01000000000000000010C /* DeduceRefreshModifier.swift in Sources */,
 				A5F01000000000000000010D /* DeduceDailyView.swift in Sources */,
+				A5F020000000000000000102 /* DeduceStatsSheet.swift in Sources */,
 				A5F01000000000000000010E /* SixfoldPracticeView.swift in Sources */,
 				A5F01000000000000000010F /* DeduceHomeCard.swift in Sources */,
 				A5F010000000000000000101 /* SixfoldGuess.swift in Sources */,

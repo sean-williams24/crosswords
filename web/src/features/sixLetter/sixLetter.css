@@ -215,6 +215,16 @@
 .six-letter-result { margin-top: 1.25rem; text-align: center; }
 .six-letter-result > p { margin: 0 0 .75rem; font-size: 1.125rem; }
 
+.six-letter-page .bw-distribution-track span {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--six-letter-right) 70%, transparent), var(--six-letter-right));
+}
+
+.six-letter-page .bw-distribution .is-highlighted .bw-distribution-track span {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--six-letter-right) 80%, transparent), var(--six-letter-right));
+}
+
+.six-letter-page .bw-distribution .is-highlighted strong { color: var(--six-letter-right); }
+
 .six-letter-completion .bw-completion-scroll > h2:not(.is-failed),
 .six-letter-completion .bw-countdown span,
 .six-letter-completion-history h3 { color: var(--six-letter-focus); }

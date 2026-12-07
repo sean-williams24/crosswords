@@ -7,7 +7,7 @@ struct DeduceDailyView: View {
     var body: some View {
         Group {
             if model.account == accountService.userID, let game = model.game {
-                SixfoldView(viewModel: game)
+                SixfoldView(viewModel: game, daily: model)
                     .id(gameID)
             } else {
                 status

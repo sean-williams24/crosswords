@@ -659,7 +659,7 @@ solves taking 180 seconds or more earn 1 point. Giving up or missing a puzzle
 earns zero.
 
 Both platforms order the breakdown columns as Quick, Weekly (Pro only),
-Backword, Midword, Anagram, followed by Total.
+Backword, Midword, Anagram, Deduce, followed by Total.
 On iOS, the Date header and dates use the standard stats history row inset.
 The horizontal scroll layout keeps that same leading inset when its minimum
 content width exceeds the combined width of the columns.
@@ -903,7 +903,7 @@ Above the explanation, a full-window example uses Home's rating bar and tier
 thresholds. The tier label travels continuously within the bar's width and
 crossfades at each threshold using the same progress value as the fill.
 The points, bar and tier advance together from zero to the available
-total for daily games, including weekly points for Pro players. The example is
+total for daily games including Deduce, plus weekly points for Pro players. The example is
 independent of saved progress and content downloads. Reduce Motion shows its
 final score and tier immediately.
 
@@ -928,7 +928,7 @@ progress intact.
 Each gameplay row reveals `5 / 5` using the celebration's game-coloured
 numerator and muted denominator. Screen readers announce “up to 5 points”.
 The rating example uses the Home track and shared tier thresholds. It shows a
-full window of 280 daily points plus 10 weekly points for Pro. Reduced Motion
+full window of 350 daily points including Deduce, plus 10 weekly points for Pro. Reduced Motion
 shows the finished examples immediately. The guide closes in place on Home
 and in Player Profile.
 
@@ -1432,9 +1432,33 @@ Pending saves retry after connectivity returns or the game is reopened,
 including after their release date. A cloud conflict
 keeps one complete sequence of guesses. A solve takes priority, then any
 terminal round, then more accepted guesses, then the latest update. The merge
-function derives outcome from the answer and awards zero rating points. An
-active board with typed input defers cloud restores until reopened. Deduce is
-outside Daily Intervls, archive, streaks and ratings.
+function derives the outcome from the answer. An active board with typed input
+defers cloud restores until reopened. Daily Intervls and the archive have their
+own game lists.
+
+### Deduce rating and streaks
+
+A solve in one or two guesses earns five points. Solves in three through six
+guesses earn four, three, two, and one point respectively. Losses and missed
+puzzles earn zero. The overall rating counts five possible points per published
+Deduce puzzle in the local 14-day window. The Stats table shows a dash before
+launch or on dates without a release. The database scores the retained round
+and backfills existing solves. Offline submissions retain their score on sync.
+Both clients project scores from cached puzzles and saved guesses while offline.
+
+The Home streak counts consecutive local calendar dates with a solve. An
+unfinished or unplayed current puzzle preserves yesterday's streak until the
+day ends. A loss resets it immediately. Signed-in streaks include synced
+terminal rounds beyond the rating window. Practice is in-memory and earns no
+rating points or streak credit.
+
+The Deduce game and completion sheets share a fixed 70-point rolling bar,
+current and best streaks, total solves, win rate, six lifetime guess
+distribution buckets, and a newest-first 14-day table. The distribution uses
+Deduce's purple for the bars and the highlighted winning count. The table shows
+accepted guesses for unfinished rounds and gives them zero points. Synced
+history uses the actual guess count, including for one- and two-guess wins with
+the same score.
 
 Apply the migration to the configured Supabase project before releasing the
 clients. Run the transactional checks in `Backend/test_deduce.sql` against an
@@ -1542,12 +1566,11 @@ the current page rather than load a different one.
 ### Browser player profile
 
 The signed-in browser account surface is `/player-profile`, matching the iOS
-Overall Rating sheet. Its 14-day overall rating is built from canonical
-`game_progress` release scores after refreshing the account's browser-playable
-Backword and daily-crossword records. Pro weekly crossword history is read
-directly from its `weekly_crossword` cloud rows: it contributes to the shared
-150-point Pro rating and table, and its browser progress is persisted in the
-separate weekly crossword storage namespace. Guests are
+Overall Rating sheet. Its 14-day overall rating uses canonical
+`game_progress` release scores and Deduce's published release dates. Pro
+weekly crossword history adds up to ten possible points to the rating and
+appears in the breakdown. The browser persists it in the weekly crossword
+storage namespace. Guests are
 sent to sign-in with this route as their return destination. The account
 entitlement refresh callback is stable for an unchanged session so profile
 synchronisation is triggered by account changes, not by the entitlement result

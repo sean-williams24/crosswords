@@ -17,6 +17,13 @@ struct StatsView: View {
         winRate = stats.winRate
     }
 
+    init(deduce stats: DeduceStats) {
+        currentStreak = stats.currentStreak
+        totalCompleted = stats.gamesWon
+        longestStreak = stats.longestStreak
+        winRate = stats.winRate
+    }
+
     init(stats: UserStats, isWeekly: Bool) {
         currentStreak = stats.currentStreak(isWeekly: isWeekly)
         longestStreak = stats.longestStreak(isWeekly: isWeekly)

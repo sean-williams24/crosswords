@@ -1,5 +1,15 @@
 import SwiftUI
 
+enum SixfoldWinReveal {
+    static let stagger = 110
+    static let turn = 126
+    static let glow = 119
+    static let settle = 115
+    @MainActor static var totalMilliseconds: Int {
+        (SixfoldViewModel.wordLength - 1) * stagger + turn + glow + settle
+    }
+}
+
 struct SixfoldWinningTile<Tile: View>: View {
     private enum Phase {
         case waiting, edge, glow, settled
@@ -39,12 +49,10 @@ struct SixfoldWinningTile<Tile: View>: View {
             return
         }
 
-        let turnDuration = 126
-        let glowDuration = 119
         do {
-            try await animate(.edge, after: index * 110, duration: turnDuration)
-            try await animate(.glow, after: turnDuration, duration: glowDuration)
-            try await animate(.settled, after: glowDuration, duration: 115)
+            try await animate(.edge, after: index * SixfoldWinReveal.stagger, duration: SixfoldWinReveal.turn)
+            try await animate(.glow, after: SixfoldWinReveal.turn, duration: SixfoldWinReveal.glow)
+            try await animate(.settled, after: SixfoldWinReveal.glow, duration: SixfoldWinReveal.settle)
         } catch {
             // The board was dismissed or Reduce Motion changed.
         }

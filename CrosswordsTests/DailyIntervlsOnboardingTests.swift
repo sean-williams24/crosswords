@@ -91,7 +91,7 @@ struct DailyIntervlsOnboardingTests {
         let points = DailyIntervlsGuideStep.ratingBulletPoints
         #expect(points == [
             "Your rating is based on the points you earned over the last \(OverallRating.windowDays) days.",
-            "Complete your Intervls everyday to reach the highest tier and stay there.",
+            "Play your Daily Intervls and Deduce to earn points toward the highest tier.",
             "Each new day replaces the oldest."
         ])
     }
@@ -100,8 +100,15 @@ struct DailyIntervlsOnboardingTests {
     func ratingExampleTotals(isPro: Bool) {
         let initial = DailyIntervlsRatingExample(fraction: -0.1, isPro: isPro)
         let final = DailyIntervlsRatingExample(fraction: 1.1, isPro: isPro)
-        let fullWindow = OverallRating().maxPoints(
-            isPro: isPro, now: Date(timeIntervalSince1970: 1_800_000_000),
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let release = ContentReleaseCalendar(now: now)
+        let days = (0..<OverallRating.windowDays).compactMap { offset in
+            release.dailyDateString(offsetByDays: -offset).map {
+                DailyScore(date: $0, dailyCrossword: 0, weeklyCrossword: nil, backword: 0, deduce: 0)
+            }
+        }
+        let fullWindow = OverallRating(dailyScores: days).maxPoints(
+            isPro: isPro, now: now,
             firstAnagramRelease: OverallRating.midwordLaunchDate
         )
 

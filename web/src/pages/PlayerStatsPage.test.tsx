@@ -74,7 +74,7 @@ describe("PlayerStatsPage", () => {
       fireEvent.click(entry);
       fireEvent.click(within(screen.getByRole("dialog", { name: "Your Daily Intervls" })).getByRole("button", { name: "OK" }));
       const scoring = screen.getByRole("dialog", { name: "Points and Rating" });
-      expect(within(scoring).getByText(isPro ? "290 / 290 pts" : "280 / 280 pts")).toBeInTheDocument();
+      expect(within(scoring).getByText(isPro ? "360 / 360 pts" : "350 / 350 pts")).toBeInTheDocument();
       fireEvent.click(within(scoring).getByRole("button", { name: "Done" }));
       expect(scoring).not.toBeInTheDocument();
       expect(entry).toHaveFocus();
@@ -189,12 +189,12 @@ describe("PlayerStatsPage", () => {
 
       const headings = container.querySelector(".player-stats__table-heading")!;
       expect(Array.from(headings.children, (cell) => cell.textContent)).toEqual([
-        "Date", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Total"
+        "Date", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Deduce", "Total"
       ]);
       await waitFor(() => {
         const today = container.querySelector(".player-stats__table-row")!;
         expect(Array.from(today.children).slice(1).map((cell) => cell.textContent)).toEqual(
-          isPro ? ["1", "2", "3", "4", "5", "15"] : ["1", "3", "4", "5", "13"]
+          isPro ? ["1", "2", "3", "4", "5", "—", "15"] : ["1", "3", "4", "5", "—", "13"]
         );
       });
     } finally {
@@ -220,8 +220,11 @@ describe("PlayerStatsPage", () => {
     for (const [label, points] of rows) {
       const row = within(guide).getByText(label).parentElement!;
       expect(within(row).getByText(points)).toBeInTheDocument();
-      expect(within(summary).getAllByText(label)).toHaveLength(1);
     }
+    const deduceGuide = within(summary).getByText("Deduce", { selector: "strong" }).parentElement!;
+    expect(within(deduceGuide).getByText("Win in 1 or 2 guesses").parentElement).toHaveTextContent("5 pts");
+    expect(within(deduceGuide).getByText("Win in 6 guesses").parentElement).toHaveTextContent("1 pt");
+    expect(within(deduceGuide).getByText("Loss or missed").parentElement).toHaveTextContent("0 pts");
     expect(within(summary).getByText("Anagram & Midword")).toBeInTheDocument();
     expect(within(summary).queryByText("Midword")).not.toBeInTheDocument();
     const breakdown = screen.getByRole("heading", { name: "LAST 14 DAYS" }).closest("section")!;
@@ -292,7 +295,7 @@ describe("PlayerStatsPage", () => {
     testAuth.value.user = null;
     renderPage();
     const scoring = screen.getByLabelText("Player summary");
-    expect(within(scoring).getAllByText("0 pts")).toHaveLength(3);
+    expect(within(scoring).getAllByText("0 pts")).toHaveLength(4);
     for (const value of within(scoring).getAllByText("0 pts")) expect(value).toHaveClass("is-zero");
     for (const value of within(scoring).getAllByText("5 pts")) expect(value).not.toHaveClass("is-zero");
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");

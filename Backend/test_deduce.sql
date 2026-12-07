@@ -14,6 +14,10 @@ BEGIN
     IF has_function_privilege('public.merge_deduce_progress(UUID, DATE, TEXT[], TIMESTAMPTZ)', 'EXECUTE') THEN
         RAISE EXCEPTION 'Signed-out players have access to cloud progress';
     END IF;
+    IF public.deduce_rating_history('2000-01-01') <> '[{"date":"2000-01-01","score":null,"guessCount":null,"updatedAt":null}]'::jsonb
+       OR public.deduce_rating_history('2999-01-01') <> '[]'::jsonb THEN
+        RAISE EXCEPTION 'Public rating history must expose release dates only after publication';
+    END IF;
 END;
 $$;
 RESET ROLE;
@@ -30,6 +34,10 @@ BEGIN
     END IF;
 
     PERFORM public.merge_deduce_progress(auth.uid(), '2000-01-01', ARRAY['STREAM', 'ROCKET'], '2000-01-01 12:00 UTC');
+    IF public.deduce_rating_history('2000-01-01', auth.uid())->0->>'guessCount' IS DISTINCT FROM '2'
+       OR public.deduce_rating_history('2000-01-01', auth.uid())->0->>'score' IS NOT NULL THEN
+        RAISE EXCEPTION 'In-progress stats must show guesses without a terminal score';
+    END IF;
     snapshot := public.merge_deduce_progress(auth.uid(), '2000-01-01', ARRAY['CANDLE'], '2000-01-01 13:00 UTC');
     IF snapshot->'guesses' <> '["STREAM","ROCKET"]'::JSONB OR snapshot->>'schemaVersion' <> '1' THEN
         RAISE EXCEPTION 'A shorter save displaced more advanced progress';
@@ -37,8 +45,8 @@ BEGIN
 
     PERFORM public.merge_deduce_progress(auth.uid(), '2000-01-01',
         ARRAY['STREAM','ROCKET','CANDLE','PLANET','FOREST','LETTER'], '2000-01-01 14:00 UTC');
-    IF NOT EXISTS (SELECT FROM public.game_progress WHERE game_type = 'deduce' AND status = 'failed') THEN
-        RAISE EXCEPTION 'Six misses must end the round';
+    IF NOT EXISTS (SELECT FROM public.game_progress WHERE game_type = 'deduce' AND status = 'failed' AND release_score = 0) THEN
+        RAISE EXCEPTION 'Six misses must end the round with zero points';
     END IF;
     BEGIN
         PERFORM public.merge_deduce_progress(auth.uid(), '2000-01-01', ARRAY['BUTTON','ROCKET'], now());
@@ -65,9 +73,17 @@ BEGIN
 
     snapshot := public.merge_deduce_progress(auth.uid(), '2000-01-01', ARRAY['BUTTON'], '2000-01-01 11:00 UTC');
     IF snapshot->'guesses' <> '["BUTTON"]'::JSONB OR NOT EXISTS (
-        SELECT FROM public.game_progress WHERE game_type = 'deduce' AND status = 'solved' AND release_score = 0
+        SELECT FROM public.game_progress WHERE game_type = 'deduce' AND status = 'solved' AND release_score = 5
     ) THEN
-        RAISE EXCEPTION 'Solved progress must win without earning a rating score';
+        RAISE EXCEPTION 'A first-guess win must displace a loss and earn five points';
+    END IF;
+    PERFORM public.merge_deduce_progress(auth.uid(), '2000-01-01',
+        ARRAY['STREAM','ROCKET','CANDLE','PLANET','FOREST','BUTTON'], '2000-01-01 15:00 UTC');
+    PERFORM public.merge_deduce_progress(auth.uid(), '2000-01-01', ARRAY['BUTTON'], '2000-01-01 11:00 UTC');
+    IF NOT EXISTS (SELECT FROM public.game_progress WHERE game_type = 'deduce' AND release_score = 1)
+       OR public.deduce_rating_history('2000-02-01', auth.uid())->0->>'score' IS DISTINCT FROM '1'
+       OR public.deduce_rating_history('2000-02-01', auth.uid())->0->>'guessCount' IS DISTINCT FROM '6' THEN
+        RAISE EXCEPTION 'The winning snapshot must retain its score and appear in streak history';
     END IF;
 END;
 $$;
@@ -77,6 +93,9 @@ DO $$
 BEGIN
     IF EXISTS (SELECT FROM public.game_progress WHERE game_type = 'deduce') THEN
         RAISE EXCEPTION 'Deduce progress leaked between accounts';
+    END IF;
+    IF public.deduce_rating_history('2000-01-01', '11111111-1111-4111-8111-111111111111')->0->>'guessCount' IS NOT NULL THEN
+        RAISE EXCEPTION 'Deduce rating history leaked between accounts';
     END IF;
 END;
 $$;

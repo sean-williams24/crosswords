@@ -8,7 +8,7 @@ struct RatingBreakdownTableLayout<Content: View>: View {
     var body: some View {
         if isScrolling {
             ScrollView(.horizontal, showsIndicators: true) {
-                table.frame(minWidth: isPro ? 560 : 520, alignment: .leading)
+                table.frame(minWidth: isPro ? 630 : 590, alignment: .leading)
             }
         } else {
             table

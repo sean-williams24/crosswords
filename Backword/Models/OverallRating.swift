@@ -11,19 +11,21 @@ struct DailyScore: Codable {
     var midword: Int = 0     // 0–5; absent in ratings saved before Midword
 
     var anagram: Int = 0
+    var deduce: Int?
 
-    var total: Int { dailyCrossword + (weeklyCrossword ?? 0) + backword + midword + anagram }
+    var total: Int { dailyCrossword + (weeklyCrossword ?? 0) + backword + midword + anagram + (deduce ?? 0) }
 
-    init(date: String, dailyCrossword: Int, weeklyCrossword: Int?, backword: Int, midword: Int = 0, anagram: Int = 0) {
+    init(date: String, dailyCrossword: Int, weeklyCrossword: Int?, backword: Int, midword: Int = 0, anagram: Int = 0, deduce: Int? = nil) {
         self.date = date
         self.dailyCrossword = dailyCrossword
         self.weeklyCrossword = weeklyCrossword
         self.backword = backword
         self.midword = midword
         self.anagram = anagram
+        self.deduce = deduce
     }
 
-    enum CodingKeys: String, CodingKey { case date, dailyCrossword, weeklyCrossword, backword, midword, anagram }
+    enum CodingKeys: String, CodingKey { case date, dailyCrossword, weeklyCrossword, backword, midword, anagram, deduce }
 
     init(from decoder: Decoder) throws {
         let data = try decoder.container(keyedBy: CodingKeys.self)
@@ -33,6 +35,7 @@ struct DailyScore: Codable {
         backword = try data.decode(Int.self, forKey: .backword)
         midword = try data.decodeIfPresent(Int.self, forKey: .midword) ?? 0
         anagram = try data.decodeIfPresent(Int.self, forKey: .anagram) ?? 0
+        deduce = try data.decodeIfPresent(Int.self, forKey: .deduce)
     }
 }
 
@@ -185,7 +188,8 @@ struct OverallRating: Codable {
         let weeklyMax = isPro ? 2 * 5 : 0        // 10 or 0
         let range = Self.windowDateRange(now: now, calendar: calendar)
         let midwordDays = Self.midwordEligibleDays(in: range)
-        return dailyMax + weeklyMax + midwordDays * 5 + Self.anagramPossiblePoints(
+        let deduceDays = dailyScores.filter { $0.date >= range.cutoff && $0.date <= range.today && $0.deduce != nil }.count
+        return dailyMax + weeklyMax + (midwordDays + deduceDays) * 5 + Self.anagramPossiblePoints(
             now: now, calendar: calendar, firstRelease: firstAnagramRelease
         )
     }
@@ -270,6 +274,7 @@ struct OverallRating: Codable {
             + Self.clampScore(day.backword)
             + (day.date >= Self.midwordLaunchDate ? Self.clampScore(day.midword) : 0)
             + Self.clampScore(day.anagram)
+            + Self.clampScore(day.deduce ?? 0)
     }
 
     // MARK: - Mutation
@@ -293,6 +298,21 @@ struct OverallRating: Codable {
 
     mutating func upsertAnagram(score: Int, date: String) {
         upsert(date: date) { $0.anagram = Self.clampScore(score) }
+    }
+
+    mutating func applyDeduceHistory(_ history: [String: DeduceHistoryEntry]) {
+        let range = Self.windowDateRange()
+        for index in dailyScores.indices {
+            dailyScores[index].deduce = history[dailyScores[index].date].map { Self.clampScore($0.score ?? 0) }
+        }
+        let scoredDates = Set(dailyScores.map(\.date))
+        for (date, entry) in history where date >= range.cutoff && date <= range.today && !scoredDates.contains(date) {
+            dailyScores.append(DailyScore(
+                date: date, dailyCrossword: 0, weeklyCrossword: nil, backword: 0,
+                deduce: Self.clampScore(entry.score ?? 0)
+            ))
+        }
+        normalize()
     }
 
     private mutating func upsert(date: String, update: (inout DailyScore) -> Void) {
@@ -325,6 +345,9 @@ struct OverallRating: Codable {
                 existing.backword = max(existing.backword, normalized.backword)
                 existing.midword = max(existing.midword, normalized.midword)
                 existing.anagram = max(existing.anagram, normalized.anagram)
+                if let deduce = normalized.deduce {
+                    existing.deduce = max(existing.deduce ?? 0, deduce)
+                }
                 switch (existing.weeklyCrossword, normalized.weeklyCrossword) {
                 case let (existingScore?, normalizedScore?):
                     existing.weeklyCrossword = max(existingScore, normalizedScore)
@@ -346,7 +369,8 @@ struct OverallRating: Codable {
             weeklyCrossword: day.weeklyCrossword.map(clampScore),
             backword: clampScore(day.backword),
             midword: clampScore(day.midword),
-            anagram: clampScore(day.anagram)
+            anagram: clampScore(day.anagram),
+            deduce: day.deduce.map(clampScore)
         )
     }
 
