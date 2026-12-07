@@ -79,6 +79,7 @@
 		23B843AEA4BD3659C133FD9D /* BackwordStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99766A650EBD6521697BD6C /* BackwordStats.swift */; };
 		27938D26A9B6C3A7D7123BA9 /* HomeDailyChallengeSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF081FFFA920E4CFBA726F5C /* HomeDailyChallengeSummary.swift */; };
 		30E8BB67675128C8176A7F6E /* Puzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FB91A4266664E312011B33 /* Puzzle.swift */; };
+		349C6572BD27D43B2060ABB2 /* MidwordBoardLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */; };
 		39D867F5E790F76409AF8AE0 /* PuzzleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31C198A0EE68F6859AD60A4 /* PuzzleService.swift */; };
 		3C161668681E34C0C10A14A3 /* AdService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30C31A4805F0514D4233C775 /* AdService.swift */; };
 		3C16166A681E34C0C10A14A3 /* AdLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C161669681E34C0C10A14A3 /* AdLogger.swift */; };
@@ -200,7 +201,6 @@
 		A87593C9AEA8FA0C03E315E7 /* MidwordStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A87188026ADFE52E10DA7994 /* MidwordStatsView.swift */; };
 		A8B82A5874D65009EBF8F772 /* MidwordArchiveRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E256D89F4E7DE3DFD5A5AF /* MidwordArchiveRow.swift */; };
 		A8B927B73ABB0E4C3B21B75A /* MidwordBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81BADC74D85E195F31F646D /* MidwordBoardView.swift */; };
-		349C6572BD27D43B2060ABB2 /* MidwordBoardLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */; };
 		A8C7F36D88E76EDF2BADA86A /* MidwordGuessRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A805A92C3A0ABD469811475E /* MidwordGuessRow.swift */; };
 		A8C8B52EC75BCACC3BADB7A8 /* MidwordInstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A879468F72D819D636F0E298 /* MidwordInstructionsView.swift */; };
 		A8C9A673F6B624C5D7673E8C /* MidwordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85BAE372EF092378192E9B2 /* MidwordService.swift */; };
@@ -387,6 +387,7 @@
 		30AAC0EA05C940EEA05D4CE9 /* ArchiveViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveViewModelTests.swift; sourceTree = "<group>"; };
 		30C31A4805F0514D4233C775 /* AdService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdService.swift; sourceTree = "<group>"; };
 		31EB61D3D1C00A7790B63631 /* HomeDailyChallengeCardHighlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDailyChallengeCardHighlight.swift; sourceTree = "<group>"; };
+		349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordBoardLayout.swift; sourceTree = "<group>"; };
 		362D2D4894EDDE74EF4570D2 /* DailyChallengeSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeSnapshot.swift; sourceTree = "<group>"; };
 		3838DB082E2416DB47994C4D /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		3C161669681E34C0C10A14A3 /* AdLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdLogger.swift; sourceTree = "<group>"; };
@@ -504,7 +505,6 @@
 		A8013956F1CB59F9C80F81AB /* MidwordCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordCard.swift; sourceTree = "<group>"; };
 		A805A92C3A0ABD469811475E /* MidwordGuessRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordGuessRow.swift; sourceTree = "<group>"; };
 		A81BADC74D85E195F31F646D /* MidwordBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordBoardView.swift; sourceTree = "<group>"; };
-		349C6572BD27D43B2060ABB1 /* MidwordBoardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordBoardLayout.swift; sourceTree = "<group>"; };
 		A821CFAEED5E90B1ABE4E8DD /* MidwordGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordGameTests.swift; sourceTree = "<group>"; };
 		A821CFAEED5E90B1ABE4E8DE /* MidwordInstructionsViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordInstructionsViewTests.swift; sourceTree = "<group>"; };
 		A8220AB384E18F7E4E984338 /* MidwordViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MidwordViewModel.swift; sourceTree = "<group>"; };
@@ -1546,7 +1546,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = DN4729AK8V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Backword/Info.plist;
@@ -1561,7 +1561,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.backword.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1739,7 +1739,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = DN4729AK8V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Backword/Info.plist;
@@ -1754,7 +1754,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.backword.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

@@ -1353,6 +1353,30 @@ submission clears Midword feedback immediately, and repeated rejections restart
 the dismissal timers; clearing feedback or leaving the game cancels them.
 Validation and guess counts stay unchanged. Reduce Motion also skips the shake.
 
+## Web Sixfold Playtest
+
+The Vite development route `/playtest/six-letter` starts at LETTER. Next puzzle
+cycles through LETTER, PLANET, and VIOLET after a completed round. Round state
+lives in memory and a reload starts from the first puzzle. Valid submissions
+use the existing attributed six-letter dictionary. A short, unknown, or
+previously submitted guess leaves the draft in place and costs no attempt.
+
+Mark exact positions first. Allocate remaining copies of a letter to displaced
+guesses from left to right. An extra copy has no remaining match even if
+another copy of that letter matched. The keyboard retains the strongest
+feedback seen for each letter. The board shows submitted guesses and a single
+editable row. A valid guess fills its cells with pastel purple, pastel coral, or
+neutral feedback and reveals the next row of cells from left to right while
+the round is in progress. Reduce Motion reveals the entire row immediately.
+Six Backword-style capsules show the number of accepted guesses above the grid
+using the same purple as correct-position letters. The cells use Anagram's
+bold Outfit typeface. The colour key lives in the How to Play sheet, opened
+from Rules in the header.
+The standard Backword keyboard stays at the bottom of the playtest viewport.
+The board scrolls above it and brings the newest row into view after each
+accepted guess. Cells have no borders. The active cell uses a tinted fill, and
+submitted cells and keys share the feedback fills and screen-reader labels.
+
 ## Website Backword Parity
 
 Backword and Midword fade the bottom 32 points of the iOS gameplay scroll view

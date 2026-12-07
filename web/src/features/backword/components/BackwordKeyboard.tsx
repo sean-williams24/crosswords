@@ -7,6 +7,7 @@ const rows = [
 type BackwordKeyboardProps = {
   ariaLabel?: string;
   disabled: boolean;
+  feedback?: Partial<Record<string, { status: string; label: string }>>;
   onDelete: () => void;
   onLetter: (letter: string) => void;
 };
@@ -14,6 +15,7 @@ type BackwordKeyboardProps = {
 export function BackwordKeyboard({
   ariaLabel = "Backword keyboard",
   disabled,
+  feedback,
   onDelete,
   onLetter
 }: BackwordKeyboardProps) {
@@ -21,18 +23,22 @@ export function BackwordKeyboard({
     <div aria-label={ariaLabel} className="bw-keyboard" role="group">
       {rows.map((row, rowIndex) => (
         <div className="bw-keyboard-row" key={row.join("")}>
-          {row.map((letter) => (
-            <button
-              aria-label={letter}
-              className="bw-key"
-              disabled={disabled}
-              key={letter}
-              onClick={() => onLetter(letter)}
-              type="button"
-            >
-              {letter}
-            </button>
-          ))}
+          {row.map((letter) => {
+            const result = feedback?.[letter];
+            return (
+              <button
+                aria-label={result ? `${letter}, ${result.label}` : letter}
+                className="bw-key"
+                data-feedback={result?.status}
+                disabled={disabled}
+                key={letter}
+                onClick={() => onLetter(letter)}
+                type="button"
+              >
+                {letter}
+              </button>
+            );
+          })}
           {rowIndex === rows.length - 1 ? (
             <button
               aria-label="Delete letter"
