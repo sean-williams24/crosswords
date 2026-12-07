@@ -104,6 +104,40 @@ struct HomeGameCardContentTests {
         #expect(service.currentStreak == 0)
     }
 
+    @Test("Home streak popovers pair light text with a dark surface")
+    func streakPopupContrast() {
+        var environment = EnvironmentValues()
+        environment.colorScheme = StreakButton.popupColorScheme
+        let text = Color.appTextPrimary.resolve(in: environment)
+        let surface = Color.appSurface.resolve(in: environment)
+
+        #expect([text.red, text.green, text.blue].allSatisfy { $0 > 0.8 })
+        #expect([surface.red, surface.green, surface.blue].allSatisfy { $0 < 0.2 })
+    }
+
+    @Test("Anagram uses the shared streak button with its own badge colours", arguments: [false, true])
+    func anagramStreakButton(solved: Bool) throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-10-12T12:00:00Z"))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let puzzle = AnagramPuzzle(id: "anagram", date: "2026-10-12", puzzleNumber: 1,
+                                   schemaVersion: 1, answer: "TRIANGLE", acceptedAnswers: [],
+                                   initialScramble: "RAGTLINE")
+        var progress = AnagramProgress(puzzle: puzzle, now: now)
+        progress.outcome = .solved
+        progress.completedAt = now
+        progress.releaseDateScore = 5
+        let summary = AnagramHomeCardSummary(progress: solved ? progress : nil,
+                                             history: solved ? [progress] : [],
+                                             now: now, calendar: calendar)
+        let button = AnagramCard(puzzle: puzzle, summary: summary, open: {}).streakButton
+
+        #expect(button.streak == (solved ? 1 : 0))
+        #expect(button.backgroundStyle == .tinted)
+        #expect(button.textColor == .anagramOnOrange)
+        #expect(button.flameColor == .anagramOnOrange)
+    }
+
     @Test("Cards without an issue or score retain their minimum height")
     func placeholderKeepsCardHeight() {
         let card = HomeGameCardContent(minimumHeight: AppLayout.cardHeightSmall) {

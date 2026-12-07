@@ -1101,7 +1101,10 @@ revealed word together in the space above the footer, independently of the
 top-right streak. Taller iPad and shared grid cards split extra space evenly
 above and below this group; compact iPhone cards retain their existing fit.
 All five game cards show their own positive current streak at the top-right;
-zero streaks are hidden. Web badges share `HomeGameStreak`: a compact 26px
+zero streaks are hidden. On iOS, tapping a streak badge shows a popover using
+the dark surface and its light primary text in either appearance. Anagram's
+streak badge and game-opening button are separate controls.
+Web badges share `HomeGameStreak`: a compact 26px
 pill, bold 11px count, Lucide's outline Flame SVG, and subtle tinted background.
 The flame uses `currentColor` for its stroke, retaining the orange default and
 game-specific CSS colours. Its ISC license ships at `/licenses/lucide.txt`.

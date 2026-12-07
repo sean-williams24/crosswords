@@ -24,7 +24,6 @@ struct MidwordCard: View {
                 cardContent
             }
         }
-        .cornerRadius(AppLayout.cardCornerRadius)
     }
 
     private var cardContent: some View {
@@ -40,7 +39,10 @@ struct MidwordCard: View {
             }
         }
         .foregroundStyle(Color.midwordHomeCardForeground)
-        .background(DailyHomeCardBackground(game: .midword))
+        .background {
+            DailyHomeCardBackground(game: .midword)
+                .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+        }
     }
 
     @ViewBuilder

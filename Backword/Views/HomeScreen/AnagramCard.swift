@@ -12,24 +12,31 @@ struct AnagramCard: View {
     }
 
     var body: some View {
-        Button(action: open) {
-            HomeGameCardContent(minimumHeight: appLayout.cardHeight) {
-                identityView
-            } details: {
-                detailsView
-            } header: {
-                HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                    EmptyView()
-                } streak: {
-                    if summary.streak > 0 { streakLabel }
-                }
+        HomeGameCardContent(minimumHeight: appLayout.cardHeight) {
+            identityView
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } details: {
+            detailsView
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } header: {
+            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
+                EmptyView()
+            } streak: {
+                streakButton
             }
-            .foregroundStyle(Color.anagramOnOrange)
-            .background(DailyHomeCardBackground(game: .anagram))
-            .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilitySummary)
+        .foregroundStyle(Color.anagramOnOrange)
+        .background {
+            Button(action: open) {
+                DailyHomeCardBackground(game: .anagram)
+                    .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+                    .contentShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibilitySummary)
+        }
     }
 
     private var identityView: some View {
@@ -81,18 +88,13 @@ struct AnagramCard: View {
         }
     }
 
-    private var streakLabel: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "flame.fill")
-                .font(.caption)
-            Text("\(summary.streak)")
-                .font(AppFont.clueLabel(12))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color.anagramOnOrange.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
-        .accessibilityLabel("\(summary.streak)-day Anagram streak")
+    var streakButton: StreakButton {
+        StreakButton(
+            streak: summary.streak,
+            backgroundStyle: .tinted,
+            textColor: .anagramOnOrange,
+            flameColor: .anagramOnOrange
+        )
     }
 
     private var statusText: String {
@@ -116,8 +118,7 @@ struct AnagramCard: View {
 
     private var accessibilitySummary: String {
         let points = summary.score.map { ", \($0) of 5 points" } ?? ""
-        let streak = summary.streak > 0 ? ", \(summary.streak)-day streak" : ""
-        return "Anagram issue \(puzzle.puzzleNumber), \(statusText)\(points)\(streak). Double tap to open."
+        return "Anagram issue \(puzzle.puzzleNumber), \(statusText)\(points). Double tap to open."
     }
 }
 
