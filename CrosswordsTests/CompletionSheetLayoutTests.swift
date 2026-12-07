@@ -47,6 +47,40 @@ struct CompletionSheetLayoutTests {
         }
     }
 
+    @Test("Quick Crossword history shows the 14 release dates, scores, and on-time solve times")
+    func dailyCrosswordHistory() throws {
+        let now = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 26, hour: 12)))
+        let releaseCalendar = ContentReleaseCalendar(now: now)
+        var solved = UserProgress(puzzleId: "today", size: 9, puzzleDate: "2026-10-26", isWeekly: false)
+        solved.completedAt = now
+        solved.activePlayMilliseconds = 65_000
+        var lateSolve = UserProgress(puzzleId: "archive", size: 9, puzzleDate: "2026-10-25", isWeekly: false)
+        lateSolve.completedAt = now
+        lateSolve.activePlayMilliseconds = 50_000
+        var rating = OverallRating()
+        rating.dailyScores = [
+            DailyScore(date: "2026-10-26", dailyCrossword: 4, weeklyCrossword: nil, backword: 0),
+            DailyScore(date: "2026-10-24", dailyCrossword: 2, weeklyCrossword: nil, backword: 0)
+        ]
+
+        let rows = DailyCrosswordStatsHistory.make(
+            rating: rating, progressRecords: [solved, lateSolve], releaseCalendar: releaseCalendar
+        )
+        try #require(rows.count == 14)
+        #expect(rows.map(\.dateStr) == (13...26).reversed().map { "2026-10-\($0)" })
+        #expect(rows.filter(\.isToday).map(\.dateStr) == ["2026-10-26"])
+        #expect(rows.map(\.score) == [4, 0, 2] + Array(repeating: 0, count: 11))
+        #expect(rows.compactMap(\.solveTime) == [65])
+        #expect(rows.filter(\.isSolved).map(\.dateStr) == ["2026-10-26"])
+
+        func fittedHeight(for rows: [CrosswordStatsHistoryRow]) -> CGFloat {
+            UIHostingController(rootView:
+                CrosswordStatsHistoryView(rows: rows).environment(\.dynamicTypeSize, .large)
+            ).sizeThatFits(in: CGSize(width: 390, height: 1_000)).height
+        }
+        #expect(fittedHeight(for: rows) >= fittedHeight(for: []) + 14 * AppLayout.minimumTouchTarget)
+    }
+
     @Test("Midword lays out its history before the answer animation starts",
           arguments: [false, true], [false, true])
     func midwordHistoryIsPresentImmediately(won: Bool, reduceMotion: Bool) throws {

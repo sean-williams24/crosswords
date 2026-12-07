@@ -4,6 +4,10 @@ import Foundation
 final class OverallRatingService: ObservableObject {
     @Published private(set) var rating: OverallRating = .load()
 
+    var dailyCrosswordHistory: [CrosswordStatsHistoryRow] {
+        DailyCrosswordStatsHistory.make(rating: rating, progressRecords: UserProgress.loadAll())
+    }
+
     // MARK: - Init
 
     init() {}

@@ -68,6 +68,10 @@ struct CompletionView: View {
                             if let message = displayState.message {
                                 completionMessage(message)
                             }
+
+                            if !isWeekly {
+                                CrosswordStatsHistoryView(rows: ratingService.dailyCrosswordHistory)
+                            }
                         }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }

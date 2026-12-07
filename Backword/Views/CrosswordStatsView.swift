@@ -24,18 +24,9 @@ struct CrosswordStatsView: View {
                 .padding(.bottom, 10)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 28) {
-                        StatsView(
-                            stats: statsService.stats,
-                            isWeekly: isWeekly,
-                            displayedAverageTime: averageSolveTime
-                        )
-                            .padding(.horizontal, AppLayout.screenPadding)
-                        recentHistory
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    }
-                    .padding(.top, 20)
-                    .padding(.bottom, 40)
+                    statsContent
+                        .padding(.top, 20)
+                        .padding(.bottom, 40)
                 }
             }
             .background(AppBackgroundGradient())
@@ -51,140 +42,27 @@ struct CrosswordStatsView: View {
             ratingService.refresh()
         }
     }
-    
-    // MARK: - Recent History
 
-    @ViewBuilder
-    private var recentHistory: some View {
-        if isWeekly {
-            VStack(spacing: 28) {
-                historySection(title: "LAST 14 DAYS", rows: weeklyHistory.last14Days)
-                historySection(title: "PREVIOUS GAMES", rows: weeklyHistory.previousGames)
-            }
-        } else {
-            historySection(title: "LAST 14 DAYS", rows: dailyBreakdownRows)
-        }
-    }
-
-    private var averageSolveTime: String {
-        CrosswordSolveTimeSummary.displayedAverageTime(
-            from: isWeekly ? weeklyHistory.last14Days : dailyBreakdownRows
-        )
-    }
-
-    @ViewBuilder
-    private func historySection(title: String, rows: [CrosswordStatsHistoryRow]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(AppFont.clueLabel(12))
-                .foregroundColor(.appAccent)
-                .tracking(2)
-                .padding(.horizontal, AppLayout.screenPadding)
-
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Text("Date").frame(maxWidth: .infinity, alignment: .leading)
-                    Text("Score").frame(width: 50, alignment: .center)
-                    Text("Time").frame(width: 72, alignment: .center)
-                }
-                .font(AppFont.clueLabel(10))
-                .foregroundColor(.appTextSecondary)
-                .tracking(1)
-                .padding(.leading, 14)
-                .padding(.vertical, 8)
-
-                Divider().background(Color.appGridLine)
-
-                ForEach(Array(rows.enumerated()), id: \.element.dateStr) { idx, row in
-                    HStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(formatDate(row.date))
-                                .font(AppFont.body(13))
-                                .foregroundColor(row.isToday ? .appAccent : .appTextPrimary)
-                            if row.isToday {
-                                Text("TODAY")
-                                    .font(AppFont.clueLabel(9))
-                                    .foregroundColor(.appAccent)
-                                    .tracking(1)
-                            }
-                            if row.isSolved {
-                                Text("SOLVED")
-                                    .font(AppFont.clueLabel(9))
-                                    .foregroundColor(.solvedGold)
-                                    .tracking(1)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        ScoreChipView(score: row.score)
-                            .frame(width: 50, alignment: .center)
-
-                        Group {
-                            if let time = row.solveTime {
-                                Text(time.formattedTimeHHMMSS)
-                                    .font(AppFont.body(13))
-                                    .foregroundColor(.solvedGold)
-                                    .monospacedDigit()
-                                    .frame(width: 72, alignment: .center)
-                            } else {
-                                Text("–")
-                                    .font(AppFont.clueLabel(12))
-                                    .foregroundColor(.appTextSecondary.opacity(0.3))
-                                    .frame(width: 72, alignment: .center)
-                            }
-                        }
-                        .frame(width: 72)
-                    }
-                    .padding(.leading, 14)
-                    .padding(.vertical, 10)
-
-                    if idx < rows.count - 1 {
-                        Divider().background(Color.appGridLine.opacity(0.5))
-                    }
-                }
-            }
-            .background(Color.appSurface)
-        }
-    }
-
-    // MARK: - Row Data
-
-    private var dailyBreakdownRows: [CrosswordStatsHistoryRow] {
-        let scoreMap: [String: Int] = Dictionary(uniqueKeysWithValues:
-            ratingService.rating.dailyScores.map { ($0.date, $0.dailyCrossword) }
-        )
-        let timeMap = CrosswordSolveTimeSummary.solveTimeByDailyDate(from: UserProgress.loadAll())
-        let todayStr = ContentReleaseCalendar().dailyDateString
-        return (0..<14).compactMap { offset -> CrosswordStatsHistoryRow? in
-            guard let dateStr = ContentReleaseCalendar().dailyDateString(offsetByDays: -offset),
-                  let date = OverallRating.dateFormatter.date(from: dateStr) else { return nil }
-            let solveTime = timeMap[dateStr]
-            let ratingScore = scoreMap[dateStr]
-            let score = ratingScore ?? (solveTime != nil ? 5 : 0)
-            return CrosswordStatsHistoryRow(
-                dateStr: dateStr,
-                date: date,
-                isToday: dateStr == todayStr,
-                score: score,
-                solveTime: solveTime,
-                isSolved: solveTime != nil
-            )
-        }
-    }
-
-    private var weeklyHistory: WeeklyCrosswordStatsHistory {
-        WeeklyCrosswordStatsHistory.make(
+    private var statsContent: some View {
+        let weeklyHistory = isWeekly ? WeeklyCrosswordStatsHistory.make(
             rating: ratingService.rating,
             progressRecords: UserProgress.loadAll()
-        )
-    }
-    
-    // MARK: - Formatting
-    
-    private func formatDate(_ date: Date) -> String {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "EEE, MMM d"
-        return fmt.string(from: date)
+        ) : nil
+        let recentRows = weeklyHistory?.last14Days ?? ratingService.dailyCrosswordHistory
+
+        return VStack(spacing: 28) {
+            StatsView(
+                stats: statsService.stats,
+                isWeekly: isWeekly,
+                displayedAverageTime: CrosswordSolveTimeSummary.displayedAverageTime(from: recentRows)
+            )
+            .padding(.horizontal, AppLayout.screenPadding)
+
+            CrosswordStatsHistoryView(rows: recentRows)
+            if let weeklyHistory {
+                CrosswordStatsHistoryView(title: "PREVIOUS GAMES", rows: weeklyHistory.previousGames)
+            }
+        }
     }
 }
 

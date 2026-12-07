@@ -1981,11 +1981,11 @@ apply to the current free daily releases opened from Home.
 All five games share `StatsHomeBar` in their stats and completion sheets. It floats
 over scrolling content in a bottom safe-area inset, using native Liquid Glass
 on iOS 26 and ultra-thin material on earlier versions. The Home label uses
-symmetric padding to stay centred horizontally and vertically, while its touch
-target grows with Dynamic Type. Completion sheets offer Home and Back to game;
-ordinary stats sheets offer Back to game. Back to game only dismisses the sheet
-and never triggers navigation or starts another attempt. Game-specific foreground
-colours and completion reveal timing remain intact.
+symmetric padding to stay centred horizontally and vertically. Footer labels
+scale through XXX Large and fit on one line, with a minimum 44-point touch target.
+Completion sheets offer Home and Back to game. Ordinary stats sheets offer only
+Back to game, which dismisses the sheet. Game-specific foreground colours and
+completion reveal timing remain intact.
 Stats sheets retain their titles but omit the redundant top-right close button
 on both platforms. Web stats focus Back to game on opening; Escape and backdrop
 dismissal remain available.
@@ -2008,6 +2008,10 @@ On the web, completion grids are centred within the sheet, and empty cells and g
 Returning to any persisted terminal crossword, including an archive give-up, opens its completion sheet with result sharing available. The web presents it once per game-page visit so a manual dismissal remains respected.
 
 All crossword completion outcomes show a live release countdown derived from `ContentReleaseCalendar` on every tick. Daily puzzles count down to the next local midnight; weekly puzzles count down to the next local Sunday at midnight and include days in the display. A late `Finished` result shows its no-points message above the standard stats card and displays a score of zero.
+
+On iOS, Quick Crossword puts the same `Last 14 Days` score and solve-time
+table on its completion and stats sheets. The completion sheet shows it below
+the result metrics for every outcome.
 
 Giving up from an unfinished crossword completes and saves the revealed puzzle before setting the same `isComplete` presentation trigger used by a solve. This presents the red `Gave up` completion experience immediately without recording a successful completion.
 

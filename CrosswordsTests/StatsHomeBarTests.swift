@@ -12,44 +12,47 @@ struct StatsHomeBarTests {
         let barSize = fittedSize(at: size, width: width)
 
         #expect(abs(barSize.width - width) < 0.5)
-        #expect(barSize.height - 2 * AppLayout.statsHomeBarVerticalPadding >= 44)
+        #expect(barSize.height - 2 * AppLayout.statsHomeBarVerticalPadding >= AppLayout.minimumTouchTarget)
 
-        let label = Text("HOME")
+        let label = Text("BACK TO GAME")
             .font(AppFont.body())
-            .environment(\.dynamicTypeSize, size)
+            .lineLimit(1)
+            .environment(\.dynamicTypeSize, min(size, .xxxLarge))
         let labelSize = UIHostingController(rootView: label)
-            .sizeThatFits(in: CGSize(width: width - 2 * AppLayout.screenPadding, height: 10_000))
+            .sizeThatFits(in: CGSize(width: width, height: 10_000))
+        let singleLineHeight = max(
+            labelSize.height + 2 * AppLayout.statsHomeButtonVerticalPadding,
+            AppLayout.minimumTouchTarget
+        )
 
-        #expect(barSize.height >= labelSize.height + 2 * AppLayout.statsHomeBarVerticalPadding)
+        #expect(barSize.height <= singleLineHeight + 2 * AppLayout.statsHomeBarVerticalPadding + 1)
     }
 
-    @Test("Home stays readable as Dynamic Type grows without a fixed-height footer")
-    func growsWithText() {
-        let small = fittedSize(at: .xSmall)
-        let standard = fittedSize(at: .large)
-        let accessible = fittedSize(at: .accessibility5)
+    @Test("The footer grows through XXX Large and stays the same height at accessibility sizes",
+          arguments: [CGFloat(320), 768], [false, true])
+    func capsGrowth(width: CGFloat, showsHome: Bool) {
+        let standard = fittedSize(at: .large, width: width, showsHome: showsHome)
+        let capped = fittedSize(at: .xxxLarge, width: width, showsHome: showsHome)
+        let accessible = fittedSize(at: .accessibility5, width: width, showsHome: showsHome)
 
-        #expect(small.height <= standard.height)
-        #expect(standard.height < accessible.height)
+        #expect(standard.height < capped.height)
+        #expect(abs(capped.height - accessible.height) < 0.5)
     }
 
     @Test("The dismiss-only stats footer fits without reserving a Home action",
           arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility5])
     func dismissOnly(size: DynamicTypeSize) {
-        let host = UIHostingController(rootView:
-            StatsHomeBar(onBackToGame: {})
-                .environment(\.dynamicTypeSize, size)
-        )
-        let measured = host.sizeThatFits(in: CGSize(width: 320, height: 10_000))
+        let measured = fittedSize(at: size, width: 320, showsHome: false)
 
         #expect(abs(measured.width - 320) < 0.5)
-        #expect(measured.height >= 44 + 2 * AppLayout.statsHomeBarVerticalPadding)
+        #expect(measured.height >= AppLayout.minimumTouchTarget + 2 * AppLayout.statsHomeBarVerticalPadding)
         #expect(measured.height <= fittedSize(at: size).height + 0.5)
     }
 
-    private func fittedSize(at size: DynamicTypeSize, width: CGFloat = 320) -> CGSize {
+    private func fittedSize(at size: DynamicTypeSize, width: CGFloat = 320, showsHome: Bool = true) -> CGSize {
+        let goHome: (() -> Void)? = showsHome ? {} : nil
         let host = UIHostingController(rootView:
-            StatsHomeBar(onBackToGame: {}) {}
+            StatsHomeBar(onBackToGame: {}, action: goHome)
                 .environment(\.dynamicTypeSize, size)
         )
         return host.sizeThatFits(in: CGSize(width: width, height: 10_000))

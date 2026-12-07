@@ -9,6 +9,36 @@ struct CrosswordStatsHistoryRow {
     let isSolved: Bool
 }
 
+enum DailyCrosswordStatsHistory {
+    static func make(
+        rating: OverallRating,
+        progressRecords: [UserProgress],
+        releaseCalendar: ContentReleaseCalendar = ContentReleaseCalendar()
+    ) -> [CrosswordStatsHistoryRow] {
+        let scoreByDate = Dictionary(
+            rating.dailyScores.map { ($0.date, $0.dailyCrossword) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let timeByDate = CrosswordSolveTimeSummary.solveTimeByDailyDate(from: progressRecords)
+        let calendar = releaseCalendar.calendar
+        let today = calendar.startOfDay(for: releaseCalendar.now)
+
+        return (0..<OverallRating.windowDays).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let dateStr = ContentReleaseCalendar(now: date, calendar: calendar).dailyDateString
+            let solveTime = timeByDate[dateStr]
+            return CrosswordStatsHistoryRow(
+                dateStr: dateStr,
+                date: date,
+                isToday: offset == 0,
+                score: scoreByDate[dateStr] ?? (solveTime != nil ? 5 : 0),
+                solveTime: solveTime,
+                isSolved: solveTime != nil
+            )
+        }
+    }
+}
+
 struct WeeklyCrosswordStatsHistory {
     static let recentGameCount = 2
     static let previousGameCount = 5
