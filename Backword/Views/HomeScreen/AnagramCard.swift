@@ -25,7 +25,7 @@ struct AnagramCard: View {
                 }
             }
             .foregroundStyle(Color.anagramOnOrange)
-            .background(Color.anagramHomeCardBackground)
+            .background(DailyHomeCardBackground(game: .anagram))
             .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         }
         .buttonStyle(.plain)

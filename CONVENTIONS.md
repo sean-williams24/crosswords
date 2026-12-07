@@ -1950,8 +1950,10 @@ stops remaining reveal impacts; Reduce Motion skips these per-letter impacts
 along with the staged reveal.
 
 The iOS daily completion sheet places the next game's large centered logo above
-the smaller white “Play now” label. The dark, game-tinted button sits directly
-below Share result and uses the same artwork colours in both appearances.
+the smaller white “Play now” label. The button sits directly below Share result
+and shares each game's Home card surface and artwork colours in both appearances.
+A small white chevron is centered vertically at the trailing edge. Equal space
+on both sides keeps the logo and label horizontally centered.
 It reads the active player's saved progress and follows the Daily Intervls lineup, wrapping from
 Midword to Backword. It prioritizes unstarted games and offers an unfinished
 game in progress when no unstarted game is available.

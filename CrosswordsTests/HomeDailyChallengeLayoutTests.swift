@@ -6,21 +6,29 @@ import UIKit
 @MainActor
 @Suite("Home daily challenge layout")
 struct HomeDailyChallengeLayoutTests {
-    @Test("The enlarged next-game logo and smaller white Play now stay centered in both appearances",
+    @Test("The next-game button shares the Home palette and keeps its content centered in both appearances",
           arguments: DailyChallengeGame.allCases, [DynamicTypeSize.xSmall, .large, .accessibility5])
     func nextGameRowLayout(game: DailyChallengeGame, size: DynamicTypeSize) throws {
         for appearance in [ColorScheme.light, .dark] {
-            try checkNextGameRowLayout(game: game, size: size, appearance: appearance)
+            try checkNextGameRowLayout(game: game, size: size, appearance: appearance, direction: .leftToRight)
         }
     }
 
-    private func checkNextGameRowLayout(game: DailyChallengeGame, size: DynamicTypeSize, appearance: ColorScheme) throws {
+    @Test("The white chevron follows the trailing edge in right-to-left layouts")
+    func nextGameChevronRightToLeft() throws {
+        try checkNextGameRowLayout(game: .anagram, size: .large, appearance: .light, direction: .rightToLeft)
+    }
+
+    private func checkNextGameRowLayout(
+        game: DailyChallengeGame, size: DynamicTypeSize, appearance: ColorScheme, direction: LayoutDirection
+    ) throws {
         let width: CGFloat = 280
         let scale: CGFloat = 2
         let button = DailyGameCompletionActions()
             .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [.play(game)] }, open: { _ in }))
             .environment(\.dynamicTypeSize, size)
             .environment(\.colorScheme, appearance)
+            .environment(\.layoutDirection, direction)
         let renderer = ImageRenderer(content: button)
         renderer.proposedSize = ProposedViewSize(width: width, height: nil)
         renderer.scale = scale
@@ -39,20 +47,61 @@ struct HomeDailyChallengeLayoutTests {
         let labelTop = buttonImage.height - Int((labelHeight + AppLayout.homeDailyCelebrationRowSpacing) * scale)
         let logoBottom = labelTop - Int(AppLayout.homeDailyCelebrationRowSpacing * scale)
 
-        func checkCenteredInk(in rows: Range<Int>, matching matches: ([UInt8].SubSequence) -> Bool) throws {
-            let inkColumns = (0..<buttonImage.width).filter { x in
-                rows.contains { y in
+        let background = DailyHomeCardBackground(game: game)
+            .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+            .padding(.horizontal, AppLayout.screenPadding)
+            .environment(\.colorScheme, appearance)
+        let backgroundRenderer = ImageRenderer(content: background)
+        backgroundRenderer.proposedSize = ProposedViewSize(width: width, height: CGFloat(buttonImage.height) / scale)
+        backgroundRenderer.scale = scale
+        let backgroundImage = try #require(backgroundRenderer.cgImage)
+        let backgroundPixels = try rgbaPixels(backgroundImage)
+        try #require(backgroundPixels.count == buttonPixels.count)
+
+        let innerEdge = Int((AppLayout.screenPadding + AppLayout.profileDailyRowHorizontalPadding) * scale)
+        let laneWidth = Int(AppLayout.dailyCompletionChevronLaneWidth * scale)
+        let contentInset = innerEdge + laneWidth
+        let contentColumns = contentInset..<(buttonImage.width - contentInset)
+        let trailingColumns = direction == .leftToRight
+            ? contentColumns.upperBound..<(buttonImage.width - innerEdge)
+            : innerEdge..<contentInset
+
+        func inkBounds(
+            columns: Range<Int>, rows: Range<Int>, matching matches: (Range<Int>) -> Bool
+        ) throws -> CGRect {
+            var bounds = CGRect.null
+            for y in rows {
+                for x in columns {
                     let offset = (y * buttonImage.width + x) * 4
-                    return matches(buttonPixels[offset..<(offset + 3)])
+                    if matches(offset..<(offset + 3)) {
+                        bounds = bounds.union(CGRect(x: x, y: y, width: 1, height: 1))
+                    }
                 }
             }
-            let first = try #require(inkColumns.first)
-            let last = try #require(inkColumns.last)
-            let center = CGFloat(first + last) / (2 * scale)
-            #expect(abs(center - width / 2) <= 4)
+            try #require(!bounds.isNull)
+            return bounds
         }
-        try checkCenteredInk(in: 0..<logoBottom) { $0.contains { $0 > 100 } }
-        try checkCenteredInk(in: labelTop..<buttonImage.height) { $0.allSatisfy { $0 > 230 } }
+
+        let logo = try inkBounds(columns: contentColumns, rows: 0..<logoBottom) { channels in
+            channels.contains { abs(Int(buttonPixels[$0]) - Int(backgroundPixels[$0])) > 24 }
+        }
+        func isWhite(_ channels: Range<Int>) -> Bool {
+            buttonPixels[channels].allSatisfy { $0 > 230 }
+        }
+        let caption = try inkBounds(columns: contentColumns, rows: labelTop..<buttonImage.height, matching: isWhite)
+        let chevron = try inkBounds(columns: trailingColumns, rows: 0..<buttonImage.height, matching: isWhite)
+
+        #expect(abs(logo.midX / scale - width / 2) <= 4)
+        #expect(abs(caption.midX / scale - width / 2) <= 4)
+        #expect(abs(chevron.midY - CGFloat(buttonImage.height) / 2) <= scale)
+        #expect(chevron.height < 12 * scale)
+
+        // Sample away from the chevron and its shadow.
+        let y = buttonImage.height / 4
+        for x in [innerEdge - 2, buttonImage.width - innerEdge + 1] {
+            let offset = (y * buttonImage.width + x) * 4
+            #expect(buttonPixels[offset..<(offset + 4)] == backgroundPixels[offset..<(offset + 4)])
+        }
     }
 
     @Test("Completion artwork is larger than the compact lineup artwork for each game",

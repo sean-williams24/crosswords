@@ -61,15 +61,9 @@ struct BackwordCard: View {
                 )
             }
         }
-        .background(
-            cardBackground.environment(
-                \.colorScheme,
-                BackwordCardAppearance.backgroundColorScheme(for: systemColorScheme)
-            )
-        )
-        .background(Color.appCrosswordBackground)
-        .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
+        .background(DailyHomeCardBackground(game: .backword))
+        .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
 
     @ViewBuilder
@@ -77,10 +71,6 @@ struct BackwordCard: View {
         if let issueNumber = service.todaysWord?.puzzleNumber {
             HomeCardIssueNumber(issueNumber: issueNumber)
         }
-    }
-
-    private var cardBackground: some View {
-        Color.backwordBackground
     }
 
     private var bottomStatsView: some View {

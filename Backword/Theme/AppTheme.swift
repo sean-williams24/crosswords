@@ -26,6 +26,7 @@ extension Color {
     static let appGridLine = Color("GridLine")
     static let appAccent = Color("Accent")
     static let appOnAccent = Color.white
+    static let dailyCompletionForegroundShadow = Color.black.opacity(0.75)
     static let appInstructionIcon = Color("InstructionIcon")
     static let appCorrect = Color("Correct")
     static let appGaveUp = Color("GaveUp")
@@ -177,6 +178,7 @@ enum AdFreeExperienceButtonAppearance {
 enum AppFont {
     static let settingsAccountIcon: Font = .title3
     static let settingsRowChevron: Font = .caption.weight(.semibold)
+    static let dailyCompletionChevron: Font = .caption2.weight(.semibold)
     static let backwordInstruction = body(14)
     static let midwordTimer = header(22)
 
@@ -296,7 +298,10 @@ struct AppLayout {
     static let profileDailyScoreSize: CGFloat = 22
     static let profileDailyMarkerWidth: CGFloat = 36
     static let dailyCompletionLogoHeight: CGFloat = 38
+    static let dailyCompletionMidwordLogoHeight: CGFloat = 46
     static let dailyCompletionGameTitleSize: CGFloat = 22
+    static let dailyCompletionChevronLaneWidth: CGFloat = 20
+    static let dailyCompletionForegroundShadowRadius: CGFloat = 1
     static let dailyIntervlsGuideScreenBlurRadius: CGFloat = 6
     static let dailyIntervlsGuidePointsSize: CGFloat = 12
     static let dailyIntervlsGuideMarkerWidth: CGFloat = 44

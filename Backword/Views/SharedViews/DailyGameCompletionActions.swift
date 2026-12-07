@@ -26,21 +26,7 @@ struct DailyGameCompletionActions: View {
     private func label(for action: DailyCompletionAction) -> some View {
         switch action {
         case .play(let game):
-            let logo = HomeDailyChallengeCelebrationLogo(game: game, style: .completion)
-            VStack(spacing: AppLayout.homeDailyCelebrationRowSpacing) {
-                ViewThatFits(in: .horizontal) {
-                    logo
-                    logo.dynamicTypeSize(...AppLayout.gameMaximumDynamicTypeSize)
-                }
-                .accessibilityHidden(true)
-                Text("Play now")
-                    .font(AppFont.caption())
-                    .foregroundStyle(Color.appOnAccent)
-                    .multilineTextAlignment(.center)
-            }
-            .modifier(DailyCompletionButtonStyle(color: game.homeProgressColor, surface: .appBackground))
-            .environment(\.colorScheme, .dark)
-            .accessibilityLabel(Text("Play \(game.displayName)"))
+            DailyGameCompletionPlayLabel(game: game)
         case .archive:
             Label("Archive", systemImage: "archivebox")
                 .font(AppFont.body())
@@ -55,7 +41,6 @@ struct DailyGameCompletionActions: View {
 
 private struct DailyCompletionButtonStyle: ViewModifier {
     let color: Color
-    var surface: Color? = nil
 
     func body(content: Content) -> some View {
         content
@@ -63,13 +48,7 @@ private struct DailyCompletionButtonStyle: ViewModifier {
             .padding(.horizontal, AppLayout.profileDailyRowHorizontalPadding)
             .padding(.vertical, AppLayout.homeDailyCelebrationRowSpacing)
             .frame(maxWidth: .infinity, minHeight: AppLayout.minimumTouchTarget)
-            .background {
-                ZStack {
-                    surface
-                    color.opacity(0.1)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
-            }
+            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
             .contentShape(Rectangle())
     }
 }

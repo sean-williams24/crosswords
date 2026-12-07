@@ -55,7 +55,7 @@ struct DailyCrosswordCard: View {
             }
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
-        .background(QuickCrosswordCardBackground(colorScheme: systemColorScheme))
+        .background(DailyHomeCardBackground(game: .crossword))
         .onAppear {
             viewModel.refreshProgressFromDisk()
         }

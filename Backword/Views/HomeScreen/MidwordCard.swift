@@ -40,7 +40,7 @@ struct MidwordCard: View {
             }
         }
         .foregroundStyle(Color.midwordHomeCardForeground)
-        .background(Color.midwordAccent)
+        .background(DailyHomeCardBackground(game: .midword))
     }
 
     @ViewBuilder

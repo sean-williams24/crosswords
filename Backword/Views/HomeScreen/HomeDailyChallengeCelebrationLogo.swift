@@ -41,10 +41,11 @@ struct HomeDailyChallengeCelebrationLogo: View {
     var body: some View {
         switch game {
         case .backword:
+            let usesLightArtwork = colorScheme == .light && style != .completion
             artwork(
-                Image(colorScheme == .light ? "BackWordLogo - Light" : "BackWordLogo"),
+                Image(usesLightArtwork ? "BackWordLogo - Light" : "BackWordLogo"),
                 canvas: AppLayout.homeDailyCelebrationBackwordCanvasSize,
-                bounds: colorScheme == .light
+                bounds: usesLightArtwork
                     ? AppLayout.homeDailyCelebrationBackwordLightArtworkBounds
                     : AppLayout.homeDailyCelebrationBackwordDarkArtworkBounds
             )
@@ -55,27 +56,36 @@ struct HomeDailyChallengeCelebrationLogo: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)
                 .fixedSize(horizontal: false, vertical: true)
-            title.foregroundStyle(.clear).overlay {
-                QuickCrosswordCardBackground(cornerRadius: 0)
-                    .overlay(Color.appTextPrimary.opacity(colorScheme == .dark ? 0.52 : 0.31))
-                    .mask(title)
-                    .accessibilityHidden(true)
+            if style == .completion {
+                title.foregroundStyle(Color.dailyCardTitle)
+                    .environment(\.colorScheme, BackwordAppearance.colorScheme)
+            } else {
+                title.foregroundStyle(.clear).overlay {
+                    QuickCrosswordCardBackground(cornerRadius: 0)
+                        .overlay(Color.appTextPrimary.opacity(colorScheme == .dark ? 0.52 : 0.31))
+                        .mask(title)
+                        .accessibilityHidden(true)
+                }
             }
         case .anagram:
             Text("ANAGRAM")
                 .font(AppFont.clueLabel(style.anagramTitleSize))
                 .tracking(2)
-                .foregroundStyle(game.homeProgressColor)
+                .foregroundStyle(style == .completion ? Color.anagramOnOrange : game.homeProgressColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)
                 .fixedSize(horizontal: false, vertical: true)
         case .midword:
-            artwork(
-                Image("MidwordLogo").renderingMode(colorScheme == .dark ? .template : .original),
-                canvas: AppLayout.homeDailyCelebrationMidwordCanvasSize,
-                bounds: AppLayout.homeDailyCelebrationMidwordArtworkBounds
-            )
-            .foregroundStyle(AppGradient.midwordLogo)
+            if style == .completion {
+                MidwordHomeCardLogo(height: AppLayout.dailyCompletionMidwordLogoHeight)
+            } else {
+                artwork(
+                    Image("MidwordLogo").renderingMode(colorScheme == .dark ? .template : .original),
+                    canvas: AppLayout.homeDailyCelebrationMidwordCanvasSize,
+                    bounds: AppLayout.homeDailyCelebrationMidwordArtworkBounds
+                )
+                .foregroundStyle(AppGradient.midwordLogo)
+            }
         }
     }
 

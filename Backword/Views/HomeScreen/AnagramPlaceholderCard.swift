@@ -29,7 +29,7 @@ struct AnagramPlaceholderCard: View {
             detail
         }
         .foregroundStyle(Color.anagramOnOrange)
-        .background(Color.anagramHomeCardBackground)
+        .background(DailyHomeCardBackground(game: .anagram))
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
 
