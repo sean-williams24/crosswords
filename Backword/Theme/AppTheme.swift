@@ -247,6 +247,7 @@ struct AppLayout {
     static let gridSpacing: CGFloat = 2
     static let cellCornerRadius: CGFloat = 2
     static let cardCornerRadius: CGFloat = 12
+    static let proCrosswordCardBorderWidth: CGFloat = 1.5
     static let homeCardLogoHeight: CGFloat = 56
     static let midwordHomeCardLogoHeight: CGFloat = 40
     static let homeCardLetterCellSize: CGFloat = 32
@@ -299,7 +300,10 @@ struct AppLayout {
     static let profileDailyMarkerWidth: CGFloat = 36
     static let dailyCompletionLogoHeight: CGFloat = 38
     static let dailyCompletionMidwordLogoHeight: CGFloat = 46
-    static let dailyCompletionGameTitleSize: CGFloat = 22
+    static let dailyCompletionAnagramTitleSize: CGFloat = 22
+    static let dailyCompletionCrosswordTitleSize: CGFloat = 17
+    static let dailyCompletionCardSpacing: CGFloat = 20
+    static let dailyCompletionChevronInset: CGFloat = 12
     static let dailyCompletionChevronLaneWidth: CGFloat = 20
     static let dailyCompletionForegroundShadowRadius: CGFloat = 1
     static let dailyIntervlsGuideScreenBlurRadius: CGFloat = 6

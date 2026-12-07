@@ -51,7 +51,7 @@ struct WeeklyCrosswordCard: View {
 
     private var content: some View {
         HomeGameCardContent(minimumHeight: appLayout.cardHeight, spacing: .zero) {
-            identityView
+            ProCrosswordCardIdentity()
         } details: {
             detailsView
         } header: {
@@ -61,40 +61,13 @@ struct WeeklyCrosswordCard: View {
                 StreakButton(streak: statsService.stats.currentStreak(isWeekly: true), borderStyle: badgeBorderStyle)
             }
         }
-        .background(
-            Color.appSurface.overlay(
-                proGradient.opacity(0.02)
-            )
-        )
-        .cornerRadius(AppLayout.cardCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius)
-                .stroke(proGradient, lineWidth: 1.5)
-        )
-        .environment(\.colorScheme, WeeklyCrosswordCardAppearance.colorScheme)
+        .modifier(ProCrosswordCardStyle())
         .sheet(isPresented: $showPaywall) {
             PaywallView()
                 .environmentObject(storeService)
         }
         .onAppear {
             viewModel.refreshProgressFromDisk()
-        }
-    }
-
-    private var identityView: some View {
-        VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
-            Text("PRO\nCROSSWORD")
-                .font(AppFont.clueLabel(appLayout.isiPad ? 20 : 16))
-                .foregroundStyle(proGradient)
-                .tracking(3)
-                .padding(.trailing, -3)
-                .lineLimit(2)
-                .minimumScaleFactor(0.35)
-                .multilineTextAlignment(.center)
-                .accessibilityLabel("Pro Crossword")
-            Text("13×13")
-                .font(AppFont.caption())
-                .foregroundColor(.appTextSecondary)
         }
     }
 
@@ -148,10 +121,6 @@ struct WeeklyCrosswordCard: View {
 
     private var badgeBorderStyle: HomeCardBadgeBorderStyle {
         BackwordCardAppearance.badgeBorderStyle(for: systemColorScheme)
-    }
-
-    private var proGradient: LinearGradient {
-        AppGradient.pro
     }
 }
 

@@ -1,14 +1,15 @@
 import SwiftUI
 
-struct DailyGameCompletionPlayLabel: View {
-    let game: DailyChallengeGame
+struct DailyGameCompletionPlayLabel<Logo: View>: View {
+    let gameName: String
+    @ViewBuilder let logo: () -> Logo
 
     var body: some View {
+        let artwork = logo()
         VStack(spacing: AppLayout.homeDailyCelebrationRowSpacing) {
-            let logo = HomeDailyChallengeCelebrationLogo(game: game, style: .completion)
             ViewThatFits(in: .horizontal) {
-                logo
-                logo.dynamicTypeSize(...AppLayout.gameMaximumDynamicTypeSize)
+                artwork
+                artwork.dynamicTypeSize(...AppLayout.gameMaximumDynamicTypeSize)
             }
             .accessibilityHidden(true)
 
@@ -21,25 +22,10 @@ struct DailyGameCompletionPlayLabel: View {
         .padding(.vertical, AppLayout.homeDailyCelebrationRowSpacing)
         .frame(maxWidth: .infinity, minHeight: AppLayout.minimumTouchTarget)
         .overlay(alignment: .trailing) {
-            Image(systemName: "chevron.forward")
-                .font(AppFont.dailyCompletionChevron)
-                .dynamicTypeSize(.large)
-                .modifier(DailyCompletionWhiteForeground())
-                .frame(width: AppLayout.dailyCompletionChevronLaneWidth, alignment: .trailing)
-                .accessibilityHidden(true)
+            DailyCompletionChevron()
         }
-        .padding(.horizontal, AppLayout.profileDailyRowHorizontalPadding)
-        .background(DailyHomeCardBackground(game: game))
-        .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+        .padding(.horizontal, AppLayout.dailyCompletionChevronInset)
         .contentShape(Rectangle())
-        .accessibilityLabel(Text("Play \(game.displayName)"))
-    }
-}
-
-private struct DailyCompletionWhiteForeground: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .foregroundStyle(Color.appOnAccent)
-            .shadow(color: .dailyCompletionForegroundShadow, radius: AppLayout.dailyCompletionForegroundShadowRadius)
+        .accessibilityLabel(Text("Play \(gameName)"))
     }
 }

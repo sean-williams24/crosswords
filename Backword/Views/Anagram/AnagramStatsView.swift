@@ -88,7 +88,7 @@ struct AnagramStatsView: View {
     private func completionContent(_ completion: AnagramCompletion) -> some View {
         let displayState = AnagramCompletionDisplayState.make(completion: completion)
 
-        return VStack(spacing: 20) {
+        return VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
             completionHeader(completion, displayState: displayState)
             AnagramCompletionWordView(
                 word: completion.answer,

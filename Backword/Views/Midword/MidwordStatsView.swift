@@ -82,7 +82,7 @@ struct MidwordStatsView: View {
 
     // Keep the full layout in place while the answer animates, as Backword does.
     private var completionContent: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
             completionHeader
             MidwordCompletionWordView(word: puzzle.answer, failed: progress.isFailed)
                 .padding(.horizontal, AppLayout.screenPadding)

@@ -17,7 +17,7 @@ struct HomeDailyChallengeCelebrationLogo: View {
             switch self {
             case .celebration: AppLayout.homeDailyCelebrationGameTitleSize
             case .compact: AppLayout.profileDailyGameTitleSize
-            case .completion: AppLayout.dailyCompletionGameTitleSize
+            case .completion: AppLayout.dailyCompletionAnagramTitleSize
             }
         }
     }
@@ -51,7 +51,7 @@ struct HomeDailyChallengeCelebrationLogo: View {
             )
         case .crossword:
             let title = Text("QUICK CROSSWORD")
-                .font(style == .completion ? AppFont.clueLabel(AppLayout.dailyCompletionGameTitleSize) : AppFont.clueLabel())
+                .font(style == .completion ? AppFont.clueLabel(AppLayout.dailyCompletionCrosswordTitleSize) : AppFont.clueLabel())
                 .tracking(2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)

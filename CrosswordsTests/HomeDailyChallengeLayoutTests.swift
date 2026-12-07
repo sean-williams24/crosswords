@@ -19,13 +19,34 @@ struct HomeDailyChallengeLayoutTests {
         try checkNextGameRowLayout(game: .anagram, size: .large, appearance: .light, direction: .rightToLeft)
     }
 
+    @Test("Pro Crossword centers the white Play now label and trailing chevron like the daily buttons",
+          arguments: [DynamicTypeSize.large, .accessibility5], [LayoutDirection.leftToRight, .rightToLeft])
+    func finalCompletionProCrosswordPlayLayout(size: DynamicTypeSize, direction: LayoutDirection) throws {
+        try checkPlayRowLayout(
+            action: .proCrossword, background: Color.clear.modifier(ProCrosswordCardStyle()),
+            size: size, appearance: .light, direction: direction
+        )
+    }
+
     private func checkNextGameRowLayout(
         game: DailyChallengeGame, size: DynamicTypeSize, appearance: ColorScheme, direction: LayoutDirection
+    ) throws {
+        try checkPlayRowLayout(
+            action: .play(game),
+            background: DailyHomeCardBackground(game: game)
+                .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius)),
+            size: size, appearance: appearance, direction: direction
+        )
+    }
+
+    private func checkPlayRowLayout(
+        action: DailyCompletionAction, background: some View, size: DynamicTypeSize,
+        appearance: ColorScheme, direction: LayoutDirection
     ) throws {
         let width: CGFloat = 280
         let scale: CGFloat = 2
         let button = DailyGameCompletionActions()
-            .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [.play(game)] }, open: { _ in }))
+            .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [action] }, open: { _ in }))
             .environment(\.dynamicTypeSize, size)
             .environment(\.colorScheme, appearance)
             .environment(\.layoutDirection, direction)
@@ -47,18 +68,17 @@ struct HomeDailyChallengeLayoutTests {
         let labelTop = buttonImage.height - Int((labelHeight + AppLayout.homeDailyCelebrationRowSpacing) * scale)
         let logoBottom = labelTop - Int(AppLayout.homeDailyCelebrationRowSpacing * scale)
 
-        let background = DailyHomeCardBackground(game: game)
-            .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+        let backgroundRenderer = ImageRenderer(content: background
             .padding(.horizontal, AppLayout.screenPadding)
             .environment(\.colorScheme, appearance)
-        let backgroundRenderer = ImageRenderer(content: background)
+            .environment(\.layoutDirection, direction))
         backgroundRenderer.proposedSize = ProposedViewSize(width: width, height: CGFloat(buttonImage.height) / scale)
         backgroundRenderer.scale = scale
         let backgroundImage = try #require(backgroundRenderer.cgImage)
         let backgroundPixels = try rgbaPixels(backgroundImage)
         try #require(backgroundPixels.count == buttonPixels.count)
 
-        let innerEdge = Int((AppLayout.screenPadding + AppLayout.profileDailyRowHorizontalPadding) * scale)
+        let innerEdge = Int((AppLayout.screenPadding + AppLayout.dailyCompletionChevronInset) * scale)
         let laneWidth = Int(AppLayout.dailyCompletionChevronLaneWidth * scale)
         let contentInset = innerEdge + laneWidth
         let contentColumns = contentInset..<(buttonImage.width - contentInset)
@@ -66,30 +86,14 @@ struct HomeDailyChallengeLayoutTests {
             ? contentColumns.upperBound..<(buttonImage.width - innerEdge)
             : innerEdge..<contentInset
 
-        func inkBounds(
-            columns: Range<Int>, rows: Range<Int>, matching matches: (Range<Int>) -> Bool
-        ) throws -> CGRect {
-            var bounds = CGRect.null
-            for y in rows {
-                for x in columns {
-                    let offset = (y * buttonImage.width + x) * 4
-                    if matches(offset..<(offset + 3)) {
-                        bounds = bounds.union(CGRect(x: x, y: y, width: 1, height: 1))
-                    }
-                }
-            }
-            try #require(!bounds.isNull)
-            return bounds
-        }
-
-        let logo = try inkBounds(columns: contentColumns, rows: 0..<logoBottom) { channels in
+        let logo = try inkBounds(in: buttonImage, columns: contentColumns, rows: 0..<logoBottom) { channels in
             channels.contains { abs(Int(buttonPixels[$0]) - Int(backgroundPixels[$0])) > 24 }
         }
         func isWhite(_ channels: Range<Int>) -> Bool {
             buttonPixels[channels].allSatisfy { $0 > 230 }
         }
-        let caption = try inkBounds(columns: contentColumns, rows: labelTop..<buttonImage.height, matching: isWhite)
-        let chevron = try inkBounds(columns: trailingColumns, rows: 0..<buttonImage.height, matching: isWhite)
+        let caption = try inkBounds(in: buttonImage, columns: contentColumns, rows: labelTop..<buttonImage.height, matching: isWhite)
+        let chevron = try inkBounds(in: buttonImage, columns: trailingColumns, rows: 0..<buttonImage.height, matching: isWhite)
 
         #expect(abs(logo.midX / scale - width / 2) <= 4)
         #expect(abs(caption.midX / scale - width / 2) <= 4)
@@ -102,6 +106,22 @@ struct HomeDailyChallengeLayoutTests {
             let offset = (y * buttonImage.width + x) * 4
             #expect(buttonPixels[offset..<(offset + 4)] == backgroundPixels[offset..<(offset + 4)])
         }
+    }
+
+    private func inkBounds(
+        in image: CGImage, columns: Range<Int>, rows: Range<Int>, matching matches: (Range<Int>) -> Bool
+    ) throws -> CGRect {
+        var bounds = CGRect.null
+        for y in rows {
+            for x in columns {
+                let offset = (y * image.width + x) * 4
+                if matches(offset..<(offset + 3)) {
+                    bounds = bounds.union(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        try #require(!bounds.isNull)
+        return bounds
     }
 
     @Test("Completion artwork is larger than the compact lineup artwork for each game",
@@ -118,14 +138,27 @@ struct HomeDailyChallengeLayoutTests {
         #expect(completion.height > compact.height)
     }
 
-    @Test("Archive and Pro Crossword fit as two separate full-width completion buttons",
-          arguments: [DynamicTypeSize.large, .accessibility5])
-    func finalCompletionActionsLayout(size: DynamicTypeSize) {
-        let proposal = CGSize(width: 280, height: 1_000)
+    @Test("Quick Crossword uses smaller completion lettering than Anagram")
+    func crosswordCompletionTitleSize() {
+        let width: CGFloat = 360
+        func measure(_ game: DailyChallengeGame) -> CGSize {
+            let logo = HomeDailyChallengeCelebrationLogo(game: game, style: .completion)
+                .environment(\.dynamicTypeSize, .large)
+            return UIHostingController(rootView: logo).sizeThatFits(in: CGSize(width: width, height: 200))
+        }
+
+        #expect(measure(.crossword).height < measure(.anagram).height)
+    }
+
+    @Test("Archive and Pro Crossword use the same spacing as the completion sheet",
+          arguments: [CGFloat(280), 360], [DynamicTypeSize.large, .accessibility5])
+    func finalCompletionActionsLayout(width: CGFloat, size: DynamicTypeSize) {
+        let proposal = CGSize(width: width, height: 1_000)
         func measure(_ actions: [DailyCompletionAction]) -> CGSize {
             let view = DailyGameCompletionActions()
                 .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { actions }, open: { _ in }))
                 .environment(\.dynamicTypeSize, size)
+                .environment(\.horizontalSizeClass, .compact)
             return UIHostingController(rootView: view).sizeThatFits(in: proposal)
         }
 
@@ -134,8 +167,113 @@ struct HomeDailyChallengeLayoutTests {
         let both = measure([.archive, .proCrossword])
         #expect(archive.height >= AppLayout.minimumTouchTarget)
         #expect(pro.height >= AppLayout.minimumTouchTarget)
+        if size == .large {
+            #expect(pro.height < AppLayout.cardHeightSmall)
+        }
         #expect(both.width == proposal.width)
-        #expect(abs(both.height - archive.height - pro.height - AppLayout.homeDailyCelebrationRowSpacing) <= 1)
+        #expect(abs(both.height - archive.height - pro.height - AppLayout.dailyCompletionCardSpacing) <= 1)
+    }
+
+    @Test("Archive and Pro Crossword have the same white chevron size and trailing inset",
+          arguments: [DynamicTypeSize.large, .accessibility5], [LayoutDirection.leftToRight, .rightToLeft])
+    func finalCompletionChevronsMatch(size: DynamicTypeSize, direction: LayoutDirection) throws {
+        let scale: CGFloat = 3
+        let edge = Int((AppLayout.screenPadding + AppLayout.dailyCompletionChevronInset) * scale)
+        let lane = Int(AppLayout.dailyCompletionChevronLaneWidth * scale)
+        func chevronBounds(_ action: DailyCompletionAction) throws -> CGRect {
+            let button = DailyGameCompletionActions()
+                .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [action] }, open: { _ in }))
+                .environment(\.colorScheme, .dark)
+                .environment(\.dynamicTypeSize, size)
+                .environment(\.layoutDirection, direction)
+            let renderer = ImageRenderer(content: button)
+            renderer.proposedSize = ProposedViewSize(width: 280, height: nil)
+            renderer.scale = scale
+            let image = try #require(renderer.cgImage)
+            let pixels = try rgbaPixels(image)
+            let columns = direction == .leftToRight ? (image.width - edge - lane)..<(image.width - edge) : edge..<(edge + lane)
+            let bounds = try inkBounds(in: image, columns: columns, rows: 0..<image.height) { channels in
+                pixels[channels].allSatisfy { $0 > 230 }
+            }
+            #expect(abs(bounds.midY - CGFloat(image.height) / 2) <= scale)
+            return bounds
+        }
+
+        let archive = try chevronBounds(.archive)
+        let pro = try chevronBounds(.proCrossword)
+        #expect(abs(archive.midX - pro.midX) <= 1)
+        #expect(abs(archive.width - pro.width) <= 1)
+        #expect(abs(archive.height - pro.height) <= 1)
+    }
+
+    @Test("Completion Archive uses the compact Home icon and announces its new subtitle")
+    func finalCompletionArchiveContent() {
+        let content = AdFreeExperienceButtonContent.completionArchive
+        #expect(content.isArchiveCard)
+        #expect(content.systemImage == AdFreeExperienceButtonContent.home.systemImage)
+        #expect(content.subtitle == nil)
+        #expect(content.accessibilityLabel == "ARCHIVE, Play past puzzles for all 5 games")
+    }
+
+    @Test("The completion Archive grows to fit the subtitle at accessibility text sizes")
+    func finalCompletionArchiveWraps() {
+        func measure(_ size: DynamicTypeSize) -> CGSize {
+            let button = AdFreeExperienceButton(content: .completionArchive, action: {})
+                .environment(\.dynamicTypeSize, size)
+            return UIHostingController(rootView: button).sizeThatFits(in: CGSize(width: 240, height: 1_000))
+        }
+
+        let normal = measure(.large)
+        let accessible = measure(.accessibility5)
+        #expect(normal.width == 240)
+        #expect(accessible.width == 240)
+        #expect(accessible.height > normal.height)
+    }
+
+    @Test("The completion Archive has a blue outline in Light and Dark Mode",
+          arguments: [ColorScheme.light, .dark])
+    func finalCompletionArchiveBorder(appearance: ColorScheme) throws {
+        let completion = DailyGameCompletionActions()
+            .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [.archive] }, open: { _ in }))
+            .environment(\.colorScheme, appearance)
+            .environment(\.dynamicTypeSize, .large)
+        let scale: CGFloat = 3
+        let renderer = ImageRenderer(content: completion)
+        renderer.proposedSize = ProposedViewSize(width: 280, height: nil)
+        renderer.scale = scale
+        let image = try #require(renderer.cgImage)
+        let pixels = try rgbaPixels(image)
+        let x = Int(AppLayout.screenPadding * scale) + 1
+        let border = (image.height / 2 * image.width + x) * 4
+        let surface = border + Int(4 * scale) * 4
+        #expect(pixels[border + 3] == 255)
+        #expect(Int(pixels[border + 2]) - Int(pixels[border]) > 75)
+        #expect(abs(Int(pixels[surface + 2]) - Int(pixels[surface])) < 30)
+    }
+
+    @Test("Pro Crossword keeps its dark surface and gold border in both appearances",
+          arguments: [ColorScheme.light, .dark])
+    func finalCompletionProCrosswordPalette(appearance: ColorScheme) throws {
+        let action = DailyGameCompletionActions()
+            .environment(\.dailyCompletionNavigation, DailyCompletionNavigation(actions: { [.proCrossword] }, open: { _ in }))
+            .environment(\.colorScheme, appearance)
+            .environment(\.dynamicTypeSize, .large)
+        let scale: CGFloat = 3
+        let renderer = ImageRenderer(content: action)
+        renderer.proposedSize = ProposedViewSize(width: 280, height: nil)
+        renderer.scale = scale
+        let image = try #require(renderer.cgImage)
+        let pixels = try rgbaPixels(image)
+        let edgeX = Int(AppLayout.screenPadding * scale)
+        let rowStart = image.height / 2 * image.width * 4
+        let surface = rowStart + (edgeX + Int(4 * scale)) * 4
+        #expect(pixels[surface..<(surface + 3)].allSatisfy { (10...65).contains($0) })
+        #expect(pixels[surface + 3] == 255)
+
+        let border = (edgeX - 2...edgeX + 2).map { rowStart + $0 * 4 }
+        #expect(border.contains { offset in
+            pixels[offset] > 130 && pixels[offset + 1] > 65 && pixels[offset + 2] < pixels[offset + 1]
+        })
     }
 
     @Test("Quick Crossword markers fill with the card gradient as progress advances",

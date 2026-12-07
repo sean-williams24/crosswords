@@ -51,7 +51,7 @@ struct CompletionView: View {
                     }
 
                     if showDetails {
-                        VStack(spacing: 20) {
+                        VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
                             RatingBarView(
                                 rating: ratingService.rating,
                                 isPro: storeService.isProUser,

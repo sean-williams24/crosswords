@@ -7,14 +7,9 @@ struct DailyGameCompletionActions: View {
         if let navigation {
             let actions = navigation.actions()
             if !actions.isEmpty {
-                VStack(spacing: AppLayout.homeDailyCelebrationRowSpacing) {
+                VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
                     ForEach(actions, id: \.self) { action in
-                        Button {
-                            navigation.open(action)
-                        } label: {
-                            label(for: action)
-                        }
-                        .buttonStyle(.plain)
+                        button(for: action) { navigation.open(action) }
                     }
                 }
                 .padding(.horizontal, AppLayout.screenPadding)
@@ -23,32 +18,27 @@ struct DailyGameCompletionActions: View {
     }
 
     @ViewBuilder
-    private func label(for action: DailyCompletionAction) -> some View {
+    private func button(for action: DailyCompletionAction, open: @escaping () -> Void) -> some View {
         switch action {
         case .play(let game):
-            DailyGameCompletionPlayLabel(game: game)
+            Button(action: open) {
+                DailyGameCompletionPlayLabel(gameName: game.displayName) {
+                    HomeDailyChallengeCelebrationLogo(game: game, style: .completion)
+                }
+                .background(DailyHomeCardBackground(game: game))
+                .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+            }
+            .buttonStyle(.plain)
         case .archive:
-            Label("Archive", systemImage: "archivebox")
-                .font(AppFont.body())
-                .modifier(DailyCompletionButtonStyle(color: .appAccent))
+            AdFreeExperienceButton(content: .completionArchive, action: open)
         case .proCrossword:
-            Label("Pro Crossword", systemImage: "square.grid.3x3")
-                .font(AppFont.body())
-                .modifier(DailyCompletionButtonStyle(color: .solvedGold))
+            Button(action: open) {
+                DailyGameCompletionPlayLabel(gameName: "Pro Crossword") {
+                    ProCrosswordCardIdentity(showsDimensions: false)
+                }
+                .modifier(ProCrosswordCardStyle())
+            }
+            .buttonStyle(.plain)
         }
-    }
-}
-
-private struct DailyCompletionButtonStyle: ViewModifier {
-    let color: Color
-
-    func body(content: Content) -> some View {
-        content
-            .foregroundStyle(color)
-            .padding(.horizontal, AppLayout.profileDailyRowHorizontalPadding)
-            .padding(.vertical, AppLayout.homeDailyCelebrationRowSpacing)
-            .frame(maxWidth: .infinity, minHeight: AppLayout.minimumTouchTarget)
-            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
-            .contentShape(Rectangle())
     }
 }

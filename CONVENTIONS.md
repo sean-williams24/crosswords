@@ -1953,13 +1953,21 @@ The iOS daily completion sheet places the next game's large centered logo above
 the smaller white “Play now” label. The button sits directly below Share result
 and shares each game's Home card surface and artwork colours in both appearances.
 A small white chevron is centered vertically at the trailing edge. Equal space
-on both sides keeps the logo and label horizontally centered.
+on both sides keeps the logo and label horizontally centered. Quick Crossword's
+longer wordmark uses a smaller base size than Anagram's.
 It reads the active player's saved progress and follows the Daily Intervls lineup, wrapping from
 Midword to Backword. It prioritizes unstarted games and offers an unfinished
 game in progress when no unstarted game is available.
 Once all four are complete, the latest finish offers Archive and Pro Crossword
-buttons. They open those destinations for Pro players and the Pro paywall for
-free players. The sheet dismisses before opening a destination. Launching a game
+buttons. Archive shares the compact Home Archive layout and shows “Play past
+puzzles for all 5 games” beneath its title, with a blue outline and a chevron at
+the trailing edge. Pro Crossword uses the Home card's dark surface, gold border
+and wordmark, with the same centered white “Play now” label as the other play
+buttons. Archive and the play buttons use the same small white chevron and
+trailing inset. The gap between Archive and Pro Crossword matches the 20-point
+gap below Share result. Both buttons open their
+destinations for Pro players and the Pro paywall for free players. The sheet
+dismisses before opening a destination. Launching a game
 replaces the completed game on the Home navigation stack. The daily celebration
 still runs when the player returns to Home after the last finish. These actions
 apply to the current free daily releases opened from Home.

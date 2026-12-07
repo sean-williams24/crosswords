@@ -86,7 +86,7 @@ struct BackwordStatsView: View {
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
+                VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
                     if let title = displayState.title {
                         Text(title)
                             .font(AppFont.header(40))
