@@ -79,9 +79,9 @@ struct ScoringRuleView: View {
         )
     }
 
-    static func deduce() -> ScoringRuleView {
+    static func decifr() -> ScoringRuleView {
         ScoringRuleView(
-            title: "Deduce",
+            title: "Decifr",
             rows: [
                 ("Win in 1 or 2 guesses", "5 pts"),
                 ("Win in 3 guesses", "4 pts"),

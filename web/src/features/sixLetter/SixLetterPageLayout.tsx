@@ -48,7 +48,7 @@ export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayo
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Deduce | Intervls";
+    document.title = "Decifr | Intervls";
     return () => { document.title = previousTitle; };
   }, []);
 
@@ -93,7 +93,7 @@ export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayo
             <Link aria-label="Intervls home" to="/"><BrandLogo /></Link>
             {game ? (
               <div className="six-letter-masthead-actions">
-                {!celebrating && (finished || stats) ? <GameActionButton action="stats" aria-haspopup="dialog" aria-label="Deduce stats"
+                {!celebrating && (finished || stats) ? <GameActionButton action="stats" aria-haspopup="dialog" aria-label="Decifr stats"
                   onClick={() => finished ? setCompletionDismissed(false) : setShowStats(true)} ref={statsTrigger} /> : null}
                 <GameActionButton action="rules" aria-haspopup="dialog" onClick={(event) => {
                   instructionsTrigger.current = event.currentTarget;
@@ -108,7 +108,7 @@ export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayo
             onNextPuzzle={completionDismissed ? nextPuzzle : undefined} round={game.round} /> : children}
         </main>
         {showInstructions ? <SixLetterInstructions onClose={() => setShowInstructions(false)} /> : null}
-        {showStats && stats ? <BackwordStats gameName="Deduce" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
+        {showStats && stats ? <BackwordStats gameName="Decifr" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
         {showCompletion && round ? <SixLetterCompletion onClose={closeCompletion} onNextPuzzle={nextPuzzle} round={round} stats={stats} /> : null}
       </div>
       <div inert={inputBlocked}><Footer /></div>

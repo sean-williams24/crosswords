@@ -1,0 +1,292 @@
+import Foundation
+import Testing
+@testable import Backword
+
+@MainActor
+@Suite("Decifr rounds")
+struct DecifrViewModelTests {
+    @Test("Decifr has a Home card status before the first puzzle loads")
+    func homeStatusBeforePuzzleLoads() {
+        let model = DecifrDayViewModel()
+
+        #expect(model.puzzle == nil)
+        #expect(model.homeStatus(for: nil) == "Loading puzzle…")
+        #expect(model.homeStatus(for: UUID()) == "Loading puzzle…")
+    }
+
+    @Test("Decifr reads a saved puzzle and round from the original cache")
+    func restoresOriginalCache() throws {
+        let suite = "DecifrViewModelTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let date = "2026-12-07"
+        defaults.set(Data(#"{"date":"2026-12-07","answer":"LETTER"}"#.utf8),
+                     forKey: "intervls.deduce.v1.puzzle.\(date)")
+        let saved = #"{"pending":false,"progress":{"schemaVersion":1,"date":"2026-12-07","guesses":["TELLER"],"updatedAt":"2026-12-07T08:00:00Z"}}"#
+        defaults.set(Data(saved.utf8), forKey: "intervls.deduce.v1.guest.progress.\(date)")
+
+        let service = DecifrService(defaults: defaults)
+        #expect(service.cachedPuzzle(date: date)?.answer == "LETTER")
+        #expect(service.cachedProgress(account: nil, date: date)?.guesses == ["TELLER"])
+    }
+
+    @Test("Decifr ratings round-trip using the original cache field")
+    func preservesRatingCacheField() throws {
+        let saved = #"{"date":"2026-12-07","dailyCrossword":0,"backword":0,"deduce":4}"#
+        let score = try JSONDecoder().decode(DailyScore.self, from: Data(saved.utf8))
+        #expect(score.decifr == 4)
+        let encoded = try JSONEncoder().encode(score)
+        let fields = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        #expect(fields["deduce"] as? Int == 4)
+    }
+
+    @Test("Exact matches reserve duplicate letters before elsewhere matches")
+    func scoresDuplicates() {
+        let guess = DecifrGuess(word: "TELLER", answer: "LETTER")
+
+        #expect(guess.feedback == [.elsewhere, .rightPlace, .elsewhere, .noMatch, .rightPlace, .rightPlace])
+        #expect(DecifrGuess(word: "EELLED", answer: "LETTER").feedback ==
+            [.noMatch, .rightPlace, .elsewhere, .noMatch, .rightPlace, .noMatch])
+    }
+
+    @Test("Keys keep their strongest feedback and improve when a letter is placed exactly")
+    func keyboardKeepsBestFeedback() {
+        let model = DecifrViewModel(isValidWord: { ["TELLER", "STREAM"].contains($0) })
+        submit("TELLER", to: model)
+        #expect(model.keyboardFeedback["L"] == .elsewhere)
+        #expect(model.keyboardFeedback["E"] == .rightPlace)
+        #expect(model.keyboardFeedback["Q"] == nil)
+
+        submit("STREAM", to: model)
+        #expect(model.keyboardFeedback["E"] == .rightPlace)
+        #expect(model.keyboardFeedback["S"] == .noMatch)
+
+        submit("LETTER", to: model)
+        #expect(model.keyboardFeedback["L"] == .rightPlace)
+        #expect(model.outcome == .won)
+        #expect(model.result == "You found LETTER in 3 guesses.")
+    }
+
+    @Test("Invalid and duplicate guesses preserve the draft and do not consume attempts")
+    func rejectsWithoutChargingAttempt() {
+        let model = DecifrViewModel(isValidWord: { $0 == "TELLER" })
+        model.nextPuzzle()
+        model.enterLetter("t")
+        model.enterLetter("👋")
+        model.enterLetter("EL")
+        model.submitGuess()
+        #expect(model.draft == "T")
+        #expect(model.message == "Enter six letters.")
+        #expect(model.guesses.isEmpty)
+        model.deleteLetter()
+        #expect(model.message == nil)
+
+        submit("ZZZZZY", to: model)
+        #expect(model.message == "That word is outside the practice dictionary.")
+        #expect(model.draft == "ZZZZZY")
+        #expect(model.guesses.isEmpty)
+        for _ in model.draft { model.deleteLetter() }
+
+        for letter in "TELLERR" { model.enterLetter(String(letter)) }
+        #expect(model.draft == "TELLER")
+        #expect(model.canSubmit)
+        model.submitGuess()
+        #expect(model.draft.isEmpty)
+        #expect(model.message == nil)
+        submit("TELLER", to: model)
+        #expect(model.message == "You’ve already tried that word.")
+        #expect(model.draft == "TELLER")
+        #expect(model.guesses.map(\.word) == ["TELLER"])
+    }
+
+    @Test("Six misses end the round, and the next puzzle clears its state")
+    func losesAfterSixGuesses() {
+        let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL", "FAMILY"]
+        let model = DecifrViewModel(isValidWord: { misses.contains($0) })
+        for word in misses.dropLast() {
+            submit(word, to: model)
+            #expect(model.outcome == .playing)
+        }
+        let lastMiss = submit("FAMILY", to: model)
+        #expect(lastMiss == nil)
+        #expect(model.outcome == .lost)
+        #expect(model.result == "The word was LETTER.")
+        let afterLoss = submit("LETTER", to: model)
+        #expect(afterLoss == nil)
+        #expect(model.guesses.count == 6)
+
+        model.nextPuzzle()
+        #expect(model.outcome == .playing)
+        #expect(model.guesses.isEmpty)
+        #expect(model.keyboardFeedback.isEmpty)
+        #expect(model.draft.isEmpty)
+        #expect(model.result == nil)
+        submit("PLANET", to: model)
+        #expect(model.result == "You found PLANET in 1 guess.")
+    }
+
+    @Test("The sixth guess can win and the three sample answers cycle")
+    func winsOnLastGuessAndCycles() {
+        let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL"]
+        let model = DecifrViewModel(isValidWord: { misses.contains($0) })
+        for word in misses { submit(word, to: model) }
+        let winningGuess = submit("LETTER", to: model)
+        #expect(winningGuess?.id == "LETTER")
+        #expect(model.outcome == .won)
+        #expect(model.result == "You found LETTER in 6 guesses.")
+        #expect(model.dailyScore == nil)
+
+        for answer in ["PLANET", "VIOLET", "LETTER"] {
+            model.nextPuzzle()
+            let winningGuess = submit(answer, to: model)
+            #expect(winningGuess?.id == answer)
+            #expect(model.outcome == .won)
+            #expect(model.result == "You found \(answer) in 1 guess.")
+        }
+    }
+
+    @Test("Daily guesses restore by date, save only accepted words and cannot be replayed")
+    func dailyProgress() {
+        let date = "2026-12-07"
+        let puzzle = DecifrDailyPuzzle(date: date, answer: "LETTER")
+        let saved = DecifrProgress(date: date, guesses: ["TELLER"], updatedAt: "2026-12-07T12:00:00Z")
+        var writes: [[String]] = []
+        let model = DecifrViewModel(puzzle: puzzle, progress: saved, isValidWord: { $0 == "STREAM" }) {
+            writes.append($0)
+        }
+        #expect(model.guesses.map(\.word) == ["TELLER"])
+        #expect(model.keyboardFeedback["L"] == .elsewhere)
+        #expect(writes.isEmpty)
+        #expect(model.dailyScore == nil)
+
+        let rejected = submit("ZZZZZZ", to: model)
+        #expect(rejected == nil)
+        #expect(model.message == "Not a valid word.")
+        #expect(writes.isEmpty)
+        for _ in model.draft { model.deleteLetter() }
+        let accepted = submit("STREAM", to: model)
+        #expect(accepted == nil)
+        let winningGuess = submit("LETTER", to: model)
+        #expect(winningGuess?.id == "LETTER")
+        #expect(writes == [["TELLER", "STREAM"], ["TELLER", "STREAM", "LETTER"]])
+        #expect(model.result == "You found LETTER in 3 guesses.")
+        #expect(model.dailyScore == 4)
+        model.nextPuzzle()
+        #expect(model.outcome == .won)
+    }
+
+    @Test("A restored daily win cannot request another winning reveal")
+    func restoredWinIsAlreadyComplete() {
+        let date = "2026-12-07"
+        let puzzle = DecifrDailyPuzzle(date: date, answer: "LETTER")
+        let saved = DecifrProgress(date: date, guesses: ["TELLER", "LETTER"], updatedAt: "2026-12-07T12:00:00Z")
+        let model = DecifrViewModel(puzzle: puzzle, progress: saved) { _ in
+            Issue.record("Restored guesses must not be re-submitted")
+        }
+
+        #expect(model.outcome == .won)
+        #expect(model.dailyScore == 5)
+        let winningGuess = model.submitGuess()
+        #expect(winningGuess == nil)
+        #expect(model.guesses.map(\.word) == ["TELLER", "LETTER"])
+    }
+
+    @Test("All daily solves earn the matching score", arguments: [5, 5, 4, 3, 2, 1].enumerated().map { [$0.offset + 1, $0.element] })
+    func scoresByGuessCount(testCase: [Int]) {
+        let count = testCase[0]
+        let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL"]
+        let guesses = Array(misses.prefix(count - 1)) + [puzzle.answer]
+        let progress = DecifrProgress(date: puzzle.date, guesses: guesses, updatedAt: "2026-12-07T12:00:00Z")
+        #expect(progress.score(for: puzzle) == testCase[1])
+        let model = DecifrViewModel(puzzle: puzzle, progress: progress) { _ in }
+        #expect(model.dailyScore == testCase[1])
+    }
+
+    @Test("Today's loss resets a streak, and an unfinished or unplayed day keeps yesterday's wins")
+    func dailyStreak() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T12:00:00Z"))
+        let release = ContentReleaseCalendar(now: now, timeZone: .gmt)
+        var history = [
+            "2026-12-04": DecifrHistoryEntry(date: "2026-12-04", score: 5),
+            "2026-12-06": DecifrHistoryEntry(date: "2026-12-06", score: 1),
+            "2026-12-07": DecifrHistoryEntry(date: "2026-12-07")
+        ]
+        #expect(DecifrHistoryEntry.currentStreak(in: history, release: release) == 1)
+        history["2026-12-07"]?.score = 0
+        #expect(DecifrHistoryEntry.currentStreak(in: history, release: release) == 0)
+        history["2026-12-07"]?.mergeLocalProgress(score: 3, guessCount: 4, updatedAt: 2)
+        #expect(DecifrHistoryEntry.currentStreak(in: history, release: release) == 2)
+        history["2026-12-07"]?.mergeLocalProgress(score: 5, guessCount: 2, updatedAt: 1)
+        #expect(history["2026-12-07"]?.score == 3)
+        history["2026-12-07"]?.mergeLocalProgress(score: 0, guessCount: 6, updatedAt: 3)
+        #expect(history["2026-12-07"]?.score == 3)
+    }
+
+    @Test("Decifr stats show actual guesses, include losses, and separate lifetime stats from the rolling score")
+    func decifrStatsHistory() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T12:00:00Z"))
+        let release = ContentReleaseCalendar(now: now, timeZone: .gmt)
+        let entries = [
+            DecifrHistoryEntry(date: "2026-12-07", guessCount: 3),
+            DecifrHistoryEntry(date: "2026-12-06", score: 5, guessCount: 2),
+            DecifrHistoryEntry(date: "2026-12-05", score: 1, guessCount: 6),
+            DecifrHistoryEntry(date: "2026-12-04", score: 0, guessCount: 6),
+            DecifrHistoryEntry(date: "2026-11-11", score: 5, guessCount: 1)
+        ]
+        let stats = DecifrStats(history: Dictionary(uniqueKeysWithValues: entries.map { ($0.date, $0) }), release: release)
+        #expect(stats.rows.count == 14)
+        #expect(stats.rows.prefix(5).map(\.outcome) == [.inProgress, .solved, .solved, .failed, .unplayed])
+        #expect(stats.rows.prefix(5).map(\.guessCount) == [3, 2, 6, 6, nil])
+        #expect(stats.rollingScore == 6)
+        #expect(stats.guessDistribution == [1: 1, 2: 1, 6: 1])
+        #expect(stats.currentStreak == 2)
+        #expect(stats.longestStreak == 2)
+        #expect(stats.gamesWon == 3)
+        #expect(stats.winRate == 75)
+    }
+
+    @Test("Overall rating counts points and possible points only for Decifr releases in the window")
+    func dailyRating() throws {
+        let release = ContentReleaseCalendar()
+        let today = release.dailyDateString
+        let yesterday = try #require(release.dailyDateString(offsetByDays: -1))
+        let old = try #require(release.dailyDateString(offsetByDays: -14))
+        let future = try #require(release.dailyDateString(offsetByDays: 1))
+        var rating = OverallRating()
+        let base = rating.maxPoints(isPro: false, firstAnagramRelease: nil)
+        rating.applyDecifrHistory([
+            today: DecifrHistoryEntry(date: today, score: 4),
+            yesterday: DecifrHistoryEntry(date: yesterday),
+            old: DecifrHistoryEntry(date: old, score: 5),
+            future: DecifrHistoryEntry(date: future, score: 5)
+        ])
+        #expect(rating.totalPoints(isPro: false) == 4)
+        #expect(rating.maxPoints(isPro: false, firstAnagramRelease: nil) == base + 10)
+        #expect(rating.dailyScores.first { $0.date == yesterday }?.decifr == 0)
+        let restored = try JSONDecoder().decode(OverallRating.self, from: JSONEncoder().encode(rating))
+        #expect(restored.totalPoints(isPro: false) == 4)
+    }
+
+    @Test("Late sync only restores the current daily puzzle before the player enters letters")
+    func dailyRestoreScope() {
+        let date = "2026-12-08"
+        let puzzle = DecifrDailyPuzzle(date: date, answer: "PLANET")
+        let model = DecifrViewModel(puzzle: puzzle, progress: nil, isValidWord: { _ in true }) { _ in }
+        model.restore(DecifrProgress(date: "2026-12-07", guesses: ["LETTER"], updatedAt: "2026-12-07T12:00:00Z"))
+        model.restore(DecifrProgress(date: date, guesses: ["CANDLE", "CANDLE"], updatedAt: "2026-12-08T10:00:00Z"))
+        #expect(model.guesses.isEmpty)
+        model.restore(DecifrProgress(date: date, guesses: ["CANDLE"], updatedAt: "2026-12-08T10:00:00Z"))
+        #expect(model.guesses.map(\.word) == ["CANDLE"])
+        model.enterLetter("P")
+        model.restore(DecifrProgress(date: date, guesses: ["PLANET"], updatedAt: "2026-12-08T12:00:00Z"))
+        #expect(model.outcome == .playing)
+        #expect(model.draft == "P")
+    }
+
+    @discardableResult
+    private func submit(_ word: String, to model: DecifrViewModel) -> DecifrGuess? {
+        for letter in word { model.enterLetter(String(letter)) }
+        return model.submitGuess()
+    }
+}

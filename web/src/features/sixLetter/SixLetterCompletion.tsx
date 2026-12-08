@@ -5,7 +5,7 @@ import { StatsContent } from "../backword/components/BackwordStats";
 import type { BackwordStats as GuessGameStats } from "../backword/types";
 import { countdownText, secondsUntilNextLocalMidnight } from "../backword/date";
 import { GuessBoard } from "./GuessBoard";
-import { attemptLimit, deducePoints, roundAnswer, type Round } from "./round";
+import { attemptLimit, decifrPoints, roundAnswer, type Round } from "./round";
 
 export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
   round: Round;
@@ -30,13 +30,13 @@ export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
             </span>
           ))}
         </div>
-        {!onNextPuzzle ? <p className="bw-completion-summary">{won ? deducePoints(guesses) : 0} / 5 points</p> : null}
+        {!onNextPuzzle ? <p className="bw-completion-summary">{won ? decifrPoints(guesses) : 0} / 5 points</p> : null}
 
         {onNextPuzzle ? (
           <button className="bw-submit six-letter-next-puzzle" onClick={onNextPuzzle} type="button">Next puzzle</button>
-        ) : <NextDeduceCountdown />}
+        ) : <NextDecifrCountdown />}
 
-        {stats ? <StatsContent gameName="Deduce" guessLimit={attemptLimit} highlightGuessCount={won ? guesses : undefined} stats={stats} /> : null}
+        {stats ? <StatsContent gameName="Decifr" guessLimit={attemptLimit} highlightGuessCount={won ? guesses : undefined} stats={stats} /> : null}
 
         {onNextPuzzle ? (
           <section aria-label="Guess history" className="bw-stats-card six-letter-completion-history">
@@ -50,7 +50,7 @@ export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
   );
 }
 
-function NextDeduceCountdown() {
+function NextDecifrCountdown() {
   const [seconds, setSeconds] = useState(secondsUntilNextLocalMidnight);
 
   useEffect(() => {
@@ -58,5 +58,5 @@ function NextDeduceCountdown() {
     return () => window.clearInterval(timer);
   }, []);
 
-  return <div className="bw-countdown"><span>NEXT DEDUCE IN</span><strong>{countdownText(seconds)}</strong></div>;
+  return <div className="bw-countdown"><span>NEXT DECIFR IN</span><strong>{countdownText(seconds)}</strong></div>;
 }

@@ -189,7 +189,7 @@ describe("PlayerStatsPage", () => {
 
       const headings = container.querySelector(".player-stats__table-heading")!;
       expect(Array.from(headings.children, (cell) => cell.textContent)).toEqual([
-        "Date", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Deduce", "Total"
+        "Date", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Decifr", "Total"
       ]);
       await waitFor(() => {
         const today = container.querySelector(".player-stats__table-row")!;
@@ -221,10 +221,10 @@ describe("PlayerStatsPage", () => {
       const row = within(guide).getByText(label).parentElement!;
       expect(within(row).getByText(points)).toBeInTheDocument();
     }
-    const deduceGuide = within(summary).getByText("Deduce", { selector: "strong" }).parentElement!;
-    expect(within(deduceGuide).getByText("Win in 1 or 2 guesses").parentElement).toHaveTextContent("5 pts");
-    expect(within(deduceGuide).getByText("Win in 6 guesses").parentElement).toHaveTextContent("1 pt");
-    expect(within(deduceGuide).getByText("Loss or missed").parentElement).toHaveTextContent("0 pts");
+    const decifrGuide = within(summary).getByText("Decifr", { selector: "strong" }).parentElement!;
+    expect(within(decifrGuide).getByText("Win in 1 or 2 guesses").parentElement).toHaveTextContent("5 pts");
+    expect(within(decifrGuide).getByText("Win in 6 guesses").parentElement).toHaveTextContent("1 pt");
+    expect(within(decifrGuide).getByText("Loss or missed").parentElement).toHaveTextContent("0 pts");
     expect(within(summary).getByText("Anagram & Midword")).toBeInTheDocument();
     expect(within(summary).queryByText("Midword")).not.toBeInTheDocument();
     const breakdown = screen.getByRole("heading", { name: "LAST 14 DAYS" }).closest("section")!;

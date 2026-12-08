@@ -659,7 +659,7 @@ solves taking 180 seconds or more earn 1 point. Giving up or missing a puzzle
 earns zero.
 
 Both platforms order the breakdown columns as Quick, Weekly (Pro only),
-Backword, Midword, Anagram, Deduce, followed by Total.
+Backword, Midword, Anagram, Decifr, followed by Total.
 On iOS, the Date header and dates use the standard stats history row inset.
 The horizontal scroll layout keeps that same leading inset when its minimum
 content width exceeds the combined width of the columns.
@@ -903,7 +903,7 @@ Above the explanation, a full-window example uses Home's rating bar and tier
 thresholds. The tier label travels continuously within the bar's width and
 crossfades at each threshold using the same progress value as the fill.
 The points, bar and tier advance together from zero to the available
-total for daily games including Deduce, plus weekly points for Pro players. The example is
+total for daily games including Decifr, plus weekly points for Pro players. The example is
 independent of saved progress and content downloads. Reduce Motion shows its
 final score and tier immediately.
 
@@ -928,7 +928,7 @@ progress intact.
 Each gameplay row reveals `5 / 5` using the celebration's game-coloured
 numerator and muted denominator. Screen readers announce “up to 5 points”.
 The rating example uses the Home track and shared tier thresholds. It shows a
-full window of 350 daily points including Deduce, plus 10 weekly points for Pro. Reduced Motion
+full window of 350 daily points including Decifr, plus 10 weekly points for Pro. Reduced Motion
 shows the finished examples immediately. The guide closes in place on Home
 and in Player Profile.
 
@@ -1353,7 +1353,7 @@ submission clears Midword feedback immediately, and repeated rejections restart
 the dismissal timers; clearing feedback or leaving the game cancels them.
 Validation and guess counts stay unchanged. Reduce Motion also skips the shake.
 
-## Web Deduce Playtest
+## Web Decifr Playtest
 
 The Vite development route `/playtest/six-letter` starts at LETTER. Next puzzle
 cycles through LETTER, PLANET, and VIOLET after a completed round. Round state
@@ -1377,9 +1377,9 @@ The board scrolls above it and brings the newest row into view after each
 accepted guess. Cells have no borders. The active cell uses a tinted fill, and
 submitted cells and keys share the feedback fills and screen-reader labels.
 
-## iOS Deduce Playtest
+## iOS Decifr Playtest
 
-In DEBUG builds, triple-tap the Home logo and open **Playtests → Deduce** in
+In DEBUG builds, triple-tap the Home logo and open **Playtests → Decifr** in
 Debug Settings. The playtest cycles through the same three puzzles as the web
 version, with in-memory progress and the existing iOS English word validator.
 The six capsules, three feedback colours, and staggered row reveal follow the
@@ -1387,35 +1387,40 @@ web playtest. The standard iOS keyboard stays docked below the scrolling board.
 The info button opens the How to Play sheet with the colour key. Practice
 rounds on both platforms remain in memory.
 
-Daily and practice Deduce on iOS flip each newly won tile side to side with a
+Daily and practice Decifr on iOS flip each newly won tile side to side with a
 purple glow, staggered from left to right to match the web animation. Reduce
 Motion shows the finished row immediately. Saved wins render the finished row
 when reopened.
 
-## Daily Deduce
+## Daily Decifr
 
-The Deduce Home card and web route `/deduce` open the same daily puzzle for
+The Decifr Home card and web route `/decifr` open the same daily puzzle for
 guests and signed-in players. Supabase makes released puzzles publicly readable
 from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
 their exact local date and switch at local midnight, including during play.
-The web Home card appears when today's puzzle is available. iOS puts Deduce
+The web Home card appears when today's puzzle is available. iOS puts Decifr
 first in the Home game grid and shows the load status before the puzzle is
 ready. The iOS dashboard owns the refresh task so the card can load even when
 it is below the visible part of the grid. The public puzzle cache can be reused
 across sign-in changes and during offline play.
 
+The former `/deduce` web URL redirects to `/decifr`. The clients and scheduler
+continue to use the original Supabase table, RPCs, and `game_type = 'deduce'`
+so installed app versions share the same puzzles and progress. The web and iOS
+save keys and the iOS rating cache field also keep their original names.
+
 The daily and practice web screens share the standard top-left game menu and
 site footer. The Intervls wordmark sits to the right of the menu and aligns
 with the leading edge of the header divider when there is room. The divider
 retains its width and position as the wordmark moves. Rules sits on the right
-when a puzzle is playable. The Deduce title and subtitle are centred above the
+when a puzzle is playable. The Decifr title and subtitle are centred above the
 board. The play area caps the six-column grid at 22rem and scales it down on
 narrow screens. Compact keyboard labels sit inside the standard touch targets.
 Appearance is controlled from the shared menu. The game uses the first
 viewport and the footer follows in document flow at the site's usual desktop
 widths.
 
-A new Deduce win flips each tile side to side, staggered from left to right on
+A new Decifr win flips each tile side to side, staggered from left to right on
 the board, before opening the completion sheet. The daily sheet shows the
 answer, guess count, and local-midnight countdown. Submitted guesses appear
 on the board and in the web practice result, which offers Next puzzle. Saved
@@ -1425,7 +1430,7 @@ menu is open, the sheet waits for dismissal.
 
 Daily play on both platforms accepts the existing Intervls six-letter English
 dictionary. Regenerate the attributed iOS resource from the web list with
-`python3 Backend/prepare_deduce_schedule.py dictionary`. Practice validation on iOS
+`python3 Backend/prepare_decifr_schedule.py dictionary`. Practice validation on iOS
 continues to use the system dictionary.
 
 Only submitted guesses are stored. Guests save on their device or browser.
@@ -1438,12 +1443,12 @@ function derives the outcome from the answer. An active board with typed input
 defers cloud restores until reopened. Daily Intervls and the archive have their
 own game lists.
 
-### Deduce rating and streaks
+### Decifr rating and streaks
 
 A solve in one or two guesses earns five points. Solves in three through six
 guesses earn four, three, two, and one point respectively. Losses and missed
 puzzles earn zero. The overall rating counts five possible points per published
-Deduce puzzle in the local 14-day window. The Stats table shows a dash before
+Decifr puzzle in the local 14-day window. The Stats table shows a dash before
 launch or on dates without a release. The database scores the retained round
 and backfills existing solves. Offline submissions retain their score on sync.
 Both clients project scores from cached puzzles and saved guesses while offline.
@@ -1454,24 +1459,24 @@ day ends. A loss resets it immediately. Signed-in streaks include synced
 terminal rounds beyond the rating window. Practice is in-memory and earns no
 rating points or streak credit.
 
-The Deduce game and completion sheets share a fixed 70-point rolling bar,
+The Decifr game and completion sheets share a fixed 70-point rolling bar,
 current and best streaks, total solves, win rate, six lifetime guess
 distribution buckets, and a newest-first 14-day table. The distribution uses
-Deduce's purple for the bars and the highlighted winning count. The table shows
+Decifr's purple for the bars and the highlighted winning count. The table shows
 accepted guesses for unfinished rounds and gives them zero points. Synced
 history uses the actual guess count, including for one- and two-guess wins with
 the same score.
 
 Apply the migration to the configured Supabase project before releasing the
-clients. Run the transactional checks in `Backend/test_deduce.sql` against an
+clients. Run the transactional checks in `Backend/test_decifr.sql` against an
 isolated database. Generate the initial 28-day schedule with
-`python3 Backend/prepare_deduce_schedule.py schedule YYYY-MM-DD`. Review the SQL
+`python3 Backend/prepare_decifr_schedule.py schedule YYYY-MM-DD`. Review the SQL
 before applying it and keep the schedule server-side. Keep each published
 answer fixed so clients with cached content play the same round.
 
-### Deduce puzzle generation
+### Decifr puzzle generation
 
-`generate-deduce.yml` runs Mondays at 10:45 UTC. It first checks Supabase for
+`generate-decifr.yml` runs Mondays at 10:45 UTC. It first checks Supabase for
 28 consecutive puzzle days from the current date in Pacific/Kiritimati, or from
 the first seeded release if it is later. It also checks any earlier dates that
 are still active elsewhere. With full coverage it finishes without calling
@@ -1480,14 +1485,14 @@ the earliest gaps in that window first, then uses the next unscheduled dates
 after it. The script checks every new answer against the full release history,
 and existing releases retain their answers.
 
-`Backend/automate_deduce.py` randomly samples unused words from the shared
+`Backend/automate_decifr.py` randomly samples unused words from the shared
 six-letter guess list with an English wordfreq Zipf score of at least 3.5.
 GPT-5.4 screens up to four batches of 60 for familiar, family-friendly words.
 Each batch requires one valid decision per candidate. The workflow inserts a
 complete replenishment batch in one request after approval and keeps future
 answers out of run output and issues.
 
-Run **Generate Deduce Puzzles** manually on `main` to check coverage. The
+Run **Generate Decifr Puzzles** manually on `main` to check coverage. The
 default dry run reads Supabase and reviews candidates if coverage is short.
 Select **Publish 28 new puzzles to Supabase if coverage is low** to write the
 batch when needed. If a run fails, check the dates and error in its summary,
@@ -1595,7 +1600,7 @@ the current page rather than load a different one.
 
 The signed-in browser account surface is `/player-profile`, matching the iOS
 Overall Rating sheet. Its 14-day overall rating uses canonical
-`game_progress` release scores and Deduce's published release dates. Pro
+`game_progress` release scores and Decifr's published release dates. Pro
 weekly crossword history adds up to ten possible points to the rating and
 appears in the breakdown. The browser persists it in the weekly crossword
 storage namespace. Guests are
@@ -2828,7 +2833,7 @@ The `Backend/` folder is organised into two tiers:
 | `generate_weekly_puzzle.py` | `generate-weekly-puzzles.yml` | Generates 10 weekly 13×13 puzzles when < 5 remain queued |
 | `generate_wotd.py` | `generate-wotd.yml` | Generates 7 Words of the Day and uploads to Supabase |
 | `generate_backword.py` | `generate-backword.yml` | Generates 7 Backword words and uploads to Supabase |
-| `automate_deduce.py` | `generate-deduce.yml` | Reviews unused six-letter answers and maintains the Deduce release buffer |
+| `automate_decifr.py` | `generate-decifr.yml` | Reviews unused six-letter answers and maintains the Decifr release buffer |
 
 **Utility — run manually as needed:**
 

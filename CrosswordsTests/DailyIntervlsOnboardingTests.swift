@@ -91,7 +91,7 @@ struct DailyIntervlsOnboardingTests {
         let points = DailyIntervlsGuideStep.ratingBulletPoints
         #expect(points == [
             "Your rating is based on the points you earned over the last \(OverallRating.windowDays) days.",
-            "Play your Daily Intervls and Deduce to earn points toward the highest tier.",
+            "Play your Daily Intervls and Decifr to earn points toward the highest tier.",
             "Each new day replaces the oldest."
         ])
     }
@@ -104,7 +104,7 @@ struct DailyIntervlsOnboardingTests {
         let release = ContentReleaseCalendar(now: now)
         let days = (0..<OverallRating.windowDays).compactMap { offset in
             release.dailyDateString(offsetByDays: -offset).map {
-                DailyScore(date: $0, dailyCrossword: 0, weeklyCrossword: nil, backword: 0, deduce: 0)
+                DailyScore(date: $0, dailyCrossword: 0, weeklyCrossword: nil, backword: 0, decifr: 0)
             }
         }
         let fullWindow = OverallRating(dailyScores: days).maxPoints(

@@ -61,7 +61,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
       <div className="six-letter-game-content" ref={gameContent}>
         <div className="six-letter-board-content">
           <div className="six-letter-intro">
-            <h1>Deduce</h1>
+            <h1>Decifr</h1>
             <p>Find the hidden word in six guesses.</p>
           </div>
           <div className="six-letter-play-area" ref={playArea} tabIndex={-1}>

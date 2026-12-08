@@ -13,7 +13,7 @@ import { createMidwordStorage } from "../features/midword/storage";
 import { createCrosswordStorage } from "../features/crossword/storage";
 import { HomeDashboardPage } from "./HomeDashboardPage";
 import { dailyIntervlsOnboardingKey } from "../features/home/dailyIntervlsOnboarding";
-import { saveDeduceProgress } from "../features/sixLetter/daily";
+import { saveDecifrProgress } from "../features/sixLetter/daily";
 
 const testAuth = vi.hoisted(() => ({
   value: {
@@ -32,17 +32,17 @@ const testIssueNumbers = vi.hoisted(() => ({
   value: { backword: 121, anagram: 1 as number | null, midword: 11, crossword: 122, weeklyCrossword: 23 }
 }));
 
-const testDeduce = vi.hoisted(() => ({ hasPuzzle: false }));
+const testDecifr = vi.hoisted(() => ({ hasPuzzle: false }));
 
 const sync = vi.hoisted(() => ({
   refreshAccountProgress: vi.fn().mockResolvedValue(undefined)
 }));
 
-vi.mock("../features/sixLetter/useDeduceDay", () => ({
-  useDeduceDay: (_account: string | undefined, date: string) => ({
-    puzzle: testDeduce.hasPuzzle ? { date, answer: "LETTER" } : null,
+vi.mock("../features/sixLetter/useDecifrDay", () => ({
+  useDecifrDay: (_account: string | undefined, date: string) => ({
+    puzzle: testDecifr.hasPuzzle ? { date, answer: "LETTER" } : null,
     progress: null,
-    status: testDeduce.hasPuzzle ? "ready" : "unavailable"
+    status: testDecifr.hasPuzzle ? "ready" : "unavailable"
   })
 }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => testAuth.value }));
@@ -94,7 +94,7 @@ describe("web home dashboard", () => {
     localStorage.setItem(dailyIntervlsOnboardingKey, "complete");
     sessionStorage.clear();
     testAuth.value = { entitlement: null, ready: true, user: null };
-    testDeduce.hasPuzzle = false;
+    testDecifr.hasPuzzle = false;
     testWordOfTheDay.notify = null;
     testWordOfTheDay.state = "loaded";
     testIssueNumbers.value = { backword: 121, anagram: 1, midword: 11, crossword: 122, weeklyCrossword: 23 };
@@ -104,16 +104,16 @@ describe("web home dashboard", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("shows Deduce and the current guest streak in the standard Home grid", () => {
-    testDeduce.hasPuzzle = true;
+  it("shows Decifr and the current guest streak in the standard Home grid", () => {
+    testDecifr.hasPuzzle = true;
     const yesterday = localDateOffset(localDateString(), -1);
     localStorage.setItem(`intervls:deduce:v1:puzzle:${yesterday}`, JSON.stringify({ date: yesterday, answer: "PLANET" }));
-    saveDeduceProgress(undefined, yesterday, ["PLANET"]);
+    saveDecifrProgress(undefined, yesterday, ["PLANET"]);
     const { container } = renderDashboard();
     const gamesGrid = container.querySelector(".home-dashboard__games-grid") as HTMLElement;
-    const deduce = within(gamesGrid).getByRole("link", { name: "Deduce" });
-    expect(deduce).toHaveAttribute("href", "/deduce");
-    expect(within(deduce).getByLabelText("1-day streak")).toBeInTheDocument();
+    const decifr = within(gamesGrid).getByRole("link", { name: "Decifr" });
+    expect(decifr).toHaveAttribute("href", "/decifr");
+    expect(within(decifr).getByLabelText("1-day streak")).toBeInTheDocument();
   });
 
   it("uses a 6px corner radius for the shared Daily Intervls guide card and buttons", () => {

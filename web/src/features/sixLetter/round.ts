@@ -106,7 +106,7 @@ export function updateRound(round: Round, action: Action): Round {
     }
   }
 }
-export function deducePoints(winningGuessCount: number): number {
+export function decifrPoints(winningGuessCount: number): number {
   return Number.isInteger(winningGuessCount) && winningGuessCount >= 1 && winningGuessCount <= attemptLimit
     ? Math.min(5, 7 - winningGuessCount) : 0;
 }

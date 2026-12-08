@@ -38,9 +38,9 @@ struct DebugSettingsView: View {
             List {
                 Section("Playtests") {
                     NavigationLink {
-                        SixfoldPracticeView()
+                        DecifrPracticeView()
                     } label: {
-                        Label("Deduce", systemImage: "square.grid.3x3")
+                        Label("Decifr", systemImage: "square.grid.3x3")
                             .font(AppFont.body())
                     }
                 }

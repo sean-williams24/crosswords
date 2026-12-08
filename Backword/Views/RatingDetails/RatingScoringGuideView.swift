@@ -34,7 +34,7 @@ struct RatingScoringGuideView: View {
 
                 Divider().background(Color.appGridLine.opacity(0.5))
 
-                ScoringRuleView.deduce()
+                ScoringRuleView.decifr()
                     .padding(.leading, 8)
 
                 Divider().background(Color.appGridLine.opacity(0.5))

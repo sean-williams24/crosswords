@@ -4,10 +4,10 @@ import { buildPlayerProfileRating } from "./profileRating";
 const now = new Date(2026, 7, 17, 12);
 
 describe("buildPlayerProfileRating", () => {
-  it("counts published Deduce dates and scores inside the rolling window", () => {
+  it("counts published Decifr dates and scores inside the rolling window", () => {
     const rating = buildPlayerProfileRating({
       backword: [], dailyCrossword: [], weeklyCrossword: [],
-      deduce: [
+      decifr: [
         { date: "2026-08-17", score: 4, updatedAt: 1 },
         { date: "2026-08-16", score: null, updatedAt: null },
         { date: "2026-08-04", score: 0, updatedAt: 1 },
@@ -18,8 +18,8 @@ describe("buildPlayerProfileRating", () => {
 
     expect(rating.maxPoints).toBe(165);
     expect(rating.totalPoints).toBe(4);
-    expect(rating.days.slice(0, 3).map(({ deduce }) => deduce)).toEqual([4, 0, null]);
-    expect(rating.days.at(-1)?.deduce).toBe(0);
+    expect(rating.days.slice(0, 3).map(({ decifr }) => decifr)).toEqual([4, 0, null]);
+    expect(rating.days.at(-1)?.decifr).toBe(0);
   });
   it("combines Anagram and Midword scores with independent release windows", () => {
     window.localStorage.setItem("backword:web:anagram:first-release:v1", "2026-09-26");

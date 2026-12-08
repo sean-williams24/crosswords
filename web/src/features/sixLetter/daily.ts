@@ -1,15 +1,16 @@
 import { supabase } from "../../lib/supabase";
 import { isLocalDateString } from "../backword/date";
 import { storageKeys } from "../sync/progressQueue";
-import { attemptLimit, deducePoints } from "./round";
+import { attemptLimit, decifrPoints } from "./round";
 
-export type DeducePuzzle = { date: string; answer: string };
-export type DeduceProgress = { schemaVersion: 1; date: string; guesses: string[]; updatedAt: string };
-type SavedProgress = { progress: DeduceProgress; pending: boolean };
-export type DeduceHistoryEntry = { date: string; score: number | null; updatedAt: number | null; guessCount?: number | null };
-export const deduceHistoryChanged = "intervls:deduce-history-changed";
+export type DecifrPuzzle = { date: string; answer: string };
+export type DecifrProgress = { schemaVersion: 1; date: string; guesses: string[]; updatedAt: string };
+type SavedProgress = { progress: DecifrProgress; pending: boolean };
+export type DecifrHistoryEntry = { date: string; score: number | null; updatedAt: number | null; guessCount?: number | null };
+export const decifrHistoryChanged = "intervls:decifr-history-changed";
 
 const sixLetters = /^[A-Z]{6}$/;
+// Keep existing saves and pending uploads under their original storage keys.
 const prefix = (id: string | undefined) => `intervls:deduce:v1:${id ?? "guest"}:`;
 const puzzleKey = (date: string) => `intervls:deduce:v1:puzzle:${date}`;
 const progressKey = (id: string | undefined, date: string) => `${prefix(id)}progress:${date}`;
@@ -26,9 +27,9 @@ function write(key: string, value: unknown) {
   } catch { /* Play can continue when browser storage is unavailable. */ }
 }
 
-export function decodeProgress(value: unknown, date: string): DeduceProgress | null {
+export function decodeProgress(value: unknown, date: string): DecifrProgress | null {
   if (!value || typeof value !== "object") return null;
-  const { date: savedDate, guesses, schemaVersion, updatedAt } = value as Partial<DeduceProgress>;
+  const { date: savedDate, guesses, schemaVersion, updatedAt } = value as Partial<DecifrProgress>;
   if (savedDate !== date || schemaVersion !== 1 || typeof updatedAt !== "string"
       || !Number.isFinite(Date.parse(updatedAt)) || !Array.isArray(guesses)
       || guesses.length < 1 || guesses.length > attemptLimit || new Set(guesses).size !== guesses.length
@@ -36,17 +37,17 @@ export function decodeProgress(value: unknown, date: string): DeduceProgress | n
   return { schemaVersion, date, guesses, updatedAt };
 }
 
-export function cachedDeducePuzzle(date: string): DeducePuzzle | null {
-  const value = read<DeducePuzzle>(puzzleKey(date));
+export function cachedDecifrPuzzle(date: string): DecifrPuzzle | null {
+  const value = read<DecifrPuzzle>(puzzleKey(date));
   return value?.date === date && typeof value.answer === "string" && sixLetters.test(value.answer) ? value : null;
 }
 
-export function cachedDeduceProgress(account: string | undefined, date: string): DeduceProgress | null {
+export function cachedDecifrProgress(account: string | undefined, date: string): DecifrProgress | null {
   return decodeProgress(read<SavedProgress>(progressKey(account, date))?.progress, date);
 }
 
-export function cachedDeduceHistory(account: string | undefined): DeduceHistoryEntry[] {
-  const saved = read<DeduceHistoryEntry[]>(historyKey(account));
+export function cachedDecifrHistory(account: string | undefined): DecifrHistoryEntry[] {
+  const saved = read<DecifrHistoryEntry[]>(historyKey(account));
   const history = new Map((Array.isArray(saved) ? saved : []).map((entry) => [entry.date, entry]));
   const puzzlePrefix = puzzleKey("");
   let keys: string[];
@@ -55,16 +56,16 @@ export function cachedDeduceHistory(account: string | undefined): DeduceHistoryE
     if (!key.startsWith(puzzlePrefix)) continue;
     const date = key.slice(puzzlePrefix.length);
     if (!isLocalDateString(date)) continue;
-    const puzzle = cachedDeducePuzzle(date);
+    const puzzle = cachedDecifrPuzzle(date);
     if (!puzzle) continue;
     const existing = history.get(date) ?? { date, score: null, updatedAt: null };
-    const progress = cachedDeduceProgress(account, date);
+    const progress = cachedDecifrProgress(account, date);
     if (!progress) {
       history.set(date, existing);
       continue;
     }
     const guessCount = progress.guesses.length;
-    const score = progress.guesses.at(-1) === puzzle.answer ? deducePoints(guessCount)
+    const score = progress.guesses.at(-1) === puzzle.answer ? decifrPoints(guessCount)
       : guessCount === attemptLimit ? 0 : null;
     const updatedAt = Date.parse(progress.updatedAt) / 1000;
     history.set(date, preferredHistoryEntry(existing, { date, score, updatedAt, guessCount }));
@@ -72,8 +73,8 @@ export function cachedDeduceHistory(account: string | undefined): DeduceHistoryE
   return [...history.values()];
 }
 
-function preferredHistoryEntry(saved: DeduceHistoryEntry, local: DeduceHistoryEntry): DeduceHistoryEntry {
-  const rank = ({ score, guessCount, updatedAt }: DeduceHistoryEntry) => [
+function preferredHistoryEntry(saved: DecifrHistoryEntry, local: DecifrHistoryEntry): DecifrHistoryEntry {
+  const rank = ({ score, guessCount, updatedAt }: DecifrHistoryEntry) => [
     score === null ? 0 : score === 0 ? 1 : 2,
     (score ?? 0) > 0 ? 0 : guessCount ?? 0,
     updatedAt ?? 0
@@ -86,7 +87,7 @@ function preferredHistoryEntry(saved: DeduceHistoryEntry, local: DeduceHistoryEn
   return saved.guessCount == null ? local : saved;
 }
 
-export async function refreshDeduceHistory(account: string | undefined, today: string, signal: AbortSignal) {
+export async function refreshDecifrHistory(account: string | undefined, today: string, signal: AbortSignal) {
   if (!supabase) return;
   const { data, error } = await supabase.rpc("deduce_rating_history", {
     p_today: today, p_account_id: account ?? null
@@ -96,27 +97,27 @@ export async function refreshDeduceHistory(account: string | undefined, today: s
   write(historyKey(account), data);
 }
 
-export async function loadDeducePuzzle(date: string, signal: AbortSignal): Promise<DeducePuzzle | null> {
+export async function loadDecifrPuzzle(date: string, signal: AbortSignal): Promise<DecifrPuzzle | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.from("deduce_puzzles").select("date,answer").eq("date", date).abortSignal(signal).maybeSingle();
   if (error) throw error;
   signal.throwIfAborted();
-  const puzzle = data?.date === date && typeof data.answer === "string" && sixLetters.test(data.answer) ? data as DeducePuzzle : null;
-  const previous = cachedDeducePuzzle(date);
+  const puzzle = data?.date === date && typeof data.answer === "string" && sixLetters.test(data.answer) ? data as DecifrPuzzle : null;
+  const previous = cachedDecifrPuzzle(date);
   write(puzzleKey(date), puzzle);
-  if (previous?.answer !== puzzle?.answer) window.dispatchEvent(new Event(deduceHistoryChanged));
+  if (previous?.answer !== puzzle?.answer) window.dispatchEvent(new Event(decifrHistoryChanged));
   return puzzle;
 }
 
-export function saveDeduceProgress(account: string | undefined, date: string, guesses: string[]): DeduceProgress {
-  const progress: DeduceProgress = { schemaVersion: 1, date, guesses, updatedAt: new Date().toISOString() };
+export function saveDecifrProgress(account: string | undefined, date: string, guesses: string[]): DecifrProgress {
+  const progress: DecifrProgress = { schemaVersion: 1, date, guesses, updatedAt: new Date().toISOString() };
   write(progressKey(account, date), { progress, pending: account !== undefined } satisfies SavedProgress);
-  window.dispatchEvent(new Event(deduceHistoryChanged));
+  window.dispatchEvent(new Event(decifrHistoryChanged));
   return progress;
 }
 
-export async function syncDeduceProgress(account: string, date: string, submitted?: DeduceProgress) {
-  if (!supabase) return cachedDeduceProgress(account, date);
+export async function syncDecifrProgress(account: string, date: string, submitted?: DecifrProgress) {
+  if (!supabase) return cachedDecifrProgress(account, date);
   const key = progressKey(account, date);
   const snapshot = read<SavedProgress>(key);
   const pending = submitted ?? (snapshot?.pending ? decodeProgress(snapshot.progress, date) : null);
@@ -130,16 +131,16 @@ export async function syncDeduceProgress(account: string, date: string, submitte
   const resolved = decodeProgress(pending ? response.data : response.data?.payload, date);
   // A save made while this request was in flight belongs to the next sync.
   if (JSON.stringify(read<SavedProgress>(key)) !== JSON.stringify(snapshot)) {
-    return cachedDeduceProgress(account, date);
+    return cachedDecifrProgress(account, date);
   }
   if (resolved) {
     write(key, { progress: resolved, pending: false } satisfies SavedProgress);
-    if (JSON.stringify(resolved) !== JSON.stringify(snapshot?.progress)) window.dispatchEvent(new Event(deduceHistoryChanged));
+    if (JSON.stringify(resolved) !== JSON.stringify(snapshot?.progress)) window.dispatchEvent(new Event(decifrHistoryChanged));
   }
-  return resolved ?? cachedDeduceProgress(account, date);
+  return resolved ?? cachedDecifrProgress(account, date);
 }
 
-export async function retryPreviousDeduceSaves(account: string, today: string) {
+export async function retryPreviousDecifrSaves(account: string, today: string) {
   const keyPrefix = `${prefix(account)}progress:`;
   let keys: string[];
   try { keys = storageKeys(localStorage); } catch { return; }
@@ -147,7 +148,7 @@ export async function retryPreviousDeduceSaves(account: string, today: string) {
     if (!key.startsWith(keyPrefix) || !read<SavedProgress>(key)?.pending) continue;
     const date = key.slice(keyPrefix.length);
     if (isLocalDateString(date) && date < today) {
-      await syncDeduceProgress(account, date).catch(() => undefined);
+      await syncDecifrProgress(account, date).catch(() => undefined);
     }
   }
 }

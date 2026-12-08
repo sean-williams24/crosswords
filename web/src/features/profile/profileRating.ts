@@ -2,7 +2,7 @@ import { localDateOffset, localDateString } from "../backword/date";
 import { backwordScore } from "../backword/engine";
 import type { BackwordProgress } from "../backword/types";
 import type { CloudRecord } from "../sync/progressSync";
-import type { DeduceHistoryEntry } from "../sixLetter/daily";
+import type { DecifrHistoryEntry } from "../sixLetter/daily";
 
 export const ratingWindowDays = 14;
 export const weeklyRatingMaxPoints = 10;
@@ -28,7 +28,7 @@ export type PlayerProfileDay = {
   backword: number;
   midword: number;
   anagram: number;
-  deduce: number | null;
+  decifr: number | null;
   total: number;
 };
 
@@ -92,7 +92,7 @@ export function buildPlayerProfileRating(
     weeklyCrossword: ProfileProgress[];
     midword?: ProfileProgress[];
     anagram?: ProfileProgress[];
-    deduce?: DeduceHistoryEntry[];
+    decifr?: DecifrHistoryEntry[];
   },
   isPro: boolean,
   now = new Date()
@@ -107,14 +107,14 @@ export function buildPlayerProfileRating(
   const firstRelease = typeof window !== "undefined" ? window.localStorage.getItem("backword:web:anagram:first-release:v1") : null;
   const releasedAnagramDates = new Set(dates.filter((date) => firstRelease !== null && date >= firstRelease));
   const anagramScores = scoreMap(records.anagram ?? [], releasedAnagramDates);
-  const deduceScores = new Map((records.deduce ?? []).map(({ date, score }) => [date, validScore(score) ? score : 0]));
+  const decifrScores = new Map((records.decifr ?? []).map(({ date, score }) => [date, validScore(score) ? score : 0]));
   const days = dates.map((date) => {
     const dailyCrossword = dailyScores.get(date) ?? 0;
     const backword = backwordScores.get(date) ?? 0;
     const anagram = anagramScores.get(date) ?? 0;
     const midword = date >= midwordLaunchDate ? midwordScores.get(date) ?? 0 : 0;
     const weeklyCrossword = isPro ? weeklyScores.get(date) ?? null : null;
-    const deduce = deduceScores.get(date) ?? null;
+    const decifr = decifrScores.get(date) ?? null;
     return {
       date,
       dailyCrossword,
@@ -122,14 +122,14 @@ export function buildPlayerProfileRating(
       backword,
       anagram,
       midword,
-      deduce,
-      total: dailyCrossword + backword + anagram + midword + (weeklyCrossword ?? 0) + (deduce ?? 0)
+      decifr,
+      total: dailyCrossword + backword + anagram + midword + (weeklyCrossword ?? 0) + (decifr ?? 0)
     };
   });
   const anagramPossiblePoints = firstRelease ? dates.filter((date) => date >= firstRelease).length * 5 : 0;
-  const deducePossiblePoints = dates.filter((date) => deduceScores.has(date)).length * 5;
+  const decifrPossiblePoints = dates.filter((date) => decifrScores.has(date)).length * 5;
   const maxPoints = 140 + (isPro ? weeklyRatingMaxPoints : 0) + anagramPossiblePoints
-    + dates.filter((date) => date >= midwordLaunchDate).length * 5 + deducePossiblePoints;
+    + dates.filter((date) => date >= midwordLaunchDate).length * 5 + decifrPossiblePoints;
   const totalPoints = days.reduce((total, day) => total + day.total, 0);
   const fraction = Math.min(totalPoints / maxPoints, 1);
   const tier = ratingTierForFraction(fraction);

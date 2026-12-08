@@ -4,7 +4,7 @@ import { brand } from "./brand";
 
 const pageNames: Record<string, string> = {
   "/": "Free daily word games", "/info": "Daily word games", "/backword": "Backword",
-  "/midword": "Midword", "/anagram": "Anagram", "/crossword": "Quick Crossword",
+  "/midword": "Midword", "/anagram": "Anagram", "/decifr": "Decifr", "/crossword": "Quick Crossword",
   "/pro": "Intervls Pro", "/contact": "Contact", "/privacy": "Privacy Policy",
   "/privacy-choices": "Privacy Choices", "/terms": "Terms of Use"
 };

@@ -310,7 +310,7 @@ struct RatingDetailSheet: View {
                         .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
                 }
 
-                Text("Deduce")
+                Text("Decifr")
                     .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
 
                 Text("Total")
@@ -342,7 +342,7 @@ struct RatingDetailSheet: View {
 
     private func breakdownRow(day: DailyScore, isScrolling: Bool) -> some View {
         let weeklyScore = isPro ? (day.weeklyCrossword ?? 0) : 0
-        let total = day.dailyCrossword + weeklyScore + day.backword + day.midword + day.anagram + (day.deduce ?? 0)
+        let total = day.dailyCrossword + weeklyScore + day.backword + day.midword + day.anagram + (day.decifr ?? 0)
         let isToday = day.date == ContentReleaseCalendar().dailyDateString
         let hasWeekly = day.weeklyCrossword != nil
 
@@ -394,7 +394,7 @@ struct RatingDetailSheet: View {
             }
 
             Group {
-                if let score = day.deduce {
+                if let score = day.decifr {
                     ScoreChipView(score: score)
                 } else {
                     Text("—").foregroundColor(.appTextSecondary)

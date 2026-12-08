@@ -17,7 +17,7 @@ struct StatsView: View {
         winRate = stats.winRate
     }
 
-    init(deduce stats: DeduceStats) {
+    init(decifr stats: DecifrStats) {
         currentStreak = stats.currentStreak
         totalCompleted = stats.gamesWon
         longestStreak = stats.longestStreak

@@ -39,8 +39,8 @@ it("shows the colour key only in How to Play and preserves the draft while it is
 
 it("accepts both keyboards, exposes letter feedback in text and clears it on the next puzzle", async () => {
   const user = openPlaytest();
-  expect(screen.getByRole("heading", { level: 1, name: "Deduce" })).toBeInTheDocument();
-  expect(document.title).toBe("Deduce | Intervls");
+  expect(screen.getByRole("heading", { level: 1, name: "Decifr" })).toBeInTheDocument();
+  expect(document.title).toBe("Decifr | Intervls");
   expectGuessesUsed(0);
   expect(screen.queryByText("Your guesses")).toBeNull();
   await user.keyboard("tellerr{Backspace}r{Enter}");
@@ -106,7 +106,7 @@ it("flips the winning tiles side to side in sequence, pauses, then opens a dismi
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(dialog).not.toBeInTheDocument();
-    const stats = screen.getByRole("button", { name: "Deduce stats" });
+    const stats = screen.getByRole("button", { name: "Decifr stats" });
     expect(stats).toHaveFocus();
     fireEvent.click(stats);
     expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();

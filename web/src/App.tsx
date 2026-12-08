@@ -4,7 +4,7 @@ import { SiteMetadata } from "./features/brand/SiteMetadata";
 import { Layout } from "./components/Layout";
 import { BackwordPage } from "./pages/BackwordPage";
 import { AnagramPage } from "./pages/AnagramPage";
-import { DeducePage } from "./pages/DeducePage";
+import { DecifrPage } from "./pages/DecifrPage";
 import { MidwordPage } from "./pages/MidwordPage";
 import { ContactPage } from "./pages/ContactPage";
 import { CrosswordPage } from "./pages/CrosswordPage";
@@ -33,7 +33,8 @@ export default function App() {
         <Route path="/backword/:date" element={<BackwordPage />} />
         <Route path="/anagram" element={<AnagramPage />} />
         <Route path="/anagram/:date" element={<AnagramPage />} />
-        <Route path="/deduce" element={<DeducePage />} />
+        <Route path="/decifr" element={<DecifrPage />} />
+        <Route path="/deduce" element={<Navigate to="/decifr" replace />} />
         <Route path="/midword" element={<MidwordPage />} />
         <Route path="/midword/:date" element={<MidwordPage />} />
         <Route path="/home" element={<Navigate to="/" replace />} />

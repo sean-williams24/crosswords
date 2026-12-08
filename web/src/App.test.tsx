@@ -73,6 +73,14 @@ describe("Backword website routes", () => {
     expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
   });
 
+  it.each(["/decifr", "/deduce"])("opens Decifr from %s and uses its new canonical URL", async (route) => {
+    renderRoute(route);
+
+    expect(await screen.findByRole("heading", { name: "Decifr" })).toBeInTheDocument();
+    expect(document.title).toBe("Decifr | Intervls");
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://intervls.com/decifr");
+  });
+
   it("provides an in-memory Anagram review puzzle in development", async () => {
     renderRoute("/anagram/review");
 

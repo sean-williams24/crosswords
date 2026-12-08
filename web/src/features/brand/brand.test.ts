@@ -82,6 +82,7 @@ describe("Intervls URLs and release protection", () => {
     expect(config.cleanUrls).toBe(true);
     expect(config.trailingSlash).toBe(false);
     expect(config.redirects).toContainEqual({ source: "/home", destination: "/", permanent: true });
+    expect(config.redirects).toContainEqual({ source: "/deduce", destination: "/decifr", permanent: true });
     expect(config.redirects).toContainEqual({ source: "/privacy-choice", destination: "/privacy-choices", permanent: true });
   });
   it("serves the app shell for every supported deep link and lets unknown paths return 404", () => {
@@ -91,7 +92,7 @@ describe("Intervls URLs and release protection", () => {
       .filter(({ destination }) => destination === "/")
       .map(({ source }) => new RegExp(`^${source}$`));
     const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
-    const aliases = new Set(["/", "*", "/home", "/privacy-choice"]);
+    const aliases = new Set(["/", "*", "/home", "/deduce", "/privacy-choice"]);
     for (const [, route] of app.matchAll(/<Route path="([^"]+)"/g)) {
       if (aliases.has(route)) continue;
       const path = route.replace(":date", "2026-10-30");

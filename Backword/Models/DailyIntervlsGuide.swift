@@ -15,7 +15,7 @@ enum DailyIntervlsGuideStep: Equatable {
 
     static let ratingBulletPoints = [
         "Your rating is based on the points you earned over the last \(OverallRating.windowDays) days.",
-        "Play your Daily Intervls and Deduce to earn points toward the highest tier.",
+        "Play your Daily Intervls and Decifr to earn points toward the highest tier.",
         "Each new day replaces the oldest."
     ]
 
@@ -34,7 +34,7 @@ struct DailyIntervlsRatingExample {
     init(fraction: Double, isPro: Bool) {
         self.fraction = min(max(fraction, 0), 1)
         let dailyPoints = OverallRating.windowDays
-            * (DailyChallengeSnapshot.maximumDailyPoints + DeduceDailyPuzzle.points(forWinningGuess: 1))
+            * (DailyChallengeSnapshot.maximumDailyPoints + DecifrDailyPuzzle.points(forWinningGuess: 1))
         maximumPoints = dailyPoints + (isPro ? RatingGameCategory.weeklyCrossword.maxPoints : 0)
     }
 

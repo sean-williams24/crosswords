@@ -7,7 +7,7 @@ import { HomeGameIssueNumber } from "./HomeGameIssueNumber";
 
 type DailyGameCardProps = {
   children?: ReactNode;
-  className: "home-game-card--backword" | "home-game-card--crossword" | "home-game-card--anagram" | "home-game-card--deduce";
+  className: "home-game-card--backword" | "home-game-card--crossword" | "home-game-card--anagram" | "home-game-card--decifr";
   description?: string;
   destination: string;
   issueNumber?: number | null;

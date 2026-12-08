@@ -8,7 +8,7 @@
       "destination": "/brand/intervls-waveform-tab-icon.svg"
     },
     {
-      "source": "/(info|backword|midword|anagram|crossword|weekly-crossword|archive|pro|contact|privacy|privacy-choices|terms|sign-in|player-profile|stats)",
+      "source": "/(info|backword|midword|anagram|decifr|crossword|weekly-crossword|archive|pro|contact|privacy|privacy-choices|terms|sign-in|player-profile|stats)",
       "destination": "/"
     },
     {
@@ -35,6 +35,11 @@
     {
       "source": "/home",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/deduce",
+      "destination": "/decifr",
       "permanent": true
     },
     {

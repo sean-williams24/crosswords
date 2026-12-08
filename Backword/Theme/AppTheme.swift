@@ -61,29 +61,29 @@ extension Color {
     static let anagramSurface = Color("AnagramSurface")
     static let anagramInk = Color("AnagramInk")
     static let anagramOnOrange = Color("AnagramOnOrange")
-    static let sixfoldRightPlace = Color(red: 155 / 255, green: 128 / 255, blue: 199 / 255)
-    static let sixfoldOnRightPlace = Color(red: 35 / 255, green: 23 / 255, blue: 53 / 255)
-    static let sixfoldElsewhere = Color(red: 255 / 255, green: 191 / 255, blue: 181 / 255)
-    static let sixfoldOnElsewhere = Color(red: 72 / 255, green: 39 / 255, blue: 35 / 255)
-    static let sixfoldNoMatch = Color("SixfoldNoMatch")
+    static let decifrRightPlace = Color(red: 155 / 255, green: 128 / 255, blue: 199 / 255)
+    static let decifrOnRightPlace = Color(red: 35 / 255, green: 23 / 255, blue: 53 / 255)
+    static let decifrElsewhere = Color(red: 255 / 255, green: 191 / 255, blue: 181 / 255)
+    static let decifrOnElsewhere = Color(red: 72 / 255, green: 39 / 255, blue: 35 / 255)
+    static let decifrNoMatch = Color("DecifrNoMatch")
     static let homeDailyBackword = Color("HomeDailyBackword")
     static let homeDailyAnagram = Color("HomeDailyAnagram")
     static let homeDailyMidword = Color("HomeDailyMidword")
 }
 
-extension SixfoldLetterFeedback {
+extension DecifrLetterFeedback {
     var fill: Color {
         switch self {
-        case .rightPlace: .sixfoldRightPlace
-        case .elsewhere: .sixfoldElsewhere
-        case .noMatch: .sixfoldNoMatch
+        case .rightPlace: .decifrRightPlace
+        case .elsewhere: .decifrElsewhere
+        case .noMatch: .decifrNoMatch
         }
     }
 
     var textColor: Color {
         switch self {
-        case .rightPlace: .sixfoldOnRightPlace
-        case .elsewhere: .sixfoldOnElsewhere
+        case .rightPlace: .decifrOnRightPlace
+        case .elsewhere: .decifrOnElsewhere
         case .noMatch: .appTextPrimary
         }
     }
@@ -392,15 +392,15 @@ struct AppLayout {
     static let midwordGuessCellSpacing: CGFloat = 6
     static let midwordCompletionCellSpacing: CGFloat = 8
     static let midwordCompletionCelebrationScale: CGFloat = 1.06
-    static let sixfoldBoardMaxWidth: CGFloat = 464
-    static let sixfoldPreferredCellSize: CGFloat = 68
-    static let sixfoldLetterFontSize: CGFloat = 21
-    static let sixfoldCapsuleWidth: CGFloat = 36
-    static let sixfoldCapsuleHeight: CGFloat = 10
-    static let sixfoldCapsuleCornerRadius: CGFloat = 3
-    static let sixfoldWinningTileScale: CGFloat = 1.06
-    static let sixfoldWinningTileLift: CGFloat = 6
-    static let sixfoldWinningTileGlowRadius: CGFloat = 20
+    static let decifrBoardMaxWidth: CGFloat = 464
+    static let decifrPreferredCellSize: CGFloat = 68
+    static let decifrLetterFontSize: CGFloat = 21
+    static let decifrCapsuleWidth: CGFloat = 36
+    static let decifrCapsuleHeight: CGFloat = 10
+    static let decifrCapsuleCornerRadius: CGFloat = 3
+    static let decifrWinningTileScale: CGFloat = 1.06
+    static let decifrWinningTileLift: CGFloat = 6
+    static let decifrWinningTileGlowRadius: CGFloat = 20
 
     var isiPad: Bool {
         sizeClass == .regular

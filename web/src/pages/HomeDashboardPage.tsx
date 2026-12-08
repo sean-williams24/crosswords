@@ -10,9 +10,9 @@ import { createAnagramStorage } from "../features/anagram/storage";
 import { anagramStats } from "../features/anagram/engine";
 import { AnagramHomeCard } from "../features/anagram/AnagramHomeCard";
 import { createMidwordStorage } from "../features/midword/storage";
-import { DeduceHomeCard } from "../features/sixLetter/DeduceHomeCard";
-import { deduceStreak } from "../features/sixLetter/deduceStats";
-import { useDeduceHistory } from "../features/sixLetter/useDeduceHistory";
+import { DecifrHomeCard } from "../features/sixLetter/DecifrHomeCard";
+import { decifrStreak } from "../features/sixLetter/decifrStats";
+import { useDecifrHistory } from "../features/sixLetter/useDecifrHistory";
 import { MidwordHomeCard } from "../features/midword/MidwordHomeCard";
 import { backwordDashboardScore, backwordDashboardStatus } from "../features/home/backwordStatus";
 import { HomeProfileRatingLink } from "../features/home/HomeProfileRatingLink";
@@ -125,11 +125,11 @@ export function HomeDashboardPage() {
     const now = new Date();
     return weeklyCrosswordDashboardStatus(storage.loadProgressForDate(localWeekStartString(now)), now, storage.loadAllProgress());
   }, [syncRevision, today, user?.id]);
-  const deduceHistory = useDeduceHistory(user?.id, today, ready);
+  const decifrHistory = useDecifrHistory(user?.id, today, ready);
   const profileRecords = useMemo(() => loadLocalProfileRecords(user?.id), [user?.id, today, syncRevision]);
   const profileRating = useMemo(() => buildPlayerProfileRating({
-    ...profileRecords, deduce: deduceHistory
-  }, entitlement?.isPro === true), [entitlement?.isPro, profileRecords, issueNumbers.firstAnagramRelease, deduceHistory]);
+    ...profileRecords, decifr: decifrHistory
+  }, entitlement?.isPro === true), [entitlement?.isPro, profileRecords, issueNumbers.firstAnagramRelease, decifrHistory]);
   const daily = useMemo(() => loadDailyChallenge(today, user?.id, new Date(clock)), [today, user?.id, syncRevision, clock]);
   const context = dailyAttemptContext(user?.id, today);
   const previousContext = useRef(context);
@@ -282,7 +282,7 @@ export function HomeDashboardPage() {
                     </Link>
                   )}
                 </div>
-                <DeduceHomeCard account={user?.id} date={today} streak={deduceStreak(deduceHistory, today)} />
+                <DecifrHomeCard account={user?.id} date={today} streak={decifrStreak(decifrHistory, today)} />
               </>
             )}
           </div>

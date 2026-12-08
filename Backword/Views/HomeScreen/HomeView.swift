@@ -17,8 +17,8 @@ struct HomeView: View {
     @StateObject private var midwordService = MidwordService()
     @State private var midwordProgress: MidwordProgress?
     @StateObject private var anagramService = AnagramService()
-    @StateObject private var deduceService = DeduceService()
-    @StateObject private var deduceDay = DeduceDayViewModel()
+    @StateObject private var decifrService = DecifrService()
+    @StateObject private var decifrDay = DecifrDayViewModel()
     @StateObject private var backwordStatsService = BackwordStatsService()
     @StateObject private var dailyChallenge = HomeDailyChallengeViewModel()
     @State private var anagramProgressRecords: [AnagramProgress] = []
@@ -140,7 +140,7 @@ struct HomeView: View {
 
     var body: some View {
         homeLifecycleView
-            .environmentObject(deduceService)
+            .environmentObject(decifrService)
             .modifier(AnalyticsConsentBannerPresentation(
                 isAvailable: offersAnalyticsConsentBanner && dailyIntervlsOnboarding.pendingStep == nil
                     && dailyIntervlsGuideMode?.isOnboarding != true
@@ -177,7 +177,7 @@ struct HomeView: View {
                     homeContent(isExpanded: false)
                 }
             }
-            .modifier(DeduceRefreshModifier(model: deduceDay, isPlaying: false))
+            .modifier(DecifrRefreshModifier(model: decifrDay, isPlaying: false))
             .onAppear(perform: handleHomeAppear)
             .onDisappear {
                 homeHasAppeared = false
@@ -252,8 +252,8 @@ struct HomeView: View {
                     .environmentObject(ratingService)
                     .environment(\.dailyCompletionNavigation, completionNavigation(for: .midword, date: puzzle.date))
             }
-        case "deduce":
-            DeduceDailyView()
+        case "decifr":
+            DecifrDailyView()
         case "anagram":
             if let puzzle = anagramService.todaysPuzzle {
                 anagramDestination(puzzle: puzzle)
@@ -627,8 +627,8 @@ struct HomeView: View {
             anagramCard
         case .midword:
             midwordCard
-        case .deduce:
-            DeduceHomeCard(status: deduceDay.homeStatus(for: accountService.userID), streak: ratingService.deduceStreak)
+        case .decifr:
+            DecifrHomeCard(status: decifrDay.homeStatus(for: accountService.userID), streak: ratingService.decifrStreak)
         case .proCrossword:
             WeeklyCrosswordCard(viewModel: viewModel, isProUser: storeService.isProUser)
                 .environmentObject(storeService)
@@ -1045,7 +1045,7 @@ private extension DailyChallengeGame {
 
 enum HomeGamesLayout {
     enum Game: CaseIterable, Hashable, Sendable {
-        case deduce
+        case decifr
         case backword
         case quickCrossword
         case midword

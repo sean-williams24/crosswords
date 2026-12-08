@@ -7,24 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A5F010000000000000000110 /* DeduceGuesses.txt in Resources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000010 /* DeduceGuesses.txt */; };
-		A5F01000000000000000010F /* DeduceHomeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000F /* DeduceHomeCard.swift */; };
-		A5F01000000000000000010E /* SixfoldPracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000E /* SixfoldPracticeView.swift */; };
-		A5F01000000000000000010D /* DeduceDailyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000D /* DeduceDailyView.swift */; };
-		A5F020000000000000000102 /* DeduceStatsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000002 /* DeduceStatsSheet.swift */; };
-		A5F01000000000000000010C /* DeduceRefreshModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000C /* DeduceRefreshModifier.swift */; };
-		A5F01000000000000000010B /* DeduceDayViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000B /* DeduceDayViewModel.swift */; };
-		A5F01000000000000000010A /* DeduceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000A /* DeduceService.swift */; };
-		A5F010000000000000000109 /* DeduceDailyPuzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000009 /* DeduceDailyPuzzle.swift */; };
-		A5F020000000000000000101 /* DeduceStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000001 /* DeduceStats.swift */; };
-		A5F010000000000000000101 /* SixfoldGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000001 /* SixfoldGuess.swift */; };
-		A5F010000000000000000102 /* SixfoldViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000002 /* SixfoldViewModel.swift */; };
-		A5F010000000000000000103 /* SixfoldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000003 /* SixfoldView.swift */; };
-		A5F010000000000000000104 /* SixfoldBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000004 /* SixfoldBoardView.swift */; };
-		A5F010000000000000000105 /* SixfoldBoardRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000005 /* SixfoldBoardRow.swift */; };
-		A5F010000000000000000111 /* SixfoldWinningTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000011 /* SixfoldWinningTile.swift */; };
-		A5F010000000000000000106 /* SixfoldInstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000006 /* SixfoldInstructionsView.swift */; };
-		A5F010000000000000000107 /* ../CrosswordsTests/SixfoldViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000007 /* ../CrosswordsTests/SixfoldViewModelTests.swift */; };
+		A5F010000000000000000110 /* DecifrGuesses.txt in Resources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000010 /* DecifrGuesses.txt */; };
+		A5F01000000000000000010F /* DecifrHomeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000F /* DecifrHomeCard.swift */; };
+		A5F01000000000000000010E /* DecifrPracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000E /* DecifrPracticeView.swift */; };
+		A5F01000000000000000010D /* DecifrDailyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000D /* DecifrDailyView.swift */; };
+		A5F020000000000000000102 /* DecifrStatsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000002 /* DecifrStatsSheet.swift */; };
+		A5F01000000000000000010C /* DecifrRefreshModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000C /* DecifrRefreshModifier.swift */; };
+		A5F01000000000000000010B /* DecifrDayViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000B /* DecifrDayViewModel.swift */; };
+		A5F01000000000000000010A /* DecifrService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000000A /* DecifrService.swift */; };
+		A5F010000000000000000109 /* DecifrDailyPuzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000009 /* DecifrDailyPuzzle.swift */; };
+		A5F020000000000000000101 /* DecifrStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000001 /* DecifrStats.swift */; };
+		A5F010000000000000000101 /* DecifrGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000001 /* DecifrGuess.swift */; };
+		A5F010000000000000000102 /* DecifrViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000002 /* DecifrViewModel.swift */; };
+		A5F010000000000000000103 /* DecifrView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000003 /* DecifrView.swift */; };
+		A5F010000000000000000104 /* DecifrBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000004 /* DecifrBoardView.swift */; };
+		A5F010000000000000000105 /* DecifrBoardRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000005 /* DecifrBoardRow.swift */; };
+		A5F010000000000000000111 /* DecifrWinningTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000011 /* DecifrWinningTile.swift */; };
+		A5F010000000000000000106 /* DecifrInstructionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000006 /* DecifrInstructionsView.swift */; };
+		A5F010000000000000000107 /* ../CrosswordsTests/DecifrViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000007 /* ../CrosswordsTests/DecifrViewModelTests.swift */; };
 		02C1A6E50078D9539A02B6DE /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD9FF2FC2ECF11EDD31D930 /* PuzzleView.swift */; };
 		03ACF849F3B34FEBEB85B85D /* DailyChallengeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */; };
 		049A8A912FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */; };
@@ -336,24 +336,24 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A5F010000000000000000010 /* DeduceGuesses.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DeduceGuesses.txt; sourceTree = "<group>"; };
-		A5F01000000000000000000F /* DeduceHomeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceHomeCard.swift; sourceTree = "<group>"; };
-		A5F01000000000000000000E /* SixfoldPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldPracticeView.swift; sourceTree = "<group>"; };
-		A5F01000000000000000000D /* DeduceDailyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDailyView.swift; sourceTree = "<group>"; };
-		A5F020000000000000000002 /* DeduceStatsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceStatsSheet.swift; sourceTree = "<group>"; };
-		A5F01000000000000000000C /* DeduceRefreshModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceRefreshModifier.swift; sourceTree = "<group>"; };
-		A5F01000000000000000000B /* DeduceDayViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDayViewModel.swift; sourceTree = "<group>"; };
-		A5F01000000000000000000A /* DeduceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceService.swift; sourceTree = "<group>"; };
-		A5F010000000000000000009 /* DeduceDailyPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceDailyPuzzle.swift; sourceTree = "<group>"; };
-		A5F020000000000000000001 /* DeduceStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeduceStats.swift; sourceTree = "<group>"; };
-		A5F010000000000000000001 /* SixfoldGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldGuess.swift; sourceTree = "<group>"; };
-		A5F010000000000000000002 /* SixfoldViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldViewModel.swift; sourceTree = "<group>"; };
-		A5F010000000000000000003 /* SixfoldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldView.swift; sourceTree = "<group>"; };
-		A5F010000000000000000004 /* SixfoldBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldBoardView.swift; sourceTree = "<group>"; };
-		A5F010000000000000000005 /* SixfoldBoardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldBoardRow.swift; sourceTree = "<group>"; };
-		A5F010000000000000000011 /* SixfoldWinningTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldWinningTile.swift; sourceTree = "<group>"; };
-		A5F010000000000000000006 /* SixfoldInstructionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixfoldInstructionsView.swift; sourceTree = "<group>"; };
-		A5F010000000000000000007 /* ../CrosswordsTests/SixfoldViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/SixfoldViewModelTests.swift; sourceTree = "<group>"; };
+		A5F010000000000000000010 /* DecifrGuesses.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = DecifrGuesses.txt; sourceTree = "<group>"; };
+		A5F01000000000000000000F /* DecifrHomeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrHomeCard.swift; sourceTree = "<group>"; };
+		A5F01000000000000000000E /* DecifrPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrPracticeView.swift; sourceTree = "<group>"; };
+		A5F01000000000000000000D /* DecifrDailyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrDailyView.swift; sourceTree = "<group>"; };
+		A5F020000000000000000002 /* DecifrStatsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrStatsSheet.swift; sourceTree = "<group>"; };
+		A5F01000000000000000000C /* DecifrRefreshModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrRefreshModifier.swift; sourceTree = "<group>"; };
+		A5F01000000000000000000B /* DecifrDayViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrDayViewModel.swift; sourceTree = "<group>"; };
+		A5F01000000000000000000A /* DecifrService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrService.swift; sourceTree = "<group>"; };
+		A5F010000000000000000009 /* DecifrDailyPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrDailyPuzzle.swift; sourceTree = "<group>"; };
+		A5F020000000000000000001 /* DecifrStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrStats.swift; sourceTree = "<group>"; };
+		A5F010000000000000000001 /* DecifrGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrGuess.swift; sourceTree = "<group>"; };
+		A5F010000000000000000002 /* DecifrViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrViewModel.swift; sourceTree = "<group>"; };
+		A5F010000000000000000003 /* DecifrView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrView.swift; sourceTree = "<group>"; };
+		A5F010000000000000000004 /* DecifrBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrBoardView.swift; sourceTree = "<group>"; };
+		A5F010000000000000000005 /* DecifrBoardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrBoardRow.swift; sourceTree = "<group>"; };
+		A5F010000000000000000011 /* DecifrWinningTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrWinningTile.swift; sourceTree = "<group>"; };
+		A5F010000000000000000006 /* DecifrInstructionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrInstructionsView.swift; sourceTree = "<group>"; };
+		A5F010000000000000000007 /* ../CrosswordsTests/DecifrViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DecifrViewModelTests.swift; sourceTree = "<group>"; };
 		038A68C6C4BF20D72379BD11 /* Backword.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Backword.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdFreeExperienceButtonTests.swift; sourceTree = "<group>"; };
 		04ADAE902FFD100000000001 /* AdExplainerPresentationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdExplainerPresentationPolicyTests.swift; sourceTree = "<group>"; };
@@ -729,7 +729,7 @@
 				F4F000013020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift */,
 				F4F000033020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift */,
 				F4F000093020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift */,
-				A5F010000000000000000007 /* ../CrosswordsTests/SixfoldViewModelTests.swift */,
+				A5F010000000000000000007 /* ../CrosswordsTests/DecifrViewModelTests.swift */,
 				D3E9C95148F64F0FBD23DB89 /* ../CrosswordsTests/RatingBreakdownTableLayoutTests.swift */,
 				A11CC012300A000000000001 /* ../CrosswordsTests/PlayerAccountNavigationTests.swift */,
 				F4F000053020000000000001 /* ../CrosswordsTests/CompletionLetterRevealTests.swift */,
@@ -794,8 +794,8 @@
 		0574559B935CCFAA014F25D3 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				A5F010000000000000000009 /* DeduceDailyPuzzle.swift */,
-				A5F020000000000000000001 /* DeduceStats.swift */,
+				A5F010000000000000000009 /* DecifrDailyPuzzle.swift */,
+				A5F020000000000000000001 /* DecifrStats.swift */,
 				ADA140003011000000000001 /* AnalyticsConsent.swift */,
 				DA1172026111900000000001 /* DailyIntervlsGuide.swift */,
 				362D2D4894EDDE74EF4570D2 /* DailyChallengeSnapshot.swift */,
@@ -803,7 +803,7 @@
 				ADA110023011000000000001 /* ProAdBenefitsContent.swift */,
 				A8593FC71ACF6AF5027A308D /* MidwordPuzzle.swift */,
 				A84B19CBE925E605AAA62242 /* MidwordProgress.swift */,
-				A5F010000000000000000001 /* SixfoldGuess.swift */,
+				A5F010000000000000000001 /* DecifrGuess.swift */,
 				A0B000000000000000000001 /* MidwordStatsHistory.swift */,
 				A0A000000000000000000018 /* AnagramCompletionPresentation.swift */,
 				A0A000000000000000000002 /* AnagramProgress.swift */,
@@ -850,7 +850,7 @@
 		480E47CB48DFD8452D953BA9 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				A5F01000000000000000000A /* DeduceService.swift */,
+				A5F01000000000000000000A /* DecifrService.swift */,
 				4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */,
 				ADA130003011000000000001 /* AnalyticsStartupService.swift */,
 				ADA120003011000000000001 /* AdConsentPreparing.swift */,
@@ -883,7 +883,7 @@
 		518B15E5224EB896A0687DB8 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				A5F010000000000000000010 /* DeduceGuesses.txt */,
+				A5F010000000000000000010 /* DecifrGuesses.txt */,
 				8603FFDA30C3542900CA58BA /* IntervlsIcon.icon */,
 				B35393D8C1799968B4B9119D /* Assets.xcassets */,
 				E7EE22FCCC10583E80948886 /* wotd_bank.json */,
@@ -949,7 +949,7 @@
 		86E5C0062FA9207600A42156 /* HomeScreen */ = {
 			isa = PBXGroup;
 			children = (
-				A5F01000000000000000000F /* DeduceHomeCard.swift */,
+				A5F01000000000000000000F /* DecifrHomeCard.swift */,
 				18807D162976E27AE5C2CEC3 /* HomeDailyChallengeCelebration.swift */,
 				A862BA3012DCC9C4FC140CE3 /* HomeDailyChallengeCelebrationLogo.swift */,
 				F3BE5F7AD1ED68569335BAAB /* HomeDailyChallengeCelebrationRow.swift */,
@@ -1116,14 +1116,14 @@
 		D5A47C913B0947C0B37F2D61 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
-				A5F01000000000000000000B /* DeduceDayViewModel.swift */,
+				A5F01000000000000000000B /* DecifrDayViewModel.swift */,
 				ADA140023011000000000001 /* AnalyticsConsentViewModel.swift */,
 				A4B100000000000000000004 /* ProfileDailyProgressViewModel.swift */,
 				DA1172026111900000000003 /* DailyIntervlsOnboardingViewModel.swift */,
 				7F3356D606F3E816FA598525 /* HomeDailyChallengeViewModel.swift */,
 				777B57F63E3A1AD53802C0F6 /* DailyChallengeCelebrationViewModel.swift */,
 				A8220AB384E18F7E4E984338 /* MidwordViewModel.swift */,
-				A5F010000000000000000002 /* SixfoldViewModel.swift */,
+				A5F010000000000000000002 /* DecifrViewModel.swift */,
 				A0A000000000000000000004 /* AnagramViewModel.swift */,
 				625E52DC74D846679E9A73FE /* ArchiveViewModel.swift */,
 				64455C838772CB66C039CCE2 /* BackwordViewModel.swift */,
@@ -1140,7 +1140,7 @@
 				ADA140043011000000000001 /* AnalyticsConsentBanner.swift */,
 				ADA1400A3011000000000001 /* AnalyticsConsentBannerPresentation.swift */,
 				A80AED63B3AB2532B11AFCB6 /* Midword */,
-				A5F010000000000000000008 /* Sixfold */,
+				A5F010000000000000000008 /* Decifr */,
 				860A8F242FCE196700C2BE38 /* SharedViews */,
 				BBA3617EFAC18A3821319F9A /* Backword */,
 				A0A000000000000000000201 /* Anagram */,
@@ -1175,20 +1175,20 @@
 			path = Configuration;
 			sourceTree = "<group>";
 		};
-		A5F010000000000000000008 /* Sixfold */ = {
+		A5F010000000000000000008 /* Decifr */ = {
 			isa = PBXGroup;
 			children = (
-				A5F01000000000000000000E /* SixfoldPracticeView.swift */,
-				A5F01000000000000000000D /* DeduceDailyView.swift */,
-				A5F020000000000000000002 /* DeduceStatsSheet.swift */,
-				A5F01000000000000000000C /* DeduceRefreshModifier.swift */,
-				A5F010000000000000000003 /* SixfoldView.swift */,
-				A5F010000000000000000004 /* SixfoldBoardView.swift */,
-				A5F010000000000000000005 /* SixfoldBoardRow.swift */,
-				A5F010000000000000000011 /* SixfoldWinningTile.swift */,
-				A5F010000000000000000006 /* SixfoldInstructionsView.swift */,
+				A5F01000000000000000000E /* DecifrPracticeView.swift */,
+				A5F01000000000000000000D /* DecifrDailyView.swift */,
+				A5F020000000000000000002 /* DecifrStatsSheet.swift */,
+				A5F01000000000000000000C /* DecifrRefreshModifier.swift */,
+				A5F010000000000000000003 /* DecifrView.swift */,
+				A5F010000000000000000004 /* DecifrBoardView.swift */,
+				A5F010000000000000000005 /* DecifrBoardRow.swift */,
+				A5F010000000000000000011 /* DecifrWinningTile.swift */,
+				A5F010000000000000000006 /* DecifrInstructionsView.swift */,
 			);
-			path = Sixfold;
+			path = Decifr;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1292,7 +1292,7 @@
 				86E5BFFD2FA2BECA00A42156 /* Outfit-ExtraBold.ttf in Resources */,
 				86E5BFFE2FA2BECA00A42156 /* Outfit-Bold.ttf in Resources */,
 				90808C76567660E437B97316 /* CrosswordsProducts.storekit in Resources */,
-				A5F010000000000000000110 /* DeduceGuesses.txt in Resources */,
+				A5F010000000000000000110 /* DecifrGuesses.txt in Resources */,
 				10DA4E78777801F05B5F7B2A /* wotd_bank.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1321,7 +1321,7 @@
 				F4F000023020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift in Sources */,
 				F4F000043020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift in Sources */,
 				F4F0000A3020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift in Sources */,
-				A5F010000000000000000107 /* ../CrosswordsTests/SixfoldViewModelTests.swift in Sources */,
+				A5F010000000000000000107 /* ../CrosswordsTests/DecifrViewModelTests.swift in Sources */,
 				4D73F75F81F64094AD12CD4D /* ../CrosswordsTests/RatingBreakdownTableLayoutTests.swift in Sources */,
 				A11CC013300A000000000001 /* ../CrosswordsTests/PlayerAccountNavigationTests.swift in Sources */,
 				F4F000063020000000000001 /* ../CrosswordsTests/CompletionLetterRevealTests.swift in Sources */,
@@ -1423,22 +1423,22 @@
 				A873D88AC6DE0B55EFDB427A /* MidwordProgress.swift in Sources */,
 				A8C9A673F6B624C5D7673E8C /* MidwordService.swift in Sources */,
 				A8E5B970FFA351CAFAACA37B /* MidwordViewModel.swift in Sources */,
-				A5F010000000000000000109 /* DeduceDailyPuzzle.swift in Sources */,
-				A5F020000000000000000101 /* DeduceStats.swift in Sources */,
-				A5F01000000000000000010A /* DeduceService.swift in Sources */,
-				A5F01000000000000000010B /* DeduceDayViewModel.swift in Sources */,
-				A5F01000000000000000010C /* DeduceRefreshModifier.swift in Sources */,
-				A5F01000000000000000010D /* DeduceDailyView.swift in Sources */,
-				A5F020000000000000000102 /* DeduceStatsSheet.swift in Sources */,
-				A5F01000000000000000010E /* SixfoldPracticeView.swift in Sources */,
-				A5F01000000000000000010F /* DeduceHomeCard.swift in Sources */,
-				A5F010000000000000000101 /* SixfoldGuess.swift in Sources */,
-				A5F010000000000000000102 /* SixfoldViewModel.swift in Sources */,
-				A5F010000000000000000103 /* SixfoldView.swift in Sources */,
-				A5F010000000000000000104 /* SixfoldBoardView.swift in Sources */,
-				A5F010000000000000000105 /* SixfoldBoardRow.swift in Sources */,
-				A5F010000000000000000111 /* SixfoldWinningTile.swift in Sources */,
-				A5F010000000000000000106 /* SixfoldInstructionsView.swift in Sources */,
+				A5F010000000000000000109 /* DecifrDailyPuzzle.swift in Sources */,
+				A5F020000000000000000101 /* DecifrStats.swift in Sources */,
+				A5F01000000000000000010A /* DecifrService.swift in Sources */,
+				A5F01000000000000000010B /* DecifrDayViewModel.swift in Sources */,
+				A5F01000000000000000010C /* DecifrRefreshModifier.swift in Sources */,
+				A5F01000000000000000010D /* DecifrDailyView.swift in Sources */,
+				A5F020000000000000000102 /* DecifrStatsSheet.swift in Sources */,
+				A5F01000000000000000010E /* DecifrPracticeView.swift in Sources */,
+				A5F01000000000000000010F /* DecifrHomeCard.swift in Sources */,
+				A5F010000000000000000101 /* DecifrGuess.swift in Sources */,
+				A5F010000000000000000102 /* DecifrViewModel.swift in Sources */,
+				A5F010000000000000000103 /* DecifrView.swift in Sources */,
+				A5F010000000000000000104 /* DecifrBoardView.swift in Sources */,
+				A5F010000000000000000105 /* DecifrBoardRow.swift in Sources */,
+				A5F010000000000000000111 /* DecifrWinningTile.swift in Sources */,
+				A5F010000000000000000106 /* DecifrInstructionsView.swift in Sources */,
 				A82CFBD4790ADB40E195ADD8 /* MidwordCard.swift in Sources */,
 				F4B000023016000000000001 /* MidwordHomeCardLogo.swift in Sources */,
 				A8B82A5874D65009EBF8F772 /* MidwordArchiveRow.swift in Sources */,

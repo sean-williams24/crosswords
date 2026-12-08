@@ -10,7 +10,7 @@ import { ProfileDailyProgress } from "../features/profile/ProfileDailyProgress";
 import { buildPlayerProfileRating, formatProfileDate, midwordLaunchDate, tierThresholds } from "../features/profile/profileRating";
 import { loadLocalProfileRecords } from "../features/profile/profileRecords";
 import { refreshPlayerProgress } from "../features/profile/refreshPlayerProgress";
-import { useDeduceHistory } from "../features/sixLetter/useDeduceHistory";
+import { useDecifrHistory } from "../features/sixLetter/useDecifrHistory";
 
 type AccountProgress = {
   userId: string;
@@ -25,7 +25,7 @@ export function PlayerStatsPage() {
   const dailyIntervlsGuideButton = useRef<HTMLButtonElement>(null);
   const [anagramFirstRelease, setAnagramFirstRelease] = useState(() => createAnagramStorage().firstReleaseDate());
   const localRecords = useMemo(() => loadLocalProfileRecords(userId), [userId]);
-  const deduceHistory = useDeduceHistory(userId, localDateString(), ready);
+  const decifrHistory = useDecifrHistory(userId, localDateString(), ready);
 
   useEffect(() => {
     if (!userId) return;
@@ -50,8 +50,8 @@ export function PlayerStatsPage() {
 
   const isPro = !!user && entitlement?.isPro === true;
   const records = accountProgress && accountProgress.userId === userId ? accountProgress.records : localRecords;
-  const rating = useMemo(() => buildPlayerProfileRating({ ...records, deduce: deduceHistory }, isPro),
-    [isPro, records, anagramFirstRelease, deduceHistory]);
+  const rating = useMemo(() => buildPlayerProfileRating({ ...records, decifr: decifrHistory }, isPro),
+    [isPro, records, anagramFirstRelease, decifrHistory]);
 
   if (!ready) {
     return <main className="player-page player-page--loading">Loading your stats…</main>;
@@ -82,7 +82,7 @@ export function PlayerStatsPage() {
               <h2 id="rating-breakdown-title">LAST 14 DAYS</h2>
               <div className="player-stats__table-scroll">
                 <div className={`player-stats__table${isPro ? " has-weekly" : ""}`}>
-                  <div className="player-stats__table-heading"><span>Date</span><span>Quick</span>{isPro ? <span>Weekly</span> : null}<span>Backword</span><span>Midword</span><span>Anagram</span><span>Deduce</span><span>Total</span></div>
+                  <div className="player-stats__table-heading"><span>Date</span><span>Quick</span>{isPro ? <span>Weekly</span> : null}<span>Backword</span><span>Midword</span><span>Anagram</span><span>Decifr</span><span>Total</span></div>
                   {rating.days.map((day, index) => (
                     <div className="player-stats__table-row" key={day.date}>
                       <span>{formatProfileDate(day.date)}{index === 0 ? <small>TODAY</small> : null}</span>
@@ -91,7 +91,7 @@ export function PlayerStatsPage() {
                       <ScoreChip score={day.backword} />
                       {day.date >= midwordLaunchDate ? <ScoreChip score={day.midword} /> : <span className="player-stats__empty-score">—</span>}
                       <ScoreChip score={day.anagram} />
-                      {day.deduce === null ? <span className="player-stats__empty-score">—</span> : <ScoreChip score={day.deduce} />}
+                      {day.decifr === null ? <span className="player-stats__empty-score">—</span> : <ScoreChip score={day.decifr} />}
                       <strong className={day.total === 0 ? "is-zero" : ""}>{day.total}</strong>
                     </div>
                   ))}
@@ -131,7 +131,7 @@ function ScoringDetailsContent() {
     <p>− 1 point deducted for every 3 hints used</p>
     <ScoringRule rows={[["Win in 1 guess", "5 pts"], ["Win in 2 guesses", "4 pts"], ["Win in 3 guesses", "3 pts"], ["Win in 4 guesses", "2 pts"], ["Win in 5 guesses", "1 pt"], ["Loss or missed", "0 pts"]]} title="Backword" />
     <ScoringRule rows={[["Under 30 seconds", "5 pts"], ["Under 60 seconds", "4 pts"], ["Under 120 seconds", "3 pts"], ["Under 180 seconds", "2 pts"], ["180 seconds or more", "1 pt"], ["Give up or missed", "0 pts"]]} title="Anagram & Midword" />
-    <ScoringRule rows={[["Win in 1 or 2 guesses", "5 pts"], ["Win in 3 guesses", "4 pts"], ["Win in 4 guesses", "3 pts"], ["Win in 5 guesses", "2 pts"], ["Win in 6 guesses", "1 pt"], ["Loss or missed", "0 pts"]]} title="Deduce" />
+    <ScoringRule rows={[["Win in 1 or 2 guesses", "5 pts"], ["Win in 3 guesses", "4 pts"], ["Win in 4 guesses", "3 pts"], ["Win in 5 guesses", "2 pts"], ["Win in 6 guesses", "1 pt"], ["Loss or missed", "0 pts"]]} title="Decifr" />
   </div>;
 }
 

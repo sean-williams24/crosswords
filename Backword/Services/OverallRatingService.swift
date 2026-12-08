@@ -3,8 +3,8 @@ import Foundation
 @MainActor
 final class OverallRatingService: ObservableObject {
     @Published private(set) var rating: OverallRating = .load()
-    @Published private(set) var deduceStreak = 0
-    private lazy var deduceService = DeduceService()
+    @Published private(set) var decifrStreak = 0
+    private lazy var decifrService = DecifrService()
 
     var dailyCrosswordHistory: [CrosswordStatsHistoryRow] {
         DailyCrosswordStatsHistory.make(rating: rating, progressRecords: UserProgress.loadAll())
@@ -78,20 +78,20 @@ final class OverallRatingService: ObservableObject {
         )
 
         removeInvalidBackwordScores()
-        applyDeduceHistory()
+        applyDecifrHistory()
         rating.save()
     }
 
-    func refreshDeduce() {
-        applyDeduceHistory()
+    func refreshDecifr() {
+        applyDecifrHistory()
         rating.save()
     }
 
-    private func applyDeduceHistory() {
+    private func applyDecifrHistory() {
         let account = ProgressStorageNamespace.accountID.flatMap(UUID.init(uuidString:))
-        let history = deduceService.cachedHistory(account: account)
-        rating.applyDeduceHistory(history)
-        deduceStreak = DeduceHistoryEntry.currentStreak(in: history, release: ContentReleaseCalendar())
+        let history = decifrService.cachedHistory(account: account)
+        rating.applyDecifrHistory(history)
+        decifrStreak = DecifrHistoryEntry.currentStreak(in: history, release: ContentReleaseCalendar())
     }
 
     /// Rebuild crossword rating entries from the release-window snapshots.
