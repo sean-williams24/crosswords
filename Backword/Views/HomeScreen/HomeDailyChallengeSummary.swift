@@ -16,7 +16,7 @@ struct HomeDailyChallengeSummary: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Today's daily challenge, \(snapshot.earnedPoints) of \(snapshot.possiblePoints) points, \(snapshot.finishedCount) of 4 games finished")
+        .accessibilityLabel("Today's daily challenge, \(snapshot.earnedPoints) of \(snapshot.possiblePoints) points, \(snapshot.finishedCount) of \(snapshot.games.count) games finished")
     }
 
     private var pointsLabel: some View {

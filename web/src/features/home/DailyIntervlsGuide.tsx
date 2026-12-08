@@ -58,13 +58,13 @@ export function DailyIntervlsGuide({ isPro, onClose, onboarding }: GuideProps) {
         <div className="daily-intervls-guide__content" key={step}>
           <h2 id={headingId} ref={heading} tabIndex={-1}>{step === "gameplay" ? "Your Daily Intervls" : "Points and Rating"}</h2>
           {step === "gameplay" ? <>
-            <p className="daily-intervls-guide__intro">Complete all four daily games before midnight, score a maximum of {maximumDailyPoints} points.</p>
+            <p className="daily-intervls-guide__intro">Complete all five daily games before midnight to earn up to {maximumDailyPoints} points.</p>
             <DailyIntervlsLineup />
           </> : <>
             <DailyIntervlsRatingDemo isPro={isPro} reduceMotion={reduceMotion} />
             <ul className="daily-intervls-guide__bullets">
               <li>Your rating is based on the points you earned over the last {ratingWindowDays} days.</li>
-              <li>Play your Daily Intervls and Decifr to earn points toward the highest tier.</li>
+              <li>Play your Daily Intervls to earn points toward the highest tier.</li>
               <li>Each new day replaces the oldest.</li>
             </ul>
           </>}

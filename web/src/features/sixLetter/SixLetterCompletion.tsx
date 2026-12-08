@@ -3,15 +3,17 @@ import { StatsSheetActions } from "../../components/StatsSheetActions";
 import { BackwordModal } from "../backword/components/BackwordModal";
 import { StatsContent } from "../backword/components/BackwordStats";
 import type { BackwordStats as GuessGameStats } from "../backword/types";
-import { countdownText, secondsUntilNextLocalMidnight } from "../backword/date";
+import { countdownText, localDateString, secondsUntilNextLocalMidnight } from "../backword/date";
+import { DailyCompletionNavigation } from "../home/DailyCompletionNavigation";
 import { GuessBoard } from "./GuessBoard";
 import { attemptLimit, decifrPoints, roundAnswer, type Round } from "./round";
 
-export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
+export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats, dailyReleaseDate }: {
   round: Round;
   onClose: () => void;
   onNextPuzzle?: () => void;
   stats?: GuessGameStats;
+  dailyReleaseDate?: string;
 }) {
   const won = round.status === "won";
   const title = won ? "Solved!" : "Not this time";
@@ -34,7 +36,10 @@ export function SixLetterCompletion({ round, onClose, onNextPuzzle, stats }: {
 
         {onNextPuzzle ? (
           <button className="bw-submit six-letter-next-puzzle" onClick={onNextPuzzle} type="button">Next puzzle</button>
-        ) : <NextDecifrCountdown />}
+        ) : <div className="game-completion-controls">
+          {dailyReleaseDate === localDateString() ? <DailyCompletionNavigation date={dailyReleaseDate} game="decifr" onClose={onClose} /> : null}
+          <NextDecifrCountdown />
+        </div>}
 
         {stats ? <StatsContent gameName="Decifr" guessLimit={attemptLimit} highlightGuessCount={won ? guesses : undefined} stats={stats} /> : null}
 

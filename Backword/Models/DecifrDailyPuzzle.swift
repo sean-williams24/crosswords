@@ -1,6 +1,8 @@
 import Foundation
 
 struct DecifrDailyPuzzle: Codable, Equatable {
+    static let attemptLimit = 6
+
     let date: String
     let answer: String
 
@@ -9,7 +11,7 @@ struct DecifrDailyPuzzle: Codable, Equatable {
     }
 
     static func points(forWinningGuess count: Int) -> Int {
-        (1...6).contains(count) ? min(5, 7 - count) : 0
+        (1...attemptLimit).contains(count) ? min(5, attemptLimit + 1 - count) : 0
     }
 }
 
@@ -20,14 +22,14 @@ struct DecifrProgress: Codable, Equatable {
     let updatedAt: String
 
     func isValid(for date: String) -> Bool {
-        schemaVersion == 1 && self.date == date && (1...6).contains(guesses.count)
+        schemaVersion == 1 && self.date == date && (1...DecifrDailyPuzzle.attemptLimit).contains(guesses.count)
             && Set(guesses).count == guesses.count && guesses.allSatisfy(DecifrDailyPuzzle.isSixLetterWord)
     }
 
     func score(for puzzle: DecifrDailyPuzzle) -> Int? {
         guard isValid(for: puzzle.date) else { return nil }
         if guesses.last == puzzle.answer { return DecifrDailyPuzzle.points(forWinningGuess: guesses.count) }
-        return guesses.count == 6 ? 0 : nil
+        return guesses.count == DecifrDailyPuzzle.attemptLimit ? 0 : nil
     }
 }
 

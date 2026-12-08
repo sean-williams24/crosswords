@@ -57,25 +57,34 @@ final class DecifrService: ObservableObject {
         return progress
     }
 
+    func cachedHistoryEntry(account: UUID?, date: String) -> DecifrHistoryEntry? {
+        let cloud: [DecifrHistoryEntry]? = read(key(account, "history", ""))
+        return mergedHistoryEntry(account: account, date: date, cloud: cloud?.first { $0.date == date })
+    }
+
     func cachedHistory(account: UUID?) -> [String: DecifrHistoryEntry] {
         let cloud: [DecifrHistoryEntry]? = read(key(account, "history", ""))
         var history = Dictionary((cloud ?? []).map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         let prefix = puzzleKey("")
         for storageKey in defaults.dictionaryRepresentation().keys where storageKey.hasPrefix(prefix) {
             let date = String(storageKey.dropFirst(prefix.count))
-            guard let puzzle = cachedPuzzle(date: date) else { continue }
-            var entry = history[date] ?? DecifrHistoryEntry(date: date)
-            if let progress = cachedProgress(account: account, date: date) {
-                let updatedAt = timestamp.date(from: progress.updatedAt)
-                    ?? ISO8601DateFormatter().date(from: progress.updatedAt)
-                entry.mergeLocalProgress(
-                    score: progress.score(for: puzzle), guessCount: progress.guesses.count,
-                    updatedAt: updatedAt?.timeIntervalSince1970 ?? 0
-                )
-            }
-            history[date] = entry
+            history[date] = mergedHistoryEntry(account: account, date: date, cloud: history[date])
         }
         return history
+    }
+
+    private func mergedHistoryEntry(account: UUID?, date: String, cloud: DecifrHistoryEntry?) -> DecifrHistoryEntry? {
+        guard let puzzle = cachedPuzzle(date: date) else { return cloud }
+        var entry = cloud ?? DecifrHistoryEntry(date: date)
+        if let progress = cachedProgress(account: account, date: date) {
+            let updatedAt = timestamp.date(from: progress.updatedAt)
+                ?? ISO8601DateFormatter().date(from: progress.updatedAt)
+            entry.mergeLocalProgress(
+                score: progress.score(for: puzzle), guessCount: progress.guesses.count,
+                updatedAt: updatedAt?.timeIntervalSince1970 ?? 0
+            )
+        }
+        return entry
     }
 
     func refreshHistory(account: UUID?, today: String) async throws {

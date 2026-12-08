@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { HomeRatingTrack } from "./HomeProfileRatingLink";
 import { maximumDailyPoints } from "./dailyChallenge";
 import { ratingWindowDays, ratingTierForFraction, tierThresholds, weeklyRatingMaxPoints } from "../profile/profileRating";
-import { decifrPoints } from "../sixLetter/round";
 
 export function DailyIntervlsRatingDemo({ isPro, reduceMotion }: {
   isPro: boolean;
@@ -23,7 +22,7 @@ export function DailyIntervlsRatingDemo({ isPro, reduceMotion }: {
   }, [reduceMotion]);
 
   const fraction = reduceMotion ? 1 : progress;
-  const maximum = ratingWindowDays * (maximumDailyPoints + decifrPoints(1)) + (isPro ? weeklyRatingMaxPoints : 0);
+  const maximum = ratingWindowDays * maximumDailyPoints + (isPro ? weeklyRatingMaxPoints : 0);
   const points = Math.floor(fraction * maximum);
   const tier = ratingTierForFraction(points / maximum);
   const fade = (threshold: number) => {

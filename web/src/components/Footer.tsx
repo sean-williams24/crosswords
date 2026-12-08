@@ -23,7 +23,8 @@ export function Footer() {
         { label: "Backword", to: "/backword" },
         { label: "Crossword", to: "/crossword" },
         { label: "Midword", to: "/midword" },
-        { label: "Anagram", to: "/anagram" }
+        { label: "Anagram", to: "/anagram" },
+        { label: "Decifr", to: "/decifr" }
       ]
     },
     {

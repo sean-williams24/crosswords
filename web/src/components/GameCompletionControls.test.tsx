@@ -11,6 +11,7 @@ import { dailyAttemptStorageKey } from "../features/home/dailyChallenge";
 import { emptyProgress as emptyMidwordProgress } from "../features/midword/engine";
 import { createMidwordStorage } from "../features/midword/storage";
 import type { PuzzleShareResult } from "../features/share/puzzleResult";
+import { saveDecifrProgress } from "../features/sixLetter/daily";
 import { GameCompletionControls } from "./GameCompletionControls";
 
 const auth = vi.hoisted(() => ({ user: { id: "player" }, entitlement: { isPro: false } }));
@@ -32,6 +33,7 @@ function renderControls(date: string | undefined, onClose = vi.fn()) {
       <p>NEXT MIDWORD IN</p>
     </GameCompletionControls>} />
     <Route path="/backword" element={<BackwordDestination />} />
+    <Route path="/decifr" element={<p>Decifr destination</p>} />
     <Route path="/archive" element={<p>Archive destination</p>} />
     <Route path="/weekly-crossword" element={<p>Pro Crossword destination</p>} />
     <Route path="/pro" element={<p>Pro paywall</p>} />
@@ -84,6 +86,8 @@ describe("game completion controls", () => {
     createMidwordStorage(localStorage, scope).saveProgress({
       ...emptyMidwordProgress(today), completedAt: new Date(Date.parse(completedAt) + 1).toISOString(), outcome: "failed"
     });
+    localStorage.setItem(`intervls:deduce:v1:puzzle:${today}`, JSON.stringify({ date: today, answer: "LETTER" }));
+    saveDecifrProgress(auth.user.id, today, ["LETTER"]);
 
     const onClose = renderControls(today);
     const archive = screen.getByRole("link", { name: "Archive" });
@@ -96,6 +100,16 @@ describe("game completion controls", () => {
     fireEvent.click(proCrossword);
     expect(onClose).toHaveBeenCalledOnce();
     expect(screen.getByText(isPro ? "Pro Crossword destination" : "Pro paywall")).toBeInTheDocument();
+  });
+
+  it("offers Decifr after Midword when today's Decifr is available and unfinished", () => {
+    localStorage.setItem(`intervls:deduce:v1:puzzle:${today}`, JSON.stringify({ date: today, answer: "LETTER" }));
+    const onClose = renderControls(today);
+    fireEvent.click(screen.getByRole("link", { name: "Play Decifr" }));
+    expect(screen.getByText("Decifr destination")).toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(JSON.parse(sessionStorage.getItem(dailyAttemptStorageKey)!))
+      .toMatchObject({ context: `player:${today}`, game: "decifr", wasFinished: false });
   });
 
   it.each([undefined, "2000-01-01"])("keeps sharing and the countdown without navigation for release %s", date => {

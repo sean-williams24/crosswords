@@ -888,7 +888,7 @@ while it is open.
 On short screens and at large text sizes, the guide content scrolls while
 its actions remain visible.
 
-The gameplay page shows the four daily games in Home order using the
+The gameplay page shows all five daily games in Daily Intervls order using the
 completion card’s game rows. The rows rise and fade in one at a time, then
 each Home progress marker fills with its game colour and transitions to the
 maximum score. VoiceOver describes the maximum as “up to” five points per game.
@@ -903,7 +903,7 @@ Above the explanation, a full-window example uses Home's rating bar and tier
 thresholds. The tier label travels continuously within the bar's width and
 crossfades at each threshold using the same progress value as the fill.
 The points, bar and tier advance together from zero to the available
-total for daily games including Decifr, plus weekly points for Pro players. The example is
+total for the five daily games, plus weekly points for Pro players. The example is
 independent of saved progress and content downloads. Reduce Motion shows its
 final score and tier immediately.
 
@@ -928,14 +928,14 @@ progress intact.
 Each gameplay row reveals `5 / 5` using the celebration's game-coloured
 numerator and muted denominator. Screen readers announce “up to 5 points”.
 The rating example uses the Home track and shared tier thresholds. It shows a
-full window of 350 daily points including Decifr, plus 10 weekly points for Pro. Reduced Motion
+full window of 350 daily points, plus 10 weekly points for Pro. Reduced Motion
 shows the finished examples immediately. The guide closes in place on Home
 and in Player Profile.
 
 ## iOS Home Daily Challenge
 
-Home's rating label row also shows `TODAY n/20 PTS` and four markers, in fixed order:
-Backword, Quick Crossword, Anagram, Midword. The rating tier is left-aligned on
+Home's rating label row also shows `TODAY n/25 PTS` and five markers in fixed order.
+Backword, Quick Crossword, Anagram, Midword, and Decifr appear in that order throughout the lineup. The rating tier is left-aligned on
 Home; other rating bars retain their marker-following tier label. The daily
 summary is display-only and shares the existing rating-details tap action.
 On iOS and web, Quick Crossword's Daily Intervls markers use the Light Mode
@@ -951,10 +951,12 @@ Daily challenge state is derived from saved progress in the active guest or
 account namespace, independently of fetching today's content. Only the device's
 current local release date contributes. A terminal loss or give-up counts as a
 finish, alongside a solve; older archive releases and weekly Pro Crossword never
-count. Completion still requires all four games regardless of points earned.
-The points label sums the four daily games, each worth at most five points;
-its maximum remains 20 when content is unavailable. Backword uses its completed
-release-day score; Anagram and Midword use their saved release-day scores.
+count. Completion requires all five games regardless of points earned.
+The points label sums the five games, each worth up to five points, and shows a
+25-point maximum even when content is unavailable. Backword uses its completed
+release-day score. Anagram and Midword use their saved release-day scores.
+Decifr reads the current date’s local or synced result from the account-scoped
+history and applies the same scoring as the rolling rating.
 Crossword includes points earned while in progress, using its completion
 thresholds and three-hint penalties. A give-up retains its pre-reveal score;
 revealed answers never increase the total. Saved crossword scores remain usable
@@ -963,7 +965,8 @@ date/type metadata identifies saved progress offline; a matching loaded daily
 puzzle can also identify a legacy record missing that metadata. Unknown legacy
 dates are not guessed. Markers are wide rounded rectangles with small gaps and
 no symbols. Started games use an outlined rectangle; finished games
-use a solid fill for either outcome. While unfinished, Backword fills one fifth per accepted guess. Anagram and
+use a solid fill for either outcome. While unfinished, Backword fills one fifth
+per accepted guess and Decifr fills one sixth. Anagram and
 Midword fill one step per elapsed 30 seconds through the first three minutes,
 then hold below full. Active-play attempts show the saved duration on Home.
 Legacy wall-time attempts still schedule refreshes while Home is visible.
@@ -977,7 +980,7 @@ saved count metadata. If only saved metadata is available, the fraction still
 reserves at least one unanswered clue; the small marker keeps a visible unfilled
 gap until the puzzle reaches a terminal state.
 
-Returning Home after locally finishing the fourth daily game plays one marker
+Returning Home after locally finishing the fifth daily game plays one marker
 ripple and success haptic, plus a large centred celebration card titled
 `Todays Intervls Complete`. Against a dimmed Home, the card reveals each game's
 logo/title, then its earned points out of five, in the fixed daily marker order.
@@ -1021,13 +1024,13 @@ so a later local finish can still celebrate. Imported terminal results remain
 silent. Account/date changes, progress resets, and changed cloud progress cancel
 pending feedback. Local midnight and timezone changes select
 the new release date. Reduce Motion skips the ripple, card transition, and
-staged reveals: all four results and the total appear immediately. VoiceOver
+staged reveals so all five results and the total appear immediately. VoiceOver
 focuses the title, exposes the named scores, and announces the final total.
 In DEBUG builds, `Replay Daily Completion` in Debug Settings replays the real
-feedback after the sheet closes when all four games are finished. It does not
+feedback after the sheet closes when all five games are finished. It does not
 change progress, scores, or daily acknowledgement.
 `Preview Daily Completion` is available even on an unplayed day. It presents
-the same card and animation with in-memory sample scores (5, 4, 3, 0; total 12/20)
+the same card and animation with in-memory sample scores of 5, 4, 3, 0, and 2 for a total of 14/25
 after Debug Settings closes. The real Home progress, ratings, and celebration
 acknowledgements remain unchanged, and the preview can be repeated. The card's
 display snapshot is separate from today's saved snapshot. Account/date changes
@@ -1036,7 +1039,7 @@ cancel queued or visible previews; ordinary Home refreshes do not interrupt them
 the animated dark appearance, the full result in Light Mode, and accessibility
 text. They reuse the same in-memory sample data without requiring app services
 or completed games. Use the animated preview in Live mode to see the sequence.
-Resetting any of today's four daily games through Debug Settings also clears
+Resetting today’s Backword, Quick Crossword, Anagram, or Midword through Debug Settings also clears
 today's celebration acknowledgement for the active guest/account, once the
 saved daily progress is incomplete. Completing the final game again then tests
 the normal return-to-Home feedback. Weekly and older release resets do not
@@ -1257,7 +1260,7 @@ page width and pushed to the bottom on taller screens.
 The shared website footer groups its links into Intervls, Free games, Pro Account,
 Support, Legal, and Socials, in that order, each with a heading and vertical list.
 Intervls lists Home, Player Profile, and “Sign in” in that order. Free games lists
-Backword, Crossword, Midword, and Anagram. Pro Account lists Pro Crossword,
+Backword, Crossword, Midword, Anagram, and Decifr. Pro Account lists Pro Crossword,
 Archive, and Subscribe. The groups form six columns on large screens, three on
 small screens, and two on narrower screens. At every breakpoint, link columns
 share the available width equally using `minmax(0, 1fr)` tracks and equal 1rem
@@ -1395,7 +1398,8 @@ when reopened.
 ## Daily Decifr
 
 The Decifr Home card and web route `/decifr` open the same daily puzzle for
-guests and signed-in players. Supabase makes released puzzles publicly readable
+guests and signed-in players. The web game menu links to Decifr after Midword.
+Supabase makes released puzzles publicly readable
 from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
 their exact local date and switch at local midnight, including during play.
 The web Home card appears when today's puzzle is available. iOS puts Decifr
@@ -1440,8 +1444,8 @@ including after their release date. A cloud conflict
 keeps one complete sequence of guesses. A solve takes priority, then any
 terminal round, then more accepted guesses, then the latest update. The merge
 function derives the outcome from the answer. An active board with typed input
-defers cloud restores until reopened. Daily Intervls and the archive have their
-own game lists.
+defers cloud restores until reopened. Daily Intervls uses the saved release-day
+result for progress, points, and completion.
 
 How to Play uses the same section pattern as Midword and Anagram, with Decifr’s
 own tile colours. The fixed CANNED guess against CANDLE uses the game’s feedback
@@ -2106,7 +2110,8 @@ along with the staged reveal.
 
 On iOS and web, all five completion sheets place Share result and any available
 navigation buttons directly above the next-release countdown. Both crossword
-sheets reveal these controls together after the grid reveal.
+sheets reveal these controls together after the grid reveal. Decifr places its
+Daily Intervls navigation directly above its next-release countdown.
 
 The daily completion sheet places the next game's large centered logo above
 the smaller white “Play now” label. The button sits directly below Share result
@@ -2115,9 +2120,9 @@ A small white chevron is centered vertically at the trailing edge. Equal space
 on both sides keeps the logo and label horizontally centered. Quick Crossword's
 longer wordmark uses a smaller base size than Anagram's.
 It reads the active player's saved progress and follows the Daily Intervls lineup, wrapping from
-Midword to Backword. It prioritizes unstarted games and offers an unfinished
+Decifr to Backword. It prioritizes unstarted games and offers an unfinished
 game in progress when no unstarted game is available.
-Once all four are complete, the latest finish offers Archive and Pro Crossword
+Once all five are complete, the latest finish offers Archive and Pro Crossword
 buttons. Archive shares the compact Home Archive layout and shows “Play past
 puzzles for all 5 games” beneath its title, with a blue outline and a chevron at
 the trailing edge. Pro Crossword uses the Home card's dark surface, gold border
@@ -3003,11 +3008,12 @@ plus their inset so corner selections are not clipped.
 
 ## Web Home Daily Challenge
 
-The web Home summary uses the same four daily games, points and per-game marker
+The web Home summary uses the same five daily games, points and per-game marker
 progress as iOS. It reads the active account or guest saves, including Anagram
 progress without a cached puzzle; a cached crossword grid takes precedence over
 saved clue counts. Completion feedback is acknowledged locally per account and
-release date. Home records the game being entered in session storage and shows
+release date. The five-game lineup has its own acknowledgement on both platforms
+so a prior four-game celebration leaves the new one eligible. Home records the game being entered in session storage and shows
 the celebration only on return after that previously unfinished game completes;
 already-complete restored progress is acknowledged silently. Reduced Motion
 shows all results immediately. Weekly and archive games do not count. The web
@@ -3017,13 +3023,13 @@ area outside the celebration card dismisses it.
 
 In Vite development builds, Home's Debug menu offers `Preview Daily Completion`
 for guests and signed-in players. It closes the menu and runs the real Home
-celebration with the iOS sample scores (5, 4, 3, 0), independently of today's
+celebration with the iOS sample scores (5, 4, 3, 0, 2), independently of today's
 saved progress and the once-per-day acknowledgement. The preview is repeatable
 and unavailable in production builds.
 
 ## Stats Daily Progress
 
-Stats shows today's four daily games and points above the rolling
+Stats shows today's five daily games and points above the rolling
 rating. It reads the same local daily challenge snapshot as Home, including
 in-progress points and terminal losses, and excludes weekly and archive games.
 On iOS, the daily lineup uses the onboarding row design and staggered reveal

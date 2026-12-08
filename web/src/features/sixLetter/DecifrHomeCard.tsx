@@ -13,7 +13,7 @@ export function DecifrHomeCard({ account, date, streak = 0 }: { account?: string
     : { label: "New", tone: "new" as const };
 
   return (
-    <div className="home-dashboard__game home-dashboard__game--decifr">
+    <div className={`home-dashboard__game home-dashboard__game--decifr daily-decifr${score === null ? "" : " is-daily-finished"}`}>
       <DailyGameCard className="home-game-card--decifr"
         destination="/decifr" score={score} status={status} streak={streak} title="Decifr" />
     </div>

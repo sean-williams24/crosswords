@@ -69,6 +69,7 @@ extension Color {
     static let homeDailyBackword = Color("HomeDailyBackword")
     static let homeDailyAnagram = Color("HomeDailyAnagram")
     static let homeDailyMidword = Color("HomeDailyMidword")
+    static let homeDailyDecifr = Color("HomeDailyDecifr")
 }
 
 extension DecifrLetterFeedback {
@@ -96,6 +97,7 @@ extension DailyChallengeGame {
         case .crossword: return .appCoralText
         case .anagram: return .homeDailyAnagram
         case .midword: return .homeDailyMidword
+        case .decifr: return .homeDailyDecifr
         }
     }
 }

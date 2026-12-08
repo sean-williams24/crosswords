@@ -5,8 +5,8 @@ import Testing
 @MainActor
 @Suite("Home daily challenge lifecycle")
 struct HomeDailyChallengeViewModelTests {
-    @Test("The next unplayed game follows the daily lineup and wraps after Midword", arguments: zip(
-        DailyChallengeGame.allCases, [.crossword, .anagram, .midword, .backword] as [DailyChallengeGame]
+    @Test("The next unplayed game follows the daily lineup and wraps after Decifr", arguments: zip(
+        DailyChallengeGame.allCases, [.crossword, .anagram, .midword, .decifr, .backword] as [DailyChallengeGame]
     ))
     func completionActionOrder(current: DailyChallengeGame, expected: DailyChallengeGame) {
         let fixture = Fixture()
@@ -119,7 +119,7 @@ struct HomeDailyChallengeViewModelTests {
         #expect(fixture.haptics.played == [.wordCompleted])
     }
 
-    @Test("Returning from a local fourth finish celebrates once and remembers acknowledgement")
+    @Test("Returning from a local fifth finish celebrates once and remembers acknowledgement")
     func localCompletion() {
         let fixture = Fixture()
         fixture.beginFinalGame()
@@ -150,7 +150,7 @@ struct HomeDailyChallengeViewModelTests {
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
         #expect(!fixture.model.isCelebrating)
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         fixture.model.beginGame(.midword, accountID: nil, dailyPuzzle: nil)
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
@@ -162,7 +162,7 @@ struct HomeDailyChallengeViewModelTests {
         let fixture = Fixture()
         fixture.beginFinalGame()
         fixture.progress.snapshot = DailyChallengeFixtures.snapshot(
-            finished: 4, at: fixture.clock.now.addingTimeInterval(-60)
+            finished: 5, at: fixture.clock.now.addingTimeInterval(-60)
         )
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
@@ -173,11 +173,12 @@ struct HomeDailyChallengeViewModelTests {
     @Test("A local loss can finish the challenge")
     func terminalLoss() {
         let fixture = Fixture()
-        fixture.beginFinalGame()
+        fixture.progress.snapshot = failedDay(lastGame: .midword, finishLast: false)
+        fixture.model.beginGame(.midword, accountID: nil, dailyPuzzle: nil)
         var midword = MidwordProgress(date: DailyChallengeFixtures.date)
         midword.completedAt = fixture.clock.now.addingTimeInterval(1)
         let allWon = DailyChallengeFixtures.snapshot(finished: 3)
-        // Build the other three completed games using the same saved types.
+        // Build the other four completed games using their saved results.
         var backword = BackwordProgress(date: allWon.date)
         backword.completedAt = fixture.clock.now
         var crossword = DailyChallengeFixtures.crossword()
@@ -185,7 +186,8 @@ struct HomeDailyChallengeViewModelTests {
         var anagram = AnagramProgress(puzzle: DailyChallengeFixtures.anagram, now: fixture.clock.now)
         anagram.giveUp(now: fixture.clock.now)
         fixture.progress.snapshot = DailyChallengeSnapshot(
-            date: allWon.date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword
+            date: allWon.date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword,
+            decifr: DecifrHistoryEntry(date: allWon.date, score: 0, updatedAt: fixture.clock.now.timeIntervalSince1970)
         )
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
@@ -196,7 +198,7 @@ struct HomeDailyChallengeViewModelTests {
     @Test("Initial restoration and cloud completion remain silent")
     func restoredCompletion() {
         let fixture = Fixture()
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
         #expect(!fixture.model.isCelebrating)
@@ -204,7 +206,7 @@ struct HomeDailyChallengeViewModelTests {
 
         let synced = Fixture()
         synced.beginFinalGame()
-        synced.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        synced.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         synced.model.refresh(accountID: nil, dailyPuzzle: nil, source: .restored)
         synced.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         synced.model.setHomeAvailable(true)
@@ -216,7 +218,7 @@ struct HomeDailyChallengeViewModelTests {
     func unchangedSync() {
         let fixture = Fixture()
         fixture.beginFinalGame()
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4, at: fixture.clock.now)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5, at: fixture.clock.now)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil, source: .restored)
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
@@ -239,7 +241,7 @@ struct HomeDailyChallengeViewModelTests {
 
     #if DEBUG
     @Test("Preview works before all games are finished and leaves real progress untouched",
-          arguments: [0, 1, 2, 3])
+          arguments: [0, 1, 2, 3, 4])
     func debugPreview(finished: Int) {
         let fixture = Fixture()
         fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: finished)
@@ -254,9 +256,9 @@ struct HomeDailyChallengeViewModelTests {
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
         #expect(fixture.model.isCelebrating)
-        #expect(fixture.model.celebrationSnapshot?.games.map(\.earnedPoints) == [5, 4, 3, 0])
-        #expect(fixture.model.celebrationSnapshot?.earnedPoints == 12)
-        #expect(fixture.model.celebrationSnapshot?.possiblePoints == 20)
+        #expect(fixture.model.celebrationSnapshot?.games.map(\.earnedPoints) == [5, 4, 3, 0, 2])
+        #expect(fixture.model.celebrationSnapshot?.earnedPoints == 14)
+        #expect(fixture.model.celebrationSnapshot?.possiblePoints == 25)
         #expect(fixture.model.celebrationSnapshot?.isComplete == true)
         #expect(fixture.model.snapshot == saved)
         #expect(fixture.progress.snapshot == saved)
@@ -266,7 +268,7 @@ struct HomeDailyChallengeViewModelTests {
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil, source: .restored)
         #expect(fixture.model.isCelebrating)
-        #expect(fixture.model.celebrationSnapshot?.earnedPoints == 12)
+        #expect(fixture.model.celebrationSnapshot?.earnedPoints == 14)
         fixture.model.dismissCelebration()
         #expect(fixture.model.celebrationSnapshot == nil)
         fixture.model.previewCelebration()
@@ -354,7 +356,7 @@ struct HomeDailyChallengeViewModelTests {
         #expect(fixture.celebrations.contains(date: date, accountID: nil))
         fixture.model.resetCelebrationForDebug(date: "2026-11-06", accountID: nil, dailyPuzzle: nil)
         #expect(fixture.celebrations.contains(date: date, accountID: nil))
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         fixture.model.resetCelebrationForDebug(date: date, accountID: nil, dailyPuzzle: nil)
         #expect(fixture.celebrations.contains(date: date, accountID: nil))
         #expect(fixture.haptics.played.isEmpty)
@@ -367,6 +369,8 @@ struct HomeDailyChallengeViewModelTests {
         defer { defaults.removePersistentDomain(forName: name) }
         let store = DailyChallengeCelebrationStore(defaults: defaults)
         let date = DailyChallengeFixtures.date
+        defaults.set(true, forKey: "home.dailyChallenge.celebrated.guest.\(date)")
+        #expect(!store.contains(date: date, accountID: nil))
         store.acknowledge(date: date, accountID: nil)
         store.acknowledge(date: date, accountID: "player")
         store.acknowledge(date: "2026-11-06", accountID: "player")
@@ -379,7 +383,7 @@ struct HomeDailyChallengeViewModelTests {
     @Test("Debug replay waits for the sheet to close and does not change daily acknowledgement")
     func debugReplay() {
         let fixture = Fixture()
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
         let acknowledged = fixture.celebrations.keys
         fixture.model.replayCelebration()
@@ -397,7 +401,7 @@ struct HomeDailyChallengeViewModelTests {
     @Test("A reset cancels a debug replay and unfinished days cannot replay")
     func cancelledDebugReplay() {
         let fixture = Fixture()
-        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4)
+        fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5)
         fixture.model.refresh(accountID: nil, dailyPuzzle: nil)
         fixture.model.replayCelebration()
         fixture.progress.snapshot = DailyChallengeFixtures.snapshot(finished: 3)
@@ -521,12 +525,16 @@ struct HomeDailyChallengeViewModelTests {
         if lastGame != .midword || finishLast { midword.completedAt = finishTime(for: .midword) }
         return DailyChallengeSnapshot(
             date: DailyChallengeFixtures.date, backword: backword, crosswords: [crossword],
-            anagram: anagram, midword: midword, now: at
+            anagram: anagram, midword: midword,
+            decifr: DecifrHistoryEntry(
+                date: DailyChallengeFixtures.date, score: lastGame != .decifr || finishLast ? 0 : nil,
+                updatedAt: finishTime(for: .decifr).timeIntervalSince1970, guessCount: lastGame == .decifr && !finishLast ? 5 : 6
+            ), now: at
         )
     }
 
     private final class ProgressStore: DailyChallengeProgressLoading {
-        var snapshot = DailyChallengeFixtures.snapshot(finished: 3)
+        var snapshot = DailyChallengeFixtures.snapshot(finished: 4)
         var requestedDates: [String] = []
         func load(date: String, dailyPuzzle: Puzzle?, now: Date) -> DailyChallengeSnapshot {
             requestedDates.append(date)
@@ -561,10 +569,10 @@ struct HomeDailyChallengeViewModelTests {
                 now: { [clock] in clock.now }, calendar: { [clock] in clock.calendar }
             )
         }
-        func beginFinalGame() { model.beginGame(.midword, accountID: nil, dailyPuzzle: nil) }
+        func beginFinalGame() { model.beginGame(.decifr, accountID: nil, dailyPuzzle: nil) }
         func finishFinalGame() {
             clock.now = clock.now.addingTimeInterval(1)
-            progress.snapshot = DailyChallengeFixtures.snapshot(finished: 4, at: clock.now)
+            progress.snapshot = DailyChallengeFixtures.snapshot(finished: 5, at: clock.now)
             model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         }
     }

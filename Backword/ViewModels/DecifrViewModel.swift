@@ -7,7 +7,7 @@ final class DecifrViewModel: ObservableObject {
     }
 
     static let wordLength = 6
-    static let attemptLimit = 6
+    static let attemptLimit = DecifrDailyPuzzle.attemptLimit
     private static let answers = ["LETTER", "PLANET", "VIOLET"]
 
     @Published private(set) var draft = ""

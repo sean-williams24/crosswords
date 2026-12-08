@@ -13,7 +13,7 @@ struct HomeDailyChallengeCelebrationLogo: View {
             }
         }
 
-        var anagramTitleSize: CGFloat {
+        var gameTitleSize: CGFloat {
             switch self {
             case .celebration: AppLayout.homeDailyCelebrationGameTitleSize
             case .compact: AppLayout.profileDailyGameTitleSize
@@ -67,11 +67,12 @@ struct HomeDailyChallengeCelebrationLogo: View {
                         .accessibilityHidden(true)
                 }
             }
-        case .anagram:
-            Text("ANAGRAM")
-                .font(AppFont.clueLabel(style.anagramTitleSize))
+        case .anagram, .decifr:
+            let cardTitleColor: Color = game == .decifr ? .decifrOnRightPlace : .anagramOnOrange
+            Text(game.displayName.uppercased())
+                .font(AppFont.clueLabel(style.gameTitleSize))
                 .tracking(2)
-                .foregroundStyle(style == .completion ? Color.anagramOnOrange : game.homeProgressColor)
+                .foregroundStyle(style == .completion ? cardTitleColor : game.homeProgressColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.2)
                 .fixedSize(horizontal: false, vertical: true)

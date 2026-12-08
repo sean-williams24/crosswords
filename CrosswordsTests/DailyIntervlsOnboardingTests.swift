@@ -84,14 +84,14 @@ struct DailyIntervlsOnboardingTests {
 
     @Test("The lineup uses Home order and the scoring page has three separate rating points")
     func guideContent() {
-        #expect(DailyChallengeGame.allCases.map(\.displayName) == ["Backword", "Quick Crossword", "Anagram", "Midword"])
+        #expect(DailyChallengeGame.allCases.map(\.displayName) == ["Backword", "Quick Crossword", "Anagram", "Midword", "Decifr"])
         #expect(DailyIntervlsGuideStep.gameplayIntroduction ==
-                "Complete all four daily games before midnight, score a maximum of 20 points.")
+                "Complete all five daily games before midnight to earn up to 25 points.")
 
         let points = DailyIntervlsGuideStep.ratingBulletPoints
         #expect(points == [
             "Your rating is based on the points you earned over the last \(OverallRating.windowDays) days.",
-            "Play your Daily Intervls and Decifr to earn points toward the highest tier.",
+            "Play your Daily Intervls to earn points toward the highest tier.",
             "Each new day replaces the oldest."
         ])
     }

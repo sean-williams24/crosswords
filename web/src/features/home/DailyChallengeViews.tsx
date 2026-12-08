@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { maximumPointsPerDailyGame, type DailySnapshot } from './dailyChallenge';
+import { maximumDailyPoints, maximumPointsPerDailyGame, type DailySnapshot } from './dailyChallenge';
 import './dailyChallenge.css';
 
 export function DailyChallengeSummary({ snapshot, celebration }: { snapshot: DailySnapshot; celebration: number }) {
-  return <span className="daily-summary" role="group" aria-label={`Today's daily challenge, ${snapshot.points} of 20 points, ${snapshot.games.filter(g => g.state === 'finished').length} of 4 games finished`}>
-    <span className={snapshot.complete ? 'daily-summary__points is-complete' : 'daily-summary__points'} aria-hidden="true">TODAY - {snapshot.points}/20 PTS</span>
+  const finished = snapshot.games.filter(g => g.state === 'finished').length;
+  return <span className="daily-summary" role="group" aria-label={`Today's daily challenge, ${snapshot.points} of ${maximumDailyPoints} points, ${finished} of ${snapshot.games.length} games finished`}>
+    <span className={snapshot.complete ? 'daily-summary__points is-complete' : 'daily-summary__points'} aria-hidden="true">TODAY - {snapshot.points}/{maximumDailyPoints} PTS</span>
     <span className="daily-summary__markers">{snapshot.games.map((g, index) => <span key={`${g.game}-${celebration}`} role="img" aria-label={`${g.name}: ${g.state === 'finished' ? `Finished, ${g.won ? 'solved' : 'without a win'}` : g.state === 'inProgress' ? `In progress${g.detail ? `, ${g.detail}` : ''}` : 'Not started'}`} className={`daily-marker daily-${g.game} is-${g.state}${celebration ? ' is-celebrating' : ''}`} style={{ '--index': index } as CSSProperties}><span style={{ width: g.state === 'finished' ? '100%' : `min(${g.fraction * 100}%, calc(100% - 4px))` }} /></span>)}</span>
   </span>;
 }
 
 export function DailyChallengeCelebration({ snapshot, dismiss, openArchive }: { snapshot: DailySnapshot; dismiss: () => void; openArchive: () => void }) {
-  const [step, setStep] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 9 : 0);
+  const totalStep = snapshot.games.length * 2 + 1;
+  const [step, setStep] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? totalStep : 0);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -18,11 +20,11 @@ export function DailyChallengeCelebration({ snapshot, dismiss, openArchive }: { 
     return () => { document.querySelector<HTMLAnchorElement>('.home-profile-rating-link')?.focus(); };
   }, []);
   useEffect(() => {
-    if (step >= 9) return;
+    if (step >= totalStep) return;
     const delay = step === 0 || step % 2 === 1 ? 300 : 450;
     const timer = window.setTimeout(() => setStep(step + 1), delay);
     return () => window.clearTimeout(timer);
-  }, [step]);
+  }, [step, totalStep]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') dismiss();
@@ -45,7 +47,7 @@ export function DailyChallengeCelebration({ snapshot, dismiss, openArchive }: { 
       {g.game === 'midword' ? <span className="daily-celebration__midword-logo"><img alt={g.name} src="/brand/midword-logo.png" /></span> : g.game === 'backword' ? <img alt={g.name} src="/brand/backword-logo.png" /> : <strong>{g.name.toUpperCase()}</strong>}
       <span className={`daily-game-score daily-celebration__score ${step >= index * 2 + 2 ? 'is-visible' : ''}`}><b>{g.points}</b> / {maximumPointsPerDailyGame}</span>
     </div>)}</div>
-    <div className={`daily-celebration__total ${step >= 9 ? 'is-visible' : ''}`} aria-live="polite">{step >= 9 ? <><span>DAILY TOTAL</span><div><b>{snapshot.points}</b> / 20</div></> : null}</div>
+    <div className={`daily-celebration__total ${step >= totalStep ? 'is-visible' : ''}`} aria-live="polite">{step >= totalStep ? <><span>DAILY TOTAL</span><div><b>{snapshot.points}</b> / {maximumDailyPoints}</div></> : null}</div>
     <div className="daily-celebration__actions">
       <button type="button" onClick={openArchive}>Explore the archive</button>
       <button className="daily-celebration__home" type="button" onClick={dismiss}>Back to home</button>

@@ -32,7 +32,7 @@ import { buildPlayerProfileRating } from "../features/profile/profileRating";
 import { loadLocalProfileRecords } from "../features/profile/profileRecords";
 import { syncPlayerProgress } from "../features/profile/refreshPlayerProgress";
 
-import { beginDailyAttempt, dailyAttemptContext, dailyAttemptStorageKey, dailyChallengePreview, dailyGamePaths, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
+import { beginDailyAttempt, dailyAttemptContext, dailyAttemptStorageKey, dailyCelebrationStorageKey, dailyChallengePreview, dailyGamePaths, shouldCelebrate, type DailyAttempt, type DailyGame, type DailySnapshot } from "../features/home/dailyChallenge";
 import { loadDailyChallenge } from "../features/home/loadDailyChallenge";
 import { DailyChallengeSummary, DailyChallengeCelebration } from "../features/home/DailyChallengeViews";
 import { DailyIntervlsGuide } from "../features/home/DailyIntervlsGuide";
@@ -137,7 +137,7 @@ export function HomeDashboardPage() {
     if (isLoading || showsGuide) return;
     if (previousContext.current !== context) { setCelebration(null); previousContext.current = context; }
     try {
-      const key = `intervls:daily-celebrated:${context}`;
+      const key = `${dailyCelebrationStorageKey}:${context}`;
       const attempt = JSON.parse(sessionStorage.getItem(dailyAttemptStorageKey) ?? "null") as DailyAttempt | null;
       sessionStorage.removeItem(dailyAttemptStorageKey);
       if (daily.complete && !localStorage.getItem(key)) {

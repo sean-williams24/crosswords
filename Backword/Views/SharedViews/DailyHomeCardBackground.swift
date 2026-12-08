@@ -16,6 +16,8 @@ struct DailyHomeCardBackground: View {
             Color.anagramHomeCardBackground
         case .midword:
             Color.midwordAccent
+        case .decifr:
+            Color.decifrRightPlace
         }
     }
 }

@@ -56,21 +56,23 @@ describe("GameMenu account actions", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("orders game links as Backword, Quick Crossword, Anagram, Midword, and Pro Crossword", async () => {
+  it("lists Decifr after the other free games and before Pro Crossword", async () => {
     const user = userEvent.setup();
     renderMenu();
     await user.click(screen.getByRole("button", { name: "Open game menu" }));
 
     const navigation = screen.getByRole("navigation", { name: "Game navigation links" });
-    expect(within(navigation).getAllByRole("link").slice(0, 7).map((link) => link.textContent)).toEqual([
+    expect(within(navigation).getAllByRole("link").slice(0, 8).map((link) => link.textContent)).toEqual([
       "Home",
       "Backword",
       "Quick Crossword",
       "Anagram",
       "Midword",
+      "Decifr",
       "Pro Crossword",
       "Archive"
     ]);
+    expect(within(navigation).getByRole("link", { name: "Decifr" })).toHaveAttribute("href", "/decifr");
   });
 
   it('shows a single "Your Account" link for signed-in players without account actions', async () => {

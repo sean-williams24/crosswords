@@ -17,10 +17,11 @@ const completionPauseMs = 220;
 type SixLetterPageLayoutProps = {
   game?: { round: Round; dispatch: (action: Action) => void; animateWin: boolean };
   stats?: GuessGameStats;
+  dailyReleaseDate?: string;
   children?: ReactNode;
 };
 
-export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayoutProps) {
+export function SixLetterPageLayout({ game, stats, dailyReleaseDate, children }: SixLetterPageLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -109,7 +110,7 @@ export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayo
         </main>
         {showInstructions ? <SixLetterInstructions isPractice={round?.answerIndex != null} onClose={() => setShowInstructions(false)} /> : null}
         {showStats && stats ? <BackwordStats gameName="Decifr" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
-        {showCompletion && round ? <SixLetterCompletion onClose={closeCompletion} onNextPuzzle={nextPuzzle} round={round} stats={stats} /> : null}
+        {showCompletion && round ? <SixLetterCompletion dailyReleaseDate={dailyReleaseDate} onClose={closeCompletion} onNextPuzzle={nextPuzzle} round={round} stats={stats} /> : null}
       </div>
       <div inert={inputBlocked}><Footer /></div>
     </div>

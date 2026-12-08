@@ -17,6 +17,9 @@ const server = vi.hoisted(() => ({
 vi.mock("../features/auth/AuthProvider", () => ({
   useAuth: () => ({ ready: true, user: server.account ? { id: server.account } : null })
 }));
+vi.mock("../features/home/useHomeGameIssueNumbers", () => ({
+  useHomeGameIssueNumbers: () => ({ backword: 1 })
+}));
 
 vi.mock("../lib/supabase", () => ({
   supabase: {
@@ -68,6 +71,16 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+it("offers the next Daily Intervls game in today's Decifr completion sheet", async () => {
+  const date = "2026-12-07";
+  server.saved.set(`player:${date}`, {
+    schemaVersion: 1, date, guesses: ["LETTER"], updatedAt: `${date}T10:00:00Z`
+  });
+  render(page());
+  const completion = await screen.findByRole("dialog", { name: "Solved!" });
+  expect(within(completion).getByRole("link", { name: "Play Backword" })).toHaveAttribute("href", "/backword");
 });
 
 it("centres the compact game board and title and reserves room for the logo beside the menu", async () => {

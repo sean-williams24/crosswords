@@ -92,19 +92,25 @@ describe("PlayerStatsPage", () => {
     localStorage.setItem(`backword:web:progress:v1${scope}`, JSON.stringify({
       [today]: { schemaVersion: 1, date: today, guesses: ["CASTLE", "CASTLE", "CASTLE"], completedAt: new Date().toISOString(), outcome: "won" }
     }));
+    localStorage.setItem(`intervls:deduce:v1:puzzle:${today}`, JSON.stringify({ date: today, answer: "LETTER" }));
+    localStorage.setItem(`intervls:deduce:v1:${player === "guest" ? "guest" : "player-1"}:progress:${today}`, JSON.stringify({
+      pending: false,
+      progress: { schemaVersion: 1, date: today, guesses: ["TELLER", "ROCKET", "LETTER"], updatedAt: new Date().toISOString() }
+    }));
     renderPage();
 
     const card = screen.getByRole("region", { name: "TODAY'S INTERVLS" });
-    expect(card).toHaveTextContent("3 / 20 PTS");
-    expect(card).toHaveTextContent("1 of 4 games finished");
+    expect(card).toHaveTextContent("7 / 25 PTS");
+    expect(card).toHaveTextContent("2 of 5 games finished");
     const rows = within(card).getAllByRole("listitem");
     expect(rows.map(row => row.querySelector("img")?.alt ?? row.querySelector("strong")?.textContent)).toEqual([
-      "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword"
+      "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword", "DECIFR"
     ]);
-    expect(rows.map(row => within(row).getByText("/ 5").textContent)).toEqual(["3 / 5", "0 / 5", "0 / 5", "0 / 5"]);
+    expect(rows.map(row => within(row).getByText("/ 5").textContent)).toEqual(["3 / 5", "0 / 5", "0 / 5", "0 / 5", "4 / 5"]);
     expect(within(rows[0]).getByText("Finished, solved, 3 of 5 points")).toHaveClass("sr-only");
     expect(rows[0].querySelector(".daily-marker")).toHaveClass("is-finished");
     expect(rows[0].querySelector(".daily-marker > span")).toHaveStyle({ width: "100%" });
+    expect(within(rows[4]).getByText("Finished, solved, 4 of 5 points")).toHaveClass("sr-only");
     expect(within(card).getAllByText("Not started, 0 of 5 points")).toHaveLength(3);
     expect(card.querySelectorAll(".daily-marker.is-notStarted")).toHaveLength(3);
     const summary = screen.getByLabelText("Player summary");
@@ -121,8 +127,8 @@ describe("PlayerStatsPage", () => {
     });
     renderPage();
     const card = screen.getByRole("region", { name: "TODAY'S INTERVLS" });
-    await waitFor(() => expect(card).toHaveTextContent("5 / 20 PTS"));
-    expect(card).toHaveTextContent("1 of 4 games finished");
+    await waitFor(() => expect(card).toHaveTextContent("5 / 25 PTS"));
+    expect(card).toHaveTextContent("1 of 5 games finished");
   });
 
   it("shows a partially filled marker and earned points for a crossword in progress", () => {
@@ -138,8 +144,8 @@ describe("PlayerStatsPage", () => {
 
     const card = screen.getByRole("region", { name: "TODAY'S INTERVLS" });
     const crossword = within(card).getByText("QUICK CROSSWORD").closest("li")!;
-    expect(card).toHaveTextContent("3 / 20 PTS");
-    expect(card).toHaveTextContent("0 of 4 games finished");
+    expect(card).toHaveTextContent("3 / 25 PTS");
+    expect(card).toHaveTextContent("0 of 5 games finished");
     expect(within(crossword).getByText("/ 5")).toHaveTextContent("3 / 5");
     expect(within(crossword).getByText("In progress, 2 of 4 answers completed, 3 of 5 points")).toHaveClass("sr-only");
     expect(crossword.querySelector(".daily-marker")).toHaveClass("is-inProgress");
@@ -155,7 +161,7 @@ describe("PlayerStatsPage", () => {
     renderPage();
     const card = screen.getByRole("region", { name: "TODAY'S INTERVLS" });
     const backword = within(card).getByRole("img", { name: "Backword" }).closest("li")!;
-    expect(card).toHaveTextContent("1 of 4 games finished");
+    expect(card).toHaveTextContent("1 of 5 games finished");
     expect(within(backword).getByText("/ 5")).toHaveTextContent("0 / 5");
     expect(within(backword).getByText("Finished, without a win, 0 of 5 points")).toHaveClass("sr-only");
     expect(backword.querySelector(".daily-marker.is-finished > span")).toHaveStyle({ width: "100%" });
@@ -168,8 +174,8 @@ describe("PlayerStatsPage", () => {
     }));
     renderPage();
     const card = screen.getByRole("region", { name: "TODAY'S INTERVLS" });
-    expect(card).toHaveTextContent("0 / 20 PTS");
-    expect(card).toHaveTextContent("0 of 4 games finished");
+    expect(card).toHaveTextContent("0 / 25 PTS");
+    expect(card).toHaveTextContent("0 of 5 games finished");
     await waitFor(() => expect(sync.fetchCloudProgress).toHaveBeenCalled());
   });
 

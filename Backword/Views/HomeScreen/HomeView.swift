@@ -253,7 +253,7 @@ struct HomeView: View {
                     .environment(\.dailyCompletionNavigation, completionNavigation(for: .midword, date: puzzle.date))
             }
         case "decifr":
-            DecifrDailyView()
+            DecifrDailyView { date in completionNavigation(for: .decifr, date: date) }
         case "anagram":
             if let puzzle = anagramService.todaysPuzzle {
                 anagramDestination(puzzle: puzzle)
@@ -429,6 +429,9 @@ struct HomeView: View {
             }
             .onChange(of: viewModel.todaysPuzzle?.id) { _, _ in
                 refreshDailyChallenge()
+            }
+            .onChange(of: decifrDay.history) { _, _ in
+                if navigationPath.isEmpty { refreshDailyChallenge(source: .restored) }
             }
             .onChange(of: scenePhase) { _, newPhase in
                 handleScenePhaseChange(newPhase)
@@ -628,7 +631,13 @@ struct HomeView: View {
         case .midword:
             midwordCard
         case .decifr:
-            DecifrHomeCard(status: decifrDay.homeStatus(for: accountService.userID), streak: ratingService.decifrStreak)
+            DecifrHomeCard(status: decifrDay.homeStatus(for: accountService.userID), streak: ratingService.decifrStreak) {
+                navigateToDailyChallenge(.decifr)
+            }
+            .modifier(HomeDailyChallengeCardHighlight(
+                progress: dailyChallenge.snapshot[.decifr],
+                isCurrentRelease: decifrDay.puzzle?.date == dailyChallenge.snapshot.date
+            ))
         case .proCrossword:
             WeeklyCrosswordCard(viewModel: viewModel, isProUser: storeService.isProUser)
                 .environmentObject(storeService)
@@ -994,7 +1003,8 @@ struct HomeView: View {
             .backword: backwordService.todaysWord?.date,
             .crossword: viewModel.todaysPuzzle?.date,
             .anagram: anagramService.todaysPuzzle?.date,
-            .midword: midwordService.todaysPuzzle?.date
+            .midword: midwordService.todaysPuzzle?.date,
+            .decifr: decifrService.cachedPuzzle(date: date)?.date
         ]
         return dailyChallenge.completionActions(
             after: game,

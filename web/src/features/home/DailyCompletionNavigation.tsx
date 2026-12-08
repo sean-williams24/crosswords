@@ -1,17 +1,20 @@
-import { useId, type MouseEvent } from "react";
+import { useEffect, useId, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { localDateString } from "../backword/date";
+import { cachedDecifrPuzzle, loadDecifrPuzzle } from "../sixLetter/daily";
 import { beginDailyAttempt, dailyCompletionActions, dailyGameNames, dailyGamePaths, type DailyGame } from "./dailyChallenge";
 import { HomeArchiveIcon } from "./HomeArchiveCard";
 import { loadDailyChallenge } from "./loadDailyChallenge";
 import { useHomeGameIssueNumbers } from "./useHomeGameIssueNumbers";
+import "../../components/GameCompletionControls.css";
 
 const gameCards = {
   backword: "home-game-card home-game-card--backword",
   crossword: "home-game-card home-game-card--crossword",
   anagram: "home-game-card home-game-card--anagram",
   midword: "home-game-card home-game-card--midword",
+  decifr: "home-game-card home-game-card--decifr",
   proCrossword: "weekly-card"
 } as const;
 
@@ -23,8 +26,19 @@ export function DailyCompletionNavigation({ date, game, onClose }: {
   const { entitlement, user } = useAuth();
   const issueNumbers = useHomeGameIssueNumbers(date, null);
   const archiveDescriptionId = useId();
+  const [loadedDecifrDate, setLoadedDecifrDate] = useState<string>();
+  useEffect(() => {
+    if (game === "decifr" || cachedDecifrPuzzle(date)) return;
+    const request = new AbortController();
+    void loadDecifrPuzzle(date, request.signal).then(puzzle => {
+      if (!request.signal.aborted) setLoadedDecifrDate(puzzle?.date);
+    }).catch(() => undefined);
+    return () => request.abort();
+  }, [date, game]);
   const snapshot = loadDailyChallenge(date, user?.id);
-  const available = new Set((Object.keys(dailyGamePaths) as DailyGame[]).filter(game => issueNumbers[game] != null));
+  const available = new Set((Object.keys(dailyGamePaths) as DailyGame[]).filter(game =>
+    game === "decifr" ? cachedDecifrPuzzle(date) !== null || loadedDecifrDate === date : issueNumbers[game] != null
+  ));
   const actions = dailyCompletionActions(snapshot, game, available);
   if (!actions.length) return null;
 
@@ -86,6 +100,8 @@ function GameWordmark({ game }: { game: DailyGame | "proCrossword" }) {
       return <strong aria-hidden="true" className="completion-navigation__quick-title">QUICK CROSSWORD</strong>;
     case "anagram":
       return <strong aria-hidden="true" className="completion-navigation__anagram-title">ANAGRAM</strong>;
+    case "decifr":
+      return <strong aria-hidden="true" className="completion-navigation__decifr-title">DECIFR</strong>;
     case "proCrossword":
       return <strong aria-hidden="true" className="weekly-card__title">PRO<br />CROSSWORD</strong>;
   }

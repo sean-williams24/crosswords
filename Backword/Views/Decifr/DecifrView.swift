@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DecifrView: View {
     private enum Sheet: String, Identifiable {
-        case rules, stats, completion
+        case rules, stats
         var id: String { rawValue }
     }
 
@@ -11,6 +11,7 @@ struct DecifrView: View {
     @ObservedObject var viewModel: DecifrViewModel
     var daily: DecifrDayViewModel? = nil
     @State private var sheet: Sheet?
+    @State private var showsCompletion = false
     @State private var completionPending = false
     @State private var returnHome = false
     @State private var winningGuessID: String?
@@ -40,7 +41,11 @@ struct DecifrView: View {
             if daily != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        sheet = viewModel.outcome == .playing ? .stats : .completion
+                        if viewModel.outcome == .playing {
+                            sheet = .stats
+                        } else {
+                            showsCompletion = true
+                        }
                     } label: {
                         Image(systemName: "chart.bar")
                     }
@@ -57,9 +62,14 @@ struct DecifrView: View {
                     .presentationDetents([.fraction(0.85)])
                     .presentationDragIndicator(.visible)
             } else if let daily {
-                DecifrStatsSheet(day: daily, game: viewModel, isCompletion: sheet == .completion) {
+                DecifrStatsSheet(day: daily, game: viewModel, isCompletion: false) {}
+            }
+        }
+        .dailyGameCompletionSheet(isPresented: $showsCompletion, onDismiss: sheetDidDismiss) {
+            if let daily {
+                DecifrStatsSheet(day: daily, game: viewModel, isCompletion: true) {
                     returnHome = true
-                    self.sheet = nil
+                    showsCompletion = false
                 }
             }
         }
@@ -74,8 +84,8 @@ struct DecifrView: View {
         }
         winningGuessID = nil
         if sheet == nil {
-            sheet = .completion
-        } else if sheet != .completion {
+            showsCompletion = true
+        } else {
             completionPending = true
         }
     }
@@ -86,7 +96,7 @@ struct DecifrView: View {
             dismiss()
         } else if completionPending {
             completionPending = false
-            sheet = .completion
+            showsCompletion = true
         }
     }
 

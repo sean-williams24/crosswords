@@ -4,6 +4,7 @@ struct DecifrHomeCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let status: String
     let streak: Int
+    let onOpen: () -> Void
 
     var body: some View {
         HomeGameCardContent(minimumHeight: AppLayout(sizeClass: sizeClass).cardHeight) {
@@ -20,7 +21,7 @@ struct DecifrHomeCard: View {
         }
         .foregroundStyle(Color.decifrOnRightPlace)
         .background {
-            NavigationLink(value: "decifr") {
+            Button(action: onOpen) {
                 RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius).fill(Color.decifrRightPlace)
             }
             .buttonStyle(.plain)

@@ -74,5 +74,5 @@ function DailyDecifrGame({ account, puzzle, progress, stats, children }: {
   }, [account, date]);
 
   const game = puzzle && round ? { round, dispatch, animateWin: played !== null } : undefined;
-  return <SixLetterPageLayout game={game} stats={stats}>{children}</SixLetterPageLayout>;
+  return <SixLetterPageLayout dailyReleaseDate={date} game={game} stats={stats}>{children}</SixLetterPageLayout>;
 }

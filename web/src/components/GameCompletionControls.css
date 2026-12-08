@@ -91,13 +91,15 @@
 .completion-navigation__midword-logo { height: 46px; }
 
 .completion-navigation__anagram-title,
+.completion-navigation__decifr-title,
 .completion-navigation__quick-title {
   font-weight: 900;
   letter-spacing: 2px;
   line-height: 1.15;
 }
 
-.completion-navigation__anagram-title { font-size: 1.375rem; }
+.completion-navigation__anagram-title,
+.completion-navigation__decifr-title { font-size: 1.375rem; }
 .completion-navigation__quick-title { font-size: 1.0625rem; }
 
 .completion-navigation .weekly-card__title {

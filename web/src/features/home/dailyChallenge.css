@@ -4,6 +4,8 @@
 .daily-summary__markers { display: flex; gap: 4px; }
 .daily-backword { --daily-color: #9eacee; }.daily-crossword { --daily-color: #ff4b3d; --daily-marker-fill: var(--quick-crossword-gradient); }.daily-anagram { --daily-color: #ffbc7d; }.daily-midword { --daily-color: #b1e9b9; }
 html[data-theme="light"] .daily-backword { --daily-color: #5668aa; } html[data-theme="light"] .daily-crossword { --daily-color: #a1342d; } html[data-theme="light"] .daily-anagram { --daily-color: #9e4e08; } html[data-theme="light"] .daily-midword { --daily-color: #28613a; }
+.daily-decifr { --daily-color: #9b80c7; }
+html[data-theme="light"] .daily-decifr { --daily-color: #674897; }
 .daily-marker { display: block; width: 22px; height: 8px; overflow: hidden; border: 1px solid var(--daily-color); border-radius: 3px; }
 .daily-marker.is-notStarted { border-color: var(--app-text-secondary); }
 .daily-marker > span { display: block; height: 100%; background: var(--daily-marker-fill, var(--daily-color)); transition: width .25s ease-out; }

@@ -31,7 +31,8 @@ describe("Footer", () => {
           ["Backword", "/backword"],
           ["Crossword", "/crossword"],
           ["Midword", "/midword"],
-          ["Anagram", "/anagram"]
+          ["Anagram", "/anagram"],
+          ["Decifr", "/decifr"]
         ]
       },
       {
@@ -62,7 +63,7 @@ describe("Footer", () => {
 
     expect(within(footer).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent))
       .toEqual(groups.map(({ title }) => title));
-    expect(within(footer).getAllByRole("link")).toHaveLength(18);
+    expect(within(footer).getAllByRole("link")).toHaveLength(19);
     for (const { title, links } of groups) {
       const group = within(footer).getByRole("region", { name: title });
       expect(within(group).getByRole("heading", { name: title, level: 2 })).toBeInTheDocument();

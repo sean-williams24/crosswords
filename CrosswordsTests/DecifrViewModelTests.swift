@@ -28,6 +28,11 @@ struct DecifrViewModelTests {
         let service = DecifrService(defaults: defaults)
         #expect(service.cachedPuzzle(date: date)?.answer == "LETTER")
         #expect(service.cachedProgress(account: nil, date: date)?.guesses == ["TELLER"])
+        #expect(service.cachedHistoryEntry(account: nil, date: date)?.guessCount == 1)
+        #expect(service.cachedHistoryEntry(account: UUID(), date: date)?.guessCount == nil)
+
+        service.saveProgress(account: nil, date: date, guesses: ["TELLER", "LETTER"])
+        #expect(service.cachedHistoryEntry(account: nil, date: date)?.score == 5)
     }
 
     @Test("Decifr ratings round-trip using the original cache field")

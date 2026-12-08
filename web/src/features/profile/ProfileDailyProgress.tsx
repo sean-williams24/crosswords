@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { localDateString } from "../backword/date";
-import { createBackwordStorage } from "../backword/storage";
-import { createCrosswordStorage } from "../crossword/storage";
-import { createAnagramStorage } from "../anagram/storage";
-import { createMidwordStorage } from "../midword/storage";
-import { dailyChallenge, maximumDailyPoints } from "../home/dailyChallenge";
+import { maximumDailyPoints } from "../home/dailyChallenge";
+import { loadDailyChallenge } from "../home/loadDailyChallenge";
 import { DailyIntervlsLineup } from "../home/DailyIntervlsLineup";
 import "./profileDailyProgress.css";
 
@@ -24,15 +21,7 @@ export function ProfileDailyProgress({ userId }: { userId?: string }) {
 
   // The parent re-renders after account sync; each render reads the active namespace.
   const now = new Date(clock);
-  const today = localDateString(now);
-  const crossword = createCrosswordStorage(window.localStorage, { userId });
-  const snapshot = dailyChallenge(today, {
-    backword: createBackwordStorage(window.localStorage, { userId }).loadProgress(today),
-    crossword: crossword.loadProgressForDate(today),
-    puzzle: crossword.loadCachedPuzzle(today),
-    anagram: createAnagramStorage(window.localStorage, { userId }).loadAllProgress().find(progress => progress.date === today) ?? null,
-    midword: createMidwordStorage(window.localStorage, { userId }).loadProgress(today)
-  }, now);
+  const snapshot = loadDailyChallenge(localDateString(now), userId, now);
   const finished = snapshot.games.filter(game => game.state === "finished").length;
 
   return <section className="profile-daily-progress player-page__card" aria-labelledby="profile-daily-title">

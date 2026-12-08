@@ -1,7 +1,7 @@
 import Foundation
 
 enum DailyChallengeGame: String, CaseIterable, Identifiable {
-    case backword, crossword, anagram, midword
+    case backword, crossword, anagram, midword, decifr
 
     var id: String { rawValue }
 
@@ -11,6 +11,7 @@ enum DailyChallengeGame: String, CaseIterable, Identifiable {
         case .crossword: return "Quick Crossword"
         case .anagram: return "Anagram"
         case .midword: return "Midword"
+        case .decifr: return "Decifr"
         }
     }
 }
@@ -71,7 +72,7 @@ struct DailyChallengeSnapshot: Equatable {
     /// In-memory display data only; never written to game progress or ratings.
     static func celebrationPreview(date: String) -> DailyChallengeSnapshot {
         var preview = DailyChallengeSnapshot(date: date)
-        for (game, points) in zip(DailyChallengeGame.allCases, [5, 4, 3, 0]) {
+        for (game, points) in zip(DailyChallengeGame.allCases, [5, 4, 3, 0, 2]) {
             preview.set(game, state: .finished(won: points > 0), earnedPoints: points)
         }
         return preview
@@ -85,6 +86,7 @@ struct DailyChallengeSnapshot: Equatable {
         dailyPuzzle: Puzzle? = nil,
         anagram: AnagramProgress? = nil,
         midword: MidwordProgress? = nil,
+        decifr: DecifrHistoryEntry? = nil,
         now: Date = Date()
     ) {
         self.date = date
@@ -163,6 +165,16 @@ struct DailyChallengeSnapshot: Equatable {
                 fraction: !finished && started ? Double(intervals) / 7 : nil,
                 progressDetail: !finished && started ? "\(intervals) 30-second intervals elapsed" : nil,
                 completedAt: midword.completedAt, earnedPoints: midword.releaseDateScore)
+        }
+        if let decifr, decifr.date == date {
+            if let score = decifr.score {
+                let completedAt = decifr.updatedAt.map(Date.init(timeIntervalSince1970:))
+                set(.decifr, state: .finished(won: score > 0), completedAt: completedAt, earnedPoints: score)
+            } else if let guesses = decifr.guessCount, guesses > 0 {
+                let limit = DecifrDailyPuzzle.attemptLimit
+                set(.decifr, state: .inProgress, fraction: Double(min(guesses, limit - 1)) / Double(limit),
+                    progressDetail: "\(guesses) of \(limit) guesses used")
+            }
         }
     }
 

@@ -1,10 +1,14 @@
 import Foundation
 
 protocol DailyChallengeProgressLoading {
+    @MainActor
     func load(date: String, dailyPuzzle: Puzzle?, now: Date) -> DailyChallengeSnapshot
 }
 
-struct DailyChallengeProgressStore: DailyChallengeProgressLoading {
+final class DailyChallengeProgressStore: DailyChallengeProgressLoading {
+    @MainActor private lazy var decifr = DecifrService()
+
+    @MainActor
     func load(date: String, dailyPuzzle: Puzzle?, now: Date) -> DailyChallengeSnapshot {
         let crosswords: [UserProgress]
         if let dailyPuzzle, dailyPuzzle.date == date {
@@ -12,11 +16,12 @@ struct DailyChallengeProgressStore: DailyChallengeProgressLoading {
         } else {
             crosswords = UserProgress.loadAll()
         }
+        let account = ProgressStorageNamespace.accountID.flatMap(UUID.init(uuidString:))
         return DailyChallengeSnapshot(
             date: date, backword: BackwordProgress.load(date: date),
             crosswords: crosswords, dailyPuzzle: dailyPuzzle,
             anagram: AnagramProgress.load(date: date), midword: MidwordProgress.load(date: date),
-            now: now
+            decifr: decifr.cachedHistoryEntry(account: account, date: date), now: now
         )
     }
 }
@@ -48,6 +53,6 @@ struct DailyChallengeCelebrationStore: DailyChallengeCelebrationStoring {
 
     private func key(date: String, accountID: String?) -> String {
         let namespace = accountID.map { "account:\($0)" } ?? "guest"
-        return "home.dailyChallenge.celebrated.\(namespace).\(date)"
+        return "home.dailyChallenge.celebrated.v2.\(namespace).\(date)"
     }
 }

@@ -46,6 +46,12 @@ export function cachedDecifrProgress(account: string | undefined, date: string):
   return decodeProgress(read<SavedProgress>(progressKey(account, date))?.progress, date);
 }
 
+export function cachedDecifrHistoryEntry(account: string | undefined, date: string): DecifrHistoryEntry | null {
+  const saved = read<DecifrHistoryEntry[]>(historyKey(account));
+  const cloud = Array.isArray(saved) ? saved.find((entry) => entry.date === date) : undefined;
+  return mergeCachedProgress(account, date, cloud);
+}
+
 export function cachedDecifrHistory(account: string | undefined): DecifrHistoryEntry[] {
   const saved = read<DecifrHistoryEntry[]>(historyKey(account));
   const history = new Map((Array.isArray(saved) ? saved : []).map((entry) => [entry.date, entry]));
@@ -56,21 +62,23 @@ export function cachedDecifrHistory(account: string | undefined): DecifrHistoryE
     if (!key.startsWith(puzzlePrefix)) continue;
     const date = key.slice(puzzlePrefix.length);
     if (!isLocalDateString(date)) continue;
-    const puzzle = cachedDecifrPuzzle(date);
-    if (!puzzle) continue;
-    const existing = history.get(date) ?? { date, score: null, updatedAt: null };
-    const progress = cachedDecifrProgress(account, date);
-    if (!progress) {
-      history.set(date, existing);
-      continue;
-    }
-    const guessCount = progress.guesses.length;
-    const score = progress.guesses.at(-1) === puzzle.answer ? decifrPoints(guessCount)
-      : guessCount === attemptLimit ? 0 : null;
-    const updatedAt = Date.parse(progress.updatedAt) / 1000;
-    history.set(date, preferredHistoryEntry(existing, { date, score, updatedAt, guessCount }));
+    const entry = mergeCachedProgress(account, date, history.get(date));
+    if (entry) history.set(date, entry);
   }
   return [...history.values()];
+}
+
+function mergeCachedProgress(account: string | undefined, date: string, cloud?: DecifrHistoryEntry): DecifrHistoryEntry | null {
+  const puzzle = cachedDecifrPuzzle(date);
+  if (!puzzle) return cloud ?? null;
+  const existing = cloud ?? { date, score: null, updatedAt: null };
+  const progress = cachedDecifrProgress(account, date);
+  if (!progress) return existing;
+  const guessCount = progress.guesses.length;
+  const score = progress.guesses.at(-1) === puzzle.answer ? decifrPoints(guessCount)
+    : guessCount === attemptLimit ? 0 : null;
+  const updatedAt = Date.parse(progress.updatedAt) / 1000;
+  return preferredHistoryEntry(existing, { date, score, updatedAt, guessCount });
 }
 
 function preferredHistoryEntry(saved: DecifrHistoryEntry, local: DecifrHistoryEntry): DecifrHistoryEntry {

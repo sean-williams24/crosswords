@@ -14,17 +14,18 @@ struct DailyChallengeCelebrationViewModelTests {
         let observation = model.$step.sink { steps.append($0) }
         await model.reveal(reduceMotion: false)
         withExtendedLifetime(observation) {
-            #expect(steps == [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+            #expect(steps == [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
         }
         #expect(delays == [.milliseconds(300), .milliseconds(300), .milliseconds(450),
                            .milliseconds(300), .milliseconds(450), .milliseconds(300),
-                           .milliseconds(450), .milliseconds(300), .milliseconds(450)])
+                           .milliseconds(450), .milliseconds(300), .milliseconds(450),
+                           .milliseconds(300), .milliseconds(450)])
         #expect(DailyChallengeGame.allCases.allSatisfy { model.showsGame($0) && model.showsPoints($0) })
         #expect(model.showsTotal)
     }
 
     @Test("Every intermediate stage reveals only the expected game and point labels",
-          arguments: Array(0...8))
+          arguments: Array(0...10))
     func intermediateStages(step: Int) async {
         var pauses = 0
         let model = DailyChallengeCelebrationViewModel { _ in

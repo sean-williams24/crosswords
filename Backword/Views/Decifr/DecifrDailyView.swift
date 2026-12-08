@@ -3,11 +3,13 @@ import SwiftUI
 struct DecifrDailyView: View {
     @EnvironmentObject private var accountService: AccountService
     @StateObject private var model = DecifrDayViewModel()
+    var completionNavigation: ((String) -> DailyCompletionNavigation)? = nil
 
     var body: some View {
         Group {
-            if model.account == accountService.userID, let game = model.game {
+            if model.account == accountService.userID, let game = model.game, let puzzle = model.puzzle {
                 DecifrView(viewModel: game, daily: model)
+                    .environment(\.dailyCompletionNavigation, completionNavigation?(puzzle.date))
                     .id(gameID)
             } else {
                 status

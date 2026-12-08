@@ -52,6 +52,7 @@ struct DecifrStatsSheet: View {
             if let score = game.dailyScore {
                 Text("\(score) / 5 points").font(AppFont.caption())
             }
+            DailyGameCompletionActions()
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 VStack {
                     Text("NEXT DECIFR IN")

@@ -148,7 +148,7 @@ describe("web home dashboard", () => {
       const gameplay = screen.getByRole("dialog", { name: "Your Daily Intervls" });
       expect(within(gameplay).getByRole("heading")).toHaveFocus();
       expect(within(gameplay).getAllByRole("listitem").map(row => row.querySelector("img")?.alt ?? row.querySelector("strong")?.textContent)).toEqual([
-        "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword"
+        "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword", "DECIFR"
       ]);
       for (const row of within(gameplay).getAllByRole("listitem")) {
         const score = within(row).getByText("/ 5");
@@ -245,7 +245,7 @@ describe("web home dashboard", () => {
     vi.stubEnv("DEV", true);
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     try {
-      localStorage.setItem("intervls:daily-celebrated:guest:" + localDateString(), "existing");
+      localStorage.setItem("intervls:daily-celebrated:v2:guest:" + localDateString(), "existing");
       const before = Array.from({ length: localStorage.length }, (_, i) => [localStorage.key(i), localStorage.getItem(localStorage.key(i)!)]);
       renderDashboard();
       const preview = () => {
@@ -255,13 +255,13 @@ describe("web home dashboard", () => {
         expect(screen.queryByRole("dialog", { name: "Game navigation" })).not.toBeInTheDocument();
         expect(screen.queryByRole("dialog", { name: "Debug" })).not.toBeInTheDocument();
         const dialog = screen.getByRole("dialog", { name: "Todays Intervls Complete" });
-        expect(within(dialog).getByText("DAILY TOTAL").parentElement).toHaveTextContent("12 / 20");
-        expect(Array.from(dialog.querySelectorAll(".daily-celebration__score b"), element => element.textContent)).toEqual(["5", "4", "3", "0"]);
+        expect(within(dialog).getByText("DAILY TOTAL").parentElement).toHaveTextContent("14 / 25");
+        expect(Array.from(dialog.querySelectorAll(".daily-celebration__score b"), element => element.textContent)).toEqual(["5", "4", "3", "0", "2"]);
         fireEvent.click(within(dialog).getByRole("button", { name: "Back to home" }));
       };
       preview();
       preview();
-      expect(screen.getByRole("group", { name: "Today's daily challenge, 0 of 20 points, 0 of 4 games finished" })).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Today's daily challenge, 0 of 25 points, 0 of 5 games finished" })).toBeInTheDocument();
       expect(Array.from({ length: localStorage.length }, (_, i) => [localStorage.key(i), localStorage.getItem(localStorage.key(i)!)] )).toEqual(before);
       expect(sessionStorage.getItem("intervls:daily-attempt")).toBeNull();
     } finally {

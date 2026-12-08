@@ -7,16 +7,16 @@ struct DailyChallengeSnapshotTests {
     private let date = DailyChallengeFixtures.date
     private let now = DailyChallengeFixtures.now
 
-    @Test("The four games keep a fixed order and denominator", arguments: [0, 1, 2, 3, 4])
+    @Test("The five games keep a fixed order and denominator", arguments: [0, 1, 2, 3, 4, 5])
     func counts(finished: Int) {
         let snapshot = DailyChallengeFixtures.snapshot(finished: finished)
-        #expect(snapshot.games.map(\.game) == [.backword, .crossword, .anagram, .midword])
+        #expect(snapshot.games.map(\.game) == [.backword, .crossword, .anagram, .midword, .decifr])
         #expect(snapshot.finishedCount == finished)
-        #expect(snapshot.isComplete == (finished == 4))
-        #expect(snapshot.possiblePoints == 20)
+        #expect(snapshot.isComplete == (finished == 5))
+        #expect(snapshot.possiblePoints == 25)
     }
 
-    @Test("Today's points combine all four games, including an unfinished crossword")
+    @Test("Today's points combine all five games, including an unfinished crossword")
     func combinedPoints() {
         var backword = BackwordProgress(date: date)
         backword.guesses = ["CASTLE", "PUZZLE"]
@@ -31,16 +31,17 @@ struct DailyChallengeSnapshotTests {
         midword.won = true
         midword.releaseDateScore = 2
         let snapshot = DailyChallengeSnapshot(
-            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword
+            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword,
+            decifr: DecifrHistoryEntry(date: date, score: 5, updatedAt: now.timeIntervalSince1970)
         )
-        #expect(snapshot.games.map(\.earnedPoints) == [4, 3, 3, 2])
-        #expect(snapshot.earnedPoints == 12)
-        #expect(snapshot.possiblePoints == 20)
-        #expect(snapshot.finishedCount == 3)
+        #expect(snapshot.games.map(\.earnedPoints) == [4, 3, 3, 2, 5])
+        #expect(snapshot.earnedPoints == 17)
+        #expect(snapshot.possiblePoints == 25)
+        #expect(snapshot.finishedCount == 4)
         #expect(!snapshot.isComplete)
     }
 
-    @Test("A perfect day earns all twenty points")
+    @Test("A perfect day earns all 25 points")
     func perfectPoints() {
         var backword = BackwordProgress(date: date)
         backword.guesses = ["PUZZLE"]
@@ -56,10 +57,23 @@ struct DailyChallengeSnapshotTests {
         midword.won = true
         midword.releaseDateScore = 5
         let snapshot = DailyChallengeSnapshot(
-            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword
+            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword,
+            decifr: DecifrHistoryEntry(date: date, score: 5, updatedAt: now.timeIntervalSince1970)
         )
         #expect(snapshot.earnedPoints == snapshot.possiblePoints)
         #expect(snapshot.isComplete)
+    }
+
+    @Test("Decifr marks accepted guesses as progress and ignores other release dates")
+    func decifrProgress() {
+        let entry = DecifrHistoryEntry(date: date, updatedAt: now.timeIntervalSince1970, guessCount: 5)
+        let progress = DailyChallengeSnapshot(date: date, decifr: entry)[.decifr]
+        #expect(progress.state == .inProgress)
+        #expect(progress.fillFraction == 5.0 / 6.0)
+        #expect(progress.accessibilityLabel == "Decifr: In progress, 5 of 6 guesses used")
+        #expect(progress.earnedPoints == 0)
+        #expect(progress.completedAt == nil)
+        #expect(DailyChallengeSnapshot(date: "2026-11-08", decifr: entry)[.decifr].state == .notStarted)
     }
 
     @Test("Crossword points follow completion thresholds and hint penalties",
@@ -95,7 +109,7 @@ struct DailyChallengeSnapshotTests {
         crossword.releaseDateScore = 4
         let snapshot = DailyChallengeSnapshot(date: date, crosswords: [crossword])
         #expect(snapshot.earnedPoints == 4)
-        #expect(snapshot.possiblePoints == 20)
+        #expect(snapshot.possiblePoints == 25)
         #expect(DailyChallengeSnapshot(date: date).earnedPoints == 0)
     }
 
@@ -222,7 +236,8 @@ struct DailyChallengeSnapshotTests {
         var midword = MidwordProgress(date: date)
         midword.completedAt = now
         let snapshot = DailyChallengeSnapshot(
-            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword
+            date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword,
+            decifr: DecifrHistoryEntry(date: date, score: 0, updatedAt: now.timeIntervalSince1970)
         )
         #expect(snapshot.isComplete)
         #expect(snapshot.earnedPoints == 0)
@@ -299,7 +314,9 @@ enum DailyChallengeFixtures {
         if finished >= 4 { midword.completedAt = at; midword.won = true }
         return DailyChallengeSnapshot(
             date: date, backword: backword, crosswords: finished >= 2 ? [crossword] : [],
-            anagram: finished >= 3 ? anagram : nil, midword: midword, now: at
+            anagram: finished >= 3 ? anagram : nil, midword: midword,
+            decifr: finished >= 5 ? DecifrHistoryEntry(date: date, score: 5, updatedAt: at.timeIntervalSince1970) : nil,
+            now: at
         )
     }
 }
