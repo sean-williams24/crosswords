@@ -1469,6 +1469,28 @@ isolated database. Generate the initial 28-day schedule with
 before applying it and keep the schedule server-side. Keep each published
 answer fixed so clients with cached content play the same round.
 
+### Deduce puzzle generation
+
+`generate-deduce.yml` runs Mondays at 10:45 UTC. It fills missing dates from
+the oldest local date still active worldwide through 27 days after the current
+date in Pacific/Kiritimati, starting at or after the first seeded release.
+Existing releases retain their answers, and each answer can appear only once.
+The workflow reads the entire release history to enforce this across runs.
+
+`Backend/automate_deduce.py` randomly samples unused words from the shared
+six-letter guess list with an English wordfreq Zipf score of at least 3.5.
+GPT-5.4 screens up to four batches of 60 for familiar, family-friendly words.
+Each batch requires one valid decision per candidate. A full schedule skips AI
+review. The workflow inserts a complete replenishment batch in one request
+after approval and keeps future answers out of run output and issues.
+
+Run **Generate Deduce Puzzles** manually on `main` to check coverage. The
+default dry run reads Supabase and reviews any needed candidates. Select
+**Publish new puzzles to Supabase** to fill the missing dates. If a run fails,
+check the dates and error in its summary, then rerun after fixing the cause.
+The rerun reads the current schedule before preparing a new batch. An empty
+project needs the initial SQL seed before the workflow can replenish it.
+
 ## Website Backword Parity
 
 Backword and Midword fade the bottom 32 points of the iOS gameplay scroll view
@@ -2802,6 +2824,7 @@ The `Backend/` folder is organised into two tiers:
 | `generate_weekly_puzzle.py` | `generate-weekly-puzzles.yml` | Generates 10 weekly 13×13 puzzles when < 5 remain queued |
 | `generate_wotd.py` | `generate-wotd.yml` | Generates 7 Words of the Day and uploads to Supabase |
 | `generate_backword.py` | `generate-backword.yml` | Generates 7 Backword words and uploads to Supabase |
+| `automate_deduce.py` | `generate-deduce.yml` | Reviews unused six-letter answers and maintains the Deduce release buffer |
 
 **Utility — run manually as needed:**
 

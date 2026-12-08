@@ -46,6 +46,8 @@ Backend/*.py
 !Backend/test_supabase_account_schema.py
 !Backend/prepare_deduce_schedule.py
 !Backend/test_prepare_deduce_schedule.py
+!Backend/automate_deduce.py
+!Backend/test_automate_deduce.py
 !Backend/word_bank_safety.py
 !Backend/audit_answer_giveaways.py
 !Backend/audit_unreleased_puzzles.py

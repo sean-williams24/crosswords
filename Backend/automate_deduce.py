@@ -1,0 +1,230 @@
+"""Review new Deduce answers and fill the upcoming Supabase release schedule."""
+
+import argparse
+from datetime import date, datetime, timedelta, timezone
+import json
+import os
+import random
+from zoneinfo import ZoneInfo
+
+from prepare_deduce_schedule import guess_words
+
+
+TARGET_DAYS = 28
+MIN_ZIPF = 3.5
+PAGE_SIZE = 1000
+BATCH_SIZE = 60
+MAX_BATCHES = 4
+MODEL = "gpt-5.4"
+
+REVIEW_PROMPT = """Screen six-letter English answers for a family-friendly daily word game.
+Approve only familiar standalone words a general audience could reasonably guess.
+Common US and UK spellings and words with repeated letters are welcome.
+Reject proper names, brands, abbreviations, obscure or specialist terms, and words
+with offensive, explicit, or otherwise unsuitable common meanings. Reject if unsure.
+Return exactly one decision for each supplied word. Copy each word exactly."""
+
+REVIEW_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "deduce_review",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["reviews"],
+            "properties": {
+                "reviews": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["word", "accept"],
+                        "properties": {
+                            "word": {"type": "string"},
+                            "accept": {"type": "boolean"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+}
+
+
+class DeduceGenerationError(RuntimeError):
+    """An error whose message is safe for workflow logs."""
+
+
+def fetch_existing(client):
+    rows = []
+    while True:
+        offset = len(rows)
+        try:
+            page = (
+                client.table("deduce_puzzles")
+                .select("date,answer")
+                .order("date")
+                .range(offset, offset + PAGE_SIZE - 1)
+                .execute()
+                .data
+            )
+        except Exception:
+            raise DeduceGenerationError(
+                "Could not read the Deduce schedule from Supabase. Check the credentials and migration."
+            ) from None
+        if not page:
+            return rows
+        rows.extend(page)
+
+
+def coverage_window(now: datetime, first_release: date) -> tuple[date, date]:
+    # UTC−12 is the last timezone to finish a given local date.
+    last_timezone_today = now.astimezone(timezone(timedelta(hours=-12))).date()
+    first_timezone_today = now.astimezone(ZoneInfo("Pacific/Kiritimati")).date()
+    start = max(last_timezone_today, first_release)
+    target = first_timezone_today + timedelta(days=TARGET_DAYS - 1)
+    return start, target
+
+
+def eligible_words(used: set[str]) -> list[str]:
+    from wordfreq import zipf_frequency
+
+    return [
+        word for word in guess_words()
+        if word not in used and zipf_frequency(word.lower(), "en") >= MIN_ZIPF
+    ]
+
+
+def review_words(batch: list[str]) -> dict:
+    from openai import OpenAI
+
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise DeduceGenerationError("OPENAI_API_KEY is required when the schedule has missing dates.")
+    try:
+        with OpenAI(timeout=90) as client:
+            response = client.chat.completions.create(
+                model=MODEL,
+                messages=[
+                    {"role": "system", "content": REVIEW_PROMPT},
+                    {"role": "user", "content": json.dumps({"words": batch})},
+                ],
+                response_format=REVIEW_FORMAT,
+            )
+    except Exception:
+        raise DeduceGenerationError(
+            "The Deduce review request failed. Check the OpenAI credentials and API access."
+        ) from None
+
+    if not response.choices:
+        raise DeduceGenerationError("The Deduce reviewer did not return a decision.")
+    choice = response.choices[0]
+    if choice.finish_reason != "stop" or choice.message.refusal or not choice.message.content:
+        raise DeduceGenerationError("The Deduce reviewer did not return a complete decision.")
+    try:
+        return json.loads(choice.message.content)
+    except json.JSONDecodeError:
+        raise DeduceGenerationError("The Deduce reviewer returned invalid JSON.") from None
+
+
+def approved_words(batch: list[str], response: object) -> list[str]:
+    error = "Deduce review decisions must match the submitted words exactly."
+    if not isinstance(response, dict) or response.keys() != {"reviews"} or not isinstance(response["reviews"], list):
+        raise DeduceGenerationError(error)
+
+    expected = set(batch)
+    decisions = {}
+    for review in response["reviews"]:
+        if not isinstance(review, dict) or review.keys() != {"word", "accept"}:
+            raise DeduceGenerationError(error)
+        word = review["word"]
+        accept = review["accept"]
+        if not isinstance(word, str) or word not in expected or word in decisions or type(accept) is not bool:
+            raise DeduceGenerationError(error)
+        decisions[word] = accept
+    if decisions.keys() != expected:
+        raise DeduceGenerationError(error)
+    return [word for word in batch if decisions[word]]
+
+
+def select_answers(candidates: list[str], needed: int, reviewer) -> list[str]:
+    if len(candidates) < needed:
+        raise DeduceGenerationError(f"Only {len(candidates)} eligible answers remain for {needed} missing dates.")
+    sample = random.SystemRandom().sample(candidates, min(len(candidates), BATCH_SIZE * MAX_BATCHES))
+    approved = []
+    for offset in range(0, len(sample), BATCH_SIZE):
+        batch = sample[offset:offset + BATCH_SIZE]
+        approved.extend(approved_words(batch, reviewer(batch)))
+        if len(approved) >= needed:
+            return approved[:needed]
+    raise DeduceGenerationError(f"AI review approved {len(approved)} of the {needed} answers needed to fill the schedule.")
+
+
+def replenish(client, now: datetime, *, publish: bool, reviewer=review_words) -> None:
+    existing = fetch_existing(client)
+    if not existing:
+        raise DeduceGenerationError(
+            "The Deduce schedule is empty. Seed the first release with prepare_deduce_schedule.py."
+        )
+
+    scheduled_dates = {date.fromisoformat(row["date"]) for row in existing}
+    start, target = coverage_window(now, min(scheduled_dates))
+    if start > target:
+        print(f"- First release is {start}, after the current coverage target of {target}.")
+        return
+    window = (start + timedelta(days=offset) for offset in range((target - start).days + 1))
+    missing = [day for day in window if day not in scheduled_dates]
+    print(f"- Coverage window: {start} to {target}")
+    print(f"- Missing dates: {len(missing)}")
+    if not missing:
+        print("- Schedule is already full.")
+        return
+
+    used = {row["answer"] for row in existing}
+    answers = select_answers(eligible_words(used), len(missing), reviewer)
+    if not publish:
+        print(f"- Dry run selected {len(answers)} answers. Supabase was read only.")
+        return
+
+    rows = [
+        {"date": day.isoformat(), "answer": answer}
+        for day, answer in zip(missing, answers, strict=True)
+    ]
+    try:
+        client.table("deduce_puzzles").insert(rows, returning="minimal").execute()
+    except Exception:
+        # The date and answer constraints reject a conflicting batch in full.
+        # After a conflict or a lost response, the next run starts with a fresh read.
+        raise DeduceGenerationError(
+            "Could not confirm the Deduce insert. Check the Supabase status and rerun to re-read the schedule."
+        ) from None
+    print(f"- Published {len(rows)} new puzzles.")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true", help="Review new answers without writing to Supabase")
+    mode.add_argument("--publish", action="store_true", help="Review and insert the missing puzzles")
+    args = parser.parse_args()
+
+    print("## Deduce generation")
+    try:
+        from supabase import create_client
+
+        url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_KEY")
+        if not url or not key:
+            raise DeduceGenerationError("SUPABASE_URL and service-role SUPABASE_KEY are required.")
+        replenish(create_client(url, key), datetime.now(timezone.utc), publish=args.publish)
+    except DeduceGenerationError as error:
+        print(f"- Failed: {error}")
+        return 1
+    except Exception:
+        # API exception bodies may contain unpublished answers or credentials.
+        print("- Failed: unexpected error while preparing the Deduce schedule.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
