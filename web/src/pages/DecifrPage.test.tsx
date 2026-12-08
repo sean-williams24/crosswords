@@ -107,6 +107,24 @@ it("centres the compact game board and title and reserves room for the logo besi
   }
 });
 
+it("shows daily rules and scores in the shared instruction sections", async () => {
+  const user = userEvent.setup();
+  render(page());
+  await user.click(await screen.findByRole("button", { name: "Rules" }));
+
+  const dialog = within(screen.getByRole("dialog", { name: "How to Play" }));
+  for (const name of ["Six guesses to decipher today’s word", "Read the tiles", "Scoring"]) {
+    expect(dialog.getByRole("heading", { name }).parentElement).toHaveClass("game-instructions__section");
+  }
+  expect(dialog.getAllByRole("term").map((term) => term.textContent)).toEqual([
+    "Win in 1 or 2 guesses", "Win in 3 guesses", "Win in 4 guesses",
+    "Win in 5 guesses", "Win in 6 guesses", "Loss or missed"
+  ]);
+  expect(dialog.getAllByRole("definition").map((definition) => definition.textContent))
+    .toEqual(["5 pts", "4 pts", "3 pts", "2 pts", "1 pt", "0 pts"]);
+  expect(dialog.queryByText("LETTER")).not.toBeInTheDocument();
+});
+
 it("uses the shared navigation and keeps the draft while the menu is open", async () => {
   const user = userEvent.setup();
   render(page());

@@ -17,17 +17,25 @@ function expectGuessesUsed(used: number) {
   expect(counter.querySelectorAll(".is-used")).toHaveLength(used);
 }
 
-it("shows the colour key only in How to Play and preserves the draft while it is open", async () => {
+it("shows a practice example in How to Play and preserves the draft while it is open", async () => {
   const user = openPlaytest();
   const rules = screen.getByRole("button", { name: "Rules" });
-  expect(screen.queryByRole("list", { name: "Feedback guide" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Example guess" })).not.toBeInTheDocument();
   await user.keyboard("tell");
   await user.click(rules);
 
   const dialog = screen.getByRole("dialog", { name: "How to Play" });
-  const guide = within(dialog).getByRole("list", { name: "Feedback guide" });
-  expect(within(guide).getAllByRole("listitem").map((item) => item.querySelector("[data-feedback]")?.getAttribute("data-feedback")))
-    .toEqual(["rightPlace", "elsewhere", "noMatch"]);
+  const instructions = within(dialog);
+  expect(instructions.getByRole("heading", { name: "Six guesses to decipher the word" })).toBeInTheDocument();
+  expect(instructions.queryByRole("heading", { name: "Scoring" })).not.toBeInTheDocument();
+  const example = within(instructions.getByRole("list", { name: "Example guess" }));
+  expect(example.getByText("C, Right place")).toBeInTheDocument();
+  expect(example.getByText("E, Elsewhere")).toBeInTheDocument();
+  expect(example.getByText("D, Elsewhere")).toBeInTheDocument();
+  expect(instructions.getByText("E and D each belong in a different spot.")).toBeInTheDocument();
+  expect(instructions.queryByText(/Invalid words and guesses/)).not.toBeInTheDocument();
+  expect(example.getByText("N, Right place")).toBeInTheDocument();
+  expect(example.getByText("N, No remaining match")).toBeInTheDocument();
   expect(within(dialog).getByRole("button", { name: "Close How to Play" })).toHaveFocus();
 
   await user.keyboard("er{Backspace}{Escape}");

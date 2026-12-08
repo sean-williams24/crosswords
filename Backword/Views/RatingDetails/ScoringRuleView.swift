@@ -79,18 +79,17 @@ struct ScoringRuleView: View {
         )
     }
 
+    static let decifrRows = [
+        ("Win in 1 or 2 guesses", "5 pts"),
+        ("Win in 3 guesses", "4 pts"),
+        ("Win in 4 guesses", "3 pts"),
+        ("Win in 5 guesses", "2 pts"),
+        ("Win in 6 guesses", "1 pt"),
+        ("Loss or missed", "0 pts"),
+    ]
+
     static func decifr() -> ScoringRuleView {
-        ScoringRuleView(
-            title: "Decifr",
-            rows: [
-                ("Win in 1 or 2 guesses", "5 pts"),
-                ("Win in 3 guesses", "4 pts"),
-                ("Win in 4 guesses", "3 pts"),
-                ("Win in 5 guesses", "2 pts"),
-                ("Win in 6 guesses", "1 pt"),
-                ("Loss or missed", "0 pts"),
-            ]
-        )
+        ScoringRuleView(title: "Decifr", rows: decifrRows)
     }
 
     static func anagram() -> ScoringRuleView {

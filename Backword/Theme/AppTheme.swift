@@ -385,6 +385,10 @@ struct AppLayout {
     static let midwordBoardRowSpacing: CGFloat = 18
     static let midwordGameplayTopPadding: CGFloat = 8
     static let gameScrollFadeHeight: CGFloat = 32
+    static let gameInstructionSectionSpacing: CGFloat = 18
+    static let gameInstructionItemSpacing: CGFloat = 12
+    static let gameInstructionRowSpacing: CGFloat = 10
+    static let gameInstructionIconSize: CGFloat = 22
     static let midwordGuessCellSize: CGFloat = 38
     static let midwordBoardHistorySpacing: CGFloat = 16
     static let midwordGuessHeadingSpacing: CGFloat = 12
@@ -394,6 +398,7 @@ struct AppLayout {
     static let midwordCompletionCelebrationScale: CGFloat = 1.06
     static let decifrBoardMaxWidth: CGFloat = 464
     static let decifrPreferredCellSize: CGFloat = 68
+    static let decifrInstructionCellSize: CGFloat = 34
     static let decifrLetterFontSize: CGFloat = 21
     static let decifrCapsuleWidth: CGFloat = 36
     static let decifrCapsuleHeight: CGFloat = 10

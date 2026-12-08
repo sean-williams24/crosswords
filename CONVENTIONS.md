@@ -1443,6 +1443,11 @@ function derives the outcome from the answer. An active board with typed input
 defers cloud restores until reopened. Daily Intervls and the archive have their
 own game lists.
 
+How to Play uses the same section pattern as Midword and Anagram, with Decifr’s
+own tile colours. The fixed CANNED guess against CANDLE uses the game’s feedback
+logic to show a right-place letter, a displaced letter, and an extra copy of a
+letter. Only the daily rules include the rating points table.
+
 ### Decifr rating and streaks
 
 A solve in one or two guesses earns five points. Solves in three through six

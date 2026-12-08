@@ -53,7 +53,7 @@ struct DecifrView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
             if sheet == .rules {
-                DecifrInstructionsView()
+                DecifrInstructionsView(isPractice: viewModel.isPractice)
                     .presentationDetents([.fraction(0.85)])
                     .presentationDragIndicator(.visible)
             } else if let daily {

@@ -10,15 +10,16 @@ const winLetterStaggerMs = 110;
 const winLetterDurationMs = 360;
 export const winRevealDurationMs = (wordLength - 1) * winLetterStaggerMs + winLetterDurationMs;
 
-export function GuessBoard({ guesses, draft, celebrating = false }: {
+export function GuessBoard({ guesses, draft, celebrating = false, guessListLabel = "Submitted guesses" }: {
   guesses: readonly Guess[];
   draft: string | null;
   celebrating?: boolean;
+  guessListLabel?: string;
 }) {
   return (
     <div className="six-letter-board">
       {guesses.length > 0 ? (
-        <ol aria-label="Submitted guesses" className="six-letter-guesses" role="list">
+        <ol aria-label={guessListLabel} className="six-letter-guesses" role="list">
           {guesses.map(({ word, feedback }, guessIndex) => {
             const winningRow = celebrating && guessIndex === guesses.length - 1;
             return (

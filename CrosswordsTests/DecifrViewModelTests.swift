@@ -49,6 +49,27 @@ struct DecifrViewModelTests {
             [.noMatch, .rightPlace, .elsewhere, .noMatch, .rightPlace, .noMatch])
     }
 
+    @Test("The rules example uses a valid guess and shows each kind of feedback")
+    func instructionsExampleMatchesGameFeedback() {
+        let example = DecifrInstructionsExampleView.guess
+
+        #expect(DecifrService.acceptsGuess(example.word))
+        #expect(DecifrService.acceptsGuess(DecifrInstructionsExampleView.answer))
+        #expect(example.feedback == [.rightPlace, .rightPlace, .rightPlace, .noMatch, .elsewhere, .elsewhere])
+    }
+
+    @Test("The rules scoring rows agree with the points awarded in daily play")
+    func instructionsScoringMatchesDailyPoints() {
+        let counts = [2, 3, 4, 5, 6, 0]
+        let labels = counts.map { count in
+            let points = DecifrDailyPuzzle.points(forWinningGuess: count)
+            return points == 1 ? "1 pt" : "\(points) pts"
+        }
+
+        #expect(ScoringRuleView.decifrRows.map(\.1) == labels)
+        #expect(DecifrDailyPuzzle.points(forWinningGuess: 1) == DecifrDailyPuzzle.points(forWinningGuess: 2))
+    }
+
     @Test("Keys keep their strongest feedback and improve when a letter is placed exactly")
     func keyboardKeepsBestFeedback() {
         let model = DecifrViewModel(isValidWord: { ["TELLER", "STREAM"].contains($0) })

@@ -107,7 +107,7 @@ export function SixLetterPageLayout({ game, stats, children }: SixLetterPageLayo
           {game ? <SixLetterGame celebrating={celebrating} dispatch={game.dispatch} inputBlocked={inputBlocked}
             onNextPuzzle={completionDismissed ? nextPuzzle : undefined} round={game.round} /> : children}
         </main>
-        {showInstructions ? <SixLetterInstructions onClose={() => setShowInstructions(false)} /> : null}
+        {showInstructions ? <SixLetterInstructions isPractice={round?.answerIndex != null} onClose={() => setShowInstructions(false)} /> : null}
         {showStats && stats ? <BackwordStats gameName="Decifr" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
         {showCompletion && round ? <SixLetterCompletion onClose={closeCompletion} onNextPuzzle={nextPuzzle} round={round} stats={stats} /> : null}
       </div>
