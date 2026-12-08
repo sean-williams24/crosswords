@@ -1471,23 +1471,27 @@ answer fixed so clients with cached content play the same round.
 
 ### Deduce puzzle generation
 
-`generate-deduce.yml` runs Mondays at 10:45 UTC. It fills missing dates from
-the oldest local date still active worldwide through 27 days after the current
-date in Pacific/Kiritimati, starting at or after the first seeded release.
-Existing releases retain their answers, and each answer can appear only once.
-The workflow reads the entire release history to enforce this across runs.
+`generate-deduce.yml` runs Mondays at 10:45 UTC. It first checks Supabase for
+28 consecutive puzzle days from the current date in Pacific/Kiritimati, or from
+the first seeded release if it is later. It also checks any earlier dates that
+are still active elsewhere. With full coverage it finishes without calling
+OpenAI. When coverage is short, it generates exactly 28 new puzzles. It fills
+the earliest gaps in that window first, then uses the next unscheduled dates
+after it. The script checks every new answer against the full release history,
+and existing releases retain their answers.
 
 `Backend/automate_deduce.py` randomly samples unused words from the shared
 six-letter guess list with an English wordfreq Zipf score of at least 3.5.
 GPT-5.4 screens up to four batches of 60 for familiar, family-friendly words.
-Each batch requires one valid decision per candidate. A full schedule skips AI
-review. The workflow inserts a complete replenishment batch in one request
-after approval and keeps future answers out of run output and issues.
+Each batch requires one valid decision per candidate. The workflow inserts a
+complete replenishment batch in one request after approval and keeps future
+answers out of run output and issues.
 
 Run **Generate Deduce Puzzles** manually on `main` to check coverage. The
-default dry run reads Supabase and reviews any needed candidates. Select
-**Publish new puzzles to Supabase** to fill the missing dates. If a run fails,
-check the dates and error in its summary, then rerun after fixing the cause.
+default dry run reads Supabase and reviews candidates if coverage is short.
+Select **Publish 28 new puzzles to Supabase if coverage is low** to write the
+batch when needed. If a run fails, check the dates and error in its summary,
+then rerun after fixing the cause.
 The rerun reads the current schedule before preparing a new batch. An empty
 project needs the initial SQL seed before the workflow can replenish it.
 

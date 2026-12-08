@@ -10,7 +10,8 @@ from zoneinfo import ZoneInfo
 from prepare_deduce_schedule import guess_words
 
 
-TARGET_DAYS = 28
+MIN_COVERAGE_DAYS = 28
+REFILL_DAYS = 28
 MIN_ZIPF = 3.5
 PAGE_SIZE = 1000
 BATCH_SIZE = 60
@@ -83,7 +84,7 @@ def coverage_window(now: datetime, first_release: date) -> tuple[date, date]:
     last_timezone_today = now.astimezone(timezone(timedelta(hours=-12))).date()
     first_timezone_today = now.astimezone(ZoneInfo("Pacific/Kiritimati")).date()
     start = max(last_timezone_today, first_release)
-    target = first_timezone_today + timedelta(days=TARGET_DAYS - 1)
+    target = max(first_timezone_today, first_release) + timedelta(days=MIN_COVERAGE_DAYS - 1)
     return start, target
 
 
@@ -100,7 +101,7 @@ def review_words(batch: list[str]) -> dict:
     from openai import OpenAI
 
     if not os.environ.get("OPENAI_API_KEY"):
-        raise DeduceGenerationError("OPENAI_API_KEY is required when the schedule has missing dates.")
+        raise DeduceGenerationError("OPENAI_API_KEY is required when the Deduce schedule needs replenishment.")
     try:
         with OpenAI(timeout=90) as client:
             response = client.chat.completions.create(
@@ -169,26 +170,31 @@ def replenish(client, now: datetime, *, publish: bool, reviewer=review_words) ->
 
     scheduled_dates = {date.fromisoformat(row["date"]) for row in existing}
     start, target = coverage_window(now, min(scheduled_dates))
-    if start > target:
-        print(f"- First release is {start}, after the current coverage target of {target}.")
-        return
     window = (start + timedelta(days=offset) for offset in range((target - start).days + 1))
-    missing = [day for day in window if day not in scheduled_dates]
+    new_dates = [day for day in window if day not in scheduled_dates]
     print(f"- Coverage window: {start} to {target}")
-    print(f"- Missing dates: {len(missing)}")
-    if not missing:
-        print("- Schedule is already full.")
+    print(f"- Missing dates in coverage window: {len(new_dates)}")
+    if not new_dates:
+        print(f"- At least {MIN_COVERAGE_DAYS} days are covered. Skipping generation.")
         return
 
+    new_dates = new_dates[:REFILL_DAYS]
+    next_date = target + timedelta(days=1)
+    while len(new_dates) < REFILL_DAYS:
+        if next_date not in scheduled_dates:
+            new_dates.append(next_date)
+        next_date += timedelta(days=1)
+    print(f"- Preparing {len(new_dates)} new puzzles for {new_dates[0]} to {new_dates[-1]}.")
+
     used = {row["answer"] for row in existing}
-    answers = select_answers(eligible_words(used), len(missing), reviewer)
+    answers = select_answers(eligible_words(used), len(new_dates), reviewer)
     if not publish:
         print(f"- Dry run selected {len(answers)} answers. Supabase was read only.")
         return
 
     rows = [
         {"date": day.isoformat(), "answer": answer}
-        for day, answer in zip(missing, answers, strict=True)
+        for day, answer in zip(new_dates, answers, strict=True)
     ]
     try:
         client.table("deduce_puzzles").insert(rows, returning="minimal").execute()
@@ -205,7 +211,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="Review new answers without writing to Supabase")
-    mode.add_argument("--publish", action="store_true", help="Review and insert the missing puzzles")
+    mode.add_argument("--publish", action="store_true", help="Review and insert 28 puzzles if coverage is low")
     args = parser.parse_args()
 
     print("## Deduce generation")

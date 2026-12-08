@@ -12,6 +12,7 @@ import automate_deduce as automation
 NOW = datetime(2026, 12, 8, 10, 45, tzinfo=timezone.utc)
 START = date(2026, 12, 7)
 TARGET = date(2027, 1, 5)
+CANDIDATES = [f"candidate-{index}" for index in range(28)]
 
 
 def review_all(batch, accept=True):
@@ -55,7 +56,7 @@ class DeduceAutomationTests(unittest.TestCase):
         )
         self.assertEqual(
             automation.coverage_window(NOW, date(2026, 12, 10)),
-            (date(2026, 12, 10), TARGET),
+            (date(2026, 12, 10), date(2027, 1, 6)),
         )
 
     def test_reads_all_history_even_when_supabase_caps_pages(self):
@@ -75,14 +76,19 @@ class DeduceAutomationTests(unittest.TestCase):
             self.assertEqual(automation.eligible_words({"BUTTON"}), ["FOREST", "GARLIC"])
 
     def test_full_schedule_skips_discovery_and_review(self):
-        client, table = supabase_client(seeded_schedule())
-        reviewer = Mock()
-        with patch.object(automation, "eligible_words") as eligible_words:
-            automation.replenish(client, NOW, publish=True, reviewer=reviewer)
-        eligible_words.assert_not_called()
-        reviewer.assert_not_called()
-        table.insert.assert_not_called()
-        self.assertIn("Missing dates: 0", self.output.getvalue())
+        for extra_days in (0, 365):
+            rows = seeded_schedule() + [
+                {"date": (TARGET + timedelta(days=offset)).isoformat(), "answer": f"future-{offset}"}
+                for offset in range(1, extra_days + 1)
+            ]
+            client, table = supabase_client(rows)
+            reviewer = Mock()
+            with self.subTest(extra_days=extra_days), patch.object(automation, "eligible_words") as eligible_words:
+                automation.replenish(client, NOW, publish=True, reviewer=reviewer)
+                eligible_words.assert_not_called()
+                reviewer.assert_not_called()
+                table.insert.assert_not_called()
+        self.assertIn("At least 28 days are covered. Skipping generation.", self.output.getvalue())
 
     def test_empty_schedule_requires_initial_seed(self):
         client, table = supabase_client([])
@@ -90,30 +96,47 @@ class DeduceAutomationTests(unittest.TestCase):
             automation.replenish(client, NOW, publish=True)
         table.insert.assert_not_called()
 
-    def test_publishes_a_single_batch_for_gaps_and_tail(self):
+    def test_publishes_28_puzzles_for_gaps_and_tail(self):
         gap = date(2026, 12, 20)
-        client, table = supabase_client(seeded_schedule(gap, TARGET))
-        with patch.object(automation, "eligible_words", return_value=["FOREST", "GARLIC"]) as eligible:
+        reserved = TARGET + timedelta(days=2)
+        client, table = supabase_client(seeded_schedule(gap, TARGET) + [
+            {"date": reserved.isoformat(), "answer": "reserved"},
+        ])
+        with patch.object(automation, "eligible_words", return_value=CANDIDATES) as eligible:
             automation.replenish(client, NOW, publish=True, reviewer=review_all)
-        self.assertIn("seed-0", eligible.call_args.args[0])
+        self.assertTrue({"seed-0", "reserved"} <= eligible.call_args.args[0])
         table.insert.assert_called_once()
         rows = table.insert.call_args.args[0]
-        self.assertEqual([row["date"] for row in rows], [gap.isoformat(), TARGET.isoformat()])
-        self.assertEqual({row["answer"] for row in rows}, {"FOREST", "GARLIC"})
+        expected_dates = [gap, TARGET] + [
+            TARGET + timedelta(days=offset) for offset in range(1, 28) if offset != 2
+        ]
+        self.assertEqual(len(rows), 28)
+        self.assertEqual([row["date"] for row in rows], [day.isoformat() for day in expected_dates])
+        self.assertEqual({row["answer"] for row in rows}, set(CANDIDATES))
         self.assertEqual(table.insert.call_args.kwargs, {"returning": "minimal"})
         table.insert.return_value.execute.assert_called_once_with()
-        self.assertIn("Published 2 new puzzles.", self.output.getvalue())
-        self.assertNotIn("FOREST", self.output.getvalue())
+        self.assertIn("Published 28 new puzzles.", self.output.getvalue())
+        self.assertNotIn(CANDIDATES[0], self.output.getvalue())
+
+    def test_expired_schedule_caps_refill_at_28_from_the_first_active_date(self):
+        expired = START - timedelta(days=1)
+        client, table = supabase_client([{"date": expired.isoformat(), "answer": "FOREST"}])
+        with patch.object(automation, "eligible_words", return_value=CANDIDATES):
+            automation.replenish(client, NOW, publish=True, reviewer=review_all)
+        dates = [row["date"] for row in table.insert.call_args.args[0]]
+        self.assertIn("Missing dates in coverage window: 30", self.output.getvalue())
+        self.assertEqual(dates, [(START + timedelta(days=offset)).isoformat() for offset in range(28)])
 
     def test_dry_run_reviews_words_and_keeps_supabase_read_only(self):
         client, table = supabase_client(seeded_schedule(TARGET))
         reviewer = Mock(side_effect=review_all)
-        with patch.object(automation, "eligible_words", return_value=["FOREST"]):
+        with patch.object(automation, "eligible_words", return_value=CANDIDATES):
             automation.replenish(client, NOW, publish=False, reviewer=reviewer)
-        reviewer.assert_called_once_with(["FOREST"])
+        reviewer.assert_called_once()
+        self.assertEqual(set(reviewer.call_args.args[0]), set(CANDIDATES))
         table.insert.assert_not_called()
-        self.assertIn("Dry run selected 1", self.output.getvalue())
-        self.assertNotIn("FOREST", self.output.getvalue())
+        self.assertIn("Dry run selected 28", self.output.getvalue())
+        self.assertNotIn(CANDIDATES[0], self.output.getvalue())
 
     def test_openai_review_requests_structured_decisions_for_words_only(self):
         result = review_all(["FOREST"])
@@ -150,11 +173,11 @@ class DeduceAutomationTests(unittest.TestCase):
                 automation.approved_words(["FOREST", "GARLIC"], {"reviews": reviews})
 
     def test_insufficient_or_malformed_reviews_leave_the_queue_untouched(self):
-        for review in (review_all(["FOREST"], accept=False), {"reviews": []}):
+        for review in (review_all(CANDIDATES, accept=False), {"reviews": []}):
             client, table = supabase_client(seeded_schedule(TARGET))
             with (
                 self.subTest(review=review),
-                patch.object(automation, "eligible_words", return_value=["FOREST"]),
+                patch.object(automation, "eligible_words", return_value=CANDIDATES),
                 self.assertRaises(automation.DeduceGenerationError),
             ):
                 automation.replenish(client, NOW, publish=True, reviewer=Mock(return_value=review))
@@ -181,7 +204,7 @@ class DeduceAutomationTests(unittest.TestCase):
 
         insert_request.side_effect = conflict
         with (
-            patch.object(automation, "eligible_words", return_value=["FOREST"]),
+            patch.object(automation, "eligible_words", return_value=CANDIDATES),
             self.assertRaises(automation.DeduceGenerationError) as raised,
         ):
             automation.replenish(client, NOW, publish=True, reviewer=review_all)

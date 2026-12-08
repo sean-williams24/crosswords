@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish new puzzles to Supabase
+        description: Publish 28 new puzzles to Supabase if coverage is low
         type: boolean
         default: false
 
@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m unittest discover -s Backend -p test_prepare_deduce_schedule.py
           python -m unittest discover -s Backend -p test_automate_deduce.py
-      - name: Replenish Deduce schedule
+      - name: Check Deduce coverage and replenish if needed
         shell: bash
         env:
           PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
