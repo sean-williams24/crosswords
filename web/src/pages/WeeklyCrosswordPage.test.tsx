@@ -149,7 +149,11 @@ describe("WeeklyCrosswordPage", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><WeeklyCrosswordPage /></MemoryRouter>);
 
-    expect(screen.getByRole("heading", { name: "PRO CROSSWORD" })).toBeInTheDocument();
+    const masthead = screen.getByRole("banner");
+    expect(masthead.nextElementSibling).toBe(screen.getByRole("heading", { name: "PRO CROSSWORD" }));
+    expect(masthead.nextElementSibling).toHaveClass("game-title-spacing");
+    expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
+    expect(within(masthead).getByRole("navigation", { name: "Crossword actions" })).toBeInTheDocument();
     const grid = await screen.findByRole("grid", { name: "Crossword grid" });
     expect(grid).toHaveClass("cw-grid--weekly");
     expect(grid.parentElement).toHaveClass("cw-grid-frame");

@@ -34,9 +34,7 @@ struct BackwordStatsView: View {
         .onAppear {
             ratingService.refresh()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.75)) {
-                    animatesBars = true
-                }
+                animatesBars = true
             }
         }
     }

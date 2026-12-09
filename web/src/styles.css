@@ -52,8 +52,8 @@
     linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
   --home-compact-card-height: 95px;
   --bw-game-action-height: 44px;
-  --bw-game-actions-offset: 14px;
-  --bw-game-actions-bottom: calc(var(--bw-game-action-height) + var(--bw-game-actions-offset));
+  --game-masthead-height: 4.5rem;
+  --game-content-inset: max(1rem, (100% - 68rem) / 2);
   --bw-menu-inset: clamp(16px, 4vw, 60px);
   --bw-menu-button-size: 48px;
   --app-background: #111111;
@@ -223,37 +223,58 @@ a {
   background: var(--app-background);
 }
 
-.bw-game-header {
+.game-masthead {
   position: relative;
   z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  min-height: 66px;
-  padding: max(8px, env(safe-area-inset-top)) clamp(16px, 4vw, 60px) 6px;
+  flex: 0 0 auto;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--app-border);
 }
 
-.bw-game-header--offset {
-  padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom));
+.game-masthead .bw-game-menu {
+  top: calc(env(safe-area-inset-top) + var(--game-masthead-height) / 2);
+  transform: translateY(-50%);
 }
 
-.bw-game-header nav {
-  grid-column: 3;
+.game-masthead__inner {
   display: flex;
+  width: calc(100% - 2 * var(--game-content-inset));
+  margin-inline: auto;
+  /* Reserve space for the menu beside the wordmark. */
+  padding-inline-start: max(0px, var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - var(--game-content-inset));
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .75rem;
+}
+
+.game-masthead__brand {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--game-masthead-height) - 1px);
+  flex: 1 1 4rem;
+  align-items: center;
+}
+
+.game-masthead__brand > a { display: flex; min-width: 0; }
+.game-masthead__brand .brand-logo { min-width: 0; flex-shrink: 1; }
+
+.game-masthead__actions {
+  display: flex;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding-block: .375rem;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
 }
 
-.bw-game-actions--top {
-  transform: translateY(calc(-1 * var(--bw-game-action-height)));
-}
+.game-title-spacing { padding-block-start: clamp(1.5rem, 4vw, 2.5rem); }
 
-.bw-game-header .bw-game-actions--logo-header {
-  position: absolute;
-  grid-column: auto;
-  top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-offset));
-  right: clamp(16px, 4vw, 60px);
-  transform: none;
+.bw-game-title {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
 }
 
 .bw-game-menu {
@@ -503,8 +524,7 @@ a {
 
 .bw-logo-lockup--large { height: 76px; width: 149px; }
 
-/* Keep the game actions beside the centered mark on narrow phones. */
-.bw-game-header .bw-logo-lockup--large {
+.bw-game-title .bw-logo-lockup--large {
   width: clamp(80px, calc(100vw - 208px), 149px);
   height: auto;
 }
@@ -683,7 +703,6 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   scroll-padding-bottom: 40px;
 }
 .bw-page--backword-game > .site-footer,
-.bw-page--backword-game .bw-game-header,
 .bw-page--backword-game .bw-game-main > * { flex-shrink: 0; }
 
 .bw-game-controls--fade { position: relative; }
@@ -1080,7 +1099,7 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 /* Quick Crossword game */
 .cw-page { --cw-grid-line: var(--app-grid); }
 .cw-game-main { gap: clamp(12px, 2vw, 20px); padding-top: 6px; padding-inline: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-.cw-header-title { grid-column: 2; margin: 0; justify-self: center; color: #d6be87; font-size: clamp(14px, 3.8vw, 18px); font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
+.cw-header-title { margin: 0; color: #d6be87; font-size: clamp(14px, 3.8vw, 18px); font-weight: 700; letter-spacing: .13em; text-align: center; }
 .cw-puzzle-issue { width: min(100%, 430px); margin: 0; color: var(--app-text-secondary); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-align: center; }
 .cw-clue-bar { display: grid; width: min(100%, 430px); grid-template-columns: 30px 1fr; align-items: center; gap: 12px; padding: 10px 16px; border: 0; border-radius: 12px; color: var(--app-text-primary); background: var(--app-surface); font: inherit; text-align: left; cursor: pointer; touch-action: pan-y; }
 .cw-clue-bar:hover, .cw-clue-bar:focus-visible { background: var(--app-surface-hover); outline: 1px solid rgb(var(--app-accent-rgb) / 65%); }
@@ -1489,7 +1508,7 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   }
   .bw-shell { max-width: none; border-inline: 0; box-shadow: none; }
   .bw-game-controls { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
+  .puzzle-result-share--compact { position: fixed; top: calc(env(safe-area-inset-top) + var(--game-masthead-height) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
   .bw-modal-backdrop { align-items: center; padding: 30px; }
   .bw-modal { border-radius: 22px; }
   .bw-completion-modal { height: min(92svh, 900px); }
@@ -1501,7 +1520,6 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
       height: 100svh;
       height: 100dvh;
     }
-    .cw-page .bw-game-header,
     .cw-game-main > * { flex-shrink: 0; }
     .cw-game-main { min-height: 0; }
 
@@ -1519,15 +1537,8 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 
 @media (max-width: 699px) {
-  /* Crosswords are already identified by their dates, so the mobile header
-     keeps the actions but drops the duplicate title. The reclaimed height lets
-     the grid use the same near-edge treatment as the iOS game. */
-  .cw-page .bw-game-header--offset {
-    min-height: 56px;
-    padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-offset));
-  }
+  /* Keep the mobile crossword grid near the edge, as on iOS. */
   .cw-page .cw-header-title { display: none; }
-  .cw-page .bw-game-actions--top { transform: none; }
   .cw-page .cw-game-main {
     padding-top: 4px;
     padding-inline: 0;
@@ -1541,11 +1552,11 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 
 @media (max-width: 410px) {
-  .cw-page .bw-game-header { padding-inline: 8px; }
-  .cw-page .cw-header-title { font-size: 12px; letter-spacing: .08em; }
-  .cw-page .bw-game-header nav { gap: 2px; }
-  .cw-page .bw-game-action { min-width: 44px; padding-inline: 4px; font-size: 11px; }
-  .cw-page .bw-icon-button.bw-menu-button { width: 42px; height: 42px; font-size: 26px; }
+  /* On its own row, the action group can use the full divider width. */
+  .game-masthead__inner { padding-inline-start: 0; }
+  .game-masthead__brand { margin-inline-start: calc(var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - 1rem); }
+  .game-masthead__actions { gap: 2px; }
+  .game-masthead__actions .bw-game-action { min-width: 44px; padding-inline: 4px; font-size: 11px; }
   .bw-game-controls, .midword-shell { --bw-keyboard-inline-padding: 4px; }
   .bw-game-main { padding-inline: 14px; gap: 18px; }
   .bw-keyboard { padding-inline: 4px; }
@@ -2574,29 +2585,6 @@ html[data-theme="light"] {
   flex-direction: column;
 }
 
-.anagram-header {
-  --anagram-header-min-height: 56px;
-  display: flex;
-  width: 100%;
-  min-height: var(--anagram-header-min-height);
-  margin: 0;
-  padding: max(6px, env(safe-area-inset-top)) clamp(16px, 4vw, 60px) 4px;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.anagram-header:has(> nav) {
-  min-height: calc(var(--anagram-header-min-height) + var(--bw-game-actions-offset));
-}
-
-.anagram-header > nav {
-  position: relative;
-  display: flex;
-  margin-top: var(--bw-game-actions-offset);
-  align-items: center;
-  gap: 4px;
-}
-
 .anagram-main {
   --anagram-letter-size: clamp(60px, 8vw, 88px);
   --anagram-tray-letter-size: clamp(52px, 7vw, 76px);
@@ -2606,7 +2594,7 @@ html[data-theme="light"] {
   display: flex;
   width: min(calc(100% - 40px), 960px);
   min-height: calc(100svh - 220px);
-  margin: 4px auto 0;
+  margin-inline: auto;
   flex: 1;
   flex-direction: column;
 }
@@ -3707,23 +3695,12 @@ html[data-theme="light"] {
 @media (max-width: 700px) {
   .anagram-page > .site-footer { display: none; }
 
-  .anagram-header,
-  .anagram-main {
-    width: min(calc(100% - 32px), 960px);
-  }
-
-  .anagram-header {
-    --anagram-header-min-height: 54px;
-    width: 100%;
-    margin-top: 0;
-  }
-
   .anagram-main {
     --anagram-letter-size: clamp(60px, 17vw, 78px);
     --anagram-tray-letter-size: clamp(52px, 15vw, 68px);
     --anagram-answer-gap: clamp(4px, 1.3vw, 8px);
+    width: min(calc(100% - 32px), 960px);
     min-height: calc(100svh - 204px);
-    margin-top: 6px;
   }
 
   .anagram-title-block h1 {
@@ -3772,10 +3749,6 @@ html[data-theme="light"] {
 @media (max-width: 430px) {
   .anagram-home-card__identity strong {
     font-size: 24px;
-  }
-
-  .anagram-header > nav {
-    gap: 4px;
   }
 
   .anagram-main {
@@ -3832,6 +3805,7 @@ html[data-theme="light"] {
 .brand-logo { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; flex-shrink: 0; }
 .brand-logo > img { display: block; width: 9rem; height: auto; max-width: 100%; }
 .brand-logo--large > img { width: 11rem; }
+.game-masthead__brand .brand-logo > img { width: 7rem; }
 /* Align the visible gold lettering, accounting for the artwork's transparent right padding. */
 .brand-logo > .brand-logo__pro { align-self: flex-end; width: 6rem; height: auto; margin-block: -1rem; transform: translateX(27.34375%); }
 /* Match the iOS paywall's slight overhang beyond the wordmark. */

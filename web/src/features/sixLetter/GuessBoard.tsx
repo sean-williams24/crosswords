@@ -1,4 +1,4 @@
-import { wordLength, type Guess, type LetterFeedback } from "./round";
+import { attemptLimit, wordLength, type Guess, type LetterFeedback } from "./round";
 
 export const feedbackLabels: Record<LetterFeedback, string> = {
   rightPlace: "Right place",
@@ -10,12 +10,14 @@ const winLetterStaggerMs = 110;
 const winLetterDurationMs = 360;
 export const winRevealDurationMs = (wordLength - 1) * winLetterStaggerMs + winLetterDurationMs;
 
-export function GuessBoard({ guesses, draft, celebrating = false, guessListLabel = "Submitted guesses" }: {
+export function GuessBoard({ guesses, draft, celebrating = false, showUnusedRows = false, guessListLabel = "Submitted guesses" }: {
   guesses: readonly Guess[];
   draft: string | null;
   celebrating?: boolean;
+  showUnusedRows?: boolean;
   guessListLabel?: string;
 }) {
+  const unusedRowCount = showUnusedRows ? attemptLimit - guesses.length - (draft === null ? 0 : 1) : 0;
   return (
     <div className="six-letter-board">
       {guesses.length > 0 ? (
@@ -57,6 +59,14 @@ export function GuessBoard({ guesses, draft, celebrating = false, guessListLabel
           ))}
         </div>
       ) : null}
+
+      {Array.from({ length: unusedRowCount }, (_, row) => (
+        <div aria-hidden="true" className="six-letter-row six-letter-row--unused" key={`unused-${row}`}>
+          {Array.from({ length: wordLength }, (_, column) => (
+            <span className="bw-letter-cell six-letter-cell" key={column} />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

@@ -17,6 +17,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
   const finished = round.status !== "playing";
   const wasFinished = useRef(finished);
   const guessesUsed = round.guesses.length;
+  const canSubmit = round.draft.length === wordLength;
   const keyboard = Object.fromEntries(
     Array.from(keyboardFeedback(round.guesses), ([letter, status]) => [letter, { status, label: feedbackLabels[status] }])
   );
@@ -31,8 +32,14 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
 
   useLayoutEffect(() => {
     const scrollArea = gameContent.current;
-    if (scrollArea) scrollArea.scrollTop = 0;
-  }, [round.guesses.length]);
+    const latestRow = scrollArea?.querySelector(".six-letter-draft")
+      ?? scrollArea?.querySelector(".six-letter-guesses > :last-child");
+    if (scrollArea && latestRow) {
+      const bottomInset = parseFloat(getComputedStyle(scrollArea).paddingBottom) || 0;
+      const rowBottom = latestRow.getBoundingClientRect().bottom - scrollArea.getBoundingClientRect().top + scrollArea.scrollTop;
+      scrollArea.scrollTop = Math.max(0, rowBottom + bottomInset - scrollArea.clientHeight);
+    }
+  }, [guessesUsed, canSubmit, finished, round.message]);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -60,7 +67,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
     <section aria-label="Guess board" className="six-letter-layout">
       <div className="six-letter-game-content" ref={gameContent}>
         <div className="six-letter-board-content">
-          <div className="six-letter-intro">
+          <div className="game-title-spacing six-letter-intro">
             <h1>Decifr</h1>
             <p>Find the hidden word in six guesses.</p>
           </div>
@@ -71,7 +78,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
                 <span aria-hidden="true" className={index < guessesUsed ? "is-used" : undefined} key={index} />
               ))}
             </div>
-            <GuessBoard celebrating={celebrating} draft={finished ? null : round.draft} guesses={round.guesses} />
+            <GuessBoard celebrating={celebrating} draft={finished ? null : round.draft} guesses={round.guesses} showUnusedRows />
           </div>
         </div>
       </div>
@@ -88,7 +95,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
             <GameSubmitButton onSubmit={() => {
               dispatch({ type: "submit" });
               playArea.current?.focus({ preventScroll: true });
-            }} visible={round.draft.length === wordLength} />
+            }} visible={canSubmit} />
           </>
         )}
         <BackwordKeyboard ariaLabel="Letter keyboard" disabled={finished} feedback={keyboard}

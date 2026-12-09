@@ -1,9 +1,12 @@
 import SwiftUI
 
 struct GuessDistributionView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let counts: [Int: Int]
     let highlightGuessCount: Int?
     let animatesBars: Bool
+    var barAnimation: Animation = .spring(response: 0.6, dampingFraction: 0.75)
     var guessLimit = 5
     var accentColor: Color = .appAccent
     var highlightColor: Color = .appCorrect
@@ -49,6 +52,12 @@ struct GuessDistributionView: View {
         let fraction = CGFloat(count) / CGFloat(maxCount)
         let isHighlighted = highlightGuessCount == guessNum
         let barColor = isHighlighted ? highlightColor : accentColor
+        let gradient = LinearGradient(
+            colors: [barColor.opacity(isHighlighted ? 0.8 : 0.7), barColor],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        let revealsBars = animatesBars || reduceMotion
 
         return HStack(spacing: 10) {
             Text("\(guessNum)")
@@ -57,24 +66,17 @@ struct GuessDistributionView: View {
                 .frame(width: numberIconFrame, alignment: .center)
 
             GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.appSurface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 4)
-                                .strokeBorder(Color.appGridLine.opacity(0.4), lineWidth: 1)
-                        )
+                let track = RoundedRectangle(cornerRadius: 4)
+                let fillWidth = min(geo.size.width, max(geo.size.width * fraction, count > 0 ? 36 : 0))
 
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(
-                            LinearGradient(
-                                colors: [barColor.opacity(isHighlighted ? 0.8 : 0.7), barColor],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: animatesBars ? max(geo.size.width * fraction, count > 0 ? 36 : 0) : 0)
-                }
+                track.fill(Color.appSurface)
+                    .overlay(track.strokeBorder(Color.appGridLine.opacity(0.4), lineWidth: 1))
+                    .overlay(alignment: .leading) {
+                        track.fill(gradient)
+                            .frame(width: revealsBars ? fillWidth : 0)
+                            .animation(reduceMotion ? nil : barAnimation, value: revealsBars)
+                    }
+                    .clipShape(track)
             }
             .frame(height: 32)
 
@@ -83,7 +85,6 @@ struct GuessDistributionView: View {
                 .foregroundColor(isHighlighted ? highlightColor : .appTextSecondary)
                 .frame(width: numberIconFrame, alignment: .center)
                 .scaleEffect(isHighlighted ? 1.1 : 1.0)
-                .animation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.4), value: animatesBars)
         }
         .frame(height: 32)
     }

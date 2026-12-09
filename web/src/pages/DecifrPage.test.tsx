@@ -83,7 +83,7 @@ it("offers the next Daily Intervls game in today's Decifr completion sheet", asy
   expect(within(completion).getByRole("link", { name: "Play Backword" })).toHaveAttribute("href", "/backword");
 });
 
-it("centres the compact game board and title and reserves room for the logo beside the menu", async () => {
+it("centres the compact game board and title", async () => {
   const stylesheet = document.createElement("style");
   stylesheet.textContent = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
   document.head.append(stylesheet);
@@ -93,31 +93,51 @@ it("centres the compact game board and title and reserves room for the logo besi
     const subtitle = await screen.findByText("Find the hidden word in six guesses.");
     const title = screen.getByRole("heading", { name: "Decifr" });
     const intro = title.parentElement!;
+    expect(intro).toHaveClass("game-title-spacing");
     expect(intro).toContainElement(subtitle);
     expect(getComputedStyle(intro).textAlign).toBe("center");
     expect(getComputedStyle(title).fontSize).toBe("clamp(1.5rem, 4.5vw, 2.25rem)");
     expect(getComputedStyle(subtitle).fontSize).toBe("clamp(.8125rem, 1.6vw, .875rem)");
 
     const draft = screen.getByRole("group", { name: "Current guess, empty" });
+    const board = draft.closest(".six-letter-board")!;
+    expect(Number(getComputedStyle(board).getPropertyValue("--six-letter-unused-opacity"))).toBe(.2);
     const playArea = draft.closest(".six-letter-play-area")!;
     expect(getComputedStyle(playArea).width).toBe("min(96%, 22rem)");
     expect(getComputedStyle(draft.children[0]).fontSize).toBe("clamp(1rem, 3.2vw, 1.5rem)");
     const keyboard = within(screen.getByRole("group", { name: "Letter keyboard" }));
     expect(getComputedStyle(keyboard.getByRole("button", { name: "Q" })).fontSize).toBe("clamp(.8125rem, 3.2vw, .9375rem)");
-
-    const logo = screen.getByRole("link", { name: "Intervls home" });
-    const masthead = logo.parentElement!;
-    expect(masthead.firstElementChild).toBe(logo);
-    expect(masthead.lastElementChild).toContainElement(screen.getByRole("button", { name: "Rules" }));
-    expect(getComputedStyle(masthead).justifyContent).toBe("space-between");
-    expect(getComputedStyle(masthead).minHeight).toBe("4.5rem");
-    expect(getComputedStyle(masthead).alignItems).toBe("center");
-    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead-inner\s*\{[^}]*padding-inline-start:\s*max\(0px, var\(--bw-menu-inset\) \+ var\(--bw-menu-button-size\)/);
-    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead\s*\{[^}]*padding-top:\s*env\(safe-area-inset-top\);/);
-    expect(stylesheet.textContent).toMatch(/\.six-letter-masthead-inner\s*\{[^}]*border-bottom:/);
   } finally {
     stylesheet.remove();
   }
+});
+
+it("keeps six board rows through an early win and leaves unused rows faint", async () => {
+  const user = userEvent.setup();
+  render(page());
+  const draft = await screen.findByRole("group", { name: "Current guess, empty" });
+  const board = draft.closest(".six-letter-board")!;
+  const rows = () => board.querySelectorAll(".six-letter-row");
+  const unusedRows = () => board.querySelectorAll(".six-letter-row--unused");
+
+  expect(rows()).toHaveLength(6);
+  expect(unusedRows()).toHaveLength(5);
+  for (const row of unusedRows()) {
+    expect(row).toHaveAttribute("aria-hidden", "true");
+    expect(row.querySelectorAll(".six-letter-cell")).toHaveLength(6);
+    expect(row.querySelector("[data-active]")).toBeNull();
+  }
+
+  await user.keyboard("teller{Enter}");
+  expect(rows()).toHaveLength(6);
+  expect(unusedRows()).toHaveLength(4);
+  expect(rows()[1]).toBe(screen.getByRole("group", { name: "Current guess, empty" }));
+
+  await user.keyboard("letter{Enter}");
+  expect(rows()).toHaveLength(6);
+  expect(unusedRows()).toHaveLength(4);
+  expect(rows()[1]).toHaveClass("six-letter-row--win");
+  expect(board.querySelector(".six-letter-draft")).toBeNull();
 });
 
 it("shows daily rules and scores in the shared instruction sections", async () => {
@@ -136,6 +156,7 @@ it("shows daily rules and scores in the shared instruction sections", async () =
   expect(dialog.getAllByRole("definition").map((definition) => definition.textContent))
     .toEqual(["5 pts", "4 pts", "3 pts", "2 pts", "1 pt", "0 pts"]);
   expect(dialog.queryByText("LETTER")).not.toBeInTheDocument();
+  expect(dialog.getByRole("list", { name: "Example guess" }).closest(".six-letter-board")?.querySelectorAll(".six-letter-row")).toHaveLength(1);
 });
 
 it("uses the shared navigation and keeps the draft while the menu is open", async () => {
@@ -147,7 +168,7 @@ it("uses the shared navigation and keeps the draft while the menu is open", asyn
   const home = header.getByRole("link", { name: "Intervls home" });
   expect(home).toHaveAttribute("href", "/");
   expect(within(home).getByRole("img", { name: "Intervls" })).toBeInTheDocument();
-  expect(header.getByRole("button", { name: "Rules" })).toBeInTheDocument();
+  expect(header.getByRole("navigation", { name: "Decifr actions" })).toContainElement(header.getByRole("button", { name: "Rules" }));
   expect(header.queryByRole("combobox", { name: "Appearance" })).not.toBeInTheDocument();
   const footer = within(screen.getByRole("contentinfo"));
   expect(footer.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();

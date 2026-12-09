@@ -161,7 +161,11 @@ describe("Anagram browser game", () => {
     expect(screen.getByRole("heading", { name: "ANAGRAM", level: 1 })).toBeInTheDocument();
     expect(screen.getByText("Puzzle #7")).toBeInTheDocument();
     const title = screen.getByRole("heading", { name: "ANAGRAM", level: 1 }).parentElement!;
+    const masthead = screen.getByRole("banner");
+    expect(masthead.nextElementSibling).toBe(screen.getByRole("main"));
+    expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("main").firstElementChild).toBe(title);
+    expect(title).toHaveClass("game-title-spacing");
     expect(title).toContainElement(screen.getByText("Puzzle #7"));
     expect(title.nextElementSibling).toContainElement(start);
     expect(start.closest(".timed-game-start-body")).toBeInTheDocument();
@@ -173,7 +177,7 @@ describe("Anagram browser game", () => {
     expect(createAnagramStorage().hasSeenTip()).toBe(false);
     await user.click(start);
     expect(screen.getByRole("main")).not.toHaveClass("timed-game-start-layout");
-    const actions = within(screen.getByRole("navigation", { name: "Anagram actions" }));
+    const actions = within(within(masthead).getByRole("navigation", { name: "Anagram actions" }));
     expect(actions.getByRole("button", { name: "Give up" })).toBeVisible();
     expect(actions.getByRole("button", { name: "Anagram stats" })).toBeVisible();
     expect(actions.getByRole("button", { name: "Rules" })).toBeVisible();

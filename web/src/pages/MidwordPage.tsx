@@ -1,4 +1,5 @@
 import { GameActionButton } from "../components/GameActionButton";
+import { GameMasthead } from "../components/GameMasthead";
 import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -12,7 +13,6 @@ import { useAuth } from "../features/auth/AuthProvider";
 import { ProAccessRedirect } from "../features/pro/ProAccessRedirect";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
 import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboard";
-import { GameMenu } from "../features/backword/components/GameMenu";
 import { createMidwordRepository } from "../features/midword/repository";
 import { createMidwordStorage } from "../features/midword/storage";
 import { canRevealHint, hintedPrefix, hintPenaltySeconds, revealHint, midwordStats, submitGuess, startProgress, elapsedSeconds, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
@@ -198,17 +198,17 @@ function MidwordGame({ date, accessReady = true, dailyReleaseDate }: { date: str
 
   return <div className={`bw-page midword-page${hasGameControls ? " midword-page--game" : ""}`}>
     <div className="bw-shell midword-shell">
-      <header className="bw-game-header bw-game-header--offset midword-header">
-        <GameMenu isOpen={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)} />
-        {hasGameControls ? <nav aria-label="Midword actions" className="bw-game-actions--top bw-game-actions--logo-header">
-          {!progress.completedAt ? <GameActionButton action="give-up" onClick={() => setConfirmGiveUp(true)} /> : null}
-          {canHint ? <GameActionButton action="hint" onClick={() => setSheet("hint")} /> : null}
-          <GameActionButton action="stats" aria-label="Midword stats" onClick={() => setSheet("stats")} />
-          <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
-        </nav> : null}
+      <GameMasthead actionsLabel={hasGameControls ? "Midword actions" : undefined}
+        menu={{ isOpen: menuOpen, onOpen: () => setMenuOpen(true), onClose: () => setMenuOpen(false) }}>
+        {!progress.completedAt ? <GameActionButton action="give-up" onClick={() => setConfirmGiveUp(true)} /> : null}
+        {canHint ? <GameActionButton action="hint" onClick={() => setSheet("hint")} /> : null}
+        <GameActionButton action="stats" aria-label="Midword stats" onClick={() => setSheet("stats")} />
+        <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
+      </GameMasthead>
+      <div className="game-title-spacing bw-game-title midword-title">
         <h1 className="bw-logo-lockup bw-logo-lockup--large"><img alt="Midword" className="bw-logo bw-logo--large" src="/brand/midword-logo.png" /></h1>
         <p className="midword-issue">{puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
-      </header>
+      </div>
       <main className={`midword-main${showsStart ? " timed-game-start-layout" : ""}`}>
         {showsStart ? <TimedGameStartCard game="midword" loading={!accessReady || !puzzle}
           headings={["Find the connection.", "Complete both words."]}

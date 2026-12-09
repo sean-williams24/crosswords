@@ -53,6 +53,10 @@ final class DecifrViewModel: ObservableObject {
 
     var canSubmit: Bool { outcome == .playing && draft.count == Self.wordLength }
 
+    var unusedRowCount: Int {
+        Self.attemptLimit - guesses.count - (outcome == .playing ? 1 : 0)
+    }
+
     var dailyScore: Int? {
         guard !isPractice, outcome != .playing else { return nil }
         return outcome == .won ? DecifrDailyPuzzle.points(forWinningGuess: guesses.count) : 0

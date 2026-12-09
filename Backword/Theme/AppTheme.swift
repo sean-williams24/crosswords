@@ -294,7 +294,7 @@ struct AppLayout {
     static let statsHomeBarVerticalPadding: CGFloat = 8
     static let minimumTouchTarget: CGFloat = 44
     static let gameToolbarHintSpacing: CGFloat = 4
-    static let midwordToolbarActionSpacing: CGFloat = 8
+    static let gameToolbarActionSpacing: CGFloat = 8
     static let keyboardPadding: CGFloat = 16
     static let keyboardKeyCornerRadius: CGFloat = 6
     static let keyboardActionHorizontalPadding: CGFloat = 14
@@ -402,6 +402,7 @@ struct AppLayout {
     static let decifrPreferredCellSize: CGFloat = 68
     static let decifrInstructionCellSize: CGFloat = 34
     static let decifrLetterFontSize: CGFloat = 21
+    static let decifrUnusedTileOpacity = 0.2
     static let decifrCapsuleWidth: CGFloat = 36
     static let decifrCapsuleHeight: CGFloat = 10
     static let decifrCapsuleCornerRadius: CGFloat = 3

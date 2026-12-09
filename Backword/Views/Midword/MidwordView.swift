@@ -207,7 +207,7 @@ struct MidwordView: View {
     }
 
     private var navBar: some View {
-        HStack(spacing: AppLayout.midwordToolbarActionSpacing) {
+        HStack(spacing: AppLayout.gameToolbarActionSpacing) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .frame(width: appLayout.iconSize, height: appLayout.iconSize)

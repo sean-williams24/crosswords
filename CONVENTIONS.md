@@ -1241,11 +1241,8 @@ surfaces, uses the same semantic palette. The light Backword lockup is the
 corresponding iOS artwork, while Google Identity uses its outline button in
 Light mode.
 
-Web game and dashboard headers reserve equal flexible space on both sides of
-the Backword mark. The lockup has an explicit width at each size, so the middle
-grid track has a stable width even when the menu is out of flow or actions are wider
-than the left side. On narrow game viewports the mark scales down enough to
-leave space for both action buttons.
+The dashboard header reserves equal flexible space on both sides of the
+Intervls mark, so the mark stays centred independently of adjacent controls.
 
 The shared web menu button is absolutely positioned at the top of the page, so
 it scrolls away with the page content. The open navigation drawer remains a
@@ -1309,17 +1306,26 @@ selection to that answer.
 
 ### Web Game Header Actions
 
+Decifr, Backword, Quick Crossword, Pro Crossword, Midword, and Anagram share
+the Decifr masthead. The menu and 7rem Intervls home wordmark sit on the left,
+and game actions align to the right. The wordmark aligns with the leading edge
+of the inset content when there is room. The divider spans the full viewport.
+The bar accounts for the top safe area. On narrow viewports the wordmark
+can shrink and the action group wraps below it when both cannot fit side by
+side. Visible game titles and logos use the same responsive gap below the
+divider, from 24px on narrow viewports to 40px on wide viewports at the default
+text size. Crossword titles are hidden on mobile.
+
 Web game navigation puts each action label below its icon on desktop and
 mobile. The flag is labelled Give up. The crossword Hint action reads Clue
 while a hint is shown. The header hides Clues whenever the play area displays
 the clue list.
-Midword and Anagram show only the menu in the header on the Start screen.
+Midword and Anagram show the menu and home wordmark on the Start screen.
 Stats and Rules appear when play begins and remain available for completed
 games. Anagram shows its Rules tip on the first Start.
 Midword places Hint in the action row using the crossword bulb and label.
 The hint penalty stays below the timer.
-The header reserves space for the lowered action row, and the desktop Share
-button is positioned below it.
+The desktop Share button is positioned below the masthead.
 
 ---
 
@@ -1369,10 +1375,8 @@ previously submitted guess leaves the draft in place and costs no attempt.
 Mark exact positions first. Allocate remaining copies of a letter to displaced
 guesses from left to right. An extra copy has no remaining match even if
 another copy of that letter matched. The keyboard retains the strongest
-feedback seen for each letter. The board shows submitted guesses and a single
-editable row. A valid guess fills its cells with pastel purple, pastel coral, or
-neutral feedback and reveals the next row of cells from left to right while
-the round is in progress. Reduce Motion reveals the entire row immediately.
+feedback seen for each letter. A valid guess fills its cells with pastel purple,
+pastel coral, or neutral feedback.
 Six Backword-style capsules show the number of accepted guesses above the grid
 using the same purple as correct-position letters. The cells use Anagram's
 bold Outfit typeface. The colour key lives in the How to Play sheet, opened
@@ -1414,13 +1418,11 @@ continue to use the original Supabase table, RPCs, and `game_type = 'deduce'`
 so installed app versions share the same puzzles and progress. The web and iOS
 save keys and the iOS rating cache field also keep their original names.
 
-The daily and practice web screens share the standard top-left game menu and
-site footer. The Intervls wordmark sits to the right of the menu and aligns
-with the leading edge of the header divider when there is room. The divider
-retains its width and position as the wordmark moves. Rules sits on the right
-when a puzzle is playable. The Decifr title and subtitle are centred above the
-board. The play area caps the six-column grid at 22rem and scales it down on
-narrow screens. Compact keyboard labels sit inside the standard touch targets.
+The daily and practice web screens use the shared game masthead and site
+footer. Rules sits on the right when a puzzle is playable. The Decifr title and
+subtitle are centred above the board. The play area caps the six-column grid at
+22rem and scales it down on narrow screens. Compact keyboard labels sit inside
+the standard touch targets.
 Appearance is controlled from the shared menu. The game uses the first
 viewport and the footer follows in document flow at the site's usual desktop
 widths.
@@ -1452,6 +1454,22 @@ How to Play uses the same section pattern as Midword and Anagram, with Decifr’
 own tile colours. The fixed CANNED guess against CANDLE uses the game’s feedback
 logic to show a right-place letter, a displaced letter, and an extra copy of a
 letter. Only the daily rules include the rating points table.
+
+### iOS Decifr navigation
+
+Daily and practice Decifr use the in-game navigation row with a back chevron,
+the brain icon for daily Stats, and the info icon for How to Play. The loading
+and unavailable states show Back alone. Swipe-back works throughout. After
+completion, the Stats button reopens the result.
+
+### Decifr board rows
+
+The daily and practice boards on both platforms always render six attempt rows.
+Submitted guesses show their feedback, and the current guess has a highlighted
+tile for the next letter. Unused rows show empty tiles at 20% opacity, including
+after an early win. The next row brightens from left to right after an accepted
+guess. Reduce Motion brightens it immediately. On shorter screens, the scrolling
+board keeps the current guess or latest submission above the keyboard fade.
 
 ### Decifr rating and streaks
 
@@ -2164,6 +2182,12 @@ Their labels stay on one line, cap at 16 CSS pixels and keep a 44-pixel minimum
 touch target. Browser page zoom remains available.
 Keyboard focus uses the same neutral fill as hover, without a coloured outline;
 this overrides game-specific focus rings, including Midword's autofocus state.
+
+## iOS Guess Distribution
+
+Backword and Decifr show the counts in a fixed trailing column as soon as their
+stats or completion sheet opens. Only the fill inside each track animates, growing
+from its leading edge. Reduce Motion shows the filled bars immediately.
 
 ## Crossword Completion Moment
 

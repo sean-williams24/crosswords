@@ -1,6 +1,6 @@
 import { GameActionButton } from "../../components/GameActionButton";
+import { GameMasthead } from "../../components/GameMasthead";
 import { InfoTooltip } from "../../components/InfoTooltip";
-import { GameMenu } from "../backword/components/GameMenu";
 
 export function AnagramHeader({ onDismissTip, onInfo, onStats, onGiveUp, showActions, showTip }: {
   onDismissTip: () => void;
@@ -10,9 +10,8 @@ export function AnagramHeader({ onDismissTip, onInfo, onStats, onGiveUp, showAct
   showActions: boolean;
   showTip: boolean;
 }) {
-  return <header className="anagram-header">
-    <GameMenu />
-    {showActions ? <nav aria-label="Anagram actions">
+  return (
+    <GameMasthead actionsLabel={showActions ? "Anagram actions" : undefined}>
       {onGiveUp ? <GameActionButton action="give-up" onClick={onGiveUp} /> : null}
       <GameActionButton action="stats" aria-label="Anagram stats" onClick={onStats} />
       <span className="bw-info-tip-anchor">
@@ -23,6 +22,6 @@ export function AnagramHeader({ onDismissTip, onInfo, onStats, onGiveUp, showAct
           onDismiss={onDismissTip}
         /> : null}
       </span>
-    </nav> : null}
-  </header>;
+    </GameMasthead>
+  );
 }

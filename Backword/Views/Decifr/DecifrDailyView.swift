@@ -12,17 +12,31 @@ struct DecifrDailyView: View {
                     .environment(\.dailyCompletionNavigation, completionNavigation?(puzzle.date))
                     .id(gameID)
             } else {
-                status
-                    .font(AppFont.body())
-                    .foregroundStyle(Color.appTextPrimary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.appBackground.ignoresSafeArea())
-                    .navigationTitle("Decifr")
-                    .navigationBarTitleDisplayMode(.inline)
+                statusScreen
             }
         }
         .modifier(DecifrRefreshModifier(model: model, isPlaying: true))
+    }
+
+    private var statusScreen: some View {
+        GameDynamicTypeContainer {
+            VStack(spacing: 0) {
+                DecifrNavigationBar()
+                Text("Decifr")
+                    .font(AppFont.header())
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, AppLayout.screenPadding)
+                status
+                    .font(AppFont.body())
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .foregroundStyle(Color.appTextPrimary)
+        }
+        .background(Color.appBackground.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden()
+        .enableSwipeBack()
     }
 
     @ViewBuilder

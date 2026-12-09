@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct DecifrBoardView: View {
-    private enum ScrollTarget { case top, bottom }
+    private enum ScrollTarget { case top, latest }
 
     let guesses: [DecifrGuess]
     let draft: String?
+    let unusedRowCount: Int
     let message: String?
     let winningGuessID: String?
 
@@ -41,28 +42,41 @@ struct DecifrBoardView: View {
                                 .font(AppFont.caption())
                                 .multilineTextAlignment(.center)
                         }
-                        // Keep the active row above the fade when scrolling to the end.
-                        Color.clear.frame(height: AppLayout.gameScrollFadeHeight).id(ScrollTarget.bottom)
+                        unusedRows(sizing: sizing)
                     }
                     .frame(maxWidth: AppLayout.decifrBoardMaxWidth)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, AppLayout.screenPadding)
                     .padding(.top, AppLayout.screenPadding)
                 }
-                .onChange(of: guesses.count) { _, count in
+                .onChange(of: guesses.count, initial: true) { _, count in
                     if count == 0 {
                         proxy.scrollTo(ScrollTarget.top, anchor: .top)
                     } else {
-                        proxy.scrollTo(ScrollTarget.bottom, anchor: .bottom)
+                        proxy.scrollTo(ScrollTarget.latest, anchor: .bottom)
                     }
                 }
                 .onChange(of: draft?.count == DecifrViewModel.wordLength) { _, isFull in
-                    if isFull { proxy.scrollTo(ScrollTarget.bottom, anchor: .bottom) }
+                    if isFull { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
                 }
                 .onChange(of: message) { _, message in
-                    if message != nil { proxy.scrollTo(ScrollTarget.bottom, anchor: .bottom) }
+                    if message != nil { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
                 }
             }
+        }
+    }
+
+    private func unusedRows(sizing: LetterRowSizing) -> some View {
+        ZStack(alignment: .top) {
+            VStack(spacing: sizing.spacing) {
+                ForEach(0..<unusedRowCount, id: \.self) { _ in
+                    DecifrBoardRow(word: nil, sizing: sizing)
+                }
+            }
+            .accessibilityHidden(true)
+
+            // Leave room below the current guess for the scroll view's fade.
+            Color.clear.frame(height: AppLayout.gameScrollFadeHeight).id(ScrollTarget.latest)
         }
     }
 

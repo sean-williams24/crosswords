@@ -4,9 +4,9 @@ import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { Footer } from "../components/Footer";
 import { InfoTooltip } from "../components/InfoTooltip";
 import { GameActionButton } from "../components/GameActionButton";
+import { GameMasthead } from "../components/GameMasthead";
 import { GameConfirmationDialog } from "../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
-import { GameMenu } from "../features/backword/components/GameMenu";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
 import {
   activeClue,
@@ -301,50 +301,47 @@ function CrosswordGame({ archiveDate }: { archiveDate: string | null }) {
   return (
     <div className="bw-page cw-page">
       <div className="bw-shell">
-        <header className="bw-game-header bw-game-header--offset">
-          <GameMenu
-            isOpen={isMenuOpen}
-            onClose={() => setIsMenuOpen(false)}
-            onOpen={() => setIsMenuOpen(true)}
-            onFillAllButOneAnswer={debugFill ? () => {
-              persist(debugFill.progress, debugFill.selection);
-              setShowHint(false);
-              setShowInstructionsTip(false);
-            } : undefined}
-          />
-          <h1 className="cw-header-title">QUICK CROSSWORD</h1>
-          <nav aria-label="Crossword actions" className="bw-game-actions--top">
-            {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => {
-              setShowInstructionsTip(false); setSheet("giveUp");
-            }} /> : null}
-            <GameActionButton action="crossword-hint" data-revealed={hintRevealed} aria-description={hintRevealed ? "Hint already revealed for this clue" : undefined} aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
-              if (!puzzle || !progress || !currentClue || !selection) return;
-              if (hintRevealed) setShowHint((visible) => !visible);
-              else setSheet("hint");
-            }} />
-            {!showClueSidebar && puzzle && progress ? (
-              <GameActionButton action="clues" onClick={() => setSheet("clues")} />
-            ) : null}
-            <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
-            <span className="bw-info-tip-anchor">
-              <GameActionButton
-                action="rules"
-                aria-describedby={showInstructionsTip ? "cw-onboarding-info-tip" : undefined}
-                onClick={() => {
-                  setShowInstructionsTip(false);
-                  setSheet("instructions");
-                }}
+        <GameMasthead actionsLabel="Crossword actions" menu={{
+          isOpen: isMenuOpen,
+          onClose: () => setIsMenuOpen(false),
+          onOpen: () => setIsMenuOpen(true),
+          onFillAllButOneAnswer: debugFill ? () => {
+            persist(debugFill.progress, debugFill.selection);
+            setShowHint(false);
+            setShowInstructionsTip(false);
+          } : undefined
+        }}>
+          {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => {
+            setShowInstructionsTip(false); setSheet("giveUp");
+          }} /> : null}
+          <GameActionButton action="crossword-hint" data-revealed={hintRevealed} aria-description={hintRevealed ? "Hint already revealed for this clue" : undefined} aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
+            if (!puzzle || !progress || !currentClue || !selection) return;
+            if (hintRevealed) setShowHint((visible) => !visible);
+            else setSheet("hint");
+          }} />
+          {!showClueSidebar && puzzle && progress ? (
+            <GameActionButton action="clues" onClick={() => setSheet("clues")} />
+          ) : null}
+          <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
+          <span className="bw-info-tip-anchor">
+            <GameActionButton
+              action="rules"
+              aria-describedby={showInstructionsTip ? "cw-onboarding-info-tip" : undefined}
+              onClick={() => {
+                setShowInstructionsTip(false);
+                setSheet("instructions");
+              }}
+            />
+            {showInstructionsTip ? (
+              <InfoTooltip
+                description="Tap the info icon at any time to view game instructions"
+                id="cw-onboarding-info-tip"
+                onDismiss={() => setShowInstructionsTip(false)}
               />
-              {showInstructionsTip ? (
-                <InfoTooltip
-                  description="Tap the info icon at any time to view game instructions"
-                  id="cw-onboarding-info-tip"
-                  onDismiss={() => setShowInstructionsTip(false)}
-                />
-              ) : null}
-            </span>
-          </nav>
-        </header>
+            ) : null}
+          </span>
+        </GameMasthead>
+        <h1 className="game-title-spacing cw-header-title">QUICK CROSSWORD</h1>
         {loading ? <StatusPanel title="Loading today’s crossword…" /> : null}
         {!loading && error ? <StatusPanel title={error}><button className="bw-primary-button" onClick={() => void loadPuzzle(date)} type="button">Try again</button></StatusPanel> : null}
         {showPlayLayout ? (

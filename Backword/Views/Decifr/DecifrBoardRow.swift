@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DecifrBoardRow: View {
-    let word: String
+    let word: String?
     var feedback: [DecifrLetterFeedback]?
     let sizing: LetterRowSizing
     var revealsCells = false
@@ -11,16 +11,15 @@ struct DecifrBoardRow: View {
     @State private var visibleCount = 0
 
     var body: some View {
-        let letters = Array(word)
+        let letters = Array(word ?? "")
         HStack(spacing: sizing.spacing) {
             ForEach(0..<DecifrViewModel.wordLength, id: \.self) { index in
                 let visible = !revealsCells || reduceMotion || index < visibleCount
                 let letter = index < letters.count ? String(letters[index]) : ""
                 let state = feedback?[index]
-                let isActive = feedback == nil && index == letters.count
+                let isActive = word != nil && feedback == nil && index == letters.count
                 tile(letter, feedback: state, isActive: isActive, index: index)
-                    .opacity(visible ? 1 : 0)
-                    .offset(y: visible ? 0 : sizing.spacing)
+                    .opacity(word != nil && visible ? 1 : AppLayout.decifrUnusedTileOpacity)
             }
         }
         .task(id: reduceMotion) {

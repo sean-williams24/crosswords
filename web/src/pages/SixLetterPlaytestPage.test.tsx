@@ -72,7 +72,8 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
 
   const scrollArea = screen.getByRole("list", { name: "Submitted guesses" })
     .closest(".six-letter-game-content") as HTMLDivElement;
-  scrollArea.scrollTop = -400;
+  Object.defineProperty(scrollArea, "clientHeight", { value: 600 });
+  scrollArea.scrollTop = 400;
   const results = await screen.findByRole("dialog", { name: "Solved!" }, { timeout: 2500 });
   await user.click(within(results).getByRole("button", { name: "Next puzzle" }));
   expect(scrollArea.scrollTop).toBe(0);
@@ -153,20 +154,19 @@ it("waits for Rules to close if it is opened during the winning reveal", () => {
   }
 });
 
-it("adds one staggered row after an accepted guess and keeps the current row on rejection", async () => {
+it("brightens the next row after an accepted guess and keeps the current row on rejection", async () => {
   const user = openPlaytest();
   const initialRow = screen.getByRole("group", { name: "Current guess, empty" });
-  const scrollArea = initialRow.closest(".six-letter-game-content") as HTMLDivElement;
-  scrollArea.scrollTop = -80;
   expect(initialRow.children).toHaveLength(6);
   expect(initialRow).not.toHaveClass("six-letter-draft--reveal");
+  expect(initialRow.closest(".six-letter-board")?.querySelectorAll(".six-letter-row--unused")).toHaveLength(5);
   expect(screen.queryByRole("list", { name: "Submitted guesses" })).toBeNull();
 
   await user.keyboard("teller{Enter}");
   const revealedRow = screen.getByRole("group", { name: "Current guess, empty" });
-  expect(scrollArea.scrollTop).toBe(0);
   expect(revealedRow).not.toBe(initialRow);
   expect(revealedRow).toHaveClass("six-letter-draft--reveal");
+  expect(revealedRow.closest(".six-letter-board")?.querySelectorAll(".six-letter-row--unused")).toHaveLength(4);
   expect([...revealedRow.children].map((cell) => (cell as HTMLElement).style.animationDelay)).toEqual(
     ["0ms", "40ms", "80ms", "120ms", "160ms", "200ms"]
   );
@@ -176,9 +176,7 @@ it("adds one staggered row after an accepted guess and keeps the current row on 
     ["elsewhere", "rightPlace", "elsewhere", "noMatch", "rightPlace", "rightPlace"]
   );
 
-  scrollArea.scrollTop = -80;
   await user.keyboard("teller{Enter}");
-  expect(scrollArea.scrollTop).toBe(-80);
   expect(screen.getByRole("alert")).toHaveTextContent("You’ve already tried that word.");
   expectGuessesUsed(1);
   expect(screen.getByRole("group", { name: "Current guess, T E L L E R" })).toBe(revealedRow);

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { Footer } from "../../components/Footer";
 import { GameActionButton } from "../../components/GameActionButton";
-import { GameMenu } from "../backword/components/GameMenu";
+import { GameMasthead } from "../../components/GameMasthead";
 import { BackwordStats } from "../backword/components/BackwordStats";
 import type { BackwordStats as GuessGameStats } from "../backword/types";
-import { BrandLogo } from "../brand/BrandLogo";
 import { winRevealDurationMs } from "./GuessBoard";
 import { SixLetterCompletion } from "./SixLetterCompletion";
 import { SixLetterGame } from "./SixLetterGame";
@@ -88,22 +86,15 @@ export function SixLetterPageLayout({ game, stats, dailyReleaseDate, children }:
   return (
     <div className="bw-page six-letter-page font-sans">
       <div className="bw-shell six-letter-shell">
-        <header className="six-letter-masthead" inert={modalOpen}>
-          <GameMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} onOpen={() => setMenuOpen(true)} />
-          <div className="six-letter-masthead-inner" inert={menuOpen}>
-            <Link aria-label="Intervls home" to="/"><BrandLogo /></Link>
-            {game ? (
-              <div className="six-letter-masthead-actions">
-                {!celebrating && (finished || stats) ? <GameActionButton action="stats" aria-haspopup="dialog" aria-label="Decifr stats"
-                  onClick={() => finished ? setCompletionDismissed(false) : setShowStats(true)} ref={statsTrigger} /> : null}
-                <GameActionButton action="rules" aria-haspopup="dialog" onClick={(event) => {
-                  instructionsTrigger.current = event.currentTarget;
-                  setShowInstructions(true);
-                }} />
-              </div>
-            ) : null}
-          </div>
-        </header>
+        <GameMasthead actionsLabel={game ? "Decifr actions" : undefined} inert={modalOpen}
+          menu={{ isOpen: menuOpen, onClose: () => setMenuOpen(false), onOpen: () => setMenuOpen(true) }}>
+          {!celebrating && (finished || stats) ? <GameActionButton action="stats" aria-haspopup="dialog" aria-label="Decifr stats"
+            onClick={() => finished ? setCompletionDismissed(false) : setShowStats(true)} ref={statsTrigger} /> : null}
+          <GameActionButton action="rules" aria-haspopup="dialog" onClick={(event) => {
+            instructionsTrigger.current = event.currentTarget;
+            setShowInstructions(true);
+          }} />
+        </GameMasthead>
         <main className="six-letter-main" inert={inputBlocked}>
           {game ? <SixLetterGame celebrating={celebrating} dispatch={game.dispatch} inputBlocked={inputBlocked}
             onNextPuzzle={completionDismissed ? nextPuzzle : undefined} round={game.round} /> : children}

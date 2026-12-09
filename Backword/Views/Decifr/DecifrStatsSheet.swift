@@ -21,7 +21,7 @@ struct DecifrStatsSheet: View {
                     GuessDistributionView(
                         counts: stats.guessDistribution,
                         highlightGuessCount: isCompletion && game.outcome == .won ? game.guesses.count : nil,
-                        animatesBars: animates || reduceMotion, guessLimit: DecifrViewModel.attemptLimit,
+                        animatesBars: animates, barAnimation: .easeOut, guessLimit: DecifrViewModel.attemptLimit,
                         accentColor: .decifrRightPlace, highlightColor: .decifrRightPlace, showsEmptyBins: true
                     )
                     GuessStatsHistoryView(rows: stats.rows, accentColor: .decifrRightPlace)
@@ -37,7 +37,7 @@ struct DecifrStatsSheet: View {
             .toolbar(isCompletion ? .hidden : .visible, for: .navigationBar)
         }
         .onAppear {
-            withAnimation(.easeOut) { animates = true }
+            animates = true
         }
     }
 

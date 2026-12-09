@@ -1,5 +1,4 @@
 .six-letter-page {
-  --six-letter-content-inset: max(1rem, (100% - 68rem) / 2);
   --six-letter-right: #9b80c7;
   --six-letter-on-right: #231735;
   --six-letter-elsewhere: #ffbfb5;
@@ -20,43 +19,15 @@
   --six-letter-unmatched: var(--app-text-secondary);
 }
 
-.six-letter-masthead {
-  position: relative;
-  flex: 0 0 auto;
-  padding-top: env(safe-area-inset-top);
-}
-
-.six-letter-masthead .bw-game-menu {
-  top: calc(50% + env(safe-area-inset-top) / 2);
-  transform: translateY(-50%);
-}
-
-.six-letter-masthead-inner,
 .six-letter-main {
-  width: calc(100% - 2 * var(--six-letter-content-inset));
+  width: calc(100% - 2 * var(--game-content-inset));
   margin-inline: auto;
 }
-
-.six-letter-masthead-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  min-height: 4.5rem;
-  /* Leave the divider in place while giving the menu and wordmark room side by side. */
-  padding-inline-start: max(0px, var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - var(--six-letter-content-inset));
-  border-bottom: 1px solid var(--app-border);
-}
-
-.six-letter-masthead-inner > a { display: flex; min-width: 0; }
-.six-letter-masthead .brand-logo { min-width: 0; flex-shrink: 1; }
-.six-letter-masthead .brand-logo > img { width: 7rem; }
-.six-letter-masthead-actions { display: flex; gap: 4px; }
 
 .six-letter-intro {
   width: min(100%, 29rem);
   margin-inline: auto;
-  margin-block: clamp(1.5rem, 4vw, 2.5rem) 1.25rem;
+  margin-block-end: 1.25rem;
   text-align: center;
 }
 
@@ -86,8 +57,7 @@
 .six-letter-game-content {
   display: flex;
   flex: 1 1 auto;
-  /* Anchor the newest row while the Submit control changes the available height. */
-  flex-direction: column-reverse;
+  flex-direction: column;
   min-height: 0;
   padding-bottom: 2.375rem;
   overflow-y: auto;
@@ -121,6 +91,7 @@
 
 .six-letter-board {
   --six-letter-gap: clamp(.3rem, 1.6vw, .625rem);
+  --six-letter-unused-opacity: .2;
   display: grid;
   gap: var(--six-letter-gap);
   margin-top: 1rem;
@@ -155,6 +126,8 @@
 
 .six-letter-play-area .six-letter-cell { font-size: clamp(1rem, 3.2vw, 1.5rem); }
 
+.six-letter-row--unused { opacity: var(--six-letter-unused-opacity); }
+
 .six-letter-draft > [data-active="true"] {
   background: color-mix(in srgb, var(--six-letter-focus) 24%, var(--app-control));
 }
@@ -187,8 +160,8 @@
 }
 
 @keyframes six-letter-cell-in {
-  from { opacity: 0; transform: translateY(.375rem) scale(.94); }
-  to { opacity: 1; transform: none; }
+  from { opacity: var(--six-letter-unused-opacity); }
+  to { opacity: 1; }
 }
 
 @keyframes six-letter-win-flip {

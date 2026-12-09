@@ -60,12 +60,14 @@ targets:
       - path: CrosswordsTests/TimedGameStartLayoutTests.swift
       - path: CrosswordsTests/TimedMidwordTests.swift
       - path: CrosswordsTests/DecifrViewModelTests.swift
+      - path: CrosswordsTests/DecifrNavigationBarTests.swift
       - path: CrosswordsTests/ScoringRuleViewTests.swift
       - path: CrosswordsTests/DailyChallengeSnapshotTests.swift
       - path: CrosswordsTests/HomeDailyChallengeViewModelTests.swift
       - path: CrosswordsTests/DailyChallengeCelebrationViewModelTests.swift
       - path: CrosswordsTests/HomeDailyChallengeLayoutTests.swift
       - path: CrosswordsTests/RatingBreakdownTableLayoutTests.swift
+      - path: CrosswordsTests/GuessDistributionViewTests.swift
       - path: CrosswordsTests/PlayerAccountNavigationTests.swift
       - path: CrosswordsTests/ViewHostingTestSupport.swift
     dependencies:

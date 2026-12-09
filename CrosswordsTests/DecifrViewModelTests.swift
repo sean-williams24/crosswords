@@ -125,6 +125,25 @@ struct DecifrViewModelTests {
         #expect(model.guesses.map(\.word) == ["TELLER"])
     }
 
+    @Test("Unused board rows fill the remaining attempts before and after an early win")
+    func unusedBoardRows() {
+        let model = DecifrViewModel(isValidWord: { $0 == "TELLER" })
+        #expect(model.unusedRowCount == 5)
+
+        model.submitGuess()
+        #expect(model.unusedRowCount == 5)
+
+        submit("TELLER", to: model)
+        #expect(model.unusedRowCount == 4)
+
+        submit("LETTER", to: model)
+        #expect(model.outcome == .won)
+        #expect(model.unusedRowCount == 4)
+
+        model.nextPuzzle()
+        #expect(model.unusedRowCount == 5)
+    }
+
     @Test("Six misses end the round, and the next puzzle clears its state")
     func losesAfterSixGuesses() {
         let misses = ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL", "FAMILY"]
@@ -132,6 +151,7 @@ struct DecifrViewModelTests {
         for word in misses.dropLast() {
             submit(word, to: model)
             #expect(model.outcome == .playing)
+            #expect(model.unusedRowCount == 5 - model.guesses.count)
         }
         let lastMiss = submit("FAMILY", to: model)
         #expect(lastMiss == nil)
@@ -140,6 +160,7 @@ struct DecifrViewModelTests {
         let afterLoss = submit("LETTER", to: model)
         #expect(afterLoss == nil)
         #expect(model.guesses.count == 6)
+        #expect(model.unusedRowCount == 0)
 
         model.nextPuzzle()
         #expect(model.outcome == .playing)

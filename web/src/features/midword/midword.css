@@ -37,15 +37,14 @@ html[data-theme="light"] {
   background: var(--midword-background);
 }
 .midword-page > .site-footer { flex: 0 0 auto; }
-.midword-header { flex: 0 0 auto; padding-bottom: 12px; }
-.midword-header h1 { margin: 0; }
-html[data-theme="dark"] .midword-header h1 img { opacity: 0; }
-html[data-theme="dark"] .midword-header h1::after {
+.midword-title { padding-bottom: 12px; }
+.midword-title h1 { margin: 0; }
+html[data-theme="dark"] .midword-title h1 img { opacity: 0; }
+html[data-theme="dark"] .midword-title h1::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(var(--midword-accent) 49%, var(--midword-text) 49%);
   mask: url("/brand/midword-logo.png") center / contain no-repeat;
 }
-.midword-header .bw-icon-button { color: var(--midword-text); }
 .midword-main {
   --midword-inline-padding: max(16px, env(safe-area-inset-left));
   position: relative;
@@ -73,7 +72,6 @@ html[data-theme="dark"] .midword-header h1::after {
   scroll-padding-bottom: 40px;
 }
 .midword-issue {
-  grid-column: 2;
   margin: 0;
   color: var(--midword-muted);
   font-family: var(--midword-font);
@@ -139,7 +137,7 @@ html[data-theme="dark"] .midword-header h1::after {
 }
 .midword-game-actions > .puzzle-result-share--compact { position: relative; inset: auto; }
 @media (min-width: 700px) {
-  .midword-game-actions > .puzzle-result-share--compact { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + var(--bw-game-actions-bottom) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
+  .midword-game-actions > .puzzle-result-share--compact { position: fixed; top: calc(env(safe-area-inset-top) + var(--game-masthead-height) + 6px); right: clamp(20px, 5vw, 80px); bottom: auto; }
 }
 .midword-controls { --game-fade-background: var(--midword-background); padding-top: 4px; background: var(--midword-background); }
 .midword-controls .bw-submit { max-width: none; }

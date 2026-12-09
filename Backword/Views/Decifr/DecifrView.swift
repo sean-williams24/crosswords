@@ -19,9 +19,15 @@ struct DecifrView: View {
     var body: some View {
         GameDynamicTypeContainer {
             VStack(spacing: 0) {
+                DecifrNavigationBar(
+                    showStats: daily == nil ? nil : openStats,
+                    isStatsDisabled: winningGuessID != nil && !reduceMotion,
+                    showRules: { sheet = .rules }
+                )
                 DecifrBoardView(
                     guesses: viewModel.guesses,
                     draft: viewModel.outcome == .playing ? viewModel.draft : nil,
+                    unusedRowCount: viewModel.unusedRowCount,
                     message: viewModel.message,
                     winningGuessID: winningGuessID
                 )
@@ -30,32 +36,9 @@ struct DecifrView: View {
         }
         .background(Color.appBackground.ignoresSafeArea())
         .blur(radius: sheet == .rules ? AppLayout.sheetBackgroundBlurRadius : 0)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { sheet = .rules } label: {
-                    Image(systemName: "info.circle")
-                }
-                .accessibilityLabel("How to Play")
-            }
-            if daily != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if viewModel.outcome == .playing {
-                            sheet = .stats
-                        } else {
-                            showsCompletion = true
-                        }
-                    } label: {
-                        Image(systemName: "chart.bar")
-                    }
-                    .accessibilityLabel("Decifr stats")
-                    .disabled(winningGuessID != nil && !reduceMotion)
-                }
-            }
-        }
-        .toolbarBackground(Color.appBackground, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden()
+        .enableSwipeBack()
         .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
             if sheet == .rules {
                 DecifrInstructionsView(isPractice: viewModel.isPractice)
@@ -74,6 +57,14 @@ struct DecifrView: View {
             }
         }
         .task(id: viewModel.outcome) { await showCompletion() }
+    }
+
+    private func openStats() {
+        if viewModel.outcome == .playing {
+            sheet = .stats
+        } else {
+            showsCompletion = true
+        }
     }
 
     private func showCompletion() async {

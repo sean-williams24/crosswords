@@ -173,7 +173,7 @@ function AnagramGame({ date, isReview, accessReady, dailyReleaseDate }: { date: 
         onDismissTip={() => setShowTip(false)} onInfo={() => { setShowTip(false); setDialog("instructions"); }}
         onStats={() => setDialog("stats")} showActions={progress !== null} showTip={showTip} />
       <main className={`anagram-main${!progress && !error ? " timed-game-start-layout" : ""}${puzzle ? ` anagram-main--${puzzle.answer.length}` : ""}`}>
-        <div className="anagram-title-block">
+        <div className="game-title-spacing anagram-title-block">
           <h1>ANAGRAM</h1>
           <p>{isReview ? "Review puzzle" : puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
         </div>

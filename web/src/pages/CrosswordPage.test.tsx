@@ -157,10 +157,12 @@ describe("CrosswordPage", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><CrosswordPage /></MemoryRouter>);
 
-    expect(screen.getByRole("heading", { name: "QUICK CROSSWORD" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "QUICK CROSSWORD" })).toHaveClass("cw-header-title");
+    const masthead = screen.getByRole("banner");
+    expect(masthead.nextElementSibling).toBe(screen.getByRole("heading", { name: "QUICK CROSSWORD" }));
+    expect(masthead.nextElementSibling).toHaveClass("game-title-spacing");
+    expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
     await screen.findByRole("grid", { name: "Crossword grid" });
-    const actions = screen.getByRole("navigation", { name: "Crossword actions" });
+    const actions = within(masthead).getByRole("navigation", { name: "Crossword actions" });
     const buttons = within(actions).getAllByRole("button").filter(button => button.classList.contains("bw-game-action"));
     expect(buttons.map(button => button.lastElementChild?.textContent)).toEqual(["Give up", "Hint", "Clues", "Stats", "Rules"]);
     for (const button of buttons) {
@@ -285,15 +287,6 @@ describe("CrosswordPage", () => {
   it("adds vertical spacing between game action icons and labels", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     expect(styles).toMatch(/\.bw-icon-button\.bw-game-action\s*\{[^}]*row-gap:\s*6px;/);
-  });
-
-  it("reserves space for the lowered web game action rows", () => {
-    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
-    expect(styles).toContain("--bw-game-actions-offset: 14px;");
-    expect(styles).toContain("--bw-game-actions-bottom: calc(var(--bw-game-action-height) + var(--bw-game-actions-offset));");
-    expect(styles).toMatch(/\.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-bottom\)/);
-    expect(styles).toMatch(/\.cw-page \.bw-game-header--offset\s*\{[^}]*padding-top:[^;]*var\(--bw-game-actions-offset\)/);
-    expect(styles).toMatch(/\.anagram-header > nav\s*\{[^}]*margin-top:\s*var\(--bw-game-actions-offset\)/);
   });
 
   it("uses the rendered grid edge to centre the clue list after a resize", async () => {

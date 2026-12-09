@@ -8,11 +8,11 @@ import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboa
 import { BackwordLogo } from "../features/backword/components/BackwordLogo";
 import { BackwordOnboardingCards } from "../features/backword/components/BackwordOnboardingCards";
 import { BackwordStats } from "../features/backword/components/BackwordStats";
-import { GameMenu } from "../features/backword/components/GameMenu";
 import { Footer } from "../components/Footer";
 import { GameSubmitButton } from "../components/GameSubmitButton";
 import { GameInputMessage } from "../components/GameInputMessage";
 import { GameActionButton } from "../components/GameActionButton";
+import { GameMasthead } from "../components/GameMasthead";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
 import { InfoTooltip } from "../components/InfoTooltip";
 import { isCompletedOnReleaseDate, isLocalDateString, localDateString } from "../features/backword/date";
@@ -318,35 +318,29 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
   return (
     <div className={word && !loading ? "bw-page bw-page--backword-game" : "bw-page"}>
       <div className="bw-shell bw-shell--backword">
-        <header className="bw-game-header bw-game-header--offset">
-          <GameMenu
-            isOpen={isMenuOpen}
-            onClose={() => setIsMenuOpen(false)}
-            onOpen={() => setIsMenuOpen(true)}
-          />
-          <BackwordLogo large />
-          <nav aria-label="Backword actions" className="bw-game-actions--top bw-game-actions--logo-header">
-            {!loading && word && progress.outcome === "inProgress" ? <GameActionButton action="give-up" onClick={() => { setShowInstructionsTip(false); setSheet("giveUp"); }} /> : null}
-            <GameActionButton action="stats" aria-label="Backword stats" onClick={() => setSheet("stats")} />
-            <span className="bw-info-tip-anchor">
-              <GameActionButton
-                action="rules"
-                aria-describedby={showInstructionsTip ? "bw-onboarding-info-tip" : undefined}
-                onClick={() => {
-                  setShowInstructionsTip(false);
-                  setSheet("instructions");
-                }}
+        <GameMasthead actionsLabel="Backword actions"
+          menu={{ isOpen: isMenuOpen, onClose: () => setIsMenuOpen(false), onOpen: () => setIsMenuOpen(true) }}>
+          {!loading && word && progress.outcome === "inProgress" ? <GameActionButton action="give-up" onClick={() => { setShowInstructionsTip(false); setSheet("giveUp"); }} /> : null}
+          <GameActionButton action="stats" aria-label="Backword stats" onClick={() => setSheet("stats")} />
+          <span className="bw-info-tip-anchor">
+            <GameActionButton
+              action="rules"
+              aria-describedby={showInstructionsTip ? "bw-onboarding-info-tip" : undefined}
+              onClick={() => {
+                setShowInstructionsTip(false);
+                setSheet("instructions");
+              }}
+            />
+            {showInstructionsTip ? (
+              <InfoTooltip
+                description="Tap the info icon at any time to view game information and toggle difficulty"
+                id="bw-onboarding-info-tip"
+                onDismiss={() => setShowInstructionsTip(false)}
               />
-              {showInstructionsTip ? (
-                <InfoTooltip
-                  description="Tap the info icon at any time to view game information and toggle difficulty"
-                  id="bw-onboarding-info-tip"
-                  onDismiss={() => setShowInstructionsTip(false)}
-                />
-              ) : null}
-            </span>
-          </nav>
-        </header>
+            ) : null}
+          </span>
+        </GameMasthead>
+        <div className="game-title-spacing bw-game-title"><BackwordLogo large /></div>
 
         {loading ? <StatusPanel title="Loading today’s Backword…" /> : null}
         {!loading && error ? (

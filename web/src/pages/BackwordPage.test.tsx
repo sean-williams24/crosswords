@@ -133,13 +133,12 @@ describe("Backword browser game", () => {
     const logo = await screen.findByRole("img", { name: "Backword" });
     expect(logo).toHaveAttribute("src", "/brand/backword-logo.png");
     expect(logo).toHaveClass("bw-logo--large");
-    expect(logo.closest("header")).toHaveClass("bw-game-header--offset");
-    expect(screen.getByRole("navigation", { name: "Backword actions" })).toHaveClass(
-      "bw-game-actions--top",
-      "bw-game-actions--logo-header"
-    );
-    expect(screen.queryByRole("link", { name: "Back to home" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open game menu" })).toBeInTheDocument();
+    const masthead = screen.getByRole("banner");
+    expect(masthead.nextElementSibling).toHaveClass("game-title-spacing");
+    expect(masthead.nextElementSibling).toContainElement(logo);
+    expect(within(masthead).getByRole("navigation", { name: "Backword actions" })).toBeInTheDocument();
+    expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
+    expect(within(masthead).getByRole("button", { name: "Open game menu" })).toBeInTheDocument();
   });
 
   it("explains the game below the logo and above the clue", async () => {
@@ -397,7 +396,7 @@ describe("Backword browser game", () => {
     expect(styles).toContain(".bw-letter-row > .is-failed { border-color: rgb(236 84 84 / 75%); color: var(--bw-primary); background: rgb(236 84 84 / 15%); }");
     expect(styles).toMatch(/\.puzzle-result-share__button--compact\s*\{[^}]*min-height:\s*44px;[^}]*border-radius:\s*6px;/);
     expect(styles).toMatch(/\.puzzle-result-share--compact\s*\{[^}]*z-index:\s*4;[^}]*pointer-events:\s*auto;/);
-    expect(styles).toMatch(/@media \(min-width: 700px\)\s*\{[\s\S]*?\.puzzle-result-share--compact\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(max\(8px, env\(safe-area-inset-top\)\) \+ var\(--bw-game-actions-bottom\) \+ 6px\);[^}]*bottom:\s*auto;/);
+    expect(styles).toMatch(/@media \(min-width: 700px\)\s*\{[\s\S]*?\.puzzle-result-share--compact\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(env\(safe-area-inset-top\) \+ var\(--game-masthead-height\) \+ 6px\);[^}]*bottom:\s*auto;/);
   });
 
   it("shows a persisted staggered onboarding deck without an immediate explainer after dismissal", async () => {

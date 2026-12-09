@@ -3,9 +3,9 @@ import { useParams } from "react-router-dom";
 import { useActivePlayTime } from "../features/timing/useActivePlayTime";
 import { Footer } from "../components/Footer";
 import { GameActionButton } from "../components/GameActionButton";
+import { GameMasthead } from "../components/GameMasthead";
 import { GameConfirmationDialog } from "../components/GameConfirmationDialog";
 import { GameGiveUpDialog } from "../components/GameGiveUpDialog";
-import { GameMenu } from "../features/backword/components/GameMenu";
 import { isLocalDateString, localWeekStartString } from "../features/backword/date";
 import {
   activeClue,
@@ -268,31 +268,28 @@ function WeeklyCrosswordGame({ archiveDate }: { archiveDate: string | null }) {
   return (
     <div className="bw-page cw-page cw-page--weekly">
       <div className="bw-shell">
-        <header className="bw-game-header bw-game-header--offset">
-          <GameMenu
-            isOpen={isMenuOpen}
-            onClose={() => setIsMenuOpen(false)}
-            onOpen={() => setIsMenuOpen(true)}
-            onFillAllButOneAnswer={debugFill ? () => {
-              persist(debugFill.progress, debugFill.selection);
-              setShowHint(false);
-            } : undefined}
-          />
-          <h1 className="cw-header-title">PRO CROSSWORD</h1>
-          <nav aria-label="Crossword actions" className="bw-game-actions--top">
-            {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => setSheet("giveUp")} /> : null}
-            <GameActionButton action="crossword-hint" data-revealed={hintRevealed} aria-description={hintRevealed ? "Hint already revealed for this clue" : undefined} aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
-              if (!puzzle || !progress || !currentClue) return;
-              if (hintRevealed) setShowHint((visible) => !visible);
-              else setSheet("hint");
-            }} />
-            {!showClueSidebar && puzzle && progress ? (
-              <GameActionButton action="clues" onClick={() => setSheet("clues")} />
-            ) : null}
-            <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
-            <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
-          </nav>
-        </header>
+        <GameMasthead actionsLabel="Crossword actions" menu={{
+          isOpen: isMenuOpen,
+          onClose: () => setIsMenuOpen(false),
+          onOpen: () => setIsMenuOpen(true),
+          onFillAllButOneAnswer: debugFill ? () => {
+            persist(debugFill.progress, debugFill.selection);
+            setShowHint(false);
+          } : undefined
+        }}>
+          {!loading && puzzle && progress && !progress.completedAt ? <GameActionButton action="give-up" onClick={() => setSheet("giveUp")} /> : null}
+          <GameActionButton action="crossword-hint" data-revealed={hintRevealed} aria-description={hintRevealed ? "Hint already revealed for this clue" : undefined} aria-label={showHint ? "Show clue" : "Show hint"} disabled={!currentClue || progress?.completedAt !== null} label={showHint ? "Clue" : "Hint"} onClick={() => {
+            if (!puzzle || !progress || !currentClue) return;
+            if (hintRevealed) setShowHint((visible) => !visible);
+            else setSheet("hint");
+          }} />
+          {!showClueSidebar && puzzle && progress ? (
+            <GameActionButton action="clues" onClick={() => setSheet("clues")} />
+          ) : null}
+          <GameActionButton action="stats" aria-label="Crossword stats" onClick={() => setSheet("stats")} />
+          <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
+        </GameMasthead>
+        <h1 className="game-title-spacing cw-header-title">PRO CROSSWORD</h1>
         {loading ? <StatusPanel title="Loading this week’s Pro Crossword…" /> : null}
         {!loading && error ? <StatusPanel title={error}><button className="bw-primary-button" onClick={() => void loadPuzzle(weekDate)} type="button">Try again</button></StatusPanel> : null}
         {showPlayLayout ? (
