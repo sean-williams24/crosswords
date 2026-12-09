@@ -68,7 +68,7 @@ export function DailyCompletionNavigation({ date, game, onClose }: {
         <span className="completion-navigation__archive-icon"><HomeArchiveIcon /></span>
         <span className="completion-navigation__archive-text">
           <strong>ARCHIVE</strong>
-          <span id={archiveDescriptionId}>Play past puzzles for all 5 games</span>
+          <span id={archiveDescriptionId}>Play past puzzles for all 6 games</span>
         </span>
         <Chevron />
       </Link>;

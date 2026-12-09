@@ -7,6 +7,12 @@ import { parse } from "postcss";
 import { ArchivePage } from "./ArchivePage";
 
 const repositories = vi.hoisted(() => ({
+  decifr: {
+    getArchiveMonths: vi.fn(async () => ["2026-12", "2026-11"]),
+    getArchiveMonth: vi.fn(async (month: string) => month === "2026-12"
+      ? [{ date: "2026-12-08", answer: "LETTER" }]
+      : [{ date: "2026-11-30", answer: "PLANET" }])
+  },
   midword: {
     getArchiveMonths: vi.fn(async () => ["2026-10"]),
     getArchiveMonth: vi.fn(async () => [{ id: "midword-1", date: "2026-10-04", puzzleNumber: 4, firstWord: "BANK", secondWord: "BOOK", answer: "NOTE", alternatives: [] }])
@@ -48,6 +54,11 @@ vi.mock("../features/backword/repository", () => ({ createBackwordRepository: ()
 vi.mock("../features/midword/repository", () => ({ createMidwordRepository: () => repositories.midword }));
 vi.mock("../features/anagram/repository", () => ({ createAnagramRepository: () => repositories.anagram }));
 vi.mock("../features/crossword/repository", () => ({ createCrosswordRepository: () => repositories.crossword }));
+vi.mock("../features/sixLetter/daily", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../features/sixLetter/daily")>(),
+  loadDecifrArchiveMonths: repositories.decifr.getArchiveMonths,
+  loadDecifrArchiveMonth: repositories.decifr.getArchiveMonth
+}));
 
 describe("ArchivePage", () => {
   beforeEach(() => {
@@ -61,6 +72,8 @@ describe("ArchivePage", () => {
     repositories.backword.getArchiveMonth.mockClear();
     repositories.crossword.getArchiveMonths.mockClear();
     repositories.crossword.getArchiveMonth.mockClear();
+    repositories.decifr.getArchiveMonths.mockClear();
+    repositories.decifr.getArchiveMonth.mockClear();
   });
 
   it("redirects non-Pro visitors to the subscription page before loading archive data", () => {
@@ -72,6 +85,7 @@ describe("ArchivePage", () => {
 
     expect(screen.getByText("Subscription destination")).toBeInTheDocument();
     expect(repositories.backword.getArchiveMonths).not.toHaveBeenCalled();
+    expect(repositories.decifr.getArchiveMonths).not.toHaveBeenCalled();
   });
 
   it("loads Backword first and links its selected month with a dated route", async () => {
@@ -126,6 +140,25 @@ describe("ArchivePage", () => {
     await user.click(screen.getAllByRole("button", { name: "Midword" })[0]);
     expect(await screen.findByRole("link", { name: /New/i })).toHaveAttribute("href", "/midword/2026-10-04");
     expect(repositories.midword.getArchiveMonth).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens Decifr by release month and displays the signed-in player's saved progress", async () => {
+    const user = userEvent.setup();
+    const date = "2026-12-08";
+    localStorage.setItem(`intervls:deduce:v1:puzzle:${date}`, JSON.stringify({ date, answer: "LETTER" }));
+    localStorage.setItem(`intervls:deduce:v1:pro-player:progress:${date}`, JSON.stringify({
+      pending: false, progress: { schemaVersion: 1, date, guesses: ["TELLER"], updatedAt: `${date}T10:00:00Z` }
+    }));
+    render(<MemoryRouter initialEntries={["/archive?game=decifr"]}><ArchivePage /></MemoryRouter>);
+
+    expect(await screen.findByRole("link", { name: /In Progress/i })).toHaveAttribute("href", `/decifr/${date}`);
+    expect(repositories.decifr.getArchiveMonth).toHaveBeenCalledExactlyOnceWith("2026-12");
+    expect(screen.queryByText("LETTER")).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("button", { name: "November 2026" })[0]);
+    expect(await screen.findByRole("link", { name: /New/i })).toHaveAttribute("href", "/decifr/2026-11-30");
+    expect(repositories.decifr.getArchiveMonth).toHaveBeenCalledWith("2026-11");
+    expect(screen.queryByText("PLANET")).not.toBeInTheDocument();
   });
 
   it("uses Quick as the compact crossword archive label", async () => {

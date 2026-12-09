@@ -120,6 +120,14 @@ final class CacheService {
         load([AnagramPuzzle].self, from: archiveFileURL(prefix: "archive_anagram", month: month))
     }
 
+    func saveDecifrArchive(_ puzzles: [DecifrDailyPuzzle], for month: ArchiveMonth) {
+        save(puzzles, to: archiveFileURL(prefix: "archive_decifr", month: month))
+    }
+
+    func loadDecifrArchive(for month: ArchiveMonth) -> [DecifrDailyPuzzle]? {
+        load([DecifrDailyPuzzle].self, from: archiveFileURL(prefix: "archive_decifr", month: month))
+    }
+
     func saveArchiveMonths(_ months: [ArchiveMonth], for type: ArchiveGameType) {
         save(months, to: archiveMonthsFileURL(for: type))
     }

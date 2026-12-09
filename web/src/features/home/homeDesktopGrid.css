@@ -115,15 +115,20 @@
 @media (min-width: 1136px) {
   .home-dashboard__content { width: min(100% - 48px, 1120px); }
   .home-dashboard__games-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(var(--home-game-row-height), 1fr));
+    grid-template-areas:
+      ". . . ."
+      "quick archive archive weekly";
   }
-  .home-dashboard__games-grid > :is(.home-dashboard__game, .home-dashboard-loading-card) { grid-column: span 2; }
-
-  /* Offset the three cards in the second row by half a card. */
   .home-dashboard__games-grid > :is(.home-dashboard__game--crossword, .home-dashboard-loading-card--crossword) {
-    grid-row: 2;
-    grid-column: 2 / span 2;
+    grid-area: quick;
+  }
+  .home-dashboard__games-grid > :is(.home-dashboard__game--archive, .home-dashboard-loading-card--archive) {
+    grid-area: archive;
+  }
+  .home-dashboard__games-grid > :is(.home-dashboard__game--weekly, .home-dashboard-loading-card--weekly) {
+    grid-area: weekly;
   }
   .home-dashboard__games-grid .home-game-card--archive {
     grid-template-rows: 1fr;

@@ -14,7 +14,7 @@ export function HomeArchiveCard() {
           <HomeArchiveIcon />
           <p className="home-game-card__title">Archive</p>
         </div>
-        <p className="home-archive-card__description" id={descriptionId}>Unlock the full archive for all five games</p>
+        <p className="home-archive-card__description" id={descriptionId}>Unlock the full archive for all six games</p>
       </div>
     </Link>
   );

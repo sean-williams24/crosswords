@@ -17,12 +17,16 @@ import { createCrosswordRepository } from "../features/crossword/repository";
 import type { CrosswordRepository } from "../features/crossword/repository";
 import type { CrosswordPuzzle } from "../features/crossword/types";
 import { ProAccessRedirect } from "../features/pro/ProAccessRedirect";
+import { localDateString } from "../features/backword/date";
+import { loadDecifrArchiveMonth, loadDecifrArchiveMonths, type DecifrPuzzle } from "../features/sixLetter/daily";
+import { useDecifrHistory } from "../features/sixLetter/useDecifrHistory";
 
-type ArchiveItem = BackwordWord | CrosswordPuzzle | AnagramPuzzle | MidwordPuzzle;
+type ArchiveItem = BackwordWord | CrosswordPuzzle | AnagramPuzzle | MidwordPuzzle | DecifrPuzzle;
 type MonthsByType = Record<ArchiveGameType, string[]>;
 type SelectedMonths = Partial<Record<ArchiveGameType, string>>;
 
 const archiveTypes: { id: ArchiveGameType; label: string; shortLabel: string }[] = [
+  { id: "decifr", label: "Decifr", shortLabel: "Decifr" },
   { id: "backword", label: "Backword", shortLabel: "Backword" },
   { id: "anagram", label: "Anagram", shortLabel: "Anagram" },
   { id: "midword", label: "Midword", shortLabel: "Midword" },
@@ -30,10 +34,10 @@ const archiveTypes: { id: ArchiveGameType; label: string; shortLabel: string }[]
   { id: "weekly", label: "Pro Crossword", shortLabel: "Pro" }
 ];
 
-const emptyMonths: MonthsByType = { backword: [], anagram: [], midword: [], daily: [], weekly: [] };
+const emptyMonths: MonthsByType = { decifr: [], backword: [], anagram: [], midword: [], daily: [], weekly: [] };
 
 function archiveTypeFromSearch(value: string | null): ArchiveGameType {
-  return value === "daily" || value === "weekly" || value === "backword" || value === "anagram" || value === "midword" ? value : "backword";
+  return archiveTypes.find(({ id }) => id === value)?.id ?? "backword";
 }
 
 function displayMonth(month: string) {
@@ -90,23 +94,27 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
   const [loadingMonths, setLoadingMonths] = useState(true);
   const [loadingContent, setLoadingContent] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<ArchiveGameType, string>>>({});
+  const decifrHistory = useDecifrHistory(user?.id, localDateString(), activeType === "decifr");
+  const decifrHistoryByDate = useMemo(() => new Map(decifrHistory.map((entry) => [entry.date, entry])), [decifrHistory]);
 
   useEffect(() => {
     if (!repositories.backword || !repositories.anagram || !repositories.midword || !repositories.crossword) {
-      setErrors({ backword: repositories.error ?? undefined, anagram: repositories.error ?? undefined, midword: repositories.error ?? undefined, daily: repositories.error ?? undefined, weekly: repositories.error ?? undefined });
+      setErrors({ decifr: repositories.error ?? undefined, backword: repositories.error ?? undefined, anagram: repositories.error ?? undefined, midword: repositories.error ?? undefined, daily: repositories.error ?? undefined, weekly: repositories.error ?? undefined });
       setLoadingMonths(false);
       return;
     }
     let cancelled = false;
     void Promise.allSettled([
+      loadDecifrArchiveMonths(),
       repositories.backword.getArchiveMonths(),
       repositories.anagram.getArchiveMonths(),
       repositories.midword.getArchiveMonths(),
       repositories.crossword.getArchiveMonths("daily"),
       repositories.crossword.getArchiveMonths("weekly")
-    ]).then(([backword, anagram, midword, daily, weekly]) => {
+    ]).then(([decifr, backword, anagram, midword, daily, weekly]) => {
       if (cancelled) return;
       const nextMonths: MonthsByType = {
+        decifr: decifr.status === "fulfilled" ? decifr.value : [],
         backword: backword.status === "fulfilled" ? backword.value : [],
         anagram: anagram.status === "fulfilled" ? anagram.value : [],
         midword: midword.status === "fulfilled" ? midword.value : [],
@@ -115,6 +123,7 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
       };
       setMonths(nextMonths);
       setSelectedMonths((current) => ({
+        decifr: current.decifr ?? nextMonths.decifr[0],
         backword: current.backword ?? nextMonths.backword[0],
         anagram: current.anagram ?? nextMonths.anagram[0],
         midword: current.midword ?? nextMonths.midword[0],
@@ -122,6 +131,7 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
         weekly: current.weekly ?? nextMonths.weekly[0]
       }));
       setErrors({
+        ...(decifr.status === "rejected" ? { decifr: "Decifr history is unavailable right now." } : {}),
         ...(backword.status === "rejected" ? { backword: "Backword history is unavailable right now." } : {}),
         ...(anagram.status === "rejected" ? { anagram: "Anagram history is unavailable right now." } : {}),
         ...(midword.status === "rejected" ? { midword: "Midword history is unavailable right now." } : {}),
@@ -142,8 +152,8 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
     let cancelled = false;
     setLoadingContent(contentKey);
     setErrors((current) => ({ ...current, [activeType]: undefined }));
-    const request = activeType === "backword"
-      ? repositories.backword.getArchiveMonth(selectedMonth)
+    const request = activeType === "decifr" ? loadDecifrArchiveMonth(selectedMonth)
+      : activeType === "backword" ? repositories.backword.getArchiveMonth(selectedMonth)
       : activeType === "anagram" ? repositories.anagram.getArchiveMonth(selectedMonth)
       : activeType === "midword" ? repositories.midword.getArchiveMonth(selectedMonth)
       : repositories.crossword.getArchiveMonth(activeType === "weekly" ? "weekly" : "daily", selectedMonth);
@@ -160,6 +170,7 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
   const selectType = (type: ArchiveGameType) => setActiveType(type);
   const selectMonth = (month: string) => setSelectedMonths((current) => ({ ...current, [activeType]: month }));
   const activeLabel = archiveTypes.find((type) => type.id === activeType)?.label ?? "Archive";
+  const isLoading = loadingMonths || (contentKey !== null && loadingContent === contentKey);
 
   return (
     <div className="archive-page">
@@ -175,16 +186,22 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
             <ArchiveTabs activeType={activeType} onSelect={selectType} />
             <ArchiveMonthPicker currentMonth={months[activeType][0] ?? null} months={months[activeType]} onSelect={selectMonth} selectedMonth={selectedMonth} />
           </aside>
-          <section aria-busy={loadingMonths || loadingContent === contentKey} aria-labelledby="archive-month-title" className="archive-results">
+          <section aria-busy={isLoading} aria-labelledby="archive-month-title" className="archive-results">
             <div className="archive-results__heading">
               <p>{activeLabel.toUpperCase()}</p>
               <h2 id="archive-month-title">{selectedMonth ? displayMonth(selectedMonth) : "No games yet"}</h2>
             </div>
-            {loadingMonths || loadingContent === contentKey ? <p className="archive-message" role="status">Loading archive…</p> : null}
+            {isLoading ? <p className="archive-message" role="status">Loading archive…</p> : null}
             {!loadingMonths && errors[activeType] ? <p className="archive-message archive-message--error">{errors[activeType]}</p> : null}
             {!loadingMonths && !errors[activeType] && selectedContent?.length === 0 ? <p className="archive-message">No games are available for this month.</p> : null}
             {selectedContent?.length ? <div className="archive-entry-grid">
-              {selectedContent.map((item) => <ArchiveEntryCard gameType={activeType} item={item} key={item.id} userId={user?.id} />)}
+              {selectedContent.map((item) => <ArchiveEntryCard
+                decifrHistoryEntry={decifrHistoryByDate.get(item.date)}
+                gameType={activeType}
+                item={item}
+                key={"id" in item ? item.id : item.date}
+                userId={user?.id}
+              />)}
             </div> : null}
             <div className="archive-mobile-months"><ArchiveMonthPicker currentMonth={months[activeType][0] ?? null} months={months[activeType]} onSelect={selectMonth} selectedMonth={selectedMonth} /></div>
           </section>

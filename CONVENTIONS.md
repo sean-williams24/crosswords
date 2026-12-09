@@ -1082,9 +1082,10 @@ From 681px up to 1136px, web Home uses three columns. Decifr, Backword, and
 Midword form the first row. Anagram, Quick Crossword, and Pro Crossword form
 the second row, followed by a compact, full-width Archive. At 1136px and
 above, Home uses four columns in a grid capped at 1120px. Anagram joins the
-first row, and Quick Crossword, Pro Crossword, and Archive are centred on
-the second row at the same width and height as the first four. Word of the
-Day follows the grid at both widths. Loading reserves the same positions.
+first row. Quick Crossword and Pro Crossword occupy the outer columns of the
+second row, with Archive spanning both centre columns. Both rows fill the
+same width and share a height. Word of the Day follows the grid at both
+widths. Loading reserves the same positions.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
 Anagram retains its slot while the issue number is unavailable.
 At 901px and above, the two game rows have a 276px minimum height and grow
@@ -1104,7 +1105,7 @@ the compact Word of the Day card’s 95px height; mobile grid rows size to their
 content so Archive stays compact. Loading placeholders follow the same order
 and heights. The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
 individual game archive buttons are removed. Its centred title and icon have
-"Unlock the full archive for all five games" beneath them, also exposed as the
+"Unlock the full archive for all six games" beneath them, also exposed as the
 link's accessible description. The Archive card has a thin outline drawn inside
 its bounds, using white on mobile and the theme border colour on wider screens.
 
@@ -1432,6 +1433,13 @@ continue to use the original Supabase table, RPCs, and `game_type = 'deduce'`
 so installed app versions share the same puzzles and progress. The web and iOS
 save keys and the iOS rating cache field also keep their original names.
 
+The shared Pro archive lists Decifr by local release date, including today's
+published puzzle. Each month loads on demand and is cached for offline play.
+An archive entry opens a fixed date, reuses the same account-scoped guesses
+and sync as daily play, and retains Decifr's existing scoring and history rules.
+On the web, `/decifr/:date` requires Pro for past releases and is free for the
+current local release. `/decifr` continues to follow local midnight.
+
 The daily and practice web screens use the shared game masthead and site
 footer. Rules sits on the right when a puzzle is playable. The Decifr title and
 subtitle are centred above the board. The play area caps the six-column grid at
@@ -1600,13 +1608,11 @@ drawer; larger viewports show the same content immediately in two columns.
 
 The browser archive lives at `/archive` and is available only to an active Pro
 account. Non-Pro navigation links and direct archive URLs redirect to `/pro`
-before archive data loads. It loads only released Backword, daily crossword,
-and weekly crossword months, keeps fetched months in memory while the player
-switches tabs, and uses the same local progress records as the game dashboard
-for its entry statuses. Archive entries use dated routes
-(`/backword/:date`, `/crossword/:date`, and `/weekly-crossword/:date`), while
-the undated routes remain the rolling current-game entry points. Pro archive
-entries keep the normal browser sign-in and entitlement gate.
+before archive data loads. It lists released Decifr, Backword, Anagram,
+Midword, Quick Crossword, and Pro Crossword puzzles by month. It keeps fetched
+months in memory while the player switches tabs and uses the same saved
+progress as the games for entry statuses. Archive entries use dated routes.
+The undated routes follow the current release.
 
 The browser's slide-out navigation drawer is rendered on every web route. It
 keeps the game destinations prominent and places Privacy and Terms in a
@@ -2152,7 +2158,7 @@ Midword to Decifr. It prioritizes unstarted games and offers an unfinished
 game in progress when no unstarted game is available.
 Once all five are complete, the latest finish offers Archive and Pro Crossword
 buttons. Archive shares the compact Home Archive layout and shows “Play past
-puzzles for all 5 games” beneath its title, with a blue outline and a chevron at
+puzzles for all 6 games” beneath its title, with a blue outline and a chevron at
 the trailing edge. Pro Crossword uses the Home card's dark surface, gold border
 and wordmark, with the same centered white “Play now” label as the other play
 buttons. Archive and the play buttons use the same small white chevron and
@@ -3033,9 +3039,9 @@ colour and a slightly larger font, matching iOS. Game buttons keep transparent
 backgrounds and borders, including on hover; keyboard focus has a visible
 outline. This applies to both the desktop sidebar and compact mobile selector.
 
-The iOS archive game selector uses one horizontal row through Large Dynamic
-Type. Above Large, it switches to a two-column grid with three rows so all five game
-names remain visible with full-size tap targets. Archive scroll content adds
+The iOS archive game selector uses one horizontal row at standard Dynamic
+Type sizes. At accessibility sizes, it switches to two rows of three so all six
+game names remain visible with full-size tap targets. Archive scroll content adds
 matching bottom clearance for the taller selector. The selector container uses
 a 25-point continuous corner radius, matching the selected capsules' radius
 plus their inset so corner selections are not clipped.

@@ -1,10 +1,11 @@
 import Foundation
 
-struct DecifrDailyPuzzle: Codable, Equatable {
+struct DecifrDailyPuzzle: Codable, Equatable, Identifiable {
     static let attemptLimit = 6
 
     let date: String
     let answer: String
+    var id: String { date }
 
     static func isSixLetterWord(_ word: String) -> Bool {
         word.utf8.count == 6 && word.utf8.allSatisfy { (65...90).contains($0) }

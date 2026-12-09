@@ -92,6 +92,7 @@
 		1A7E20261029000000000002 /* AppBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7E20261029000000000001 /* AppBrand.swift */; };
 		1A7E20261029000000000004 /* ../CrosswordsTests/IntervlsBrandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7E20261029000000000003 /* ../CrosswordsTests/IntervlsBrandTests.swift */; };
 		1A9378281C994E16BFCC1FDC /* ArchivePuzzleRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31664D1AD154A3FB5415AA5 /* ArchivePuzzleRow.swift */; };
+		A5F01000000000000000118 /* DecifrArchiveRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000018 /* DecifrArchiveRow.swift */; };
 		1A93782A2FE2E56600000001 /* ArchiveTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A9378292FE2E56600000001 /* ArchiveTabBarView.swift */; };
 		1AEFC550EAA6C3ACD5DFE75A /* HomeDailyChallengeCardHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31EB61D3D1C00A7790B63631 /* HomeDailyChallengeCardHighlight.swift */; };
 		1D5CED31842B691A8E91932F /* BackwordViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64455C838772CB66C039CCE2 /* BackwordViewModel.swift */; };
@@ -605,6 +606,7 @@
 		C00420261128000000000001 /* QuickCrosswordCardBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCrosswordCardBackground.swift; sourceTree = "<group>"; };
 		C04D00020000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift; sourceTree = "<group>"; };
 		C31664D1AD154A3FB5415AA5 /* ArchivePuzzleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchivePuzzleRow.swift; sourceTree = "<group>"; };
+		A5F01000000000000000018 /* DecifrArchiveRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrArchiveRow.swift; sourceTree = "<group>"; };
 		C99766A650EBD6521697BD6C /* BackwordStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackwordStats.swift; sourceTree = "<group>"; };
 		C9C0EFCFD82AE5B548185AC6 /* WOTDService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WOTDService.swift; sourceTree = "<group>"; };
 		CAB36B91BB7D50A21760149C /* PuzzleGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleGridView.swift; sourceTree = "<group>"; };
@@ -922,6 +924,7 @@
 				1A9378292FE2E56600000001 /* ArchiveTabBarView.swift */,
 				73D1C0AA78734BA68994AEF6 /* ArchiveMonthGrid.swift */,
 				C31664D1AD154A3FB5415AA5 /* ArchivePuzzleRow.swift */,
+				A5F01000000000000000018 /* DecifrArchiveRow.swift */,
 				86AFC3CD2FBE53CA007623C3 /* BackwordArchiveRow.swift */,
 			);
 			path = Archive;
@@ -1504,6 +1507,7 @@
 				E2020AB31629439996CCB55A /* ArchiveMonth.swift in Sources */,
 				1E354F5B18434CB3B98C776D /* ArchiveMonthGrid.swift in Sources */,
 				1A9378281C994E16BFCC1FDC /* ArchivePuzzleRow.swift in Sources */,
+				A5F01000000000000000118 /* DecifrArchiveRow.swift in Sources */,
 				1A93782A2FE2E56600000001 /* ArchiveTabBarView.swift in Sources */,
 				95726DE84D084852B6D77C8C /* ArchiveViewModel.swift in Sources */,
 				809E28C92FF638D200FF7B33 /* AdFreeExperienceButton.swift in Sources */,

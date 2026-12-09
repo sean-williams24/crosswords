@@ -582,16 +582,20 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/\.home-dashboard-loading-card--weekly\s*\{[^}]*[;{]\s*height:/);
   });
 
-  it("fits four larger cards across and centres the three in the second row on wide desktops", () => {
+  it("spans two centre columns with Archive between the crosswords on wide desktops", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
     const wideStyles = styles.split("@media (min-width: 1136px) {")[1];
 
     expect(styles).toContain("--home-game-row-height: 276px;");
     expect(wideStyles).toContain(".home-dashboard__content { width: min(100% - 48px, 1120px); }");
-    expect(wideStyles).toContain("grid-template-columns: repeat(8, minmax(0, 1fr));");
+    expect(wideStyles).toContain("grid-template-columns: repeat(4, minmax(0, 1fr));");
     expect(wideStyles).toContain("grid-template-rows: repeat(2, minmax(var(--home-game-row-height), 1fr));");
-    expect(wideStyles).toMatch(/> :is\(\.home-dashboard__game, \.home-dashboard-loading-card\)\s*\{\s*grid-column: span 2;/);
-    expect(wideStyles).toMatch(/> :is\(\.home-dashboard__game--crossword, \.home-dashboard-loading-card--crossword\)\s*\{[^}]*grid-row: 2;[^}]*grid-column: 2 \/ span 2;/);
+    expect(wideStyles).toMatch(/grid-template-areas:\s*"\. \. \. \."\s*"quick archive archive weekly";/);
+    for (const [variant, area] of [["crossword", "quick"], ["archive", "archive"], ["weekly", "weekly"]]) {
+      expect(wideStyles).toMatch(new RegExp(
+        `> :is\\(\\.home-dashboard__game--${variant}, \\.home-dashboard-loading-card--${variant}\\)\\s*\\{\\s*grid-area: ${area};`
+      ));
+    }
   });
 
   it("uses the existing card backgrounds and confines the dark surface to the preview", () => {

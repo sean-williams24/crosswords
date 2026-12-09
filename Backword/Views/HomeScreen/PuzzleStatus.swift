@@ -84,6 +84,13 @@ enum PuzzleStatus {
         return completionDate == progress.date ? .completedOnTime : .completedLate
     }
 
+    static func decifrStatus(for entry: DecifrHistoryEntry) -> PuzzleStatus {
+        if let score = entry.score {
+            return score > 0 ? .completedOnTime : .failedBackword
+        }
+        return entry.guessCount == nil ? .notStarted : .inProgress
+    }
+
     static func status(for entry: ArchiveEntry, isWeekly: Bool = false) -> PuzzleStatus {
         guard let progress = UserProgress.load(puzzleId: entry.id) else {
             return .notStarted

@@ -11,12 +11,14 @@ import type { CrosswordPuzzle } from "../crossword/types";
 import type { DashboardStatus } from "../home/backwordStatus";
 import type { BackwordWord } from "../backword/types";
 import type { CrosswordDashboardStatus } from "../crossword/types";
+import type { DecifrHistoryEntry, DecifrPuzzle } from "../sixLetter/daily";
 
-export type ArchiveGameType = "backword" | "daily" | "weekly" | "anagram" | "midword";
+export type ArchiveGameType = "decifr" | "backword" | "daily" | "weekly" | "anagram" | "midword";
 
 type ArchiveEntryCardProps = {
   gameType: ArchiveGameType;
-  item: BackwordWord | CrosswordPuzzle | AnagramPuzzle | MidwordPuzzle;
+  item: BackwordWord | CrosswordPuzzle | AnagramPuzzle | MidwordPuzzle | DecifrPuzzle;
+  decifrHistoryEntry?: DecifrHistoryEntry;
   userId?: string;
 };
 
@@ -30,6 +32,7 @@ function formattedDate(date: string) {
 
 function destination(gameType: ArchiveGameType, date: string) {
   switch (gameType) {
+    case "decifr": return `/decifr/${date}`;
     case "backword": return `/backword/${date}`;
     case "daily": return `/crossword/${date}`;
     case "weekly": return `/weekly-crossword/${date}`;
@@ -44,12 +47,25 @@ function isCrosswordStatus(
   return "score" in status;
 }
 
-export function ArchiveEntryCard({ gameType, item, userId }: ArchiveEntryCardProps) {
+export function ArchiveEntryCard({ gameType, item, userId, decifrHistoryEntry }: ArchiveEntryCardProps) {
+  if (gameType === "decifr") {
+    const score = decifrHistoryEntry?.score ?? null;
+    const tone = score !== null ? (score > 0 ? "solved" : "failed") : decifrHistoryEntry?.guessCount ? "progress" : "new";
+    const label = { solved: "Solved", failed: "Failed", progress: "In Progress", new: "New" }[tone];
+    const date = formattedDate(item.date);
+    return (
+      <Link aria-label={`${date}, ${label}`} className="archive-entry-card archive-entry-card--decifr" to={destination(gameType, item.date)}>
+        <div className="archive-entry-card__main"><p>DECIFR</p><time dateTime={item.date}>{date}</time></div>
+        <div className="archive-entry-card__status"><span className={`home-status home-status--${tone}`}>{label}</span>{score !== null ? <strong>{score}/5</strong> : null}</div>
+      </Link>
+    );
+  }
   if (gameType === "midword") {
+    const midword = item as MidwordPuzzle;
     const progress = createMidwordStorage(window.localStorage, { userId }).loadProgress(item.date);
     const status = midwordStatus(progress);
     return <Link aria-label={`${formattedDate(item.date)}, ${status.label}`} className="archive-entry-card archive-entry-card--midword" to={destination(gameType, item.date)}>
-      <div className="archive-entry-card__main"><p>MIDWORD</p><h3>#{item.puzzleNumber}</h3><time dateTime={item.date}>{formattedDate(item.date)}</time></div>
+      <div className="archive-entry-card__main"><p>MIDWORD</p><h3>#{midword.puzzleNumber}</h3><time dateTime={item.date}>{formattedDate(item.date)}</time></div>
       <div className="archive-entry-card__status"><span className={`home-status home-status--${status.tone}`}>{status.label}</span>{progress.completedAt ? <strong>{progress.releaseDateScore}/5</strong> : null}</div>
     </Link>;
   }

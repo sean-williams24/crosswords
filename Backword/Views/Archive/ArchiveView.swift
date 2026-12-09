@@ -52,6 +52,11 @@ struct ArchiveView: View {
                         .environmentObject(ratingService)
                 }
             }
+            .navigationDestination(isPresented: $viewModel.showDecifrPuzzle) {
+                if let puzzle = viewModel.selectedDecifrPuzzle {
+                    DecifrDailyView(archivePuzzle: puzzle)
+                }
+            }
             .task {
                 await viewModel.loadInitialArchive()
             }
@@ -157,6 +162,12 @@ struct ArchiveView: View {
     @ViewBuilder
     private func archiveRows(for type: ArchiveGameType, content: ArchiveMonthContent) -> some View {
         switch type {
+        case .decifr:
+            ForEach(content.decifrPuzzles) { puzzle in
+                DecifrArchiveRow(puzzle: puzzle) {
+                    viewModel.openDecifr(puzzle)
+                }
+            }
         case .backword:
             ForEach(content.backwordWords) { word in
                 BackwordArchiveRow(word: word)
@@ -188,6 +199,8 @@ struct ArchiveView: View {
 
     private var currentContent: ArchiveMonthContent {
         switch viewModel.activeType {
+        case .decifr:
+            return ArchiveMonthContent(decifrPuzzles: viewModel.currentDecifrPuzzles)
         case .backword:
             return ArchiveMonthContent(backwordWords: viewModel.currentBackwordWords)
         case .midword:
@@ -263,4 +276,5 @@ struct ArchiveView: View {
         .environmentObject(StoreService())
         .environmentObject(AdService())
         .environmentObject(OverallRatingService())
+        .environmentObject(DecifrService())
 }

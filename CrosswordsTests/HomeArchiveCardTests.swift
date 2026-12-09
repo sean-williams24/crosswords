@@ -22,7 +22,7 @@ struct HomeArchiveCardTests {
         .font(AppFont.clueLabel(AppLayout.homeArchiveTitleSize))
         .fixedSize()
         .environment(\.dynamicTypeSize, dynamicTypeSize)
-        let description = Text("Unlock the full archive for all five games")
+        let description = Text("Unlock the full archive for all six games")
             .font(AppFont.caption())
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.dynamicTypeSize, dynamicTypeSize)

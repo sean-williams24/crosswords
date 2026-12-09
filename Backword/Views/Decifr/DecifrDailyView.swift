@@ -3,6 +3,7 @@ import SwiftUI
 struct DecifrDailyView: View {
     @EnvironmentObject private var accountService: AccountService
     @StateObject private var model = DecifrDayViewModel()
+    var archivePuzzle: DecifrDailyPuzzle? = nil
     var completionNavigation: ((String) -> DailyCompletionNavigation)? = nil
 
     var body: some View {
@@ -15,7 +16,7 @@ struct DecifrDailyView: View {
                 statusScreen
             }
         }
-        .modifier(DecifrRefreshModifier(model: model, isPlaying: true))
+        .modifier(DecifrRefreshModifier(model: model, isPlaying: true, archivePuzzle: archivePuzzle))
     }
 
     private var statusScreen: some View {
@@ -42,7 +43,7 @@ struct DecifrDailyView: View {
     @ViewBuilder
     private var status: some View {
         if model.account != accountService.userID || model.availability == .loading {
-            ProgressView("Loading today’s puzzle…")
+            ProgressView(archivePuzzle == nil ? "Loading today’s puzzle…" : "Loading puzzle…")
         } else if model.availability == .offline {
             Text("Today’s puzzle couldn’t load.")
         } else {

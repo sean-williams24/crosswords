@@ -17,6 +17,7 @@ final class ArchiveDataSource: ArchiveDataProviding {
     private let backwordService: BackwordService
     private let midwordService: MidwordService
     private let anagramService: AnagramService
+    private let decifrService: DecifrService
     private let cache: CacheService
 
     init(
@@ -30,6 +31,7 @@ final class ArchiveDataSource: ArchiveDataProviding {
         self.backwordService = backwordService ?? BackwordService(loadOnInit: false)
         self.midwordService = midwordService ?? MidwordService()
         self.anagramService = anagramService ?? AnagramService()
+        self.decifrService = DecifrService()
         self.cache = cache
     }
 
@@ -73,24 +75,29 @@ final class ArchiveDataSource: ArchiveDataProviding {
         let currentDailyMonth = releaseCalendar.month(for: .daily)
         let currentAnagramMonth = releaseCalendar.month(for: .anagram)
         let currentWeeklyMonth = releaseCalendar.month(for: .weekly)
+        let currentDecifrMonth = releaseCalendar.month(for: .decifr)
 
+        async let decifrMonths = availableMonths(for: .decifr, policy: .networkFirst)
         async let backwordMonths = availableMonths(for: .backword, policy: .networkFirst)
         async let midwordMonths = availableMonths(for: .midword, policy: .networkFirst)
         async let dailyMonths = availableMonths(for: .daily, policy: .networkFirst)
         async let anagramMonths = availableMonths(for: .anagram, policy: .networkFirst)
         async let weeklyMonths = availableMonths(for: .weekly, policy: .networkFirst)
-        _ = await (backwordMonths, midwordMonths, dailyMonths, anagramMonths, weeklyMonths)
+        _ = await (decifrMonths, backwordMonths, midwordMonths, dailyMonths, anagramMonths, weeklyMonths)
 
+        async let decifrContent = loadMonth(currentDecifrMonth, for: .decifr, policy: .networkFirst)
         async let backwordContent = loadMonth(currentBackwordMonth, for: .backword, policy: .networkFirst)
         async let midwordContent = loadMonth(currentMidwordMonth, for: .midword, policy: .networkFirst)
         async let dailyContent = loadMonth(currentDailyMonth, for: .daily, policy: .networkFirst)
         async let anagramContent = loadMonth(currentAnagramMonth, for: .anagram, policy: .networkFirst)
         async let weeklyContent = loadMonth(currentWeeklyMonth, for: .weekly, policy: .networkFirst)
-        _ = await (backwordContent, midwordContent, dailyContent, anagramContent, weeklyContent)
+        _ = await (decifrContent, backwordContent, midwordContent, dailyContent, anagramContent, weeklyContent)
     }
 
     private func fetchMonths(for type: ArchiveGameType) async throws -> [ArchiveMonth] {
         switch type {
+        case .decifr:
+            return try await decifrService.fetchArchiveMonths()
         case .backword:
             return try await backwordService.fetchArchiveMonths()
         case .midword:
@@ -106,6 +113,8 @@ final class ArchiveDataSource: ArchiveDataProviding {
 
     private func fetchMonth(_ month: ArchiveMonth, for type: ArchiveGameType) async throws -> ArchiveMonthContent {
         switch type {
+        case .decifr:
+            return ArchiveMonthContent(decifrPuzzles: try await decifrService.fetchArchive(for: month))
         case .backword:
             return ArchiveMonthContent(backwordWords: try await backwordService.fetchBackwords(for: month))
         case .midword:
@@ -127,6 +136,8 @@ final class ArchiveDataSource: ArchiveDataProviding {
 
     private func save(_ content: ArchiveMonthContent, month: ArchiveMonth, type: ArchiveGameType) {
         switch type {
+        case .decifr:
+            cache.saveDecifrArchive(content.decifrPuzzles, for: month)
         case .backword:
             cache.saveBackwordArchive(content.backwordWords, for: month)
         case .midword:
@@ -142,6 +153,9 @@ final class ArchiveDataSource: ArchiveDataProviding {
 
     private func cachedMonth(_ month: ArchiveMonth, for type: ArchiveGameType) -> ArchiveMonthContent {
         switch type {
+        case .decifr:
+            let today = ContentReleaseCalendar().dailyDateString
+            return ArchiveMonthContent(decifrPuzzles: (cache.loadDecifrArchive(for: month) ?? []).filter { $0.date <= today })
         case .backword:
             return ArchiveMonthContent(backwordWords: cache.loadBackwordArchive(for: month) ?? [])
         case .midword:

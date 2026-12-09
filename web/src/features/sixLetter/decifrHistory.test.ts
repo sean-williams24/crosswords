@@ -1,14 +1,53 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cachedDecifrHistory, refreshDecifrHistory, saveDecifrProgress } from "./daily";
+import { cachedDecifrHistory, cachedDecifrPuzzle, loadDecifrArchiveMonth, loadDecifrArchiveMonths, refreshDecifrHistory, saveDecifrProgress } from "./daily";
 import { decifrPoints } from "./round";
 import { buildDecifrStats, decifrStreak } from "./decifrStats";
 
-const server = vi.hoisted(() => ({ refresh: vi.fn() }));
+const server = vi.hoisted(() => ({ refresh: vi.fn(), from: vi.fn() }));
 vi.mock("../../lib/supabase", () => ({
-  supabase: { rpc: (name: string, params: unknown) => ({ abortSignal: () => server.refresh(name, params) }) }
+  supabase: { from: server.from, rpc: (name: string, params: unknown) => ({ abortSignal: () => server.refresh(name, params) }) }
 }));
 
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  localStorage.clear();
+  vi.useRealTimers();
+});
+
+it("loads released Decifr archive months and keeps playable month data offline", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 7, 12));
+  const date = "2026-12-07";
+  const puzzle = { date, answer: "LETTER" };
+  const indexQuery = {
+    select: vi.fn().mockReturnThis(),
+    lte: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockResolvedValue({ data: [{ date }, { date: "2026-12-01" }, { date: "2026-11-30" }] })
+  };
+  const monthQuery = {
+    select: vi.fn().mockReturnThis(),
+    gte: vi.fn().mockReturnThis(),
+    lt: vi.fn().mockReturnThis(),
+    lte: vi.fn().mockReturnThis(),
+    order: vi.fn().mockResolvedValue({ data: [puzzle] })
+  };
+  server.from.mockReset().mockReturnValueOnce(indexQuery).mockReturnValueOnce(monthQuery);
+
+  expect(await loadDecifrArchiveMonths()).toEqual(["2026-12", "2026-11"]);
+  expect(indexQuery.select).toHaveBeenCalledExactlyOnceWith("date");
+  expect(indexQuery.lte).toHaveBeenCalledExactlyOnceWith("date", date);
+  expect(await loadDecifrArchiveMonth("2026-12")).toEqual([puzzle]);
+  expect(monthQuery.gte).toHaveBeenCalledExactlyOnceWith("date", "2026-12-01");
+  expect(monthQuery.lt).toHaveBeenCalledExactlyOnceWith("date", "2027-01-01");
+  expect(monthQuery.lte).toHaveBeenCalledExactlyOnceWith("date", date);
+  expect(cachedDecifrPuzzle(date)).toEqual(puzzle);
+  expect(await loadDecifrArchiveMonth("2027-01")).toEqual([]);
+  expect(server.from).toHaveBeenCalledTimes(2);
+
+  server.from.mockImplementation(() => { throw new Error("Offline"); });
+  expect(await loadDecifrArchiveMonths()).toEqual(["2026-12", "2026-11"]);
+  expect(await loadDecifrArchiveMonth("2026-12")).toEqual([puzzle]);
+});
 
 describe("Decifr rating history", () => {
   it("awards five points for the first two guesses and one point for the sixth", () => {

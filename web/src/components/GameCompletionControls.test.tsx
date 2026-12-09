@@ -92,7 +92,7 @@ describe("game completion controls", () => {
     const onClose = renderControls(today);
     const archive = screen.getByRole("link", { name: "Archive" });
     const proCrossword = screen.getByRole("link", { name: "Play Pro Crossword" });
-    expect(archive).toHaveAccessibleDescription("Play past puzzles for all 5 games");
+    expect(archive).toHaveAccessibleDescription("Play past puzzles for all 6 games");
     expect(archive).toHaveAttribute("href", isPro ? "/archive" : "/pro?return_to=%2Farchive");
     expect(proCrossword).toHaveAttribute("href", isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword");
     expect(archive.compareDocumentPosition(proCrossword) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

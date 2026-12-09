@@ -42,6 +42,11 @@ struct ArchiveTabBarItemContent: Equatable {
 
     static func content(for tab: ArchiveTab) -> ArchiveTabBarItemContent {
         switch tab {
+        case .decifr:
+            return ArchiveTabBarItemContent(
+                title: "Decifr",
+                accessibilityLabel: "Decifr archive"
+            )
         case .backword:
             return ArchiveTabBarItemContent(
                 title: "Backword",

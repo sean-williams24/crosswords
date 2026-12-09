@@ -10,6 +10,8 @@ final class ArchiveViewModel: ObservableObject {
     @Published var showPuzzle = false
     @Published var selectedAnagramPuzzle: AnagramPuzzle?
     @Published var showAnagramPuzzle = false
+    @Published var selectedDecifrPuzzle: DecifrDailyPuzzle?
+    @Published var showDecifrPuzzle = false
     @Published var loadingMonths: Set<ArchiveMonthKey> = []
     @Published var unavailableMonths: Set<ArchiveMonthKey> = []
 
@@ -42,6 +44,10 @@ final class ArchiveViewModel: ObservableObject {
 
     var currentMonthDisplayName: String {
         currentMonth.displayName
+    }
+
+    var currentDecifrPuzzles: [DecifrDailyPuzzle] {
+        content(for: currentMonth, type: .decifr).decifrPuzzles
     }
 
     var currentDailyPuzzles: [Puzzle] {
@@ -117,12 +123,14 @@ final class ArchiveViewModel: ObservableObject {
     func loadInitialArchive() async {
         defer { isLoading = false }
 
+        async let decifrMonths = dataSource.availableMonths(for: .decifr, policy: .cacheFirst)
         async let backwordMonths = dataSource.availableMonths(for: .backword, policy: .cacheFirst)
         async let midwordMonths = dataSource.availableMonths(for: .midword, policy: .cacheFirst)
         async let dailyMonths = dataSource.availableMonths(for: .daily, policy: .cacheFirst)
         async let anagramMonths = dataSource.availableMonths(for: .anagram, policy: .cacheFirst)
         async let weeklyMonths = dataSource.availableMonths(for: .weekly, policy: .cacheFirst)
 
+        monthsByType[.decifr] = await decifrMonths
         monthsByType[.backword] = await backwordMonths
         monthsByType[.midword] = await midwordMonths
         monthsByType[.daily] = await dailyMonths
@@ -170,13 +178,20 @@ final class ArchiveViewModel: ObservableObject {
         showAnagramPuzzle = true
     }
 
+    func openDecifr(_ puzzle: DecifrDailyPuzzle) {
+        selectedDecifrPuzzle = puzzle
+        showDecifrPuzzle = true
+    }
+
     private func loadCurrentMonth() async {
+        async let decifr = dataSource.loadMonth(currentMonth, for: .decifr, policy: .cacheFirst)
         async let backword = dataSource.loadMonth(currentMonth, for: .backword, policy: .cacheFirst)
         async let midword = dataSource.loadMonth(currentMonth, for: .midword, policy: .cacheFirst)
         async let daily = dataSource.loadMonth(currentMonth, for: .daily, policy: .cacheFirst)
         async let anagram = dataSource.loadMonth(currentMonth, for: .anagram, policy: .cacheFirst)
         async let weekly = dataSource.loadMonth(currentMonth, for: .weekly, policy: .cacheFirst)
 
+        contentByMonth[ArchiveMonthKey(type: .decifr, month: currentMonth)] = await decifr
         contentByMonth[ArchiveMonthKey(type: .backword, month: currentMonth)] = await backword
         contentByMonth[ArchiveMonthKey(type: .midword, month: currentMonth)] = await midword
         contentByMonth[ArchiveMonthKey(type: .daily, month: currentMonth)] = await daily
@@ -190,6 +205,7 @@ final class ArchiveViewModel: ObservableObject {
 }
 
 enum ArchiveTab: String, CaseIterable {
+    case decifr = "Decifr"
     case backword = "Backword"
     case midword = "Midword"
     case daily = "Quick\n Crossword"
@@ -198,6 +214,8 @@ enum ArchiveTab: String, CaseIterable {
 
     var gameType: ArchiveGameType {
         switch self {
+        case .decifr:
+            return .decifr
         case .backword:
             return .backword
         case .midword:
@@ -220,6 +238,8 @@ struct ArchiveMonthKey: Hashable {
 private extension ArchiveMonthContent {
     func count(for type: ArchiveGameType) -> Int {
         switch type {
+        case .decifr:
+            return decifrPuzzles.count
         case .backword:
             return backwordWords.count
         case .midword:

@@ -20,7 +20,7 @@ struct HomeArchiveCard: View {
                 }
                 .font(AppFont.clueLabel(AppLayout.homeArchiveTitleSize))
 
-                Text("Unlock the full archive for all five games")
+                Text("Unlock the full archive for all six games")
                     .font(AppFont.caption())
                     .foregroundStyle(Color.appTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -42,6 +42,6 @@ struct HomeArchiveCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(HomeTabBarItemContent.archive(isProUser: isProUser).accessibilityLabel)
-        .accessibilityHint("Unlock the full archive for all five games")
+        .accessibilityHint("Unlock the full archive for all six games")
     }
 }

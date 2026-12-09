@@ -253,7 +253,7 @@ struct HomeView: View {
                     .environment(\.dailyCompletionNavigation, completionNavigation(for: .midword, date: puzzle.date))
             }
         case "decifr":
-            DecifrDailyView { date in completionNavigation(for: .decifr, date: date) }
+            DecifrDailyView(completionNavigation: { date in completionNavigation(for: .decifr, date: date) })
         case "anagram":
             if let puzzle = anagramService.todaysPuzzle {
                 anagramDestination(puzzle: puzzle)

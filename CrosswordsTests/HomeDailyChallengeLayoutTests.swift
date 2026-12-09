@@ -212,7 +212,7 @@ struct HomeDailyChallengeLayoutTests {
         #expect(content.isArchiveCard)
         #expect(content.systemImage == AdFreeExperienceButtonContent.home.systemImage)
         #expect(content.subtitle == nil)
-        #expect(content.accessibilityLabel == "ARCHIVE, Play past puzzles for all 5 games")
+        #expect(content.accessibilityLabel == "ARCHIVE, Play past puzzles for all 6 games")
     }
 
     @Test("The completion Archive grows to fit the subtitle at accessibility text sizes")

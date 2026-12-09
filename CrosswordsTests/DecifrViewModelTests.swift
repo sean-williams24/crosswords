@@ -45,6 +45,29 @@ struct DecifrViewModelTests {
         #expect(fields["deduce"] as? Int == 4)
     }
 
+    @Test("Archive status uses the active account's saved guesses for the selected release")
+    func archiveStatusUsesDateAndAccount() throws {
+        let suite = "DecifrArchiveTests-\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let service = DecifrService(defaults: defaults)
+        let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let player = UUID()
+
+        func status(for account: UUID?) -> String {
+            PuzzleStatus.decifrStatus(for: service.archiveHistoryEntry(account: account, puzzle: puzzle)).label
+        }
+
+        #expect(status(for: player) == "New")
+        service.saveProgress(account: player, date: puzzle.date, guesses: ["TELLER"])
+        #expect(status(for: player) == "In Progress")
+        service.saveProgress(account: player, date: puzzle.date, guesses: ["TELLER", "LETTER"])
+        #expect(status(for: player) == "Solved")
+        service.saveProgress(account: nil, date: puzzle.date, guesses: ["TELLER", "STREAM", "CANDLE", "PLANET", "FOREST", "BUTTON"])
+        #expect(status(for: nil) == "Failed")
+        #expect(status(for: UUID()) == "New")
+    }
+
     @Test("Exact matches reserve duplicate letters before elsewhere matches")
     func scoresDuplicates() {
         let guess = DecifrGuess(word: "TELLER", answer: "LETTER")

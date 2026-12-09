@@ -34,6 +34,7 @@ export default function App() {
         <Route path="/anagram" element={<AnagramPage />} />
         <Route path="/anagram/:date" element={<AnagramPage />} />
         <Route path="/decifr" element={<DecifrPage />} />
+        <Route path="/decifr/:date" element={<DecifrPage />} />
         <Route path="/deduce" element={<Navigate to="/decifr" replace />} />
         <Route path="/midword" element={<MidwordPage />} />
         <Route path="/midword/:date" element={<MidwordPage />} />

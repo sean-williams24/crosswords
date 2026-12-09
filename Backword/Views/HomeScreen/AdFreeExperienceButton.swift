@@ -13,7 +13,7 @@ struct AdFreeExperienceButtonContent: Equatable {
 
     static let home = AdFreeExperienceButtonContent(
         title: "ARCHIVE",
-        detail: "Unlock the archive for all 5 games",
+        detail: "Unlock the archive for all 6 games",
         subtitle: "Go Pro",
         systemImage: "archivebox",
         isArchiveCard: true
@@ -21,7 +21,7 @@ struct AdFreeExperienceButtonContent: Equatable {
 
     static let completionArchive = AdFreeExperienceButtonContent(
         title: "ARCHIVE",
-        detail: "Play past puzzles for all 5 games",
+        detail: "Play past puzzles for all 6 games",
         subtitle: nil,
         systemImage: "archivebox",
         isArchiveCard: true

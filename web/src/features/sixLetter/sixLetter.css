@@ -326,3 +326,18 @@
   background: #9b80c7;
   color: #231735;
 }
+
+.archive-entry-card--decifr {
+  background: color-mix(in srgb, var(--app-surface) 85%, #9b80c7);
+}
+
+.archive-entry-card--decifr .archive-entry-card__main > p,
+.archive-entry-card--decifr time,
+.archive-entry-card--decifr .archive-entry-card__status strong {
+  color: var(--app-text-primary);
+}
+
+.archive-entry-card--decifr time {
+  font-size: 1rem;
+  font-weight: 600;
+}

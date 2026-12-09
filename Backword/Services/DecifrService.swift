@@ -4,6 +4,12 @@ import Supabase
 
 @MainActor
 final class DecifrService: ObservableObject {
+    @Published private(set) var progressRevision = 0
+
+    private struct DateRow: Decodable {
+        let date: String
+    }
+
     private struct SavedProgress: Codable, Equatable {
         let progress: DecifrProgress
         let pending: Bool
@@ -62,6 +68,13 @@ final class DecifrService: ObservableObject {
         return mergedHistoryEntry(account: account, date: date, cloud: cloud?.first { $0.date == date })
     }
 
+    func archiveHistoryEntry(account: UUID?, puzzle: DecifrDailyPuzzle) -> DecifrHistoryEntry {
+        let cloud: [DecifrHistoryEntry]? = read(key(account, "history", ""))
+        return mergedHistoryEntry(
+            account: account, puzzle: puzzle, cloud: cloud?.first { $0.date == puzzle.date }
+        )
+    }
+
     func cachedHistory(account: UUID?) -> [String: DecifrHistoryEntry] {
         let cloud: [DecifrHistoryEntry]? = read(key(account, "history", ""))
         var history = Dictionary((cloud ?? []).map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
@@ -75,8 +88,12 @@ final class DecifrService: ObservableObject {
 
     private func mergedHistoryEntry(account: UUID?, date: String, cloud: DecifrHistoryEntry?) -> DecifrHistoryEntry? {
         guard let puzzle = cachedPuzzle(date: date) else { return cloud }
-        var entry = cloud ?? DecifrHistoryEntry(date: date)
-        if let progress = cachedProgress(account: account, date: date) {
+        return mergedHistoryEntry(account: account, puzzle: puzzle, cloud: cloud)
+    }
+
+    private func mergedHistoryEntry(account: UUID?, puzzle: DecifrDailyPuzzle, cloud: DecifrHistoryEntry?) -> DecifrHistoryEntry {
+        var entry = cloud ?? DecifrHistoryEntry(date: puzzle.date)
+        if let progress = cachedProgress(account: account, date: puzzle.date) {
             let updatedAt = timestamp.date(from: progress.updatedAt)
                 ?? ISO8601DateFormatter().date(from: progress.updatedAt)
             entry.mergeLocalProgress(
@@ -93,7 +110,41 @@ final class DecifrService: ObservableObject {
             "deduce_rating_history", params: ["p_today": today, "p_account_id": account?.uuidString]
         ).execute().value
         try requireActiveAccount(account)
-        write(rows, key(account, "history", ""))
+        let storageKey = key(account, "history", "")
+        let previous: [DecifrHistoryEntry]? = read(storageKey)
+        if previous != rows {
+            write(rows, storageKey)
+            progressRevision += 1
+        }
+    }
+
+    func fetchArchiveMonths() async throws -> [ArchiveMonth] {
+        let today = ContentReleaseCalendar().dailyDateString
+        let pageSize = 500
+        var offset = 0
+        var months: Set<ArchiveMonth> = []
+        while true {
+            let rows: [DateRow] = try await client.from("deduce_puzzles").select("date")
+                .lte("date", value: today).order("date", ascending: false)
+                .range(from: offset, to: offset + pageSize - 1).execute().value
+            months.formUnion(rows.compactMap { ArchiveMonth.from(dateString: $0.date) })
+            if rows.count < pageSize { return months.sorted(by: >) }
+            offset += rows.count
+        }
+    }
+
+    func fetchArchive(for month: ArchiveMonth) async throws -> [DecifrDailyPuzzle] {
+        let range = month.dateRange()
+        let today = ContentReleaseCalendar().dailyDateString
+        guard range.lowerBound <= today else { return [] }
+        let rows: [DecifrDailyPuzzle] = try await client.from("deduce_puzzles").select("date,answer")
+            .gte("date", value: range.lowerBound).lte("date", value: min(range.upperBound, today))
+            .order("date", ascending: false).execute().value
+        return rows.filter { DecifrDailyPuzzle.isSixLetterWord($0.answer) }
+    }
+
+    func cachePuzzle(_ puzzle: DecifrDailyPuzzle) {
+        write(puzzle, puzzleKey(puzzle.date))
     }
 
     func loadPuzzle(date: String) async throws -> DecifrDailyPuzzle? {
@@ -109,6 +160,7 @@ final class DecifrService: ObservableObject {
     func saveProgress(account: UUID?, date: String, guesses: [String]) {
         let progress = DecifrProgress(date: date, guesses: guesses, updatedAt: timestamp.string(from: Date()))
         write(SavedProgress(progress: progress, pending: account != nil), key(account, "progress", date))
+        progressRevision += 1
     }
 
     @discardableResult
@@ -132,6 +184,7 @@ final class DecifrService: ObservableObject {
         let current: SavedProgress? = read(storageKey)
         if snapshot == current, let resolved, resolved.isValid(for: date) {
             write(SavedProgress(progress: resolved, pending: false), storageKey)
+            if resolved != current?.progress { progressRevision += 1 }
         }
         return cachedProgress(account: account, date: date)
     }

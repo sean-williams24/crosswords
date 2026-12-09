@@ -24,13 +24,21 @@ struct ArchiveTabBarViewTests {
         #expect(ArchiveTabBarLayout.twoRowGrid.containerCornerRadius == 25)
     }
 
-    @Test("Splits five tabs across two centred rows")
+    @Test("Splits six tabs across two centred rows")
     func splitLayoutRows() {
         let rows = ArchiveTabBarLayout.rows(for: ArchiveTab.allCases)
 
         #expect(rows.count == 2)
-        #expect(rows[0] == [.backword, .midword, .daily])
-        #expect(rows[1] == [.anagram, .weekly])
+        #expect(rows[0] == [.decifr, .backword, .midword])
+        #expect(rows[1] == [.daily, .anagram, .weekly])
+    }
+
+    @Test("Decifr tab content")
+    func decifrTabContent() {
+        let content = ArchiveTabBarItemContent.content(for: .decifr)
+
+        #expect(content.title == "Decifr")
+        #expect(content.accessibilityLabel == "Decifr archive")
     }
 
     @Test("Backword tab content")

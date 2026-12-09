@@ -8,6 +8,7 @@ struct DecifrRefreshModifier: ViewModifier {
     @State private var clockRevision = 0
     let model: DecifrDayViewModel
     let isPlaying: Bool
+    var archivePuzzle: DecifrDailyPuzzle? = nil
 
     private struct Scope: Equatable {
         let account: UUID?
@@ -19,7 +20,9 @@ struct DecifrRefreshModifier: ViewModifier {
         content
             .task(id: Scope(account: accountService.userID, phase: phase, clockRevision: clockRevision)) {
                 guard phase == .active else { return }
-                await model.refreshWhileActive(account: accountService.userID, service: service, isPlaying: isPlaying) {
+                await model.refreshWhileActive(
+                    account: accountService.userID, service: service, isPlaying: isPlaying, archivePuzzle: archivePuzzle
+                ) {
                     ratingService.refreshDecifr()
                 }
             }

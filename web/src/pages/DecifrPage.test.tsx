@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DecifrHomeCard } from "../features/sixLetter/DecifrHomeCard";
 import type { DecifrProgress } from "../features/sixLetter/daily";
@@ -9,13 +9,21 @@ import { DecifrPage } from "./DecifrPage";
 
 const server = vi.hoisted(() => ({
   account: "player" as string | undefined,
+  isPro: true,
+  entitlementReady: true,
   online: true,
   saved: new Map<string, DecifrProgress>(),
-  requests: [] as string[]
+  requests: [] as string[],
+  puzzleRequests: [] as string[]
 }));
 
 vi.mock("../features/auth/AuthProvider", () => ({
-  useAuth: () => ({ ready: true, user: server.account ? { id: server.account } : null })
+  useAuth: () => ({
+    ready: true,
+    user: server.account ? { id: server.account } : null,
+    entitlement: { isPro: !!server.account && server.isPro },
+    entitlementReady: server.entitlementReady
+  })
 }));
 vi.mock("../features/home/useHomeGameIssueNumbers", () => ({
   useHomeGameIssueNumbers: () => ({ backword: 1 })
@@ -32,6 +40,7 @@ vi.mock("../lib/supabase", () => ({
         async maybeSingle() {
           if (!server.online) return { error: new Error("offline") };
           if (table === "deduce_puzzles") {
+            server.puzzleRequests.push(filters.date);
             const answers: Record<string, string> = { "2026-12-07": "LETTER", "2026-12-08": "PLANET" };
             const answer = answers[filters.date];
             return { data: answer ? { date: filters.date, answer } : null };
@@ -58,19 +67,76 @@ vi.mock("../lib/supabase", () => ({
 
 const page = () => <MemoryRouter><DecifrPage /></MemoryRouter>;
 
+function ProDestination() {
+  const location = useLocation();
+  return <p>{new URLSearchParams(location.search).get("return_to")}</p>;
+}
+
+const datedPage = (date: string) => <MemoryRouter initialEntries={[`/decifr/${date}`]}><Routes>
+  <Route path="/decifr/:date" element={<DecifrPage />} />
+  <Route path="/pro" element={<ProDestination />} />
+</Routes></MemoryRouter>;
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 11, 7, 12));
   server.account = "player";
   server.online = true;
+  server.isPro = true;
+  server.entitlementReady = true;
   server.saved.clear();
   server.requests.length = 0;
+  server.puzzleRequests.length = 0;
   localStorage.clear();
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+it("restores the archived round and keeps its date when local midnight passes", async () => {
+  vi.setSystemTime(new Date(2026, 11, 8, 12));
+  const date = "2026-12-07";
+  server.saved.set(`player:${date}`, {
+    schemaVersion: 1, date, guesses: ["TELLER"], updatedAt: `${date}T10:00:00Z`
+  });
+  render(datedPage(date));
+
+  expect(await screen.findByRole("list", { name: "Submitted guesses" })).toBeInTheDocument();
+  act(() => {
+    vi.setSystemTime(new Date(2026, 11, 9, 12));
+    window.dispatchEvent(new Event("focus"));
+  });
+  expect(screen.getByRole("list", { name: "Submitted guesses" })).toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.keyboard("letter{Enter}");
+  await waitFor(() => expect(server.saved.get(`player:${date}`)?.guesses).toEqual(["TELLER", "LETTER"]));
+  expect(server.puzzleRequests.every((requested) => requested === date)).toBe(true);
+});
+
+it("redirects non-Pro players before requesting a past release", () => {
+  vi.setSystemTime(new Date(2026, 11, 8, 12));
+  server.isPro = false;
+  render(datedPage("2026-12-07"));
+
+  expect(screen.getByText("/decifr/2026-12-07")).toBeInTheDocument();
+  expect(server.puzzleRequests).toEqual([]);
+});
+
+it("keeps the dated current release free for guests", async () => {
+  server.account = undefined;
+  render(datedPage("2026-12-07"));
+  expect(await screen.findByRole("group", { name: "Current guess, empty" })).toBeInTheDocument();
+});
+
+it.each([
+  ["2026-12-08", "This Decifr has not been released yet."],
+  ["2026-02-31", "Invalid Decifr date."]
+])("blocks unavailable dated routes without fetching a puzzle (%s)", (date, message) => {
+  render(datedPage(date));
+  expect(screen.getByText(message)).toBeInTheDocument();
+  expect(server.puzzleRequests).toEqual([]);
 });
 
 it("offers the next Daily Intervls game in today's Decifr completion sheet", async () => {

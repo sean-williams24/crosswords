@@ -34,11 +34,13 @@ struct ArchiveViewModelTests {
 
         await viewModel.loadInitialArchive()
 
+        #expect(viewModel.currentDecifrPuzzles.map(\.date) == ["2026-06-13"])
         #expect(viewModel.currentBackwordWords.map(\.id) == ["backword-current"])
         #expect(viewModel.currentDailyPuzzles.map(\.id) == ["daily-current"])
         #expect(viewModel.currentAnagramPuzzles.map(\.id) == ["anagram-current"])
         #expect(viewModel.currentWeeklyPuzzles.map(\.id) == ["weekly-current"])
         #expect(dataSource.loadedMonths.contains(ArchiveMonthKey(type: .backword, month: currentMonth)))
+        #expect(dataSource.loadedMonths.contains(ArchiveMonthKey(type: .decifr, month: currentMonth)))
         #expect(dataSource.loadedMonths.contains(ArchiveMonthKey(type: .midword, month: currentMonth)))
         #expect(dataSource.loadedMonths.contains(ArchiveMonthKey(type: .daily, month: currentMonth)))
         #expect(dataSource.loadedMonths.contains(ArchiveMonthKey(type: .anagram, month: currentMonth)))
@@ -66,7 +68,7 @@ struct ArchiveViewModelTests {
 
         await viewModel.loadInitialArchive()
 
-        #expect(dataSource.availableMonthPolicies.count == 5)
+        #expect(dataSource.availableMonthPolicies.count == ArchiveGameType.allCases.count)
         #expect(dataSource.availableMonthPolicies.allSatisfy { $0 == .cacheFirst })
     }
 
@@ -81,6 +83,29 @@ struct ArchiveViewModelTests {
         await viewModel.expandOrCollapse(previousMonth, for: .daily)
 
         #expect(dataSource.loadPolicy(for: ArchiveMonthKey(type: .daily, month: previousMonth)) == .networkFirst)
+    }
+
+    @Test("Decifr loads older rounds on expansion and opens the selected date")
+    func opensDecifrFromEarlierMonth() async throws {
+        let currentMonth = ArchiveMonth(year: 2026, month: 6)
+        let olderMonth = ArchiveMonth(year: 2026, month: 5)
+        let dataSource = MockArchiveDataSource(currentMonth: currentMonth, olderMonth: olderMonth)
+        let viewModel = ArchiveViewModel(dataSource: dataSource, currentMonth: currentMonth)
+        let olderKey = ArchiveMonthKey(type: .decifr, month: olderMonth)
+
+        await viewModel.loadInitialArchive()
+        viewModel.selectedTab = .decifr
+        #expect(viewModel.activeType == .decifr)
+        #expect(viewModel.earlierMonths(for: .decifr) == [olderMonth])
+        #expect(!dataSource.loadedMonths.contains(olderKey))
+
+        await viewModel.expandOrCollapse(olderMonth, for: .decifr)
+        let puzzle = try #require(viewModel.expandedContent(for: .decifr)?.decifrPuzzles.first)
+        viewModel.openDecifr(puzzle)
+
+        #expect(dataSource.loadPolicy(for: olderKey) == .networkFirst)
+        #expect(viewModel.selectedDecifrPuzzle?.date == "2026-05-01")
+        #expect(viewModel.showDecifrPuzzle)
     }
 
     @Test("Expanding a second month collapses the previous month in the same tab")
@@ -176,7 +201,9 @@ struct ArchiveViewModelTests {
         let weekly = makePuzzle(id: "cached-weekly", date: "2026-06-07")
         let backword = makeBackword(id: "cached-backword", date: "2026-06-13")
         let anagram = makeAnagram(id: "cached-anagram", date: "2026-06-12")
+        let decifr = DecifrDailyPuzzle(date: "2026-06-13", answer: "LETTER")
 
+        cache.saveDecifrArchive([decifr], for: month)
         cache.saveDailyArchive([daily], for: month)
         cache.saveWeeklyArchive([weekly], for: month)
         cache.saveBackwordArchive([backword], for: month)
@@ -186,6 +213,7 @@ struct ArchiveViewModelTests {
         #expect(cache.loadWeeklyArchive(for: month)?.map(\.id) == ["cached-weekly"])
         #expect(cache.loadBackwordArchive(for: month)?.map(\.id) == ["cached-backword"])
         #expect(cache.loadAnagramArchive(for: month)?.map(\.id) == ["cached-anagram"])
+        #expect(cache.loadDecifrArchive(for: month) == [decifr])
     }
 }
 
@@ -211,6 +239,9 @@ private final class MockArchiveDataSource: ArchiveDataProviding {
         self.currentMonth = currentMonth
         self.months = ([currentMonth, olderMonth] + [additionalOlderMonth].compactMap { $0 }).sorted(by: >)
 
+        content[ArchiveMonthKey(type: .decifr, month: currentMonth)] = ArchiveMonthContent(
+            decifrPuzzles: [DecifrDailyPuzzle(date: "2026-06-13", answer: "LETTER")]
+        )
         content[ArchiveMonthKey(type: .backword, month: currentMonth)] = ArchiveMonthContent(
             backwordWords: [makeBackword(id: "backword-current", date: "2026-06-13")]
         )
@@ -225,6 +256,9 @@ private final class MockArchiveDataSource: ArchiveDataProviding {
         )
 
         for month in months where month != currentMonth {
+            content[ArchiveMonthKey(type: .decifr, month: month)] = ArchiveMonthContent(
+                decifrPuzzles: [DecifrDailyPuzzle(date: month.startDateString, answer: "PLANET")]
+            )
             content[ArchiveMonthKey(type: .daily, month: month)] = ArchiveMonthContent(
                 dailyPuzzles: [makePuzzle(id: "daily-\(month.key)", date: month.startDateString)]
             )

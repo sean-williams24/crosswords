@@ -29,12 +29,15 @@ final class DecifrDayViewModel: ObservableObject {
 
     func refreshWhileActive(
         account: UUID?, service: DecifrService, isPlaying: Bool,
+        archivePuzzle: DecifrDailyPuzzle? = nil,
         onHistoryChanged: @escaping @MainActor () -> Void
     ) async {
         while !Task.isCancelled {
             let release = ContentReleaseCalendar()
             let date = release.dailyDateString
-            let retry = await refresh(account: account, date: date, service: service, onHistoryChanged: onHistoryChanged)
+            let retry = await refresh(
+                account: account, today: date, service: service, archivePuzzle: archivePuzzle, onHistoryChanged: onHistoryChanged
+            )
             guard !Task.isCancelled, ContentReleaseCalendar().dailyDateString == date else { continue }
             guard let untilMidnight = ContentReleaseCalendar().secondsUntilDailyRefresh() else { return }
             let pending = account.map { service.hasPendingSaves(account: $0) } ?? false
@@ -46,11 +49,16 @@ final class DecifrDayViewModel: ObservableObject {
     }
 
     private func refresh(
-        account: UUID?, date: String, service: DecifrService, onHistoryChanged: @escaping @MainActor () -> Void
+        account: UUID?, today: String, service: DecifrService, archivePuzzle: DecifrDailyPuzzle?,
+        onHistoryChanged: @escaping @MainActor () -> Void
     ) async -> Bool {
+        if let archivePuzzle { service.cachePuzzle(archivePuzzle) }
         history = service.cachedHistory(account: account)
-        async let historyRefresh: Void = service.refreshHistory(account: account, today: date)
-        let retryPuzzle = await refreshPuzzle(account: account, date: date, service: service, onHistoryChanged: onHistoryChanged)
+        async let historyRefresh: Void = service.refreshHistory(account: account, today: today)
+        let retryPuzzle = await refreshPuzzle(
+            account: account, date: archivePuzzle?.date ?? today, service: service,
+            archivePuzzle: archivePuzzle, onHistoryChanged: onHistoryChanged
+        )
         let retryHistory = (try? await historyRefresh) == nil
         if !Task.isCancelled {
             history = service.cachedHistory(account: account)
@@ -60,24 +68,32 @@ final class DecifrDayViewModel: ObservableObject {
     }
 
     private func refreshPuzzle(
-        account: UUID?, date: String, service: DecifrService, onHistoryChanged: @escaping @MainActor () -> Void
+        account: UUID?, date: String, service: DecifrService, archivePuzzle: DecifrDailyPuzzle?,
+        onHistoryChanged: @escaping @MainActor () -> Void
     ) async -> Bool {
         if self.account != account || puzzle?.date != date {
             if self.account != account { game = nil }
             self.account = account
-            show(service.cachedPuzzle(date: date), account: account, service: service, onHistoryChanged: onHistoryChanged)
+            show(archivePuzzle ?? service.cachedPuzzle(date: date), account: account, service: service, onHistoryChanged: onHistoryChanged)
         } else {
             progress = service.cachedProgress(account: account, date: date)
         }
         availability = puzzle == nil ? .loading : .ready
         do {
-            let puzzle = try await service.loadPuzzle(date: date)
+            let puzzle: DecifrDailyPuzzle?
+            if let archivePuzzle {
+                puzzle = archivePuzzle
+            } else {
+                puzzle = try await service.loadPuzzle(date: date)
+            }
             try Task.checkCancellation()
             show(puzzle, account: account, service: service, onHistoryChanged: onHistoryChanged)
             availability = puzzle == nil ? .unavailable : .ready
             guard let account else { return false }
             // Earlier offline saves can still sync on a day without a scheduled puzzle.
-            await service.retryPreviousSaves(account: account, today: date)
+            if archivePuzzle == nil {
+                await service.retryPreviousSaves(account: account, today: date)
+            }
             guard puzzle != nil, !Task.isCancelled else { return false }
             let resolved = try await service.syncProgress(account: account, date: date)
             try Task.checkCancellation()

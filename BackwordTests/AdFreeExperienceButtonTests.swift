@@ -3,15 +3,15 @@ import Testing
 
 @Suite("Ad free experience button")
 struct AdFreeExperienceButtonTests {
-    @Test("Home content promotes archive access for all five games")
+    @Test("Home content promotes archive access for all six games")
     func homeContentCopy() {
         let content = AdFreeExperienceButtonContent.home
 
         #expect(content.title == "ARCHIVE")
-        #expect(content.detail == "Unlock the archive for all 5 games")
+        #expect(content.detail == "Unlock the archive for all 6 games")
         #expect(content.subtitle == "Go Pro")
         #expect(content.systemImage == "archivebox")
-        #expect(content.accessibilityLabel == "ARCHIVE, Unlock the archive for all 5 games, Go Pro")
+        #expect(content.accessibilityLabel == "ARCHIVE, Unlock the archive for all 6 games, Go Pro")
     }
 
     @Test("Ad explainer content keeps the ad-free call to action")

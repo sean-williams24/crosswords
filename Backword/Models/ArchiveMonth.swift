@@ -97,6 +97,7 @@ struct ArchiveMonth: Codable, Hashable, Identifiable, Comparable {
 }
 
 enum ArchiveGameType: String, CaseIterable, Codable, Hashable {
+    case decifr
     case backword
     case midword
     case daily
@@ -105,6 +106,7 @@ enum ArchiveGameType: String, CaseIterable, Codable, Hashable {
 }
 
 struct ArchiveMonthContent: Equatable {
+    var decifrPuzzles: [DecifrDailyPuzzle] = []
     var dailyPuzzles: [Puzzle] = []
     var weeklyPuzzles: [Puzzle] = []
     var backwordWords: [BackwordWord] = []
@@ -113,6 +115,8 @@ struct ArchiveMonthContent: Equatable {
 
     func isEmpty(for type: ArchiveGameType) -> Bool {
         switch type {
+        case .decifr:
+            return decifrPuzzles.isEmpty
         case .backword:
             return backwordWords.isEmpty
         case .midword:
