@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { DashboardStatus } from "./backwordStatus";
 import { DashboardStatusLabel } from "./DashboardStatusLabel";
 import { HomeGameIssueNumber } from "./HomeGameIssueNumber";
+import { HomeGamePreview } from "./HomeGamePreview";
 
 type DailyGameCardProps = {
   children?: ReactNode;
@@ -11,6 +12,7 @@ type DailyGameCardProps = {
   description?: string;
   destination: string;
   issueNumber?: number | null;
+  preview?: "backword" | "crossword" | "decifr";
   score?: number | null;
   streak?: number;
   status: DashboardStatus;
@@ -32,6 +34,7 @@ export function DailyGameCard({
   description,
   destination,
   issueNumber = null,
+  preview,
   score,
   streak = 0,
   status,
@@ -45,6 +48,7 @@ export function DailyGameCard({
         <p className="home-game-card__title">{title}</p>
         {description ? <p className="home-game-card__description">{description}</p> : null}
       </div>
+      {preview ? <HomeGamePreview game={preview} /> : null}
       <div className="home-game-card__details">
         {score !== undefined || streak !== undefined ? (
           <div className="home-game-card__stats">

@@ -32,7 +32,10 @@ const testIssueNumbers = vi.hoisted(() => ({
   value: { backword: 121, anagram: 1 as number | null, midword: 11, crossword: 122, weeklyCrossword: 23 }
 }));
 
-const testDecifr = vi.hoisted(() => ({ hasPuzzle: false }));
+const testDecifr = vi.hoisted(() => ({
+  hasPuzzle: false,
+  missingStatus: "unavailable" as "loading" | "offline" | "unavailable"
+}));
 
 const sync = vi.hoisted(() => ({
   refreshAccountProgress: vi.fn().mockResolvedValue(undefined)
@@ -42,7 +45,7 @@ vi.mock("../features/sixLetter/useDecifrDay", () => ({
   useDecifrDay: (_account: string | undefined, date: string) => ({
     puzzle: testDecifr.hasPuzzle ? { date, answer: "LETTER" } : null,
     progress: null,
-    status: testDecifr.hasPuzzle ? "ready" : "unavailable"
+    status: testDecifr.hasPuzzle ? "ready" : testDecifr.missingStatus
   })
 }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => testAuth.value }));
@@ -95,6 +98,7 @@ describe("web home dashboard", () => {
     sessionStorage.clear();
     testAuth.value = { entitlement: null, ready: true, user: null };
     testDecifr.hasPuzzle = false;
+    testDecifr.missingStatus = "unavailable";
     testWordOfTheDay.notify = null;
     testWordOfTheDay.state = "loaded";
     testIssueNumbers.value = { backword: 121, anagram: 1, midword: 11, crossword: 122, weeklyCrossword: 23 };
@@ -414,16 +418,16 @@ describe("web home dashboard", () => {
     expect(sync.refreshAccountProgress).toHaveBeenCalledTimes(5);
   });
 
-  it("reserves six grid positions plus Word of the Day while content loads", () => {
+  it("reserves six game slots, Archive, and Word of the Day while content loads", () => {
     testWordOfTheDay.state = "loading";
     const { container } = renderDashboard();
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading daily games");
-    expect(container.querySelectorAll(".home-dashboard-loading-card")).toHaveLength(7);
+    expect(container.querySelectorAll(".home-dashboard-loading-card")).toHaveLength(8);
     const gridSkeletons = container.querySelectorAll(".home-dashboard__games-grid > .home-dashboard-loading-card");
-    expect(gridSkeletons).toHaveLength(6);
+    expect(gridSkeletons).toHaveLength(7);
     expect(Array.from(gridSkeletons).map((card) => card.className.split(" ")[1])).toEqual([
-      "home-dashboard-loading-card--backword", "home-dashboard-loading-card--crossword", "home-dashboard-loading-card--archive",
+      "home-dashboard-loading-card--decifr", "home-dashboard-loading-card--backword", "home-dashboard-loading-card--crossword", "home-dashboard-loading-card--archive",
       "home-dashboard-loading-card--midword", "home-dashboard-loading-card--anagram", "home-dashboard-loading-card--weekly"
     ]);
     expect(screen.queryByRole("link", { name: "Quick Crossword" })).not.toBeInTheDocument();
@@ -441,7 +445,7 @@ describe("web home dashboard", () => {
     testAuth.value.ready = false;
     const view = renderDashboard();
 
-    expect(view.container.querySelectorAll(".home-dashboard-loading-card")).toHaveLength(7);
+    expect(view.container.querySelectorAll(".home-dashboard-loading-card")).toHaveLength(8);
 
     testAuth.value.ready = true;
     view.rerender(
@@ -549,7 +553,8 @@ describe("web home dashboard", () => {
     });
   });
 
-  it("preserves the desktop three-column order above the full-width Word of the Day panel", () => {
+  it("keeps the game order and shows a full-width Archive in the three-column grid", () => {
+    testDecifr.hasPuzzle = true;
     const { container } = renderDashboard();
     const layout = container.querySelector(".home-dashboard__daily-layout");
     const gamesGrid = layout?.querySelector(":scope > .home-dashboard__games-grid");
@@ -560,21 +565,99 @@ describe("web home dashboard", () => {
     expect(layout?.children[1]).toBe(gamesGrid);
     const desktopStyles = styles.split("@media (min-width: 681px) {")[1].split("\n}")[0];
     expect(desktopStyles).toContain(".home-dashboard__games-grid { order: -1; }");
-    expect(desktopStyles).toContain(".home-dashboard__game--decifr { order: -1; }");
-    for (const [order, variant] of ["backword", "midword", "anagram", "crossword", "archive", "weekly"].entries()) {
-      expect(desktopStyles).toContain(`.home-dashboard__game--${variant},\n  .home-dashboard-loading-card--${variant} { order: ${order}; }`);
+    for (const [index, variant] of ["decifr", "backword", "midword", "anagram", "crossword", "weekly", "archive"].entries()) {
+      expect(desktopStyles).toContain(`.home-dashboard__game--${variant},\n  .home-dashboard-loading-card--${variant} { order: ${index - 1};`);
       expect(gamesGrid?.querySelector(`.home-dashboard__game--${variant}`)).toBeInTheDocument();
     }
-    expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(6);
-    expect(styles).toContain(".home-dashboard__content {\n  width: min(100% - 48px, 1440px);");
-    expect(styles).toMatch(/\.home-dashboard__games-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);[^}]*grid-auto-rows:\s*1fr;[^}]*align-items:\s*stretch;/);
+    const threeColumnStyles = styles.split("@media (681px <= width < 1136px) {")[1].split("\n}")[0];
+    expect(threeColumnStyles).toMatch(/\.home-dashboard__game--archive,\s*\.home-dashboard-loading-card--archive\s*\{\s*grid-column: 1 \/ -1;/);
+    expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(7);
+    expect(styles).toMatch(/\.home-dashboard__games-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);[^}]*grid-template-rows:\s*repeat\(2, minmax\(var\(--home-game-row-height, 144px\), 1fr\)\) auto;[^}]*align-items:\s*stretch;/);
     expect(styles).toMatch(/\.home-dashboard__game\s*\{[^}]*display:\s*grid;[^}]*min-width:\s*0;/);
     for (const wrapper of gamesGrid?.children ?? []) expect(wrapper.children).toHaveLength(1);
     expect(styles).not.toContain(".home-archive-link");
     expect(styles).toContain("@media (min-width: 681px) and (max-width: 1200px) {");
     expect(styles).not.toContain(".home-dashboard__games-grid { grid-template-columns: repeat(2,");
-    expect(styles).toContain(".home-dashboard__games-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 20px; }");
+    expect(styles).toContain(".home-dashboard__games-grid { grid-template-columns: 1fr; grid-template-rows: none; gap: 20px; }");
     expect(styles).not.toMatch(/\.home-dashboard-loading-card--weekly\s*\{[^}]*[;{]\s*height:/);
+  });
+
+  it("fits four larger cards across and centres the three in the second row on wide desktops", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
+    const wideStyles = styles.split("@media (min-width: 1136px) {")[1];
+
+    expect(styles).toContain("--home-game-row-height: 276px;");
+    expect(wideStyles).toContain(".home-dashboard__content { width: min(100% - 48px, 1120px); }");
+    expect(wideStyles).toContain("grid-template-columns: repeat(8, minmax(0, 1fr));");
+    expect(wideStyles).toContain("grid-template-rows: repeat(2, minmax(var(--home-game-row-height), 1fr));");
+    expect(wideStyles).toMatch(/> :is\(\.home-dashboard__game, \.home-dashboard-loading-card\)\s*\{\s*grid-column: span 2;/);
+    expect(wideStyles).toMatch(/> :is\(\.home-dashboard__game--crossword, \.home-dashboard-loading-card--crossword\)\s*\{[^}]*grid-row: 2;[^}]*grid-column: 2 \/ span 2;/);
+  });
+
+  it("uses the existing card backgrounds and confines the dark surface to the preview", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const playableCardSelector = ".home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive)";
+    const cardLayout = styles.nodes.flatMap(node => node.type === "atrule" ? node.nodes ?? [] : [])
+      .find(node => node.type === "rule" && node.selector === playableCardSelector);
+
+    expect(cardLayout).toBeDefined();
+    expect(cardLayout?.toString()).not.toMatch(/\b(?:background(?:-color|-image)?|border)\s*:/);
+    expect(styles.toString()).toMatch(/\.home-game-preview\s*\{[^}]*--preview-surface:\s*color-mix\(in srgb, var\(--home-card-tint\) 8%, black\);[^}]*background:\s*var\(--preview-surface\);/);
+  });
+
+  it("reuses the original logos and title typography above the desktop previews", () => {
+    testDecifr.hasPuzzle = true;
+    const { container } = renderDashboard();
+
+    for (const [game, logo] of [["Backword", "backword-logo.png"], ["Midword", "midword-logo-light.png"]]) {
+      const card = screen.getByRole("link", { name: new RegExp(`^${game}, issue #`) });
+      const image = within(card).getByRole("img", { name: game });
+      expect(image).toHaveAttribute("src", `/brand/${logo}`);
+      expect(image.parentElement?.nextElementSibling).toHaveClass("home-game-preview");
+    }
+
+    for (const [selector, title] of [
+      [".home-game-card--decifr .home-game-card__title", "Decifr"],
+      [".anagram-home-card__identity strong", "ANAGRAM"],
+      [".home-game-card--crossword .home-game-card__title", "Quick Crossword"],
+      [".weekly-card__title", "PRO CROSSWORD"],
+      [".home-archive-card__title .home-game-card__title", "Archive"]
+    ]) {
+      expect(container.querySelector(selector)).toHaveTextContent(title);
+    }
+
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    styles.walkRules(/img|__logo|__identity|__title/, rule => {
+      rule.walkDecls(/^(?:display|font(?:-.+)?|letter-spacing|text-transform)$/, declaration => {
+        expect.fail(`Desktop branding override: ${rule.selector} { ${declaration} }`);
+      });
+    });
+  });
+
+  it("renders six decorative previews without revealing the current Decifr answer", () => {
+    testDecifr.hasPuzzle = true;
+    const { container } = renderDashboard();
+    const previews = container.querySelectorAll(".home-game-preview");
+
+    expect(previews).toHaveLength(6);
+    for (const preview of previews) {
+      expect(preview).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(container.querySelector(".home-game-preview--decifr")).not.toHaveTextContent("LETTER");
+  });
+
+  it.each(["unavailable", "offline"] as const)("reserves the first slot when Decifr is %s", (status) => {
+    testDecifr.missingStatus = "loading";
+    const view = renderDashboard();
+    const grid = view.container.querySelector(".home-dashboard__games-grid")!;
+    expect(grid.firstElementChild).toHaveClass("home-dashboard-loading-card--decifr");
+
+    testDecifr.missingStatus = status;
+    view.rerender(<MemoryRouter><HomeDashboardPage /><CurrentRoute /></MemoryRouter>);
+    expect(grid.firstElementChild).toHaveClass("home-dashboard__game--unavailable");
+    expect(grid.firstElementChild).toHaveTextContent(status === "offline" ? "Offline" : "Unavailable today");
+    expect(within(grid as HTMLElement).queryByRole("link", { name: "Decifr" })).not.toBeInTheDocument();
+    expect(grid.children).toHaveLength(7);
   });
 
   it.each(["loaded", "loading", "unavailable"] as const)("puts WOTD first in the mobile reading order when %s", (state) => {
@@ -586,9 +669,11 @@ describe("web home dashboard", () => {
       : state === "unavailable" ? "wotd-unavailable-card" : "wotd-widget";
     expect(panels[0]).toHaveClass(wotdClass);
     expect(panels[1]).toHaveClass("home-dashboard__games-grid");
+    const compactCards = Array.from(panels[1].children).filter(card =>
+      !card.matches(".home-dashboard-loading-card--decifr, .home-dashboard__game--unavailable"));
     const expectedOrder = ["backword", "crossword", "archive", "midword", "anagram", "weekly"];
     for (const [index, variant] of expectedOrder.entries()) {
-      expect(panels[1].children[index]).toHaveClass(state === "loading"
+      expect(compactCards[index]).toHaveClass(state === "loading"
         ? `home-dashboard-loading-card--${variant}` : `home-dashboard__game--${variant}`);
     }
   });
@@ -604,7 +689,8 @@ describe("web home dashboard", () => {
     }
     expect(mobileStyles).toMatch(/\.home-game-card--archive,\s*\.home-dashboard-loading-card--word-of-the-day,\s*\.home-dashboard-loading-card--archive\s*\{[^}]*min-height:\s*var\(--home-compact-card-height\);[^}]*height:\s*var\(--home-compact-card-height\);/);
     expect(mobileStyles).toMatch(/\.home-game-card--archive\s*\{[^}]*grid-template-rows:\s*1fr;[^}]*grid-template-areas:\s*"identity identity identity";/);
-    expect(mobileStyles).toContain("grid-auto-rows: auto;");
+    expect(mobileStyles).toContain("grid-template-rows: none;");
+    expect(mobileStyles).toMatch(/\.home-dashboard__game--unavailable,\s*\.home-dashboard-loading-card--decifr\s*\{\s*display:\s*none;/);
   });
 
   it("keeps the Anagram grid position when its issue number has not loaded", () => {
@@ -821,12 +907,12 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/html\[data-theme="light"\] \.weekly-card(?:[:\s][^{]*)?\s*\{[^}]*background:/);
   });
 
-  it("matches native Pro title and metadata colours while keeping Pro Only white", () => {
+  it("matches native Pro title and metadata colours on the compact card while keeping Pro Only white", () => {
     const { container } = renderDashboard();
     expect(container.querySelector(".weekly-card .home-status--pro-only")).toHaveTextContent("Pro Only");
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const nativeTheme = readFileSync(resolve(process.cwd(), "../Backword/Theme/AppTheme.swift"), "utf8");
-    const nativeStops = nativeTheme.match(/enum AppGradient\s*\{[\s\S]*?colors:\s*\[([\s\S]*?)\]/)![1];
+    const nativeStops = nativeTheme.match(/static let pro = LinearGradient\(\s*colors:\s*\[([\s\S]*?)\]/)![1];
     const stops = Array.from(nativeStops.matchAll(/Color\(red: ([\d.]+), green: ([\d.]+), blue: ([\d.]+)\)/g),
       (match) => `color(srgb ${Number(match[1])} ${Number(match[2])} ${Number(match[3])})`);
     expect(stops).toHaveLength(3);

@@ -1909,7 +1909,7 @@ body {
   letter-spacing: 0.3em;
 }
 .home-dashboard__daily-layout { display: grid; gap: 28px; }
-.home-dashboard__games-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 20px; }
+.home-dashboard__games-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(var(--home-game-row-height, 144px), 1fr)) auto; align-items: stretch; gap: 20px; }
 .home-dashboard__game { display: grid; min-width: 0; }
 .home-dashboard__loading-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .home-game-card,
@@ -2489,7 +2489,9 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .player-page__content { width: min(100% - 24px, 756px); }
   .home-dashboard__content { padding-top: 6px; }
   .home-dashboard__daily-layout { gap: 20px; }
-  .home-dashboard__games-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 20px; }
+  .home-dashboard__games-grid { grid-template-columns: 1fr; grid-template-rows: none; gap: 20px; }
+  .home-dashboard__game--unavailable,
+  .home-dashboard-loading-card--decifr { display: none; }
   .home-game-card--archive,
   .home-dashboard-loading-card--word-of-the-day,
   .home-dashboard-loading-card--archive {
@@ -2506,7 +2508,8 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 
 @media (min-width: 681px) {
   .home-dashboard__games-grid { order: -1; }
-  .home-dashboard__game--decifr { order: -1; }
+  .home-dashboard__game--decifr,
+  .home-dashboard-loading-card--decifr { order: -1; }
   .home-dashboard__game--backword,
   .home-dashboard-loading-card--backword { order: 0; }
   .home-dashboard__game--midword,
@@ -2515,10 +2518,12 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .home-dashboard-loading-card--anagram { order: 2; }
   .home-dashboard__game--crossword,
   .home-dashboard-loading-card--crossword { order: 3; }
-  .home-dashboard__game--archive,
-  .home-dashboard-loading-card--archive { order: 4; }
   .home-dashboard__game--weekly,
-  .home-dashboard-loading-card--weekly { order: 5; }
+  .home-dashboard-loading-card--weekly { order: 4; }
+  .home-dashboard__game--archive,
+  .home-dashboard-loading-card--archive { order: 5; }
+  .home-dashboard__games-grid .home-game-card--archive::after { border-color: var(--app-border); }
+  .home-dashboard__games-grid .home-game-card--archive:focus-visible::after { border-color: var(--app-text-primary); }
   .wotd-card { display: none; }
   .wotd-drawer { display: block; opacity: 1; transform: none; }
   .wotd-drawer__inner { overflow: visible; }
@@ -2529,6 +2534,35 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .wotd-detail__definition { padding: 24px; }
   .home-dashboard-loading-card--word-of-the-day,
   .wotd-unavailable-card { min-height: 380px; }
+}
+
+@media (681px <= width < 1136px) {
+  .home-dashboard__game--archive,
+  .home-dashboard-loading-card--archive { grid-column: 1 / -1; }
+  .home-dashboard__games-grid .home-game-card--archive,
+  .home-dashboard__games-grid .home-dashboard-loading-card--archive {
+    min-height: 64px;
+    padding: 12px 18px;
+    gap: 6px;
+  }
+  .home-dashboard__games-grid .home-game-card--archive {
+    grid-template-rows: auto;
+    grid-template-areas: "identity identity identity";
+  }
+  .home-dashboard-loading-card--archive { flex-direction: row; justify-content: start; }
+  .home-dashboard-loading-card--archive .home-dashboard-loading-card__line--eyebrow { display: none; }
+  .home-dashboard-loading-card--archive .home-dashboard-loading-card__line--title { width: 84px; }
+  .home-dashboard-loading-card--archive .home-dashboard-loading-card__line--detail { width: min(220px, 40%); }
+  .home-archive-card__identity {
+    flex-flow: row wrap;
+    justify-content: start;
+    gap: 4px 12px;
+    text-align: left;
+  }
+  .home-archive-card__identity .home-archive-card__description {
+    max-width: none;
+    color: var(--app-text-muted);
+  }
 }
 
 @media (min-width: 681px) and (max-width: 1200px) {
@@ -3641,6 +3675,7 @@ html[data-theme="light"] {
   font-size: clamp(17px, 2vw, 24px);
   font-weight: 900;
   letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 300px) {

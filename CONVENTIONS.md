@@ -1078,11 +1078,24 @@ At maximum scroll, the last iOS Home card sits one game-card spacing (20 points)
 above the visible tab bar. The bottom safe-area inset already reserves the bar,
 so scroll-content bottom padding subtracts the bar's top padding from that gap.
 
-Web Home uses three equal columns. Decifr appears first when today's puzzle is
-available, followed by Backword, Midword, Anagram, Quick Crossword, Archive,
-and Pro Crossword. Grid rows share the same height, including when larger
-content needs extra space. Loading reserves the six positions from Backword
-through Pro Crossword. The Anagram card stays present while its issue number is unavailable.
+From 681px up to 1136px, web Home uses three columns. Decifr, Backword, and
+Midword form the first row. Anagram, Quick Crossword, and Pro Crossword form
+the second row, followed by a compact, full-width Archive. At 1136px and
+above, Home uses four columns in a grid capped at 1120px. Anagram joins the
+first row, and Quick Crossword, Pro Crossword, and Archive are centred on
+the second row at the same width and height as the first four. Word of the
+Day follows the grid at both widths. Loading reserves the same positions.
+An unavailable Decifr puzzle retains a non-interactive slot at these widths.
+Anagram retains its slot while the issue number is unavailable.
+At 901px and above, the two game rows have a 276px minimum height and grow
+together for longer content. The three-column version is capped at 804px.
+The original Backword and Midword logos and compact-card title typography sit
+above decorative board previews made from fixed sample cells independent of
+the day's puzzle and saved progress. The tall cards use the original game
+backgrounds and Pro Crossword border from the compact cards. Archive uses
+the same icon and title typography at all widths.
+The preview panel uses a dark surface in both themes. Status, score, and
+issue number share a footer, with the streak beside the title.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
 At mobile widths up to 680px, Word of the Day comes first, followed by Decifr
@@ -1092,11 +1105,10 @@ content so Archive stays compact. Loading placeholders follow the same order
 and heights. The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
 individual game archive buttons are removed. Its centred title and icon have
 "Unlock the full archive for all five games" beneath them, also exposed as the
-link's accessible description. The Archive card has a thin 1px white outline
-drawn inside its bounds, preserving the card dimensions. On wider screens,
-Word of the Day follows the grid.
+link's accessible description. The Archive card has a thin outline drawn inside
+its bounds, using white on mobile and the theme border colour on wider screens.
 
-On web and iOS, each game's main logo or title is centred horizontally and
+On compact web layouts and iOS, each game's main logo or title is centred horizontally and
 vertically within its Home card. Completed iOS Backword centres its logo and
 revealed word together in the space above the footer, independently of the
 top-right streak. Taller iPad and shared grid cards split extra space evenly
@@ -1409,8 +1421,9 @@ guests and signed-in players. The web game menu lists Decifr as its first game.
 Supabase makes released puzzles publicly readable
 from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
 their exact local date and switch at local midnight, including during play.
-Decifr leads the Home game grid on both platforms. The web card appears when
-today's puzzle is available. iOS shows the load status until the puzzle is
+Decifr leads the Home game grid on both platforms. The playable web card appears
+when today's puzzle is available. On wider web layouts its slot stays visible
+through loading and unavailability. iOS shows the load status until the puzzle is
 ready. The iOS dashboard owns the refresh task. The public puzzle cache can be reused
 across sign-in changes and during offline play.
 
@@ -1566,18 +1579,13 @@ Quick Crossword progress to present card status; non-Pro weekly and archive
 entry points direct players to the web Pro page rather than a modal or the iOS
 App Store. The web
 dashboard reads the released Word of the Day row for the browser's local
-calendar date. During initial loading, all six game/archive cards remain non-interactive
+calendar date. During initial loading, all seven game and archive slots remain non-interactive
 outlined skeletons until account startup and the WOTD request settle. When the
 row is unavailable, its place becomes an informational unavailable card while
-the five playable game cards remain available.
+the game grid remains available.
 
-On wide browser dashboards, a three-column grid shows Backword, Midword, and
-Anagram above Quick Crossword, Archive, and Pro Crossword. All six cards share
-equal widths and row heights above the full-width Word of the Day panel. This
-content uses a 1440-point desktop cap and stacks into one column on mobile.
-Archive is one shared card for all games, full-size on desktop and compact on
-mobile, replacing the separate archive buttons. The dashboard goes directly
-from its global header into the cards
+Archive is one shared card for all games. The dashboard goes directly from
+its global header into the cards
 without a daily title or date. The weekly card identifies its game inside the
 card instead of using a separate section below the daily content.
 
