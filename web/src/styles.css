@@ -224,6 +224,9 @@ a {
 }
 
 .game-masthead {
+  --game-masthead-row-height: calc(var(--game-masthead-height) - 1px);
+  --game-masthead-menu-icon-height: 1.125rem;
+  --game-masthead-brand-offset: calc(var(--bw-menu-button-size) + .5rem);
   position: relative;
   z-index: 3;
   flex: 0 0 auto;
@@ -232,16 +235,35 @@ a {
 }
 
 .game-masthead .bw-game-menu {
-  top: calc(env(safe-area-inset-top) + var(--game-masthead-height) / 2);
+  display: flex;
+  top: calc(env(safe-area-inset-top) + var(--game-masthead-row-height) / 2);
+  transform: translateY(-50%);
+}
+
+.game-masthead .bw-menu-icon {
+  position: relative;
+  display: block;
+  width: 1.375rem;
+  height: var(--game-masthead-menu-icon-height);
+  box-sizing: border-box;
+  border-block: 2px solid currentColor;
+  font-size: 0;
+}
+
+.game-masthead .bw-menu-icon::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 2px solid currentColor;
   transform: translateY(-50%);
 }
 
 .game-masthead__inner {
   display: flex;
-  width: calc(100% - 2 * var(--game-content-inset));
-  margin-inline: auto;
+  margin-inline: var(--bw-menu-inset);
   /* Reserve space for the menu beside the wordmark. */
-  padding-inline-start: max(0px, var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - var(--game-content-inset));
+  padding-inline-start: var(--game-masthead-brand-offset);
   flex-wrap: wrap;
   align-items: center;
   column-gap: .75rem;
@@ -250,9 +272,11 @@ a {
 .game-masthead__brand {
   display: flex;
   min-width: 0;
-  min-height: calc(var(--game-masthead-height) - 1px);
+  min-height: var(--game-masthead-row-height);
+  /* Match the lower edge of the centred menu icon. */
+  padding-block-end: calc((var(--game-masthead-row-height) - var(--game-masthead-menu-icon-height)) / 2);
   flex: 1 1 4rem;
-  align-items: center;
+  align-items: end;
 }
 
 .game-masthead__brand > a { display: flex; min-width: 0; }
@@ -1552,9 +1576,9 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 
 @media (max-width: 410px) {
-  /* On its own row, the action group can use the full divider width. */
+  /* Wrapped actions can use the full content width. */
   .game-masthead__inner { padding-inline-start: 0; }
-  .game-masthead__brand { margin-inline-start: calc(var(--bw-menu-inset) + var(--bw-menu-button-size) + .75rem - 1rem); }
+  .game-masthead__brand { margin-inline-start: var(--game-masthead-brand-offset); }
   .game-masthead__actions { gap: 2px; }
   .game-masthead__actions .bw-game-action { min-width: 44px; padding-inline: 4px; font-size: 11px; }
   .bw-game-controls, .midword-shell { --bw-keyboard-inline-padding: 4px; }
@@ -3805,7 +3829,7 @@ html[data-theme="light"] {
 .brand-logo { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; flex-shrink: 0; }
 .brand-logo > img { display: block; width: 9rem; height: auto; max-width: 100%; }
 .brand-logo--large > img { width: 11rem; }
-.game-masthead__brand .brand-logo > img { width: 7rem; }
+.game-masthead__brand .brand-logo > img { width: 6rem; }
 /* Align the visible gold lettering, accounting for the artwork's transparent right padding. */
 .brand-logo > .brand-logo__pro { align-self: flex-end; width: 6rem; height: auto; margin-block: -1rem; transform: translateX(27.34375%); }
 /* Match the iOS paywall's slight overhang beyond the wordmark. */

@@ -143,7 +143,7 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion, on
         onClick={openMenu}
         type="button"
       >
-        ☰
+        <span aria-hidden="true" className="bw-menu-icon">☰</span>
       </button>
 
       {menuIsOpen ? createPortal(<>

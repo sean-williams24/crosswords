@@ -1307,9 +1307,10 @@ selection to that answer.
 ### Web Game Header Actions
 
 Decifr, Backword, Quick Crossword, Pro Crossword, Midword, and Anagram share
-the Decifr masthead. The menu and 7rem Intervls home wordmark sit on the left,
-and game actions align to the right. The wordmark aligns with the leading edge
-of the inset content when there is room. The divider spans the full viewport.
+the Decifr masthead. The 6rem Intervls home wordmark sits .5rem from the menu
+button and aligns with the bottom of its icon. Game actions sit at the trailing
+viewport edge with the same inset as the menu button.
+The divider spans the full viewport.
 The bar accounts for the top safe area. On narrow viewports the wordmark
 can shrink and the action group wraps below it when both cannot fit side by
 side. Visible game titles and logos use the same responsive gap below the
