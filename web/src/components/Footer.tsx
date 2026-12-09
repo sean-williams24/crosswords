@@ -20,11 +20,11 @@ export function Footer() {
     {
       title: "Free games",
       links: [
+        { label: "Decifr", to: "/decifr" },
         { label: "Backword", to: "/backword" },
         { label: "Crossword", to: "/crossword" },
         { label: "Midword", to: "/midword" },
-        { label: "Anagram", to: "/anagram" },
-        { label: "Decifr", to: "/decifr" }
+        { label: "Anagram", to: "/anagram" }
       ]
     },
     {

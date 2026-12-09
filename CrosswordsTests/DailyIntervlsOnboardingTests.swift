@@ -84,7 +84,7 @@ struct DailyIntervlsOnboardingTests {
 
     @Test("The lineup uses Home order and the scoring page has three separate rating points")
     func guideContent() {
-        #expect(DailyChallengeGame.allCases.map(\.displayName) == ["Backword", "Quick Crossword", "Anagram", "Midword", "Decifr"])
+        #expect(DailyChallengeGame.allCases.map(\.displayName) == ["Decifr", "Backword", "Quick Crossword", "Anagram", "Midword"])
         #expect(DailyIntervlsGuideStep.gameplayIntroduction ==
                 "Complete all five daily games before midnight to earn up to 25 points.")
 

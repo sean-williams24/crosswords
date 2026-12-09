@@ -353,6 +353,3 @@
   background: #9b80c7;
   color: #231735;
 }
-@media (min-width: 681px) {
-  .home-dashboard__game--decifr { order: 6; }
-}

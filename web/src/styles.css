@@ -2355,10 +2355,10 @@ html[data-theme="light"] .auth-google-placeholder__logo { width: 18px; height: 1
 .player-stats__table-scroll { overflow-x: auto; }
 .player-stats__table { min-width: 564px; }
 .player-stats__table-heading,
-.player-stats__table-row { display: grid; grid-template-columns: minmax(138px, 1fr) 66px 84px 66px 66px 58px 58px; align-items: center; gap: 4px; padding: 10px 14px; border-top: 1px solid rgb(var(--app-grid-rgb) / 60%); }
+.player-stats__table-row { display: grid; grid-template-columns: minmax(138px, 1fr) 58px 66px 84px 66px 66px 58px; align-items: center; gap: 4px; padding: 10px 14px; border-top: 1px solid rgb(var(--app-grid-rgb) / 60%); }
 .player-stats__table.has-weekly { min-width: 634px; }
 .player-stats__table.has-weekly .player-stats__table-heading,
-.player-stats__table.has-weekly .player-stats__table-row { grid-template-columns: minmax(138px, 1fr) 66px 72px 84px 66px 66px 58px; }
+.player-stats__table.has-weekly .player-stats__table-row { grid-template-columns: minmax(138px, 1fr) 58px 66px 72px 84px 66px 66px 58px; }
 .player-stats__table-heading { color: var(--app-text-secondary); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
 .player-stats__table-heading span:not(:first-child),
 .player-stats__table-row > *:not(:first-child) { text-align: center; }
@@ -2471,6 +2471,7 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 
 @media (min-width: 681px) {
   .home-dashboard__games-grid { order: -1; }
+  .home-dashboard__game--decifr { order: -1; }
   .home-dashboard__game--backword,
   .home-dashboard-loading-card--backword { order: 0; }
   .home-dashboard__game--midword,
@@ -3683,7 +3684,7 @@ html[data-theme="light"] {
 
 .player-stats__table-heading,
 .player-stats__table-row {
-  grid-template-columns: minmax(120px, 1fr) 58px 74px 74px 74px 58px 52px;
+  grid-template-columns: minmax(120px, 1fr) 58px 58px 74px 74px 74px 52px;
 }
 
 .player-stats__table.has-weekly {
@@ -3692,7 +3693,7 @@ html[data-theme="light"] {
 
 .player-stats__table.has-weekly .player-stats__table-heading,
 .player-stats__table.has-weekly .player-stats__table-row {
-  grid-template-columns: minmax(120px, 1fr) 58px 66px 74px 74px 74px 58px 52px;
+  grid-template-columns: minmax(120px, 1fr) 58px 58px 66px 74px 74px 74px 52px;
 }
 
 @media (width > 700px) {

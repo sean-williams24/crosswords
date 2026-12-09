@@ -104,13 +104,13 @@ describe("PlayerStatsPage", () => {
     expect(card).toHaveTextContent("2 of 5 games finished");
     const rows = within(card).getAllByRole("listitem");
     expect(rows.map(row => row.querySelector("img")?.alt ?? row.querySelector("strong")?.textContent)).toEqual([
-      "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword", "DECIFR"
+      "DECIFR", "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword"
     ]);
-    expect(rows.map(row => within(row).getByText("/ 5").textContent)).toEqual(["3 / 5", "0 / 5", "0 / 5", "0 / 5", "4 / 5"]);
-    expect(within(rows[0]).getByText("Finished, solved, 3 of 5 points")).toHaveClass("sr-only");
+    expect(rows.map(row => within(row).getByText("/ 5").textContent)).toEqual(["4 / 5", "3 / 5", "0 / 5", "0 / 5", "0 / 5"]);
+    expect(within(rows[0]).getByText("Finished, solved, 4 of 5 points")).toHaveClass("sr-only");
     expect(rows[0].querySelector(".daily-marker")).toHaveClass("is-finished");
     expect(rows[0].querySelector(".daily-marker > span")).toHaveStyle({ width: "100%" });
-    expect(within(rows[4]).getByText("Finished, solved, 4 of 5 points")).toHaveClass("sr-only");
+    expect(within(rows[1]).getByText("Finished, solved, 3 of 5 points")).toHaveClass("sr-only");
     expect(within(card).getAllByText("Not started, 0 of 5 points")).toHaveLength(3);
     expect(card.querySelectorAll(".daily-marker.is-notStarted")).toHaveLength(3);
     const summary = screen.getByLabelText("Player summary");
@@ -195,12 +195,12 @@ describe("PlayerStatsPage", () => {
 
       const headings = container.querySelector(".player-stats__table-heading")!;
       expect(Array.from(headings.children, (cell) => cell.textContent)).toEqual([
-        "Date", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Decifr", "Total"
+        "Date", "Decifr", "Quick", ...(isPro ? ["Weekly"] : []), "Backword", "Midword", "Anagram", "Total"
       ]);
       await waitFor(() => {
         const today = container.querySelector(".player-stats__table-row")!;
         expect(Array.from(today.children).slice(1).map((cell) => cell.textContent)).toEqual(
-          isPro ? ["1", "2", "3", "4", "5", "—", "15"] : ["1", "3", "4", "5", "—", "13"]
+          isPro ? ["—", "1", "2", "3", "4", "5", "15"] : ["—", "1", "3", "4", "5", "13"]
         );
       });
     } finally {
@@ -228,6 +228,7 @@ describe("PlayerStatsPage", () => {
       expect(within(row).getByText(points)).toBeInTheDocument();
     }
     const decifrGuide = within(summary).getByText("Decifr", { selector: "strong" }).parentElement!;
+    expect(decifrGuide).toBe(guide.parentElement?.firstElementChild);
     expect(within(decifrGuide).getByText("Win in 1 or 2 guesses").parentElement).toHaveTextContent("5 pts");
     expect(within(decifrGuide).getByText("Win in 6 guesses").parentElement).toHaveTextContent("1 pt");
     expect(within(decifrGuide).getByText("Loss or missed").parentElement).toHaveTextContent("0 pts");

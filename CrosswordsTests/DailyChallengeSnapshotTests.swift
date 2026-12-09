@@ -10,7 +10,7 @@ struct DailyChallengeSnapshotTests {
     @Test("The five games keep a fixed order and denominator", arguments: [0, 1, 2, 3, 4, 5])
     func counts(finished: Int) {
         let snapshot = DailyChallengeFixtures.snapshot(finished: finished)
-        #expect(snapshot.games.map(\.game) == [.backword, .crossword, .anagram, .midword, .decifr])
+        #expect(snapshot.games.map(\.game) == [.decifr, .backword, .crossword, .anagram, .midword])
         #expect(snapshot.finishedCount == finished)
         #expect(snapshot.isComplete == (finished == 5))
         #expect(snapshot.possiblePoints == 25)
@@ -34,7 +34,7 @@ struct DailyChallengeSnapshotTests {
             date: date, backword: backword, crosswords: [crossword], anagram: anagram, midword: midword,
             decifr: DecifrHistoryEntry(date: date, score: 5, updatedAt: now.timeIntervalSince1970)
         )
-        #expect(snapshot.games.map(\.earnedPoints) == [4, 3, 3, 2, 5])
+        #expect(snapshot.games.map(\.earnedPoints) == [5, 4, 3, 3, 2])
         #expect(snapshot.earnedPoints == 17)
         #expect(snapshot.possiblePoints == 25)
         #expect(snapshot.finishedCount == 4)

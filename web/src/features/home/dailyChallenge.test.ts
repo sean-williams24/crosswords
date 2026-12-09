@@ -17,17 +17,18 @@ describe('daily challenge', () => {
       midword: { date, startedAt: '2026-11-10T12:01:05Z', guesses: ['ONE'], completedAt: null, releaseDateScore: 0 } as MidwordProgress,
       decifr: { date, score: null, guessCount: 5, updatedAt: null }
     }, new Date('2026-11-10T12:01:35Z'));
-    expect(snapshot.games.map(g => g.fraction)).toEqual([.4, .5, 3 / 7, 1 / 7, 5 / 6]);
-    expect(snapshot.games.at(-1)).toMatchObject({ state: 'inProgress', detail: '5 of 6 guesses used', points: 0 });
+    expect(snapshot.games.map(g => g.game)).toEqual(['decifr', 'backword', 'crossword', 'anagram', 'midword']);
+    expect(snapshot.games.map(g => g.fraction)).toEqual([5 / 6, .4, .5, 3 / 7, 1 / 7]);
+    expect(snapshot.games[0]).toMatchObject({ state: 'inProgress', detail: '5 of 6 guesses used', points: 0 });
     expect(snapshot.points).toBe(2);
     expect(snapshot.complete).toBe(false);
   });
   it('reserves a gap, favours the cached grid and retains pre-reveal points', () => {
     const crossword = { date, puzzleId: 'p', completedClueIds: [1, 2, 3, 4], totalClues: 3, hintsUsed: 0, releaseDateScore: 5 } as CrosswordProgress;
     const puzzle = { id: 'p', date, clues: Array(10).fill({}) } as CrosswordPuzzle;
-    expect(dailyChallenge(date, { ...empty, crossword, puzzle }).games[1]).toMatchObject({ fraction: .4, points: 2 });
-    expect(dailyChallenge(date, { ...empty, crossword, puzzle: null }).games[1].fraction).toBe(.8);
-    expect(dailyChallenge(date, { ...empty, crossword: { ...crossword, gaveUpAt: '2026-11-10T12:00:00Z', gaveUpScore: 2 }, puzzle }).games[1]).toMatchObject({ state: 'finished', won: false, points: 2 });
+    expect(dailyChallenge(date, { ...empty, crossword, puzzle }).games.find(game => game.game === 'crossword')).toMatchObject({ fraction: .4, points: 2 });
+    expect(dailyChallenge(date, { ...empty, crossword, puzzle: null }).games.find(game => game.game === 'crossword')?.fraction).toBe(.8);
+    expect(dailyChallenge(date, { ...empty, crossword: { ...crossword, gaveUpAt: '2026-11-10T12:00:00Z', gaveUpScore: 2 }, puzzle }).games.find(game => game.game === 'crossword')).toMatchObject({ state: 'finished', won: false, points: 2 });
   });
   it('counts losses as finished and ignores other dates and weekly grids', () => {
     const b = { date, guesses: ['A', 'B', 'C', 'D', 'E'], outcome: 'failed', completedAt: '2026-11-10T12:00:00Z' } as BackwordProgress;
@@ -36,8 +37,8 @@ describe('daily challenge', () => {
     const c = { date, isWeekly: true, completedAt: b.completedAt, completedClueIds: [], hintsUsed: 0, releaseDateScore: 5 } as CrosswordProgress;
     const decifr = { date, score: 0, guessCount: 6, updatedAt: Date.parse(b.completedAt!) / 1000 };
     const result = dailyChallenge(date, { backword: b, crossword: c, anagram: a, midword: m, puzzle: null, decifr });
-    expect(result.games.map(g => g.state)).toEqual(['finished', 'notStarted', 'finished', 'finished', 'finished']);
-    expect(result.games.at(-1)).toMatchObject({ won: false, points: 0, completedAt: new Date(b.completedAt!).toISOString() });
+    expect(result.games.map(g => g.state)).toEqual(['finished', 'finished', 'notStarted', 'finished', 'finished']);
+    expect(result.games[0]).toMatchObject({ won: false, points: 0, completedAt: new Date(b.completedAt!).toISOString() });
     expect(result.points).toBe(5);
     expect(dailyChallenge('2026-11-11', { backword: b, crossword: c, anagram: a, midword: m, puzzle: null, decifr }).games.every(g => g.state === 'notStarted')).toBe(true);
   });
@@ -62,9 +63,10 @@ describe('daily completion actions', () => {
   const available = new Set(Object.keys(dailyGamePaths) as DailyGame[]);
 
   it('wraps through the lineup and picks an unstarted release before a game in progress', () => {
-    const snapshot = dailyChallenge(date, empty);
-    snapshot.games[0].state = 'inProgress';
-    snapshot.games[3].state = 'finished';
+    const snapshot = dailyChallenge(date, { ...empty,
+      backword: { date, guesses: ['CASTLE'], completedAt: null } as BackwordProgress,
+      midword: { date, completedAt: `${date}T12:00:00Z` } as MidwordProgress
+    });
 
     expect(dailyCompletionActions(snapshot, 'midword', available)).toEqual(['decifr']);
     expect(dailyCompletionActions(snapshot, 'decifr', available)).toEqual(['crossword']);
@@ -76,9 +78,9 @@ describe('daily completion actions', () => {
   it('offers the Archive and Pro Crossword only from the most recent finish', () => {
     const snapshot = dailyChallenge(date, empty);
     snapshot.complete = true;
-    snapshot.games.forEach((game, index) => {
+    snapshot.games.forEach(game => {
       game.state = 'finished';
-      game.completedAt = index === 1 ? `${date}T13:00:00Z` : `${date}T12:00:00Z`;
+      game.completedAt = game.game === 'crossword' ? `${date}T13:00:00Z` : `${date}T12:00:00Z`;
     });
     expect(dailyCompletionActions(snapshot, 'crossword', available)).toEqual(['archive', 'proCrossword']);
     expect(dailyCompletionActions(snapshot, 'midword', available)).toEqual([]);

@@ -10,6 +10,12 @@ import AppKit
 
 @Suite("Home card identity alignment")
 struct HomeGameCardLayoutTests {
+    @Test("Decifr is the first Home game in both grid layouts")
+    func decifrAppearsFirst() {
+        #expect(HomeGamesLayout.games.first == .decifr)
+        #expect(HomeGamesLayout.gamesBeforeArchiveButton.first == .decifr)
+    }
+
     @MainActor
     @Test("Quick Crossword renders the gradient for each card appearance",
           arguments: [ColorScheme.light, .dark])

@@ -218,6 +218,7 @@ export function HomeDashboardPage() {
               </>
             ) : (
               <>
+                <DecifrHomeCard account={user?.id} date={today} streak={decifrStreak(decifrHistory, today)} />
                 <div className={`home-dashboard__game home-dashboard__game--backword daily-backword${daily.games.find(g => g.game === "backword")?.state === "finished" ? " is-daily-finished" : ""}`}>
                   <DailyGameCard
                     className="home-game-card--backword"
@@ -282,7 +283,6 @@ export function HomeDashboardPage() {
                     </Link>
                   )}
                 </div>
-                <DecifrHomeCard account={user?.id} date={today} streak={decifrStreak(decifrHistory, today)} />
               </>
             )}
           </div>

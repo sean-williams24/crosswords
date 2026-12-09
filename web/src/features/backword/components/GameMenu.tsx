@@ -171,11 +171,11 @@ export function GameMenu({ isOpen, onClose, onOpen, onPreviewDailyCompletion, on
             </div>
             <nav aria-label="Game navigation links" className="bw-menu-links" onClick={closeOnNavigation} ref={menuLinksRef}>
               <Link className="bw-menu-link bw-menu-link--primary" to="/">Home</Link>
+              <Link className="bw-menu-link bw-menu-link--primary" to="/decifr">Decifr</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/backword">Backword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/crossword">Quick Crossword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/anagram">Anagram</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to="/midword">Midword</Link>
-              <Link className="bw-menu-link bw-menu-link--primary" to="/decifr">Decifr</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to={weeklyCrosswordDestination}>Pro Crossword</Link>
               <Link className="bw-menu-link bw-menu-link--primary" to={archiveDestination}>Archive</Link>
               <Link className="bw-menu-link bw-menu-link--primary bw-menu-auth" to="/stats">Stats</Link>

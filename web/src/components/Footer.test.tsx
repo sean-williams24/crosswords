@@ -28,11 +28,11 @@ describe("Footer", () => {
       {
         title: "Free games",
         links: [
+          ["Decifr", "/decifr"],
           ["Backword", "/backword"],
           ["Crossword", "/crossword"],
           ["Midword", "/midword"],
-          ["Anagram", "/anagram"],
-          ["Decifr", "/decifr"]
+          ["Anagram", "/anagram"]
         ]
       },
       {

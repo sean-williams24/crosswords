@@ -658,8 +658,9 @@ The timed scoring guide awards solves under 30, 60, 120, and 180 seconds
 solves taking 180 seconds or more earn 1 point. Giving up or missing a puzzle
 earns zero.
 
-Both platforms order the breakdown columns as Quick, Weekly (Pro only),
-Backword, Midword, Anagram, Decifr, followed by Total.
+Both platforms order the breakdown columns as Date, Decifr, Quick, Weekly
+(Pro only), Backword, Midword, Anagram, and Total. The scoring guide starts with
+Decifr on both platforms.
 On iOS, the Date header and dates use the standard stats history row inset.
 The horizontal scroll layout keeps that same leading inset when its minimum
 content width exceeds the combined width of the columns.
@@ -935,7 +936,7 @@ and in Player Profile.
 ## iOS Home Daily Challenge
 
 Home's rating label row also shows `TODAY n/25 PTS` and five markers in fixed order.
-Backword, Quick Crossword, Anagram, Midword, and Decifr appear in that order throughout the lineup. The rating tier is left-aligned on
+Decifr, Backword, Quick Crossword, Anagram, and Midword appear in that order throughout the lineup. The rating tier is left-aligned on
 Home; other rating bars retain their marker-following tier label. The daily
 summary is display-only and shares the existing rating-details tap action.
 On iOS and web, Quick Crossword's Daily Intervls markers use the Light Mode
@@ -1047,7 +1048,7 @@ clear it, and an ordinary progress refresh or cloud sync never re-arms it.
 
 ## Home Card Appearance
 
-iOS Home presents Backword, Quick Crossword, Midword, Anagram, and Pro Crossword
+iOS Home presents Decifr, Backword, Quick Crossword, Midword, Anagram, and Pro Crossword
 in that order, with the same grid spacing between every game card and no extra
 Midword padding. Regular-width iPad layouts use two equal columns, while compact layouts
 use one column. In the single-column layout, the archive upsell sits between
@@ -1077,14 +1078,15 @@ At maximum scroll, the last iOS Home card sits one game-card spacing (20 points)
 above the visible tab bar. The bottom safe-area inset already reserves the bar,
 so scroll-content bottom padding subtracts the bar's top padding from that gap.
 
-Web Home uses three equal columns and two rows: Backword, Midword, Anagram;
-then Quick Crossword, Archive, Pro Crossword. Grid rows share the same height,
-including when larger content needs extra space; loading reserves all six
-positions. The Anagram card stays present while its issue number is unavailable.
+Web Home uses three equal columns. Decifr appears first when today's puzzle is
+available, followed by Backword, Midword, Anagram, Quick Crossword, Archive,
+and Pro Crossword. Grid rows share the same height, including when larger
+content needs extra space. Loading reserves the six positions from Backword
+through Pro Crossword. The Anagram card stays present while its issue number is unavailable.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
-At mobile widths up to 680px, Word of the Day comes first, followed by Backword,
-Quick Crossword, Archive, Midword, Anagram, and Pro Crossword. Archive matches
+At mobile widths up to 680px, Word of the Day comes first, followed by Decifr
+(when available), Backword, Quick Crossword, Archive, Midword, Anagram, and Pro Crossword. Archive matches
 the compact Word of the Day card’s 95px height; mobile grid rows size to their
 content so Archive stays compact. Loading placeholders follow the same order
 and heights. The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
@@ -1260,7 +1262,7 @@ page width and pushed to the bottom on taller screens.
 The shared website footer groups its links into Intervls, Free games, Pro Account,
 Support, Legal, and Socials, in that order, each with a heading and vertical list.
 Intervls lists Home, Player Profile, and “Sign in” in that order. Free games lists
-Backword, Crossword, Midword, Anagram, and Decifr. Pro Account lists Pro Crossword,
+Decifr, Backword, Crossword, Midword, and Anagram. Pro Account lists Pro Crossword,
 Archive, and Subscribe. The groups form six columns on large screens, three on
 small screens, and two on narrower screens. At every breakpoint, link columns
 share the available width equally using `minmax(0, 1fr)` tracks and equal 1rem
@@ -1398,14 +1400,13 @@ when reopened.
 ## Daily Decifr
 
 The Decifr Home card and web route `/decifr` open the same daily puzzle for
-guests and signed-in players. The web game menu links to Decifr after Midword.
+guests and signed-in players. The web game menu lists Decifr as its first game.
 Supabase makes released puzzles publicly readable
 from the earliest global release timezone (Pacific/Kiritimati). Clients ask for
 their exact local date and switch at local midnight, including during play.
-The web Home card appears when today's puzzle is available. iOS puts Decifr
-first in the Home game grid and shows the load status before the puzzle is
-ready. The iOS dashboard owns the refresh task so the card can load even when
-it is below the visible part of the grid. The public puzzle cache can be reused
+Decifr leads the Home game grid on both platforms. The web card appears when
+today's puzzle is available. iOS shows the load status until the puzzle is
+ready. The iOS dashboard owns the refresh task. The public puzzle cache can be reused
 across sign-in changes and during offline play.
 
 The former `/deduce` web URL redirects to `/decifr`. The clients and scheduler
@@ -2120,7 +2121,7 @@ A small white chevron is centered vertically at the trailing edge. Equal space
 on both sides keeps the logo and label horizontally centered. Quick Crossword's
 longer wordmark uses a smaller base size than Anagram's.
 It reads the active player's saved progress and follows the Daily Intervls lineup, wrapping from
-Decifr to Backword. It prioritizes unstarted games and offers an unfinished
+Midword to Decifr. It prioritizes unstarted games and offers an unfinished
 game in progress when no unstarted game is available.
 Once all five are complete, the latest finish offers Archive and Pro Crossword
 buttons. Archive shares the compact Home Archive layout and shows “Play past

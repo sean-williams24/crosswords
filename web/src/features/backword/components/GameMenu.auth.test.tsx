@@ -56,7 +56,7 @@ describe("GameMenu account actions", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("lists Decifr after the other free games and before Pro Crossword", async () => {
+  it("lists Decifr as the first game after Home", async () => {
     const user = userEvent.setup();
     renderMenu();
     await user.click(screen.getByRole("button", { name: "Open game menu" }));
@@ -64,11 +64,11 @@ describe("GameMenu account actions", () => {
     const navigation = screen.getByRole("navigation", { name: "Game navigation links" });
     expect(within(navigation).getAllByRole("link").slice(0, 8).map((link) => link.textContent)).toEqual([
       "Home",
+      "Decifr",
       "Backword",
       "Quick Crossword",
       "Anagram",
       "Midword",
-      "Decifr",
       "Pro Crossword",
       "Archive"
     ]);

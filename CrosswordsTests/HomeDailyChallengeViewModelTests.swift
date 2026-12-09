@@ -5,8 +5,8 @@ import Testing
 @MainActor
 @Suite("Home daily challenge lifecycle")
 struct HomeDailyChallengeViewModelTests {
-    @Test("The next unplayed game follows the daily lineup and wraps after Decifr", arguments: zip(
-        DailyChallengeGame.allCases, [.crossword, .anagram, .midword, .decifr, .backword] as [DailyChallengeGame]
+    @Test("The next unplayed game follows the daily lineup and wraps from Midword to Decifr", arguments: zip(
+        DailyChallengeGame.allCases, [.backword, .crossword, .anagram, .midword, .decifr] as [DailyChallengeGame]
     ))
     func completionActionOrder(current: DailyChallengeGame, expected: DailyChallengeGame) {
         let fixture = Fixture()
@@ -256,7 +256,7 @@ struct HomeDailyChallengeViewModelTests {
         fixture.model.returnFromGame(accountID: nil, dailyPuzzle: nil)
         fixture.model.setHomeAvailable(true)
         #expect(fixture.model.isCelebrating)
-        #expect(fixture.model.celebrationSnapshot?.games.map(\.earnedPoints) == [5, 4, 3, 0, 2])
+        #expect(fixture.model.celebrationSnapshot?.games.map(\.earnedPoints) == [2, 5, 4, 3, 0])
         #expect(fixture.model.celebrationSnapshot?.earnedPoints == 14)
         #expect(fixture.model.celebrationSnapshot?.possiblePoints == 25)
         #expect(fixture.model.celebrationSnapshot?.isComplete == true)

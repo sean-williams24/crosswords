@@ -292,6 +292,9 @@ struct RatingDetailSheet: View {
                     .frame(maxWidth: isScrolling ? .none : .infinity, alignment: .leading)
                     .frame(width: isScrolling ? dateColumnWidth : .none, alignment: .leading)
 
+                Text("Decifr")
+                    .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
+
                 Text("Quick")
                     .frame(width: isScrolling ? dailyColumnWidth : columnWidth, alignment: .center)
 
@@ -309,9 +312,6 @@ struct RatingDetailSheet: View {
                     Text("Anagram")
                         .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
                 }
-
-                Text("Decifr")
-                    .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
 
                 Text("Total")
                     .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
@@ -362,6 +362,15 @@ struct RatingDetailSheet: View {
             .frame(maxWidth: isScrolling ? .none : .infinity, alignment: .leading)
             .frame(width: isScrolling ? dateColumnWidth : .none, alignment: .leading)
 
+            Group {
+                if let score = day.decifr {
+                    ScoreChipView(score: score)
+                } else {
+                    Text("—").foregroundColor(.appTextSecondary)
+                }
+            }
+            .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
+
             ScoreChipView(score: day.dailyCrossword)
                 .frame(width: isScrolling ? dailyColumnWidth : columnWidth, alignment: .center)
 
@@ -392,15 +401,6 @@ struct RatingDetailSheet: View {
                 ScoreChipView(score: day.anagram)
                     .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
             }
-
-            Group {
-                if let score = day.decifr {
-                    ScoreChipView(score: score)
-                } else {
-                    Text("—").foregroundColor(.appTextSecondary)
-                }
-            }
-            .frame(width: isScrolling ? scrollingColumnWidth : columnWidth, alignment: .center)
 
             Text("\(total)")
                 .font(AppFont.clueLabel(13))

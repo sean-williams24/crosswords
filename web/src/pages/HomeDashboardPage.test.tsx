@@ -104,7 +104,7 @@ describe("web home dashboard", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("shows Decifr and the current guest streak in the standard Home grid", () => {
+  it("shows Decifr first in the Home grid with the current guest streak", () => {
     testDecifr.hasPuzzle = true;
     const yesterday = localDateOffset(localDateString(), -1);
     localStorage.setItem(`intervls:deduce:v1:puzzle:${yesterday}`, JSON.stringify({ date: yesterday, answer: "PLANET" }));
@@ -112,6 +112,7 @@ describe("web home dashboard", () => {
     const { container } = renderDashboard();
     const gamesGrid = container.querySelector(".home-dashboard__games-grid") as HTMLElement;
     const decifr = within(gamesGrid).getByRole("link", { name: "Decifr" });
+    expect(gamesGrid.firstElementChild).toContainElement(decifr);
     expect(decifr).toHaveAttribute("href", "/decifr");
     expect(within(decifr).getByLabelText("1-day streak")).toBeInTheDocument();
   });
@@ -148,7 +149,7 @@ describe("web home dashboard", () => {
       const gameplay = screen.getByRole("dialog", { name: "Your Daily Intervls" });
       expect(within(gameplay).getByRole("heading")).toHaveFocus();
       expect(within(gameplay).getAllByRole("listitem").map(row => row.querySelector("img")?.alt ?? row.querySelector("strong")?.textContent)).toEqual([
-        "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword", "DECIFR"
+        "DECIFR", "Backword", "QUICK CROSSWORD", "ANAGRAM", "Midword"
       ]);
       for (const row of within(gameplay).getAllByRole("listitem")) {
         const score = within(row).getByText("/ 5");
@@ -256,7 +257,7 @@ describe("web home dashboard", () => {
         expect(screen.queryByRole("dialog", { name: "Debug" })).not.toBeInTheDocument();
         const dialog = screen.getByRole("dialog", { name: "Todays Intervls Complete" });
         expect(within(dialog).getByText("DAILY TOTAL").parentElement).toHaveTextContent("14 / 25");
-        expect(Array.from(dialog.querySelectorAll(".daily-celebration__score b"), element => element.textContent)).toEqual(["5", "4", "3", "0", "2"]);
+        expect(Array.from(dialog.querySelectorAll(".daily-celebration__score b"), element => element.textContent)).toEqual(["2", "5", "4", "3", "0"]);
         fireEvent.click(within(dialog).getByRole("button", { name: "Back to home" }));
       };
       preview();
@@ -479,6 +480,7 @@ describe("web home dashboard", () => {
   });
 
   it("renders the daily cards and playable Backword link", () => {
+    testDecifr.hasPuzzle = true;
     const { container } = renderDashboard();
 
     expect(screen.queryByRole("heading", { name: "Daily Games" })).not.toBeInTheDocument();
@@ -498,21 +500,22 @@ describe("web home dashboard", () => {
     expect(crosswordStats?.querySelector(".home-game-card__streak")).toBeNull();
     const gamesGrid = crosswordCard.closest(".home-dashboard__games-grid");
     expect(gamesGrid).not.toBeNull();
-    expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(6);
+    expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(7);
     expect(Array.from(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game") ?? []).map((game) =>
       game.querySelector("a")?.getAttribute("aria-label")
     )).toEqual([
+      "Decifr",
       "Backword, issue #121",
       "Quick Crossword, issue #122",
       "Archive",
-      "Anagram, issue #1",
       "Midword, issue #11",
+      "Anagram, issue #1",
       "Pro Crossword, issue #23"
     ]);
     expect(screen.getByLabelText("Issue #121")).toHaveClass("home-game-card__issue");
     expect(screen.getByLabelText("Issue #122")).toHaveClass("home-game-card__issue");
     expect(screen.getByLabelText("Issue #23")).toHaveClass("weekly-card__issue");
-    expect(screen.getAllByLabelText("Status: New")).toHaveLength(4);
+    expect(screen.getAllByLabelText("Status: New")).toHaveLength(5);
     const anagramCard = screen.getByRole("link", { name: "Anagram, issue #1" });
     expect(anagramCard).toHaveAttribute("href", "/anagram");
     expect(within(anagramCard).getByLabelText("Status: New").querySelector(".home-status__icon"))
@@ -557,6 +560,7 @@ describe("web home dashboard", () => {
     expect(layout?.children[1]).toBe(gamesGrid);
     const desktopStyles = styles.split("@media (min-width: 681px) {")[1].split("\n}")[0];
     expect(desktopStyles).toContain(".home-dashboard__games-grid { order: -1; }");
+    expect(desktopStyles).toContain(".home-dashboard__game--decifr { order: -1; }");
     for (const [order, variant] of ["backword", "midword", "anagram", "crossword", "archive", "weekly"].entries()) {
       expect(desktopStyles).toContain(`.home-dashboard__game--${variant},\n  .home-dashboard-loading-card--${variant} { order: ${order}; }`);
       expect(gamesGrid?.querySelector(`.home-dashboard__game--${variant}`)).toBeInTheDocument();
@@ -604,12 +608,13 @@ describe("web home dashboard", () => {
   });
 
   it("keeps the Anagram grid position when its issue number has not loaded", () => {
+    testDecifr.hasPuzzle = true;
     testIssueNumbers.value.anagram = null;
     const { container } = renderDashboard();
     const cards = container.querySelectorAll(".home-dashboard__games-grid > .home-dashboard__game");
-    expect(cards).toHaveLength(6);
-    expect(within(cards[3] as HTMLElement).getByRole("link", { name: "Anagram" })).toHaveAttribute("href", "/anagram");
-    expect(within(cards[2] as HTMLElement).getByRole("link", { name: "Archive" })).toBeInTheDocument();
+    expect(cards).toHaveLength(7);
+    expect(within(cards[5] as HTMLElement).getByRole("link", { name: "Anagram" })).toHaveAttribute("href", "/anagram");
+    expect(within(cards[3] as HTMLElement).getByRole("link", { name: "Archive" })).toBeInTheDocument();
   });
 
   it("uses the Quick Crossword score treatment for earned Backword and Pro points", () => {

@@ -1,7 +1,7 @@
 import Foundation
 
 enum DailyChallengeGame: String, CaseIterable, Identifiable {
-    case backword, crossword, anagram, midword, decifr
+    case decifr, backword, crossword, anagram, midword
 
     var id: String { rawValue }
 
@@ -72,7 +72,7 @@ struct DailyChallengeSnapshot: Equatable {
     /// In-memory display data only; never written to game progress or ratings.
     static func celebrationPreview(date: String) -> DailyChallengeSnapshot {
         var preview = DailyChallengeSnapshot(date: date)
-        for (game, points) in zip(DailyChallengeGame.allCases, [5, 4, 3, 0, 2]) {
+        for (game, points) in zip(DailyChallengeGame.allCases, [2, 5, 4, 3, 0]) {
             preview.set(game, state: .finished(won: points > 0), earnedPoints: points)
         }
         return preview

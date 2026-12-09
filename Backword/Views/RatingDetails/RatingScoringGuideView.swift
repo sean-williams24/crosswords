@@ -14,6 +14,11 @@ struct RatingScoringGuideView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Divider().background(Color.appGridLine)
 
+                ScoringRuleView.decifr()
+                    .padding(.leading, 8)
+
+                Divider().background(Color.appGridLine.opacity(0.5))
+
                 ScoringRuleView.crossword()
                     .padding(.leading, 8)
 
@@ -30,11 +35,6 @@ struct RatingScoringGuideView: View {
                 Divider().background(Color.appGridLine.opacity(0.5))
 
                 ScoringRuleView.anagram()
-                    .padding(.leading, 8)
-
-                Divider().background(Color.appGridLine.opacity(0.5))
-
-                ScoringRuleView.decifr()
                     .padding(.leading, 8)
 
                 Divider().background(Color.appGridLine.opacity(0.5))
