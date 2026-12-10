@@ -876492,40 +876492,40 @@
     {
       "answer": "TOO",
       "field": "text",
-      "clue": "More than is needed or acceptable",
-      "fingerprint": "6bd4e55f719657e54f5b148dd281870674c0b78b2336aec1dfb86583a376c037",
+      "clue": "In addition",
+      "fingerprint": "cc9c2697a67db3cfb69e5bdefed0d20f53f20822f6e258e29b514cc5e19c476a",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "TOO",
       "field": "hard_text",
-      "clue": "Excessively, but in moderation!",
-      "fingerprint": "b04aade879af0f1025d6ca85d9022ec21d5e1541ab4a07940ca2356fdd9a1490",
+      "clue": "Beyond what's called for",
+      "fingerprint": "9759ba626a0c9d730f971215f0d56659ad298f47015fb1e6a11b5d93c2b97d0e",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "TOO",
       "field": "clues[0]",
-      "clue": "As well",
-      "fingerprint": "e1db47e7ea89804ee21b5fbc2fec40e93efd428e1507bb4ec683be94d8903cb0",
+      "clue": "Excessively",
+      "fingerprint": "f204b37025bb4799fce505e2294a6ccdfc91bc98e6cc423551a84f27b19d32e1",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "TOO",
       "field": "clues[1]",
-      "clue": "Also, but not entirely",
-      "fingerprint": "81828aa01584892d1744cf4dd6c2647804a8cb2ab44249a0e733de14d4d060d1",
+      "clue": "More than enough",
+      "fingerprint": "9e1a2476881f2cba41f8b52bbd96b56c3dc4e37eb90c5072109205fba3329d86",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "TOO",
       "field": "clues[2]",
-      "clue": "An extra slice of cake?",
-      "fingerprint": "b899b49eaf6576450d6b2f05f9d9938e26c61ac806c0435d188be02631e8602e",
+      "clue": "Also, informally",
+      "fingerprint": "6ea383043019087c6906b734246804c2b2c17dc506109f7f4aa512878d9ff306",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
