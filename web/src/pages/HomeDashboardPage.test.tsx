@@ -582,11 +582,26 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/\.home-dashboard-loading-card--weekly\s*\{[^}]*[;{]\s*height:/);
   });
 
+  it("shows the detailed game cards from the start of the three-column grid", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const previewDisplayRules: Array<[string | undefined, string]> = [];
+    styles.walkRules(".home-game-preview", (rule) => {
+      const media = rule.parent?.type === "atrule" ? rule.parent.params : undefined;
+      rule.walkDecls("display", ({ value }) => {
+        previewDisplayRules.push([media, value]);
+      });
+    });
+
+    expect(previewDisplayRules).toEqual([[undefined, "none"], ["(min-width: 681px)", "grid"]]);
+    const detailedLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(min-width: 681px)");
+    expect(detailedLayout?.toString()).toContain("--home-game-row-height: 276px;");
+    expect(detailedLayout?.toString()).toContain('grid-template-areas: "identity streak" "preview preview" "details details";');
+  });
+
   it("moves the crosswords and Archive below full-width WOTD when expanded on wide desktops", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
     const wideStyles = styles.split("@media (min-width: 1136px) {")[1];
 
-    expect(styles).toContain("--home-game-row-height: 276px;");
     expect(wideStyles).toContain(".home-dashboard__content { width: min(100% - 48px, 1120px); }");
     expect(wideStyles).toContain("--home-game-row-height: 304px;");
     expect(wideStyles).toContain("--home-game-row: minmax(var(--home-game-row-height), 1fr);");

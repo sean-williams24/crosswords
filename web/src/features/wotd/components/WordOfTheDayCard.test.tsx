@@ -74,9 +74,9 @@ describe("WordOfTheDayCard", () => {
     expect(drawer).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("exposes all details immediately on larger viewports", async () => {
+  it("exposes all details immediately at the start of the three-column layout", async () => {
     const matchMedia = vi.fn((query: string) => ({
-      matches: query === "(min-width: 901px)", addEventListener: () => {}, removeEventListener: () => {}
+      matches: query === "(min-width: 681px)", addEventListener: () => {}, removeEventListener: () => {}
     }));
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
@@ -85,7 +85,7 @@ describe("WordOfTheDayCard", () => {
     render(<WordOfTheDayCard date="2026-08-05" repository={repositoryFor(Promise.resolve(word))} />);
 
     await screen.findByText("From Latin verbosus, meaning full of words.");
-    expect(matchMedia).toHaveBeenCalledWith("(min-width: 901px)");
+    expect(matchMedia).toHaveBeenCalledWith("(min-width: 681px)");
     expect(document.getElementById("wotd-details-verbose")).toHaveAttribute("aria-hidden", "false");
     expect(screen.getByText(word.pronunciation)).toBeInTheDocument();
     expect(screen.getByText("Adjective: a describing word that modifies a noun.")).toBeInTheDocument();

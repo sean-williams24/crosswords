@@ -1095,8 +1095,8 @@ reserve the collapsed Word of the Day position.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
 Anagram retains its slot while the issue number is unavailable.
 At 1136px and wider, the rows containing games match heights with a 304px
-minimum. From 901px to below 1136px, the minimum is 276px and the three-column
-grid is capped at 804px.
+minimum. From 681px to below 1136px, the detailed game cards have a 276px
+minimum and the three-column grid is capped at 804px.
 The original Backword and Midword logos and compact-card title typography sit
 above decorative board previews made from fixed sample cells independent of
 the day's puzzle and saved progress. The tall cards use the original game
@@ -1610,8 +1610,8 @@ surface overlay, while selected cells pulse from a 40%-opaque Accent border to
 the full Accent border. Exact matches use the same Correct-green fill and
 border as solved cells.
 
-On viewports up to 900px, the compact Word of the Day card toggles an
-animated detail drawer. From 901px to below 1136px, the full two-column card
+On viewports up to 680px, the compact Word of the Day card toggles an
+animated detail drawer. From 681px to below 1136px, the full two-column card
 follows the game grid. At 1136px and wider, the whole Word of the Day card
 toggles the dashboard layout described under Home Card Appearance.
 

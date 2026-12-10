@@ -16,7 +16,7 @@ type WordOfTheDayCardProps = {
   repository?: WordOfTheDayRepository;
 };
 
-const largeViewportQuery = "(min-width: 901px)";
+const largeViewportQuery = "(min-width: 681px)";
 const wideHomeViewportQuery = "(min-width: 1136px)";
 
 function useViewportMatch(query: string) {

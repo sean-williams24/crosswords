@@ -2569,15 +2569,6 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   .home-dashboard__daily-layout { gap: 20px; }
 }
 
-@media (min-width: 681px) and (max-width: 900px) {
-  .home-dashboard__content { width: min(100% - 40px, 756px); }
-  .wotd-card { display: grid; }
-  .wotd-drawer { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-8px); }
-  .wotd-drawer__inner { overflow: hidden; }
-  .wotd-detail { grid-template-columns: 1fr; margin-top: 12px; padding: 24px; gap: 32px; }
-  .wotd-detail__desktop-heading { display: none; }
-}
-
 /* Allow the full Pro table plus a readable summary before using two columns. */
 @media (min-width: 1022px) {
   .player-stats__layout { grid-template-columns: minmax(320px, 1fr) minmax(634px, 1.4fr); grid-template-areas: "summary daily" "summary breakdown"; align-items: stretch; row-gap: 20px; }
