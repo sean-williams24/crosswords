@@ -133,6 +133,20 @@
   .home-game-preview--backword .bw-letter-cell { border-radius: var(--preview-cell-radius); font-size: 1rem; }
   .home-game-preview--backword .bw-letter-cell:not(.is-correct) { border-color: var(--bw-grid); }
 
+  .home-game-preview--midword {
+    --midword-preview-row-width: 132px;
+    --midword-text: var(--preview-ink);
+    --midword-background: var(--preview-surface);
+  }
+  .home-game-preview--midword .midword-board {
+    width: clamp(min(100%, var(--midword-preview-row-width)), calc(100% - 40px), 184px);
+    row-gap: 8px;
+    font-family: var(--midword-font);
+  }
+  .home-game-preview--midword .midword-prompt { font-size: .875rem; line-height: 1.2; }
+  .home-game-preview--midword .midword-letter-row { width: min(100%, var(--midword-preview-row-width)); gap: 4px; }
+  .home-game-preview--midword .midword-letter-row > span { border-radius: var(--preview-cell-radius); font-size: 1rem; }
+
   .home-dashboard__games-grid .home-dashboard-loading-card {
     border-color: var(--app-border);
     background: var(--app-surface);

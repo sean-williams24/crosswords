@@ -1,20 +1,21 @@
 import { BackwordHomePreview } from "../backword/components/BackwordHomePreview";
+import { MidwordHomePreview } from "../midword/MidwordHomePreview";
 import { DecifrHomePreview } from "../sixLetter/DecifrHomePreview";
 
 const previews = {
-  midword: ["..R.."],
   anagram: ["TAESR"],
   crossword: ["**.**", "****.", "**+**", ".****", "**.**"],
   weekly: ["**.***.", "*****.*", ".***.**", "..*+*..", "**.***.", "*.*****", ".***.**"]
 } as const;
 
 type HomeGamePreviewProps = {
-  game: keyof typeof previews | "backword" | "decifr";
+  game: keyof typeof previews | "backword" | "decifr" | "midword";
 };
 
 export function HomeGamePreview({ game }: HomeGamePreviewProps) {
   if (game === "backword") return <BackwordHomePreview />;
   if (game === "decifr") return <DecifrHomePreview />;
+  if (game === "midword") return <MidwordHomePreview />;
 
   const cells = previews[game].join("");
 

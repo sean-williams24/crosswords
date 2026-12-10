@@ -1103,6 +1103,9 @@ the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
 five-guess counter, and BUNDLE in six cells. B and N are locked by the sample
 guess BANTER, and the remaining letters show the pending input. Backword shares
 the Midword and Anagram preview cell radius and uses squarer guess capsules.
+Midword uses the gameplay board layout with FLASH above the solved LIGHT row
+and HOUSE below, illustrating FLASHLIGHT and LIGHTHOUSE. The clue words extend
+past the tile row on wide cards and move inward to its edges as the card narrows.
 Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
 sample answer DECIFR. Three empty rows fade toward the top of the board. The tall cards use
 the original game backgrounds and Pro Crossword border from the compact cards.

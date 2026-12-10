@@ -1,11 +1,45 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
+import { parse } from "postcss";
 import { MemoryRouter } from "react-router-dom";
 import { emptyProgress, type MidwordProgress } from "./engine";
 import { MidwordHomeCard } from "./MidwordHomeCard";
 
 describe("MidwordHomeCard", () => {
+  it("shows the two sample clue words above and below the solved letter row", () => {
+    render(<MemoryRouter><MidwordHomeCard issueNumber={11} progress={emptyProgress("2026-10-11")} /></MemoryRouter>);
+
+    const card = screen.getByRole("link", { name: "Midword, issue #11" });
+    const preview = card.querySelector<HTMLElement>(".home-game-preview--midword")!;
+    const firstClue = within(preview).getByText("FLASH");
+    const secondClue = within(preview).getByText("HOUSE");
+    const row = firstClue.nextElementSibling!;
+
+    expect(preview).toHaveAttribute("aria-hidden", "true");
+    expect(firstClue).toHaveClass("midword-prompt--first");
+    expect(row).toHaveClass("midword-letter-row", "is-correct");
+    expect([...row.children].map((cell) => cell.textContent)).toEqual([..."LIGHT"]);
+    expect(row.nextElementSibling).toBe(secondClue);
+    expect(secondClue).toHaveClass("midword-prompt--second");
+  });
+
+  it("spreads the clue positions on wider cards while keeping the tile row compact", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const widths = new Map<string, string>();
+    styles.walkRules(/^\.home-game-preview--midword(?: \.midword-(?:board|letter-row))?$/, (rule) => {
+      rule.walkDecls(/^(?:width|--midword-preview-row-width)$/, ({ prop, value }) => {
+        widths.set(`${rule.selector} ${prop}`, value);
+      });
+    });
+
+    expect(widths.get(".home-game-preview--midword --midword-preview-row-width")).toBe("132px");
+    expect(widths.get(".home-game-preview--midword .midword-board width"))
+      .toBe("clamp(min(100%, var(--midword-preview-row-width)), calc(100% - 40px), 184px)");
+    expect(widths.get(".home-game-preview--midword .midword-letter-row width"))
+      .toBe("min(100%, var(--midword-preview-row-width))");
+  });
+
   it.each([0, 4])("keeps %i points and status available in the bottom row", (score) => {
     const now = new Date(2026, 9, 11, 12);
     const progress: MidwordProgress = {
