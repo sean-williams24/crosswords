@@ -678,6 +678,49 @@ describe("web home dashboard", () => {
     expect(container.querySelector(".home-game-preview--decifr")).not.toHaveTextContent("LETTER");
   });
 
+  it("shows the sample Backword clue and five guess capsules above six letter cells", () => {
+    const { container } = renderDashboard();
+    const preview = container.querySelector<HTMLElement>(".home-game-preview--backword")!;
+    const clue = within(preview).getByText("PACKAGE");
+    const counter = clue.nextElementSibling!;
+    const row = counter.nextElementSibling!;
+
+    expect(clue).toHaveTextContent("Clue: PACKAGE");
+    expect(counter).toHaveClass("bw-guess-counter");
+    expect(counter.childElementCount).toBe(5);
+    expect(counter.firstElementChild).toHaveClass("is-used");
+    expect(counter.querySelectorAll(".is-used")).toHaveLength(1);
+    expect(row).toHaveClass("bw-letter-row");
+    expect([...row.querySelectorAll(".bw-letter-cell")].map((cell) => cell.textContent)).toEqual([..."BUNDLE"]);
+    expect([...row.querySelectorAll(".is-correct")].map((cell) => cell.textContent)).toEqual(["B", "N"]);
+  });
+
+  it("keeps the centred Backword preview column within the panel width", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const layout = new Map<string, string>();
+    styles.walkRules(".backword-home-preview__content", (rule) => {
+      rule.walkDecls(({ prop, value }) => { layout.set(prop, value); });
+    });
+
+    expect(layout.get("grid-template-columns")).toBe("minmax(0, 1fr)");
+    expect(layout.get("justify-items")).toBe("center");
+  });
+
+  it("matches the Backword preview tiles to the shared corners and keeps the capsules squarer", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const radii = new Map<string, string>();
+    styles.walkRules((rule) => {
+      rule.walkDecls(/^(?:border-radius|--preview-cell-radius)$/, ({ prop, value }) => {
+        radii.set(`${rule.selector} ${prop}`, value);
+      });
+    });
+
+    expect(radii.get(".home-game-preview --preview-cell-radius")).toBe("3px");
+    expect(radii.get(".home-game-preview__cell border-radius")).toBe("var(--preview-cell-radius)");
+    expect(radii.get(".home-game-preview--backword .bw-letter-cell border-radius")).toBe("var(--preview-cell-radius)");
+    expect(radii.get(".home-game-preview--backword .bw-guess-counter span border-radius")).toBe("2px");
+  });
+
   it("illustrates Decifr with three increasingly accurate guesses below three faded rows", () => {
     testDecifr.hasPuzzle = true;
     const { container } = renderDashboard();

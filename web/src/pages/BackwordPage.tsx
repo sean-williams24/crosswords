@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BackwordGuessHistory, BackwordLetterRow } from "../features/backword/components/BackwordBoard";
 import { BackwordCompletion } from "../features/backword/components/BackwordCompletion";
+import { BackwordGuessCounter } from "../features/backword/components/BackwordGuessCounter";
 import { BackwordInfoBanner } from "../features/backword/components/BackwordInfoBanner";
 import { BackwordInstructions } from "../features/backword/components/BackwordInstructions";
 import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboard";
@@ -367,22 +368,7 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
               {progress.outcome === "failed" && progress.guesses.length >= MAX_GUESSES ?
                 <p className="bw-game-explainer">Not this time, the answer was...</p> : null}
 
-              <div aria-label={`${progress.guesses.length} of ${MAX_GUESSES} guesses used`} className="bw-guess-counter">
-                {Array.from({ length: MAX_GUESSES }, (_, index) => (
-                  <span
-                    className={
-                      progress.outcome === "failed"
-                        ? "is-failed"
-                        : index < progress.guesses.length
-                          ? progress.outcome === "won" && index === progress.guesses.length - 1
-                            ? "is-won"
-                            : "is-used"
-                        : ""
-                    }
-                    key={index}
-                  />
-                ))}
-              </div>
+              <BackwordGuessCounter guessCount={progress.guesses.length} outcome={progress.outcome} />
 
               <div className="bw-answer-input">
                 <BackwordLetterRow

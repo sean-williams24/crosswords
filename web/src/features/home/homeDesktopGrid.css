@@ -66,6 +66,7 @@
     --preview-surface: color-mix(in srgb, var(--home-card-tint) 8%, black);
     --preview-ink: color-mix(in srgb, var(--home-card-tint) 36%, white);
     --preview-columns: 5;
+    --preview-cell-radius: 3px;
     display: grid;
     grid-area: preview;
     place-items: center;
@@ -94,7 +95,7 @@
     aspect-ratio: 1;
     place-items: center;
     border: 1px solid color-mix(in srgb, var(--home-card-tint) 58%, var(--preview-ink));
-    border-radius: 3px;
+    border-radius: var(--preview-cell-radius);
     font-size: 14px;
     font-weight: 700;
     line-height: 1;
@@ -105,6 +106,32 @@
   }
   .home-game-preview__cell[data-fill="highlight"] { background: var(--home-card-tint); }
   .home-game-preview--decifr .home-game-preview__cell[data-feedback] { border: 0; }
+
+  .home-game-preview--backword {
+    --bw-primary: var(--preview-ink);
+    --bw-accent: color-mix(in srgb, var(--home-card-tint) 64%, white);
+    --bw-grid: color-mix(in srgb, var(--preview-ink) 30%, var(--preview-surface));
+    --bw-surface: color-mix(in srgb, var(--preview-ink) 10%, var(--preview-surface));
+  }
+  .backword-home-preview__content {
+    display: grid;
+    width: min(100%, 168px);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+  }
+  .home-game-preview--backword .bw-clue { margin: 0; font-size: .875rem; }
+  .home-game-preview--backword .bw-guess-counter { width: min(100%, 104px); gap: 4px; }
+  .home-game-preview--backword .bw-guess-counter span { min-width: 0; height: 6px; border-radius: 2px; }
+  .home-game-preview--backword .bw-letter-row {
+    --bw-tile-size: 100%;
+    --bw-tile-gap: 4px;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .home-game-preview--backword .bw-letter-cell { border-radius: var(--preview-cell-radius); font-size: 1rem; }
+  .home-game-preview--backword .bw-letter-cell:not(.is-correct) { border-color: var(--bw-grid); }
 
   .home-dashboard__games-grid .home-dashboard-loading-card {
     border-color: var(--app-border);

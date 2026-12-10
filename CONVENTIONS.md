@@ -1099,11 +1099,14 @@ minimum. From 681px to below 1136px, the detailed game cards have a 276px
 minimum and the three-column grid is capped at 804px.
 The original Backword and Midword logos and compact-card title typography sit
 above decorative board previews made from fixed sample cells independent of
-the day's puzzle and saved progress. The Decifr preview uses the gameplay
-feedback for DIRECT, DEICER, and DECIFR against the sample answer DECIFR.
-Three empty rows fade toward the top of the board. The tall cards use the
-original game backgrounds and Pro Crossword border from the compact cards. Archive uses
-the same icon and title typography at all widths.
+the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
+five-guess counter, and BUNDLE in six cells. B and N are locked by the sample
+guess BANTER, and the remaining letters show the pending input. Backword shares
+the Midword and Anagram preview cell radius and uses squarer guess capsules.
+Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
+sample answer DECIFR. Three empty rows fade toward the top of the board. The tall cards use
+the original game backgrounds and Pro Crossword border from the compact cards.
+Archive uses the same icon and title typography at all widths.
 The preview panel uses a dark surface in both themes. Status, score, and
 issue number share a footer, with the streak beside the title.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
