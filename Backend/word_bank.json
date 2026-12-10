@@ -241183,13 +241183,13 @@
     },
     {
         "word": "TOO",
-        "text": "More than is needed or acceptable",
+        "text": "In addition",
         "hint": "As well?",
-        "hard_text": "Excessively, but in moderation!",
+        "hard_text": "Beyond what's called for",
         "clues": [
-            "As well",
-            "Also, but not entirely",
-            "An extra slice of cake?"
+            "Excessively",
+            "More than enough",
+            "Also, informally"
         ]
     },
     {
