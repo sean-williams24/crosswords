@@ -1,5 +1,6 @@
+import { DecifrHomePreview } from "../sixLetter/DecifrHomePreview";
+
 const previews = {
-  decifr: ["*+**++", "......"],
   backword: ["T*+**"],
   midword: ["..R.."],
   anagram: ["TAESR"],
@@ -8,10 +9,12 @@ const previews = {
 } as const;
 
 type HomeGamePreviewProps = {
-  game: keyof typeof previews;
+  game: keyof typeof previews | "decifr";
 };
 
 export function HomeGamePreview({ game }: HomeGamePreviewProps) {
+  if (game === "decifr") return <DecifrHomePreview />;
+
   const cells = previews[game].join("");
 
   return (

@@ -678,6 +678,21 @@ describe("web home dashboard", () => {
     expect(container.querySelector(".home-game-preview--decifr")).not.toHaveTextContent("LETTER");
   });
 
+  it("illustrates Decifr with three increasingly accurate guesses below three faded rows", () => {
+    testDecifr.hasPuzzle = true;
+    const { container } = renderDashboard();
+    const rows = [...container.querySelectorAll<HTMLElement>(".home-game-preview--decifr .home-game-preview__row")];
+
+    expect(rows.map((row) => row.childElementCount)).toEqual([6, 6, 6, 6, 6, 6]);
+    expect(rows.map((row) => row.textContent)).toEqual(["", "", "", "DIRECT", "DEICER", "DECIFR"]);
+    expect(rows.map((row) => Number(row.style.opacity || 1))).toEqual([0.08, 0.16, 0.28, 1, 1, 1]);
+    expect(rows.slice(3).map((row) => [...row.children].map((cell) => cell.getAttribute("data-feedback")))).toEqual([
+      ["rightPlace", "elsewhere", "elsewhere", "elsewhere", "elsewhere", "noMatch"],
+      ["rightPlace", "rightPlace", "elsewhere", "elsewhere", "noMatch", "rightPlace"],
+      Array(6).fill("rightPlace")
+    ]);
+  });
+
   it.each(["unavailable", "offline"] as const)("reserves the first slot when Decifr is %s", (status) => {
     testDecifr.missingStatus = "loading";
     const view = renderDashboard();

@@ -1,8 +1,11 @@
-.six-letter-page {
+:is(.six-letter-page, .home-game-preview--decifr) {
   --six-letter-right: #9b80c7;
   --six-letter-on-right: #231735;
   --six-letter-elsewhere: #ffbfb5;
   --six-letter-no-match: #54515d;
+}
+
+.six-letter-page {
   --six-letter-focus: #d0b6ff;
   --six-letter-unmatched: var(--app-text-muted);
   --bw-accent: var(--six-letter-right);
@@ -13,8 +16,11 @@
   height: 100dvh;
 }
 
-[data-theme="light"] .six-letter-page {
+[data-theme="light"] :is(.six-letter-page, .home-game-preview--decifr) {
   --six-letter-no-match: #c5c1cb;
+}
+
+[data-theme="light"] .six-letter-page {
   --six-letter-focus: #67429c;
   --six-letter-unmatched: var(--app-text-secondary);
 }
@@ -132,17 +138,17 @@
   background: color-mix(in srgb, var(--six-letter-focus) 24%, var(--app-control));
 }
 
-.six-letter-page [data-feedback="rightPlace"] {
+:is(.six-letter-page, .home-game-preview--decifr) [data-feedback="rightPlace"] {
   background: var(--six-letter-right);
   color: var(--six-letter-on-right);
 }
 
-.six-letter-page [data-feedback="elsewhere"] {
+:is(.six-letter-page, .home-game-preview--decifr) [data-feedback="elsewhere"] {
   background: var(--six-letter-elsewhere);
   color: #482723;
 }
 
-.six-letter-page [data-feedback="noMatch"] {
+:is(.six-letter-page, .home-game-preview--decifr) [data-feedback="noMatch"] {
   background: var(--six-letter-no-match);
   color: var(--app-text-primary);
 }
