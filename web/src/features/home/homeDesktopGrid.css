@@ -4,9 +4,11 @@
 
 @media (min-width: 901px) {
   .home-dashboard__content { width: min(100% - 48px, 804px); }
-  .home-dashboard__daily-layout { gap: 16px; }
-  .home-dashboard__games-grid {
+  .home-dashboard__daily-layout {
     --home-game-row-height: 276px;
+    gap: 16px;
+  }
+  .home-dashboard__games-grid {
     --home-card-focus: var(--app-text-primary);
     gap: 16px;
   }
@@ -114,12 +116,28 @@
 
 @media (min-width: 1136px) {
   .home-dashboard__content { width: min(100% - 48px, 1120px); }
-  .home-dashboard__games-grid {
+  .home-dashboard__daily-layout {
+    --home-game-row-height: 304px;
+    --home-game-row: minmax(var(--home-game-row-height), 1fr);
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(var(--home-game-row-height), 1fr));
+    grid-template-rows: repeat(2, var(--home-game-row)) auto;
     grid-template-areas:
       ". . . ."
+      "quick word word weekly"
+      "archive archive archive archive";
+  }
+  .home-dashboard__daily-layout:has(> .wotd-widget--wide-expanded) {
+    grid-template-rows: var(--home-game-row) auto var(--home-game-row);
+    grid-template-areas:
+      ". . . ."
+      "word word word word"
       "quick archive archive weekly";
+  }
+  .home-dashboard__games-grid { display: contents; }
+  .home-dashboard__daily-layout > :is(.wotd-widget, .wotd-unavailable-card, .home-dashboard-loading-card--word-of-the-day) {
+    grid-area: word;
+    min-width: 0;
+    min-height: 0;
   }
   .home-dashboard__games-grid > :is(.home-dashboard__game--crossword, .home-dashboard-loading-card--crossword) {
     grid-area: quick;
@@ -133,5 +151,96 @@
   .home-dashboard__games-grid .home-game-card--archive {
     grid-template-rows: 1fr;
     grid-template-areas: "identity identity identity";
+  }
+  .home-dashboard__daily-layout:not(:has(> .wotd-widget--wide-expanded)) :is(.home-game-card--archive, .home-dashboard-loading-card--archive) {
+    min-height: var(--home-compact-card-height);
+  }
+
+  .home-dashboard__daily-layout .wotd-widget:not(.wotd-widget--preloading),
+  .home-dashboard__daily-layout .wotd-drawer,
+  .home-dashboard__daily-layout .wotd-drawer__inner {
+    display: grid;
+  }
+  .home-dashboard__daily-layout .wotd-drawer { grid-template-rows: auto; }
+  .home-dashboard__daily-layout .wotd-drawer__inner { overflow: visible; }
+  .home-dashboard__daily-layout .wotd-detail {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-dashboard__daily-layout .wotd-widget--wide-expanded .wotd-detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-dashboard__daily-layout .wotd-widget:not(.wotd-widget--wide-expanded) .wotd-detail__secondary {
+    display: none;
+  }
+  .home-dashboard__daily-layout .wotd-detail__desktop-heading {
+    margin-bottom: 14px;
+    padding-inline-end: 22px;
+  }
+  .wotd-detail__headword {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+  }
+  .wotd-detail__desktop-heading .wotd-detail__headword h2 {
+    margin: 8px 0 0;
+    line-height: 1.1;
+  }
+  .wotd-detail__headword em {
+    color: var(--app-text-secondary);
+    font-size: 16px;
+  }
+  .home-dashboard__daily-layout .wotd-detail__meta {
+    margin-bottom: 16px !important;
+  }
+  .home-dashboard__daily-layout .wotd-widget:not(.wotd-widget--wide-expanded) .wotd-detail__definition {
+    padding: 20px;
+  }
+  .wotd-detail__toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    color: var(--app-text-secondary);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .wotd-detail__toggle::after {
+    position: absolute;
+    inset-block-start: 25px;
+    inset-inline-end: 26px;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: rotate(45deg);
+  }
+  .wotd-detail__toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+  .wotd-detail__toggle:hover { background: rgb(var(--app-primary-rgb) / 4%); }
+  .wotd-detail__toggle:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+}
+
+@media (min-width: 1136px) and (prefers-reduced-motion: no-preference) {
+  .home-dashboard__daily-layout > .wotd-widget { view-transition-name: home-word-of-the-day; }
+  .home-dashboard__game--crossword { view-transition-name: home-quick-crossword; }
+  .home-dashboard__game--weekly { view-transition-name: home-pro-crossword; }
+  .home-dashboard__game--archive { view-transition-name: home-archive; }
+  .home-dashboard > .daily-home-footer { view-transition-name: home-footer; }
+
+  html:has(.home-dashboard)::view-transition-old(root) { display: none; }
+  html:has(.home-dashboard)::view-transition-new(root) { animation: none; }
+  ::view-transition-group(home-word-of-the-day),
+  ::view-transition-group(home-quick-crossword),
+  ::view-transition-group(home-pro-crossword),
+  ::view-transition-group(home-archive),
+  ::view-transition-group(home-footer) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

@@ -1082,14 +1082,21 @@ From 681px up to 1136px, web Home uses three columns. Decifr, Backword, and
 Midword form the first row. Anagram, Quick Crossword, and Pro Crossword form
 the second row, followed by a compact, full-width Archive. At 1136px and
 above, Home uses four columns in a grid capped at 1120px. Anagram joins the
-first row. Quick Crossword and Pro Crossword occupy the outer columns of the
-second row, with Archive spanning both centre columns. Both rows fill the
-same width and share a height. Word of the Day follows the grid at both
-widths. Loading reserves the same positions.
+first row. The second row places Word of the Day between Quick Crossword and
+Pro Crossword, with a compact full-width Archive below. The card shows the word
+and its part of speech on one line with the definition below. Clicking anywhere
+on it reveals the pronunciation, example, synonyms, etymology, and part-of-speech
+notes in a full-width second row. The crosswords move to the third row with
+Archive between them. Clicking the word card again restores the starting
+layout. Both directions animate the cards' positions and sizes through a view
+transition when available.
+Reduced Motion switches layouts immediately. Loading and unavailable states
+reserve the collapsed Word of the Day position.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
 Anagram retains its slot while the issue number is unavailable.
-At 901px and above, the two game rows have a 276px minimum height and grow
-together for longer content. The three-column version is capped at 804px.
+At 1136px and wider, the rows containing games match heights with a 304px
+minimum. From 901px to below 1136px, the minimum is 276px and the three-column
+grid is capped at 804px.
 The original Backword and Midword logos and compact-card title typography sit
 above decorative board previews made from fixed sample cells independent of
 the day's puzzle and saved progress. The tall cards use the original game
@@ -1603,8 +1610,10 @@ surface overlay, while selected cells pulse from a 40%-opaque Accent border to
 the full Accent border. Exact matches use the same Correct-green fill and
 border as solved cells.
 
-On viewports up to 680px, the compact WOTD card toggles an animated detail
-drawer; larger viewports show the same content immediately in two columns.
+On viewports up to 900px, the compact Word of the Day card toggles an
+animated detail drawer. From 901px to below 1136px, the full two-column card
+follows the game grid. At 1136px and wider, the whole Word of the Day card
+toggles the dashboard layout described under Home Card Appearance.
 
 The browser archive lives at `/archive` and is available only to an active Pro
 account. Non-Pro navigation links and direct archive URLs redirect to `/pro`

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "postcss";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { WordOfTheDayCard } from "./WordOfTheDayCard";
 import type { WordOfTheDayRepository } from "../repository";
@@ -75,7 +75,9 @@ describe("WordOfTheDayCard", () => {
   });
 
   it("exposes all details immediately on larger viewports", async () => {
-    const matchMedia = vi.fn(() => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query === "(min-width: 901px)", addEventListener: () => {}, removeEventListener: () => {}
+    }));
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
       value: matchMedia
@@ -85,7 +87,58 @@ describe("WordOfTheDayCard", () => {
     await screen.findByText("From Latin verbosus, meaning full of words.");
     expect(matchMedia).toHaveBeenCalledWith("(min-width: 901px)");
     expect(document.getElementById("wotd-details-verbose")).toHaveAttribute("aria-hidden", "false");
+    expect(screen.getByText(word.pronunciation)).toBeInTheDocument();
     expect(screen.getByText("Adjective: a describing word that modifies a noun.")).toBeInTheDocument();
+  });
+
+  it.each(["animated", "reduced motion", "unsupported"] as const)("toggles the wide Home card with %s", async (mode) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.startsWith("(min-width:") || (query === "(prefers-reduced-motion: reduce)" && mode === "reduced motion"),
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    }));
+    const startTransition = vi.fn((update: () => void) => update());
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true, value: mode === "unsupported" ? undefined : startTransition
+    });
+    try {
+      render(<WordOfTheDayCard date="2026-08-05" repository={repositoryFor(Promise.resolve(word))} />);
+
+      const card = await screen.findByRole("region", { name: "Word of the Day" });
+      const expand = within(card).getByRole("button", { name: "Expand Word of the Day" });
+      const moreDetails = document.getElementById(expand.getAttribute("aria-controls")!);
+      const headword = within(card).getByRole("heading", { name: word.word });
+      expect(headword.nextElementSibling).toHaveTextContent(word.partOfSpeech);
+      expect(within(card).queryByText(word.pronunciation)).not.toBeInTheDocument();
+      expect(within(card).getAllByRole("button")).toEqual([expand]);
+      expect(expand).toBeEmptyDOMElement();
+      expect(within(card).getByRole("region", { name: "DEFINITION" })).toHaveTextContent(word.definition);
+      expect(expand).toHaveAttribute("aria-expanded", "false");
+      expect(moreDetails).toHaveAttribute("aria-hidden", "true");
+      expect(within(card).queryByRole("region", { name: "EXAMPLE" })).not.toBeInTheDocument();
+
+      await user.click(expand);
+      const collapse = within(card).getByRole("button", { name: "Collapse Word of the Day" });
+      expect(collapse).toBe(expand);
+      expect(card).toHaveClass("wotd-widget--wide-expanded");
+      expect(collapse).toHaveAttribute("aria-expanded", "true");
+      expect(collapse).toHaveFocus();
+      expect(moreDetails).toHaveAttribute("aria-hidden", "false");
+      expect(within(card).getByText(word.pronunciation)).toBeInTheDocument();
+      expect(within(card).getByRole("region", { name: "EXAMPLE" })).toHaveTextContent(word.exampleSentence);
+      expect(within(card).getByRole("region", { name: "SYNONYMS" })).toHaveTextContent("wordy");
+      expect(within(card).getByRole("region", { name: "ETYMOLOGY" })).toHaveTextContent(word.etymology);
+
+      await user.keyboard("{Enter}");
+      expect(within(card).getByRole("button", { name: "Expand Word of the Day" })).toHaveAttribute("aria-expanded", "false");
+      expect(card).not.toHaveClass("wotd-widget--wide-expanded");
+      expect(moreDetails).toHaveAttribute("aria-hidden", "true");
+      expect(startTransition).toHaveBeenCalledTimes(mode === "animated" ? 2 : 0);
+    } finally {
+      Reflect.deleteProperty(document, "startViewTransition");
+      vi.unstubAllGlobals();
+    }
   });
 
   it("does not render when today's row is unavailable", async () => {

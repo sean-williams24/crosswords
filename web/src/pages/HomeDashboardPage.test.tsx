@@ -582,19 +582,32 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/\.home-dashboard-loading-card--weekly\s*\{[^}]*[;{]\s*height:/);
   });
 
-  it("spans two centre columns with Archive between the crosswords on wide desktops", () => {
+  it("moves the crosswords and Archive below full-width WOTD when expanded on wide desktops", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
     const wideStyles = styles.split("@media (min-width: 1136px) {")[1];
 
     expect(styles).toContain("--home-game-row-height: 276px;");
     expect(wideStyles).toContain(".home-dashboard__content { width: min(100% - 48px, 1120px); }");
+    expect(wideStyles).toContain("--home-game-row-height: 304px;");
+    expect(wideStyles).toContain("--home-game-row: minmax(var(--home-game-row-height), 1fr);");
+    expect(wideStyles).toContain("grid-template-rows: repeat(2, var(--home-game-row)) auto;");
+    expect(wideStyles).toContain("grid-template-rows: var(--home-game-row) auto var(--home-game-row);");
     expect(wideStyles).toContain("grid-template-columns: repeat(4, minmax(0, 1fr));");
-    expect(wideStyles).toContain("grid-template-rows: repeat(2, minmax(var(--home-game-row-height), 1fr));");
-    expect(wideStyles).toMatch(/grid-template-areas:\s*"\. \. \. \."\s*"quick archive archive weekly";/);
+    expect(wideStyles).toMatch(/grid-template-areas:\s*"\. \. \. \."\s*"quick word word weekly"\s*"archive archive archive archive";/);
+    expect(wideStyles).toMatch(/\.home-dashboard__daily-layout:has\(> \.wotd-widget--wide-expanded\)\s*\{[^}]*grid-template-areas:\s*"\. \. \. \."\s*"word word word word"\s*"quick archive archive weekly";/);
+    expect(wideStyles).toMatch(/\.home-dashboard__games-grid\s*\{\s*display: contents;/);
+    expect(wideStyles).toMatch(/\.wotd-widget, \.wotd-unavailable-card, \.home-dashboard-loading-card--word-of-the-day\)\s*\{\s*grid-area: word;/);
+    expect(wideStyles).toMatch(/\.wotd-detail\s*\{\s*position: relative;/);
+    expect(wideStyles).toMatch(/\.wotd-detail__toggle\s*\{\s*position: absolute;\s*inset: 0;/);
     for (const [variant, area] of [["crossword", "quick"], ["archive", "archive"], ["weekly", "weekly"]]) {
       expect(wideStyles).toMatch(new RegExp(
         `> :is\\(\\.home-dashboard__game--${variant}, \\.home-dashboard-loading-card--${variant}\\)\\s*\\{\\s*grid-area: ${area};`
       ));
+    }
+    const motionStyles = styles.split("@media (min-width: 1136px) and (prefers-reduced-motion: no-preference) {")[1];
+    for (const card of ["home-word-of-the-day", "home-quick-crossword", "home-pro-crossword", "home-archive"]) {
+      expect(motionStyles).toContain(`view-transition-name: ${card};`);
+      expect(motionStyles).toContain(`::view-transition-group(${card})`);
     }
   });
 
