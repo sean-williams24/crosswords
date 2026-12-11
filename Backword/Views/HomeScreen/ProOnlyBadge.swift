@@ -11,7 +11,7 @@ struct ProOnlyBadge: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("Pro Only")
+            Text("Unlock")
                 .font(AppFont.clueLabel(10))
                 .tracking(0.8)
             Image(systemName: "lock.fill")

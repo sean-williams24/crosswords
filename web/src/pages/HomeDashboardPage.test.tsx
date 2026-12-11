@@ -1024,9 +1024,9 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/html\[data-theme="light"\] \.weekly-card(?:[:\s][^{]*)?\s*\{[^}]*background:/);
   });
 
-  it("matches native Pro title and metadata colours on the compact card while keeping Pro Only white", () => {
+  it("matches native Pro title and metadata colours on the compact card while keeping Unlock white", () => {
     const { container } = renderDashboard();
-    expect(container.querySelector(".weekly-card .home-status--pro-only")).toHaveTextContent("Pro Only");
+    expect(container.querySelector(".weekly-card .home-status--pro-only")).toHaveTextContent(/^Unlock$/);
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const nativeTheme = readFileSync(resolve(process.cwd(), "../Backword/Theme/AppTheme.swift"), "utf8");
     const nativeStops = nativeTheme.match(/static let pro = LinearGradient\(\s*colors:\s*\[([\s\S]*?)\]/)![1];

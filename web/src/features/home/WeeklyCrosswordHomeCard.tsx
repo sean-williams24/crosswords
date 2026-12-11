@@ -29,7 +29,7 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
       <span className="weekly-card__details">
         {isPro && score !== null ? <span className="home-game-card__stats weekly-card__stats"><HomeGameScore score={score} /></span> : null}
         <span className="weekly-card__status">
-          <span className={`home-status home-status--${isPro ? status.tone : "pro-only"}`}>{isPro ? status.label : "Pro Only"}</span>
+          <span className={`home-status home-status--${isPro ? status.tone : "pro-only"}`}>{isPro ? status.label : "Unlock"}</span>
         </span>
         <HomeGameIssueNumber className="weekly-card__issue" issueNumber={issueNumber} />
       </span>

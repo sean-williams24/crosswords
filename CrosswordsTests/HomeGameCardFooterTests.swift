@@ -10,12 +10,12 @@ import AppKit
 @MainActor
 @Suite("Home game card footer")
 struct HomeGameCardFooterTests {
-    @Test("Pro Only badge adds the compact status capsule padding", arguments: [false, true])
+    @Test("Unlock badge adds the compact status capsule padding", arguments: [false, true])
     func proOnlyCapsulePadding(dark: Bool) {
         let scheme: ColorScheme = dark ? .dark : .light
         let badge = ProOnlyBadge().environment(\.colorScheme, scheme)
         let content = HStack(spacing: 6) {
-            Text("Pro Only")
+            Text("Unlock")
                 .font(AppFont.clueLabel(10))
                 .tracking(0.8)
             Image(systemName: "lock.fill")
@@ -38,7 +38,7 @@ struct HomeGameCardFooterTests {
         #expect(abs(badgeSize.height - contentSize.height - 10) < 1)
     }
 
-    @Test("Pro Only text and lock use black in Light Mode and white in Dark Mode", arguments: [false, true])
+    @Test("Unlock text and lock use black in Light Mode and white in Dark Mode", arguments: [false, true])
     func proOnlyForeground(dark: Bool) {
         let foreground = Color.homeCardProOnlyForeground(for: dark ? .dark : .light)
         var components: [CGFloat] = []

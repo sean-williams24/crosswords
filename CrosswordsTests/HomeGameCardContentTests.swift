@@ -36,7 +36,7 @@ struct HomeGameCardContentTests {
         #expect(size.height > AppLayout.midwordHomeCardLogoHeight)
     }
 
-    @Test("Pro Home cards retain their dark surface and white Pro Only content")
+    @Test("Pro Home cards retain their dark surface and white Unlock badge")
     func proCardUsesDarkPalette() {
         let colorScheme = WeeklyCrosswordCardAppearance.colorScheme
         #expect(colorScheme == .dark)
