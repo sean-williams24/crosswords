@@ -678,6 +678,33 @@ describe("web home dashboard", () => {
     expect(container.querySelector(".home-game-preview--decifr")).not.toHaveTextContent("LETTER");
   });
 
+  it.each([
+    { game: "crossword", size: 5, starts: [0, 1, 3, 5, 7, 10, 14, 16, 20, 23] },
+    { game: "weekly", size: 7, starts: [0, 1, 3, 4, 7, 9, 13, 15, 19, 23, 25, 28, 31, 33, 37, 41, 43, 47] }
+  ])("numbers only the Across and Down starts in the $game preview", ({ game, size, starts }) => {
+    const { container } = renderDashboard();
+    const cells = [...container.querySelectorAll(`.home-game-preview--${game} .home-game-preview__cell`)];
+
+    expect(cells).toHaveLength(size * size);
+    const numberedCells = cells.flatMap((cell, index) => {
+      const number = cell.querySelector(".home-game-preview__clue-number");
+      return number ? [{ index, number: number.textContent }] : [];
+    });
+    expect(numberedCells).toEqual(starts.map((index, offset) => ({ index, number: String(offset + 1) })));
+  });
+
+  it("uses smaller clue numbers with no extra corner inset in the Pro Crossword preview", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const clueNumberStyles = new Map<string, string>();
+    styles.walkRules(".home-game-preview--weekly .home-game-preview__clue-number", (rule) => {
+      rule.walkDecls(({ prop, value }) => { clueNumberStyles.set(prop, value); });
+    });
+
+    expect(clueNumberStyles.get("font-size")).toBe("6px");
+    expect(clueNumberStyles.get("inset-block-start")).toBe("0");
+    expect(clueNumberStyles.get("inset-inline-start")).toBe("0");
+  });
+
   it("shows the sample Backword clue and five guess capsules above six letter cells", () => {
     const { container } = renderDashboard();
     const preview = container.querySelector<HTMLElement>(".home-game-preview--backword")!;

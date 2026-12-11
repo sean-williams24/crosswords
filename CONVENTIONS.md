@@ -1103,6 +1103,9 @@ the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
 five-guess counter, and BUNDLE in six cells. B and N are locked by the sample
 guess BANTER, and the remaining letters show the pending input. Backword shares
 the Midword and Anagram preview cell radius and uses squarer guess capsules.
+Anagram shows GRAMANA, a rearrangement of ANAGRAM, in a single seven-tile row.
+Quick and Pro Crossword number the starts of Across and Down entries in their
+sample grids, scanning left to right and top to bottom like the playable grids.
 Midword uses the gameplay board layout with FLASH above the solved LIGHT row
 and HOUSE below, illustrating FLASHLIGHT and LIGHTHOUSE. The clue words extend
 past the tile row on wide cards and move inward to its edges as the card narrows.

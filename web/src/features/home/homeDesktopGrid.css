@@ -77,6 +77,7 @@
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
   }
   .home-game-preview--decifr { --preview-columns: 6; }
+  .home-game-preview--anagram { --preview-columns: 7; }
   .home-game-preview--weekly { --preview-columns: 7; }
   .home-game-preview__board,
   .home-game-preview__row {
@@ -85,9 +86,10 @@
     gap: 3px;
   }
   .home-game-preview__board { width: min(100%, 132px); }
+  .home-game-preview--anagram .home-game-preview__board { width: min(100%, 184px); }
   .home-game-preview--decifr .home-game-preview__board { grid-template-columns: minmax(0, 1fr); }
   :is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__board {
-    width: min(100%, 82px);
+    width: min(100%, 104px);
     gap: 2px;
   }
   .home-game-preview__cell {
@@ -100,7 +102,22 @@
     font-weight: 700;
     line-height: 1;
   }
-  :is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell { border-radius: 1px; }
+  :is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell {
+    position: relative;
+    border-radius: 1px;
+  }
+  .home-game-preview__clue-number {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: 1px;
+    font-size: 8px;
+    font-weight: 600;
+  }
+  .home-game-preview--weekly .home-game-preview__clue-number {
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    font-size: 6px;
+  }
   .home-game-preview__cell[data-fill="shaded"] {
     background: color-mix(in srgb, var(--home-card-tint) 28%, var(--preview-surface));
   }
