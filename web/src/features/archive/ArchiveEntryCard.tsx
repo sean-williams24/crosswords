@@ -12,8 +12,7 @@ import type { DashboardStatus } from "../home/backwordStatus";
 import type { BackwordWord } from "../backword/types";
 import type { CrosswordDashboardStatus } from "../crossword/types";
 import type { DecifrHistoryEntry, DecifrPuzzle } from "../sixLetter/daily";
-
-export type ArchiveGameType = "decifr" | "backword" | "daily" | "weekly" | "anagram" | "midword";
+import type { ArchiveGameType } from "./archiveGames";
 
 type ArchiveEntryCardProps = {
   gameType: ArchiveGameType;

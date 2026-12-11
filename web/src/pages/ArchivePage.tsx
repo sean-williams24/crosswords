@@ -10,7 +10,8 @@ import type { MidwordPuzzle } from "../features/midword/engine";
 import type { AnagramPuzzle } from "../features/anagram/engine";
 import type { BackwordRepository } from "../features/backword/repository";
 import type { BackwordWord } from "../features/backword/types";
-import { ArchiveEntryCard, type ArchiveGameType } from "../features/archive/ArchiveEntryCard";
+import { ArchiveEntryCard } from "../features/archive/ArchiveEntryCard";
+import { archiveGames, type ArchiveGameType } from "../features/archive/archiveGames";
 import { AuthButton } from "../features/auth/AuthButton";
 import { useAuth } from "../features/auth/AuthProvider";
 import { createCrosswordRepository } from "../features/crossword/repository";
@@ -25,19 +26,12 @@ type ArchiveItem = BackwordWord | CrosswordPuzzle | AnagramPuzzle | MidwordPuzzl
 type MonthsByType = Record<ArchiveGameType, string[]>;
 type SelectedMonths = Partial<Record<ArchiveGameType, string>>;
 
-const archiveTypes: { id: ArchiveGameType; label: string; shortLabel: string }[] = [
-  { id: "decifr", label: "Decifr", shortLabel: "Decifr" },
-  { id: "backword", label: "Backword", shortLabel: "Backword" },
-  { id: "anagram", label: "Anagram", shortLabel: "Anagram" },
-  { id: "midword", label: "Midword", shortLabel: "Midword" },
-  { id: "daily", label: "Quick Crossword", shortLabel: "Quick" },
-  { id: "weekly", label: "Pro Crossword", shortLabel: "Pro" }
-];
+const archiveTypes: ArchiveGameType[] = ["decifr", "backword", "anagram", "midword", "daily", "weekly"];
 
 const emptyMonths: MonthsByType = { decifr: [], backword: [], anagram: [], midword: [], daily: [], weekly: [] };
 
 function archiveTypeFromSearch(value: string | null): ArchiveGameType {
-  return archiveTypes.find(({ id }) => id === value)?.id ?? "backword";
+  return archiveTypes.find((id) => id === value) ?? "backword";
 }
 
 function displayMonth(month: string) {
@@ -52,9 +46,9 @@ function ArchiveTabs({ activeType, onSelect, compact = false }: {
 }) {
   return (
     <nav aria-label="Archive game type" className={compact ? "archive-tabs archive-tabs--compact" : "archive-tabs"}>
-      {archiveTypes.map((type) => (
-        <button aria-pressed={activeType === type.id} className={activeType === type.id ? "is-selected" : ""} key={type.id} onClick={() => onSelect(type.id)} type="button">
-          {compact ? type.shortLabel : type.label}
+      {archiveTypes.map((id) => (
+        <button aria-pressed={activeType === id} className={activeType === id ? "is-selected" : ""} key={id} onClick={() => onSelect(id)} type="button">
+          {compact ? archiveGames[id].shortLabel : archiveGames[id].label}
         </button>
       ))}
     </nav>
@@ -169,7 +163,7 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
 
   const selectType = (type: ArchiveGameType) => setActiveType(type);
   const selectMonth = (month: string) => setSelectedMonths((current) => ({ ...current, [activeType]: month }));
-  const activeLabel = archiveTypes.find((type) => type.id === activeType)?.label ?? "Archive";
+  const activeLabel = archiveGames[activeType].label;
   const isLoading = loadingMonths || (contentKey !== null && loadingContent === contentKey);
 
   return (

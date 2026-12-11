@@ -1,4 +1,6 @@
 .home-game-preview { display: none; }
+.home-archive-card__expanded-summary,
+.home-archive-card__contents { display: none; }
 
 .home-dashboard__game--unavailable { pointer-events: none; }
 
@@ -215,6 +217,26 @@
   }
   .home-dashboard__daily-layout:not(:has(> .wotd-widget--wide-expanded)) :is(.home-game-card--archive, .home-dashboard-loading-card--archive) {
     min-height: var(--home-compact-card-height);
+  }
+  .home-dashboard__daily-layout:has(> .wotd-widget--wide-expanded) .home-archive-card__compact-summary { display: none; }
+  .home-dashboard__daily-layout:has(> .wotd-widget--wide-expanded) .home-archive-card__expanded-summary { display: inline; }
+  .home-dashboard__daily-layout:has(> .wotd-widget--wide-expanded) .home-archive-card__contents { display: block; }
+  .home-archive-card__contents { width: min(100%, 296px); }
+  .home-archive-card__games {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin: 10px 0 0;
+    padding: 12px 0;
+    border-block: 1px solid var(--app-border);
+    font-size: .875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .home-archive-card__pro {
+    margin: 10px 0 0;
+    color: var(--app-text-secondary);
+    font-size: .75rem;
   }
 
   .home-dashboard__daily-layout .wotd-widget:not(.wotd-widget--preloading),

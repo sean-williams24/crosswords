@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
+import { archiveGames } from "../archive/archiveGames";
 import { useAuth } from "../auth/AuthProvider";
 
 export function HomeArchiveCard() {
@@ -14,7 +15,16 @@ export function HomeArchiveCard() {
           <HomeArchiveIcon />
           <p className="home-game-card__title">Archive</p>
         </div>
-        <p className="home-archive-card__description" id={descriptionId}>Unlock the full archive for all six games</p>
+        <p className="home-archive-card__description" id={descriptionId}>
+          <span className="home-archive-card__compact-summary">Unlock the full archive for all six games</span>
+          <span className="home-archive-card__expanded-summary">Catch up on missed puzzles. Browse past editions by month.</span>
+        </p>
+        <div className="home-archive-card__contents">
+          <ul aria-label="Games in the archive" className="home-archive-card__games" role="list">
+            {Object.entries(archiveGames).map(([id, { label }]) => <li key={id}>{label}</li>)}
+          </ul>
+          {!entitlement?.isPro ? <p className="home-archive-card__pro">Included with Pro</p> : null}
+        </div>
       </div>
     </Link>
   );

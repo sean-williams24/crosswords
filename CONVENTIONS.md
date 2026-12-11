@@ -1087,9 +1087,11 @@ Pro Crossword, with a compact full-width Archive below. The card shows the word
 and its part of speech on one line with the definition below. Clicking anywhere
 on it reveals the pronunciation, example, synonyms, etymology, and part-of-speech
 notes in a full-width second row. The crosswords move to the third row with
-Archive between them. Clicking the word card again restores the starting
-layout. Both directions animate the cards' positions and sizes through a view
-transition when available.
+Archive between them. In this layout, Archive invites players to browse missed
+puzzles by month, lists the six games in two columns, and shows "Included with
+Pro" to players without Pro access. Clicking the word card again restores the
+starting layout. Both directions animate the cards' positions and sizes through
+a view transition when available.
 Reduced Motion switches layouts immediately. Loading and unavailable states
 reserve the collapsed Word of the Day position.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
