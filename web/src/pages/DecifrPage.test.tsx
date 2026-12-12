@@ -255,7 +255,7 @@ it("uses the shared navigation and keeps the draft while the menu is open", asyn
 it("shows the Home card to guests and lets them finish without signing in", async () => {
   server.account = undefined;
   const card = render(<MemoryRouter><DecifrHomeCard date="2026-12-07" /></MemoryRouter>);
-  expect(await screen.findByRole("link", { name: "Decifr" })).toHaveAttribute("href", "/decifr");
+  expect(await screen.findByRole("link", { name: "Decifr, issue #1" })).toHaveAttribute("href", "/decifr");
   card.unmount();
 
   const user = userEvent.setup();
@@ -280,6 +280,16 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   ]);
   expect(restored.container.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
   expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
+});
+
+it("shows the issue number for a Decifr Home card using its existing offline puzzle cache", async () => {
+  const date = "2026-12-08";
+  server.online = false;
+  localStorage.setItem(`intervls:deduce:v1:puzzle:${date}`, JSON.stringify({ date, answer: "PLANET" }));
+  render(<MemoryRouter><DecifrHomeCard date={date} /></MemoryRouter>);
+
+  const card = await screen.findByRole("link", { name: "Decifr, issue #2" });
+  expect(within(card).getByLabelText("Issue #2")).toHaveTextContent("#2");
 });
 
 it("opens stats before completion and shows the submitted guess count", async () => {

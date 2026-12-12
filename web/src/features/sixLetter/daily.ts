@@ -10,6 +10,7 @@ export type DecifrHistoryEntry = { date: string; score: number | null; updatedAt
 export const decifrHistoryChanged = "intervls:decifr-history-changed";
 
 const sixLetters = /^[A-Z]{6}$/;
+const firstDecifrIssueDate = "2026-12-07";
 // Keep existing saves and pending uploads under their original storage keys.
 const prefix = (id: string | undefined) => `intervls:deduce:v1:${id ?? "guest"}:`;
 const puzzleKey = (date: string) => `intervls:deduce:v1:puzzle:${date}`;
@@ -17,6 +18,12 @@ const progressKey = (id: string | undefined, date: string) => `${prefix(id)}prog
 const historyKey = (id: string | undefined) => `${prefix(id)}history`;
 const archiveMonthsKey = "intervls:deduce:v1:archive-months";
 const archiveMonthKey = (month: string) => `intervls:deduce:v1:archive-month:${month}`;
+
+export function decifrIssueNumber(date: string): number | null {
+  if (!isLocalDateString(date) || date < firstDecifrIssueDate) return null;
+  // Date-only strings parse at UTC midnight, so daylight saving doesn't affect the day count.
+  return 1 + (Date.parse(date) - Date.parse(firstDecifrIssueDate)) / 86_400_000;
+}
 
 function read<T>(key: string): T | null {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }

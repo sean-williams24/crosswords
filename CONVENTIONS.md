@@ -489,6 +489,9 @@ must be retained when an existing Backword entry is replaced.
 Midword issue numbers are assigned at publication and never reused or renumbered.
 The `midword_puzzles.date` value is the local-calendar release key. Like other
 daily games, only a win completed on that release date earns rating points.
+Decifr's web Home card numbers each calendar day from its first release.
+December 7, 2026 is issue #1. The puzzle's release date supplies the number
+even from an offline cache, and a missed release leaves a gap in the sequence.
 
 ## Midword
 
@@ -1099,9 +1102,8 @@ Anagram retains its slot while the issue number is unavailable.
 At 1136px and wider, the rows containing games match heights with a 304px
 minimum. From 681px to below 1136px, the detailed game cards have a 276px
 minimum and the three-column grid is capped at 804px.
-The original Backword and Midword logos and compact-card title typography sit
-above decorative board previews made from fixed sample cells independent of
-the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
+The game cards use decorative board previews made from fixed sample cells
+independent of the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
 five-guess counter, and BUNDLE in six cells. B and N are locked by the sample
 guess BANTER, and the remaining letters show the pending input. Backword shares
 the Midword and Anagram preview cell radius and uses squarer guess capsules.
@@ -1112,24 +1114,30 @@ Midword uses the gameplay board layout with FLASH above the solved LIGHT row
 and HOUSE below, illustrating FLASHLIGHT and LIGHTHOUSE. The clue words extend
 past the tile row on wide cards and move inward to its edges as the card narrows.
 Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
-sample answer DECIFR. Three empty rows fade toward the top of the board. The tall cards use
-the original game backgrounds and Pro Crossword border from the compact cards.
+sample answer DECIFR. Three empty rows fade toward the top of the board. The detailed cards use
+each game's background and the Pro Crossword border.
 Archive uses the same icon and title typography at all widths.
 The preview panel uses a dark surface in both themes. Status, score, and
-issue number share a footer, with the streak beside the title.
+issue number share a footer. On wider screens, game branding sits above the
+preview with the streak beside the title.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
 At mobile widths up to 680px, Word of the Day comes first, followed by Decifr
-(when available), Backword, Quick Crossword, Archive, Midword, Anagram, and Pro Crossword. Archive matches
-the compact Word of the Day card’s 95px height; mobile grid rows size to their
-content so Archive stays compact. Loading placeholders follow the same order
-and heights. The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
+(when available), Backword, Quick Crossword, Archive, Midword, Anagram, and
+Pro Crossword in one column. The title or logo sits at the top of the
+leading side, with the issue number and earned score underneath when
+available. The visible logo and title edges align with the issue number.
+Status and streak sit side by side at the bottom, and the crossword grid
+size sits in the same row with space between it and the trailing preview.
+Archive matches the compact Word of the Day card’s 95px height. Loading
+placeholders follow the same order.
+The single Archive card opens all game archives, using the existing Pro upgrade route when needed;
 individual game archive buttons are removed. Its centred title and icon have
 "Unlock the full archive for all six games" beneath them, also exposed as the
 link's accessible description. The Archive card has a thin outline drawn inside
 its bounds, using white on mobile and the theme border colour on wider screens.
 
-On compact web layouts and iOS, each game's main logo or title is centred horizontally and
+On iOS, each game's main logo or title is centred horizontally and
 vertically within its Home card. Completed iOS Backword centres its logo and
 revealed word together in the space above the footer, independently of the
 top-right streak. Taller iPad and shared grid cards split extra space evenly

@@ -1,6 +1,7 @@
 import { DailyGameCard } from "../home/DailyGameCard";
 import { HomeDashboardLoadingCard } from "../home/HomeDashboardLoadingCard";
 import { HomeGamePreview } from "../home/HomeGamePreview";
+import { decifrIssueNumber } from "./daily";
 import { decifrPoints, restoreRound } from "./round";
 import { useDecifrDay } from "./useDecifrDay";
 
@@ -31,7 +32,7 @@ export function DecifrHomeCard({ account, date, streak = 0 }: { account?: string
   return (
     <div className={`home-dashboard__game home-dashboard__game--decifr daily-decifr${score === null ? "" : " is-daily-finished"}`}>
       <DailyGameCard className="home-game-card--decifr"
-        destination="/decifr" preview="decifr"
+        destination="/decifr" issueNumber={decifrIssueNumber(puzzle.date)} preview="decifr"
         score={score} status={status} streak={streak} title="Decifr" />
     </div>
   );
