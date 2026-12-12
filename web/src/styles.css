@@ -2028,7 +2028,10 @@ body {
 .midword-home-card__details > .home-status,
 .weekly-card__status { grid-column: 2; grid-row: 1; justify-self: center; }
 .home-game-card__logo { width: auto; max-width: 100%; height: 48px; object-fit: contain; }
-.home-game-card__title { margin: 0; padding-left: 0.18em; color: #f6f6f6; font-size: clamp(16px, 2vw, 16px); font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; }
+.home-game-card__title,
+.weekly-card__title,
+.anagram-home-card__identity strong { font-size: 16px; }
+.home-game-card__title { margin: 0; padding-left: 0.18em; color: #f6f6f6; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; }
 .home-game-card__description { margin: 0; color: #b4b4b8; font-size: 14px; font-weight: 500; }
 .home-game-card__issue { color: rgb(var(--app-primary-rgb) / 58%); font-family: "Outfit", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .home-game-card__stats { display: contents; color: var(--app-text-muted); font-family: "Outfit", sans-serif; }
@@ -2182,7 +2185,7 @@ body {
 .weekly-card:focus-visible { outline: 2px solid #ffd27a; outline-offset: 3px; }
 .weekly-card__identity { position: relative; display: flex; min-width: 0; flex-direction: column; }
 .weekly-card__identity { grid-area: identity; align-self: center; align-items: center; justify-content: center; gap: 6px; text-align: center; }
-.weekly-card__title { padding-left: 0.18em; color: color(srgb 0.85 0.65 0.25); background: linear-gradient(135deg, color(srgb 0.85 0.65 0.25), color(srgb 0.78 0.52 0.2), color(srgb 0.85 0.65 0.25)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: clamp(16px, 2vw, 16px); font-weight: 700; letter-spacing: 0.18em; }
+.weekly-card__title { padding-left: 0.18em; color: color(srgb 0.85 0.65 0.25); background: linear-gradient(135deg, color(srgb 0.85 0.65 0.25), color(srgb 0.78 0.52 0.2), color(srgb 0.85 0.65 0.25)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: 0.18em; }
 .weekly-card__issue { color: color(srgb 0.92 0.72 0.22 / 0.58); }
 .weekly-card__description { color: var(--app-text-secondary); font-size: 14px; }
 .weekly-card .home-status--pro-only { color: #fff; }
@@ -3665,7 +3668,6 @@ html[data-theme="light"] {
 
 .anagram-home-card__identity strong {
   padding-left: .12em;
-  font-size: clamp(17px, 2vw, 24px);
   font-weight: 900;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -3782,10 +3784,6 @@ html[data-theme="light"] {
 }
 
 @media (max-width: 430px) {
-  .anagram-home-card__identity strong {
-    font-size: 24px;
-  }
-
   .anagram-main {
     --anagram-letter-size: clamp(56px, 17vw, 70px);
     --anagram-tray-letter-size: clamp(48px, 15vw, 60px);

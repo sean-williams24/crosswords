@@ -610,6 +610,18 @@ describe("web home dashboard", () => {
     expect(narrowLayout?.toString()).toMatch(/\.home-game-card__streak\s*\{\s*grid-area:\s*identity;\s*align-self:\s*end;/);
   });
 
+  it("wraps crossword titles only between words and gives them the full heading width above the streak", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const titleSelector = ".home-game-card__heading > :is(.home-game-card--crossword .home-game-card__title, .weekly-card__title)";
+    const titleRule = styles.nodes.find(node => node.type === "rule" && node.selector === titleSelector);
+    expect(titleRule?.toString()).toContain("overflow-wrap: normal;");
+
+    const wideLayout = styles.nodes.find(node => node.type === "atrule" && node.params === "(width > 680px)");
+    const crosswordCards = ":is(.home-game-card--crossword, .weekly-card)";
+    expect(wideLayout?.toString()).toContain(`${crosswordCards}:has(> .home-game-card__streak) {\n    grid-template-areas: "identity identity" "preview preview" "details details";`);
+    expect(wideLayout?.toString()).toContain(`${crosswordCards} > .home-game-card__streak {\n    grid-area: identity;\n    align-self: end;`);
+  });
+
   it("moves the crosswords and Archive below full-width WOTD when expanded on wide desktops", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
     const wideStyles = styles.split("@media (min-width: 1136px) {")[1];
@@ -676,6 +688,22 @@ describe("web home dashboard", () => {
         expect.fail(`Desktop branding override: ${rule.selector} { ${declaration} }`);
       });
     });
+  });
+
+  it("uses 16px for every Home card text title across breakpoints", () => {
+    const selectors = [".home-game-card__title", ".weekly-card__title", ".anagram-home-card__identity strong"];
+    const titleSizes: { selectors: string[]; size: string }[] = [];
+    for (const stylesheet of ["src/styles.css", "src/features/home/homeDesktopGrid.css"]) {
+      const styles = parse(readFileSync(resolve(process.cwd(), stylesheet), "utf8"));
+      styles.walkRules(rule => {
+        if (!selectors.some(selector => rule.selector.includes(selector))) return;
+        rule.walkDecls("font-size", declaration => {
+          expect(rule.parent?.type).toBe("root");
+          titleSizes.push({ selectors: rule.selectors, size: declaration.value });
+        });
+      });
+    }
+    expect(titleSizes).toEqual([{ selectors, size: "16px" }]);
   });
 
   it("renders six decorative previews without revealing the current Decifr answer", () => {
@@ -954,9 +982,11 @@ describe("web home dashboard", () => {
     expect(styles).toMatch(/\.home-game-card--crossword\s*\{[^}]*row-gap:\s*0;/);
     expect(styles).toMatch(/\.weekly-card\s*\{[^}]*row-gap:\s*0;/);
 
-    for (const selector of ["home-game-card__title", "weekly-card__title", "anagram-home-card__identity strong"]) {
-      const rule = styles.match(new RegExp(`^\\.${selector}\\s*\\{([^}]+)\\}`, "m"))![1];
-      const letterSpacing = rule.match(/letter-spacing:\s*([\d.]+em)/)![1];
+    const stylesheet = parse(styles);
+    for (const selector of [".home-game-card__title", ".weekly-card__title", ".anagram-home-card__identity strong"]) {
+      const rule = stylesheet.nodes.find(node => node.type === "rule" && node.selector === selector)?.toString() ?? "";
+      const letterSpacing = rule.match(/letter-spacing:\s*([\d.]+em)/)?.[1];
+      expect(letterSpacing).toBeDefined();
       expect(rule).toContain(`padding-left: ${letterSpacing};`);
     }
   });
@@ -1082,8 +1112,7 @@ describe("web home dashboard", () => {
     expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--anagram-on-accent\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-on-accent\) 12%, transparent\)/);
     expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-on-accent\)/);
     expect(styles).toMatch(/\.home-game-card__stats\s*\{[^}]*display:\s*contents;/);
-    expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*font-size:\s*clamp\(17px, 2vw, 24px\)[^}]*font-weight:\s*900/);
-    expect(styles).toMatch(/@media \(max-width: 430px\)\s*\{\s*\.anagram-home-card__identity strong\s*\{[^}]*font-size:\s*24px;/);
+    expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*font-weight:\s*900/);
   });
 
   it("centres the 56-pixel coral waveform below the Home wordmark and hides it with the footer", () => {

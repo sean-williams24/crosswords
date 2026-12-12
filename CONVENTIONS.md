@@ -1112,12 +1112,15 @@ past the tile row on wide cards and move inward to its edges as the card narrows
 Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
 sample answer DECIFR. Three empty rows fade toward the top of the board. The detailed cards use
 each game's background and the Pro Crossword border.
-Archive uses the same icon and title typography at all widths.
+Web Home card text titles, including Archive, use 16 CSS pixels at all widths.
+Archive uses the same icon at all widths.
 The preview panel uses a dark surface in both themes. On wider screens, game
 branding and the issue number sit above the preview, with the streak beside
 the heading. Status and any earned score stay in the footer, with crossword
 grid sizes at its trailing edge. Above 540px through 680px, the streak sits
 beside the issue label so the title can use the full card width.
+On wider layouts, Quick and Pro Crossword also place the streak beside the
+issue label. Their titles wrap only between words at every width.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
 At widths of 540px and below, Word of the Day comes first, followed by Decifr
@@ -2340,7 +2343,7 @@ The game screen centres the Anagram title and issue label together across the
 available content width on both iOS and web, including before Start.
 The shared Anagram action button caps Dynamic Type at Large so Start and all
 five gameplay controls keep their full labels in the fixed-width button rows.
-The Anagram Home card scales its title within the preview layout. Loaded and
+The iOS Anagram Home card scales its title within the preview layout. Loaded and
 placeholder cards both fit the available Home width. The card
 uses a dedicated semantic background colour so Home can match the web card without
 changing the orange used by Anagram gameplay, stats, completion, archive, or
