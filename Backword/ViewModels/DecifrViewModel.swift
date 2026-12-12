@@ -6,24 +6,34 @@ final class DecifrViewModel: ObservableObject {
         case playing, won, lost
     }
 
+    private enum ValidationFeedback {
+        case incomplete, duplicate, invalidWord
+    }
+
     static let wordLength = 6
     static let attemptLimit = DecifrDailyPuzzle.attemptLimit
     private static let answers = ["LETTER", "PLANET", "VIOLET"]
 
     @Published private(set) var draft = ""
     @Published private(set) var guesses: [DecifrGuess] = []
-    @Published private(set) var message: String?
+    @Published private var validationFeedback: ValidationFeedback?
 
     private var answerIndex = 0
     private let isValidWord: (String) -> Bool
     private let puzzle: DecifrDailyPuzzle?
     private let onSubmission: ([String]) -> Void
+    private let pause: @MainActor (Duration) async throws -> Void
+    private var feedbackDismissalTask: Task<Void, Never>?
     private var answer: String { puzzle?.answer ?? Self.answers[answerIndex] }
     private var hasInput = false
     var isPractice: Bool { puzzle == nil }
 
-    init(isValidWord: @escaping (String) -> Bool = WordValidator.isValidEnglishWord) {
+    init(
+        isValidWord: @escaping (String) -> Bool = WordValidator.isValidEnglishWord,
+        pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
         self.isValidWord = isValidWord
+        self.pause = pause
         puzzle = nil
         onSubmission = { _ in }
     }
@@ -32,12 +42,18 @@ final class DecifrViewModel: ObservableObject {
         puzzle: DecifrDailyPuzzle,
         progress: DecifrProgress?,
         isValidWord: ((String) -> Bool)? = nil,
+        pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         onSubmission: @escaping ([String]) -> Void
     ) {
         self.puzzle = puzzle
         self.onSubmission = onSubmission
         self.isValidWord = isValidWord ?? DecifrService.acceptsGuess
+        self.pause = pause
         restore(progress)
+    }
+
+    deinit {
+        feedbackDismissalTask?.cancel()
     }
 
     func restore(_ progress: DecifrProgress?) {
@@ -52,6 +68,19 @@ final class DecifrViewModel: ObservableObject {
     }
 
     var canSubmit: Bool { outcome == .playing && draft.count == Self.wordLength }
+
+    var boardMessage: String? {
+        switch validationFeedback {
+        case .incomplete: "Enter six letters."
+        case .duplicate: "You’ve already tried that word"
+        case .invalidWord, nil: nil
+        }
+    }
+
+    var invalidWordMessage: String? {
+        guard validationFeedback == .invalidWord else { return nil }
+        return isPractice ? "That word is outside the practice dictionary." : "Not a valid word"
+    }
 
     var unusedRowCount: Int {
         Self.attemptLimit - guesses.count - (outcome == .playing ? 1 : 0)
@@ -89,7 +118,7 @@ final class DecifrViewModel: ObservableObject {
               uppercase.utf8.count == 1, let letter = uppercase.first, letter.isLetter else { return }
         hasInput = true
         draft.append(letter)
-        message = nil
+        setValidationFeedback(nil)
     }
 
     func deleteLetter() {
@@ -98,7 +127,7 @@ final class DecifrViewModel: ObservableObject {
             hasInput = true
             draft.removeLast()
         }
-        message = nil
+        setValidationFeedback(nil)
     }
 
     /// Returns a newly submitted winning guess for the board's reveal.
@@ -106,23 +135,23 @@ final class DecifrViewModel: ObservableObject {
     func submitGuess() -> DecifrGuess? {
         guard outcome == .playing else { return nil }
         guard canSubmit else {
-            message = "Enter six letters."
+            setValidationFeedback(.incomplete)
             return nil
         }
         guard !guesses.contains(where: { $0.word == draft }) else {
-            message = "You’ve already tried that word."
+            setValidationFeedback(.duplicate)
             return nil
         }
         let isWinning = draft == answer
         guard isWinning || ((!isPractice || Set(draft).count > 1) && isValidWord(draft)) else {
-            message = isPractice ? "That word is outside the practice dictionary." : "Not a valid word."
+            setValidationFeedback(.invalidWord)
             return nil
         }
 
         let guess = DecifrGuess(word: draft, answer: answer)
         guesses.append(guess)
         draft = ""
-        message = nil
+        setValidationFeedback(nil)
         onSubmission(guesses.map(\.word))
         return isWinning ? guess : nil
     }
@@ -132,6 +161,24 @@ final class DecifrViewModel: ObservableObject {
         answerIndex = (answerIndex + 1) % Self.answers.count
         guesses = []
         draft = ""
-        message = nil
+        setValidationFeedback(nil)
+    }
+
+    private func setValidationFeedback(_ feedback: ValidationFeedback?) {
+        feedbackDismissalTask?.cancel()
+        feedbackDismissalTask = nil
+        validationFeedback = feedback
+        guard feedback == .invalidWord else { return }
+
+        feedbackDismissalTask = Task { [weak self, pause] in
+            do {
+                try await pause(.seconds(2))
+                try Task.checkCancellation()
+            } catch {
+                return
+            }
+            self?.validationFeedback = nil
+            self?.feedbackDismissalTask = nil
+        }
     }
 }

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import Testing
 @testable import Backword
@@ -125,27 +126,59 @@ struct DecifrViewModelTests {
         model.enterLetter("EL")
         model.submitGuess()
         #expect(model.draft == "T")
-        #expect(model.message == "Enter six letters.")
+        #expect(model.boardMessage == "Enter six letters.")
         #expect(model.guesses.isEmpty)
         model.deleteLetter()
-        #expect(model.message == nil)
+        #expect(model.boardMessage == nil)
 
         submit("ZZZZZY", to: model)
-        #expect(model.message == "That word is outside the practice dictionary.")
+        #expect(model.invalidWordMessage == "That word is outside the practice dictionary.")
+        #expect(model.boardMessage == nil)
         #expect(model.draft == "ZZZZZY")
         #expect(model.guesses.isEmpty)
         for _ in model.draft { model.deleteLetter() }
+        #expect(model.invalidWordMessage == nil)
 
         for letter in "TELLERR" { model.enterLetter(String(letter)) }
         #expect(model.draft == "TELLER")
         #expect(model.canSubmit)
         model.submitGuess()
         #expect(model.draft.isEmpty)
-        #expect(model.message == nil)
+        #expect(model.boardMessage == nil)
         submit("TELLER", to: model)
-        #expect(model.message == "You’ve already tried that word.")
+        #expect(model.boardMessage == "You’ve already tried that word.")
+        #expect(model.invalidWordMessage == nil)
         #expect(model.draft == "TELLER")
         #expect(model.guesses.map(\.word) == ["TELLER"])
+    }
+
+    @Test("The invalid-word subtitle clears after two seconds without changing the draft", .timeLimit(.minutes(1)))
+    func dismissesInvalidWordSubtitle() async {
+        var pauses: [Duration] = []
+        let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let model = DecifrViewModel(puzzle: puzzle, progress: nil, isValidWord: { _ in false }, pause: { duration in
+            pauses.append(duration)
+        }) { _ in
+            Issue.record("A rejected guess must not be saved")
+        }
+        let (changes, continuation) = AsyncStream<Void>.makeStream()
+        let observation = model.objectWillChange.sink { continuation.yield() }
+        defer {
+            observation.cancel()
+            continuation.finish()
+        }
+
+        submit("ZZZZZZ", to: model)
+        #expect(model.invalidWordMessage == "Not a valid word.")
+        #expect(model.boardMessage == nil)
+
+        for await _ in changes {
+            if model.invalidWordMessage == nil { break }
+        }
+
+        #expect(pauses == [.seconds(2)])
+        #expect(model.draft == "ZZZZZZ")
+        #expect(model.guesses.isEmpty)
     }
 
     @Test("Unused board rows fill the remaining attempts before and after an early win")
@@ -231,7 +264,8 @@ struct DecifrViewModelTests {
 
         let rejected = submit("ZZZZZZ", to: model)
         #expect(rejected == nil)
-        #expect(model.message == "Not a valid word.")
+        #expect(model.invalidWordMessage == "Not a valid word.")
+        #expect(model.boardMessage == nil)
         #expect(writes.isEmpty)
         for _ in model.draft { model.deleteLetter() }
         let accepted = submit("STREAM", to: model)

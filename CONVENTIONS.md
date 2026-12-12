@@ -1513,6 +1513,12 @@ the brain icon for daily Stats, and the info icon for How to Play. The loading
 and unavailable states show Back alone. Swipe-back works throughout. After
 completion, the Stats button reopens the result.
 
+The iOS Decifr title and subtitle stay above the scrolling board. An invalid
+word temporarily replaces the subtitle and crossfades back after two seconds.
+Editing the draft restores the subtitle immediately, and retrying the invalid
+word restarts the timer. Reduce Motion swaps the text without animation.
+Incomplete and duplicate guess messages still appear below the draft.
+
 ### Decifr board rows
 
 The daily and practice boards on both platforms always render six attempt rows.

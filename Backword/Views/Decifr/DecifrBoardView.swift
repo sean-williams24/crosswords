@@ -2,11 +2,13 @@ import SwiftUI
 
 struct DecifrBoardView: View {
     private enum ScrollTarget { case top, latest }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let guesses: [DecifrGuess]
     let draft: String?
     let unusedRowCount: Int
-    let message: String?
+    let boardMessage: String?
+    let invalidWordMessage: String?
     let winningGuessID: String?
 
     var body: some View {
@@ -18,50 +20,60 @@ struct DecifrBoardView: View {
                 spacing: AppLayout.backwordLetterCellSpacing
             )
 
-            ScrollViewReader { proxy in
-                BottomFadingScrollView {
-                    VStack(spacing: sizing.spacing) {
-                        introduction.id(ScrollTarget.top)
-                        attempts.padding(.vertical, AppLayout.backwordLetterCellSpacing)
-                        ForEach(guesses) { guess in
-                            DecifrBoardRow(
-                                word: guess.word,
-                                feedback: guess.feedback,
-                                sizing: sizing,
-                                flipsWinningTiles: guess.id == winningGuessID
-                            )
-                        }
-                        if let draft {
-                            DecifrBoardRow(word: draft, sizing: sizing, revealsCells: !guesses.isEmpty)
-                                .id(guesses.count)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(draft.isEmpty ? "Current guess, empty" : "Current guess, \(draft.map(String.init).joined(separator: ", "))")
-                        }
-                        if let message {
-                            Text(message)
-                                .font(AppFont.caption())
-                                .multilineTextAlignment(.center)
-                        }
-                        unusedRows(sizing: sizing)
-                    }
+            VStack(spacing: sizing.spacing) {
+                introduction
                     .frame(maxWidth: AppLayout.decifrBoardMaxWidth)
-                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, AppLayout.screenPadding)
                     .padding(.top, AppLayout.screenPadding)
-                }
-                .onChange(of: guesses.count, initial: true) { _, count in
-                    if count == 0 {
-                        proxy.scrollTo(ScrollTarget.top, anchor: .top)
-                    } else {
-                        proxy.scrollTo(ScrollTarget.latest, anchor: .bottom)
+                scrollableBoard(sizing: sizing)
+            }
+        }
+    }
+
+    private func scrollableBoard(sizing: LetterRowSizing) -> some View {
+        ScrollViewReader { proxy in
+            BottomFadingScrollView {
+                VStack(spacing: sizing.spacing) {
+                    attempts
+                        .padding(.vertical, AppLayout.backwordLetterCellSpacing)
+                        .id(ScrollTarget.top)
+                    ForEach(guesses) { guess in
+                        DecifrBoardRow(
+                            word: guess.word,
+                            feedback: guess.feedback,
+                            sizing: sizing,
+                            flipsWinningTiles: guess.id == winningGuessID
+                        )
                     }
+                    if let draft {
+                        DecifrBoardRow(word: draft, sizing: sizing, revealsCells: !guesses.isEmpty)
+                            .id(guesses.count)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(draft.isEmpty ? "Current guess, empty" : "Current guess, \(draft.map(String.init).joined(separator: ", "))")
+                    }
+                    if let boardMessage {
+                        Text(boardMessage)
+                            .font(AppFont.caption())
+                            .multilineTextAlignment(.center)
+                    }
+                    unusedRows(sizing: sizing)
                 }
-                .onChange(of: draft?.count == DecifrViewModel.wordLength) { _, isFull in
-                    if isFull { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
+                .frame(maxWidth: AppLayout.decifrBoardMaxWidth)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, AppLayout.screenPadding)
+            }
+            .onChange(of: guesses.count, initial: true) { _, count in
+                if count == 0 {
+                    proxy.scrollTo(ScrollTarget.top, anchor: .top)
+                } else {
+                    proxy.scrollTo(ScrollTarget.latest, anchor: .bottom)
                 }
-                .onChange(of: message) { _, message in
-                    if message != nil { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
-                }
+            }
+            .onChange(of: draft?.count == DecifrViewModel.wordLength) { _, isFull in
+                if isFull { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
+            }
+            .onChange(of: boardMessage) { _, message in
+                if message != nil { proxy.scrollTo(ScrollTarget.latest, anchor: .bottom) }
             }
         }
     }
@@ -85,9 +97,11 @@ struct DecifrBoardView: View {
             Text("Decifr")
                 .font(AppFont.header())
                 .accessibilityAddTraits(.isHeader)
-            Text("Find the hidden word in six guesses")
+            Text(invalidWordMessage ?? "Find the hidden word in six guesses")
                 .font(AppFont.body())
-                .foregroundStyle(Color.appTextPrimary.opacity(0.75))
+                .foregroundStyle(Color.appTextPrimary.opacity(invalidWordMessage == nil ? 0.75 : 1))
+                .contentTransition(.opacity)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: invalidWordMessage)
         }
         .multilineTextAlignment(.center)
     }

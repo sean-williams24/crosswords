@@ -28,7 +28,8 @@ struct DecifrView: View {
                     guesses: viewModel.guesses,
                     draft: viewModel.outcome == .playing ? viewModel.draft : nil,
                     unusedRowCount: viewModel.unusedRowCount,
-                    message: viewModel.message,
+                    boardMessage: viewModel.boardMessage,
+                    invalidWordMessage: viewModel.invalidWordMessage,
                     winningGuessID: winningGuessID
                 )
                 controls
