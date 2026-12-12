@@ -260,6 +260,9 @@ it("shows daily rules and scores in the shared instruction sections", async () =
   for (const name of ["Six guesses to decipher today’s word", "Read the tiles", "Scoring"]) {
     expect(dialog.getByRole("heading", { name }).parentElement).toHaveClass("game-instructions__section");
   }
+  expect(dialog.getByText("Enter a valid six-letter word and press Submit.")).toBeInTheDocument();
+  expect(dialog.queryByText("ABC")).not.toBeInTheDocument();
+  expect(dialog.getByText("C, A and N are in the right spots.")).toBeInTheDocument();
   expect(dialog.getAllByRole("term").map((term) => term.textContent)).toEqual([
     "Win in 1 or 2 guesses", "Win in 3 guesses", "Win in 4 guesses",
     "Win in 5 guesses", "Win in 6 guesses", "Loss or missed"

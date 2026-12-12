@@ -45,7 +45,10 @@ struct DecifrInstructionsView: View {
                 isPractice ? "Six guesses to decipher the word" : "Six guesses to decipher today’s word",
                 icon: "rectangle.stack"
             )
-            instructionRow("Enter a valid six-letter word and tap Submit.", icon: "textformat.abc")
+            Text("Enter a valid six-letter word and tap Submit.")
+                .font(AppFont.body(14))
+                .foregroundStyle(Color.appTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -94,16 +97,6 @@ struct DecifrInstructionsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityAddTraits(.isHeader)
-    }
-
-    private func instructionRow(_ text: String, icon: String) -> some View {
-        HStack(alignment: .top, spacing: AppLayout.gameInstructionRowSpacing) {
-            instructionIcon(icon)
-            Text(text)
-                .font(AppFont.body(14))
-                .foregroundStyle(Color.appTextPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private func instructionIcon(_ name: String) -> some View {

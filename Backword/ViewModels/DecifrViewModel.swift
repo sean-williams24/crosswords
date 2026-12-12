@@ -81,6 +81,7 @@ final class DecifrViewModel: ObservableObject {
     }
 
     var canSubmit: Bool { outcome == .playing && draft.count == Self.wordLength }
+    var canStartNextPuzzle: Bool { isPractice && outcome != .playing }
 
     var boardMessage: String? {
         switch validationFeedback {
@@ -175,7 +176,7 @@ final class DecifrViewModel: ObservableObject {
     }
 
     func nextPuzzle() {
-        guard isPractice, outcome != .playing else { return }
+        guard canStartNextPuzzle else { return }
         answerIndex = (answerIndex + 1) % Self.answers.count
         guesses = []
         draft = ""

@@ -1510,7 +1510,8 @@ defers cloud restores until reopened. Daily Intervls uses the saved release-day
 result for progress, points, and completion.
 
 How to Play uses the same section pattern as Midword and Anagram, with Decifr’s
-own tile colours. The fixed CANNED guess against CANDLE uses the game’s feedback
+own tile colours. The opening subtitle is text-only on iOS and web.
+The fixed CANNED guess against CANDLE uses the game’s feedback
 logic to show a right-place letter, a displaced letter, and an extra copy of a
 letter. Only the daily rules include the rating points table.
 
@@ -1520,6 +1521,9 @@ Daily and practice Decifr use the in-game navigation row with a back chevron,
 the brain icon for daily Stats, and the info icon for How to Play. The loading
 and unavailable states show Back alone. Swipe-back works throughout. After
 completion, the Stats button reopens the result.
+
+On iOS, daily and Archive rounds show the earned points in the completion
+sheet. After a practice round ends, Next puzzle appears above the keyboard.
 
 An invalid word temporarily replaces the iOS subtitle and crossfades back after
 two seconds.

@@ -358,6 +358,28 @@ struct DecifrViewModelTests {
         #expect(model.guesses.map(\.word) == ["TELLER", "LETTER"])
     }
 
+    @Test("Only completed practice rounds offer Next puzzle", arguments: [true, false])
+    func nextPuzzleAction(won: Bool) {
+        let guesses = won ? ["LETTER"] : ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL", "FAMILY"]
+        let practice = DecifrViewModel(isValidWord: { guesses.contains($0) })
+        let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let daily = DecifrViewModel(puzzle: puzzle, progress: nil, isValidWord: { guesses.contains($0) }) { _ in }
+
+        #expect(!practice.canStartNextPuzzle)
+        #expect(!daily.canStartNextPuzzle)
+        for guess in guesses {
+            submit(guess, to: practice)
+            submit(guess, to: daily)
+        }
+
+        #expect(practice.canStartNextPuzzle)
+        #expect(!daily.canStartNextPuzzle)
+        #expect(daily.dailyScore == (won ? 5 : 0))
+
+        practice.nextPuzzle()
+        #expect(!practice.canStartNextPuzzle)
+    }
+
     @Test("All daily solves earn the matching score", arguments: [5, 5, 4, 3, 2, 1].enumerated().map { [$0.offset + 1, $0.element] })
     func scoresByGuessCount(testCase: [Int]) {
         let count = testCase[0]

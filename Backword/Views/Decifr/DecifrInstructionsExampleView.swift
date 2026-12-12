@@ -31,7 +31,7 @@ struct DecifrInstructionsExampleView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Example guess: \(Self.guess.word.map(String.init).joined(separator: ", "))")
 
-            Text("**Purple:** C is in the right spot.")
+            Text("**Purple:** C, A and N are in the right spots.")
             Text("**Coral:** E and D each belong in a different spot.")
             Text("**Grey:** The second N has no match. The answer only has one N, already in the right spot.")
         }

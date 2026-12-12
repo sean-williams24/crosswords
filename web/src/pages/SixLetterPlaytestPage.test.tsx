@@ -27,9 +27,13 @@ it("shows a practice example in How to Play and preserves the draft while it is 
   const dialog = screen.getByRole("dialog", { name: "How to Play" });
   const instructions = within(dialog);
   expect(instructions.getByRole("heading", { name: "Six guesses to decipher the word" })).toBeInTheDocument();
+  expect(instructions.getByText("Enter a valid six-letter word and press Submit.")).toBeInTheDocument();
+  expect(instructions.queryByText("ABC")).not.toBeInTheDocument();
   expect(instructions.queryByRole("heading", { name: "Scoring" })).not.toBeInTheDocument();
   const example = within(instructions.getByRole("list", { name: "Example guess" }));
   expect(example.getByText("C, Right place")).toBeInTheDocument();
+  expect(example.getByText("A, Right place")).toBeInTheDocument();
+  expect(instructions.getByText("C, A and N are in the right spots.")).toBeInTheDocument();
   expect(example.getByText("E, Elsewhere")).toBeInTheDocument();
   expect(example.getByText("D, Elsewhere")).toBeInTheDocument();
   expect(instructions.getByText("E and D each belong in a different spot.")).toBeInTheDocument();
