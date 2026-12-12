@@ -16,6 +16,7 @@ struct BackwordInstructionsContentView: View {
         ]
     }
 
+    @ScaledMetric private var iconSize = AppLayout.gameInstructionIconSize
     @Binding var mode: BackwordMode
     var showsRulesUpdateNotice = false
 
@@ -29,51 +30,96 @@ struct BackwordInstructionsContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-
+            VStack(alignment: .leading, spacing: AppLayout.gameInstructionSectionSpacing) {
                 if showsRulesUpdateNotice {
                     BackwordRulesUpdateNotice()
                 }
 
-                instructions
-
-                Divider()
-                    .background(Color.appGridLine)
-
+                gameplay
+                sectionDivider
+                letterRules
+                sectionDivider
                 BackwordModeToggle(mode: $mode)
-
-                Divider()
-                    .background(Color.appGridLine)
-
-                ScoringRuleView.backword(title: "Scoring")
+                sectionDivider
+                scoring
             }
+            .font(AppFont.body(14))
+            .foregroundStyle(Color.appTextPrimary)
+            .frame(maxWidth: AppLayout.decifrBoardMaxWidth, alignment: .leading)
             .padding(AppLayout.screenPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.appBackground)
     }
 
-    private var instructions: some View {
-        VStack(alignment: .leading, spacing: AppLayout.backwordInstructionSectionSpacing) {
-            instructionText(BackwordViewModel.guessPrompt)
+    private var gameplay: some View {
+        VStack(alignment: .leading, spacing: AppLayout.gameInstructionItemSpacing) {
+            sectionTitle(BackwordViewModel.guessPrompt, icon: "rectangle.stack")
+            Text("Enter a valid six-letter word and tap Submit.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
-            ForEach(Self.instructionSections(for: mode), id: \.step) { section in
-                VStack(alignment: .leading, spacing: AppLayout.backwordInstructionRowSpacing) {
-                    instructionText(section.step.text(for: mode))
-
+    private var letterRules: some View {
+        VStack(alignment: .leading, spacing: AppLayout.gameInstructionSectionSpacing) {
+            ForEach(Self.instructionSections(for: mode).filter { $0.step != .scoring }, id: \.step) { section in
+                VStack(alignment: .leading, spacing: AppLayout.gameInstructionItemSpacing) {
+                    sectionTitle(
+                        section.step == .connectedLetters ? "Lock in the letters" : "Bonus letters",
+                        icon: section.step == .connectedLetters ? "checkmark.circle" : "lightbulb"
+                    )
+                    Text(section.step.text(for: mode))
+                        .fixedSize(horizontal: false, vertical: true)
                     if let example = section.example {
                         BackwordRevealExamplesView(section: example)
                     }
+                }
+                if section.step == .connectedLetters {
+                    sectionDivider
                 }
             }
         }
     }
 
-    private func instructionText(_ text: String) -> some View {
-        Text(text)
-            .font(AppFont.backwordInstruction)
-            .foregroundStyle(Color.appTextSecondary)
-            .fixedSize(horizontal: false, vertical: true)
+    private var scoring: some View {
+        VStack(alignment: .leading, spacing: AppLayout.gameInstructionItemSpacing) {
+            sectionTitle("Scoring", icon: "star.circle")
+            Text(BackwordOnboardingStep.scoring.text(for: mode))
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(ScoringRuleView.backword().rows, id: \.0) { label, points in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(label)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Text(points)
+                        .font(AppFont.clueLabel(14))
+                        .foregroundStyle(Color.appAccent)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text("Solves add points to your rolling 14-day rating.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var sectionDivider: some View {
+        Divider()
+            .overlay(Color.appAccent.opacity(0.25))
+    }
+
+    private func sectionTitle(_ title: String, icon: String) -> some View {
+        HStack(alignment: .top, spacing: AppLayout.gameInstructionItemSpacing) {
+            Image(systemName: icon)
+                .font(AppFont.clueLabel(14))
+                .foregroundStyle(Color.appAccent)
+                .frame(width: iconSize, height: iconSize)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(AppFont.clueLabel(15))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

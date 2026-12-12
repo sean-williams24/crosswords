@@ -16,8 +16,8 @@ const scoringRules = [
 export function SixLetterInstructions({ isPractice, onClose }: { isPractice: boolean; onClose: () => void }) {
   return (
     <BackwordModal
-      backdropClassName="six-letter-instructions-backdrop"
-      className="six-letter-instructions-dialog"
+      backdropClassName="six-letter-instructions-backdrop game-instructions-backdrop"
+      className="six-letter-instructions-dialog game-instructions-dialog"
       onClose={onClose}
       title="How to Play"
     >

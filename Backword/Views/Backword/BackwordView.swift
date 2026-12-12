@@ -343,8 +343,9 @@ struct BackwordView: View {
                             showInstructions = false
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.appTextSecondary)
+                                .foregroundStyle(Color.appAccent)
                         }
+                        .accessibilityLabel("Close How to Play")
                     }
                 }
                 .toolbarBackground(Color.appBackground, for: .navigationBar)

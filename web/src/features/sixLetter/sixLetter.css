@@ -261,65 +261,11 @@
 .six-letter-completion-history .six-letter-board { width: min(100%, 19rem); margin-inline: auto; }
 .six-letter-completion-history .six-letter-cell { font-size: clamp(1rem, 4vw, 1.375rem); }
 
-.six-letter-instructions-backdrop {
-  z-index: 100;
-  padding: 24px 0 0;
-  background: rgb(0 0 0 / 72%);
-  backdrop-filter: none;
-}
-
 .six-letter-instructions-dialog {
   --instructions-accent: var(--six-letter-focus);
   --instructions-ink: var(--app-text-primary);
-  max-height: 91svh;
-  border: 1px solid var(--app-border);
-  border-bottom: 0;
-  border-radius: 28px 28px 0 0;
-  color: var(--instructions-ink);
-  background: var(--app-background);
-  box-shadow: 0 -12px 50px rgb(0 0 0 / 30%);
-}
-
-.six-letter-instructions-dialog .bw-modal-header {
-  position: relative;
-  min-height: 86px;
-  padding: 14px 76px 0;
-  border-bottom: 0;
-  grid-template-columns: 1fr;
-  place-items: center;
-}
-
-.six-letter-instructions-dialog .bw-modal-header::before {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  width: 42px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--app-text-secondary);
-  opacity: .85;
-  transform: translateX(-50%);
-  content: "";
-}
-
-.six-letter-instructions-dialog .bw-modal-header h2 {
-  grid-column: 1;
-  font-weight: 400;
-}
-
-.six-letter-instructions-dialog .bw-modal-close {
-  position: absolute;
-  top: 28px;
-  right: 22px;
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  border: 8px solid var(--app-background);
-  outline: 1px solid var(--app-border);
-  color: var(--six-letter-on-right);
-  background: var(--six-letter-right);
-  font-size: 20px;
-  line-height: 1;
+  --instructions-on-accent: var(--six-letter-on-right);
+  --instructions-close-background: var(--six-letter-right);
 }
 
 .six-letter-instructions { padding: 18px clamp(22px, 5vw, 48px) 38px; }
@@ -340,15 +286,6 @@
 }
 
 .six-letter-instructions-example .six-letter-cell { font-size: 1rem; }
-
-@media (min-width: 700px) {
-  .six-letter-instructions-backdrop { padding: 30px; align-items: center; }
-  .six-letter-instructions-dialog {
-    border-bottom: 1px solid var(--app-border);
-    border-radius: 22px;
-    box-shadow: 0 12px 50px rgb(0 0 0 / 30%);
-  }
-}
 
 .six-letter-unavailable {
   width: min(100%, 29rem);

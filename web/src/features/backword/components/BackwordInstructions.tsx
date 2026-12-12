@@ -1,4 +1,5 @@
-import { BACKWORD_GUESS_PROMPT, BACKWORD_ONBOARDING_STEPS, backwordOnboardingText } from "../onboarding";
+import { InstructionSection } from "../../../components/GameInstructions";
+import { BACKWORD_GUESS_PROMPT, backwordOnboardingText } from "../onboarding";
 import type { BackwordMode } from "../types";
 import { BackwordModal } from "./BackwordModal";
 import { BackwordRevealExamples } from "./BackwordRevealExamples";
@@ -23,8 +24,8 @@ export function BackwordInstructions({ mode, onClose, onModeChange, showsRulesUp
   const hard = mode === "normal";
 
   return (
-    <BackwordModal className="bw-instructions" onClose={onClose} title="How to Play">
-      <div className="bw-modal-scroll">
+    <BackwordModal backdropClassName="game-instructions-backdrop" className="bw-instructions game-instructions-dialog" onClose={onClose} title="How to Play">
+      <div className="bw-modal-scroll game-instructions game-instructions-content">
         {showsRulesUpdate ? (
           <aside className="bw-rules-update">
             <h3><span aria-hidden="true">✦</span> Rules Updated</h3>
@@ -35,42 +36,45 @@ export function BackwordInstructions({ mode, onClose, onModeChange, showsRulesUp
           </aside>
         ) : null}
 
-        <div className="bw-rule-list">
-          <p>{BACKWORD_GUESS_PROMPT}</p>
-          {BACKWORD_ONBOARDING_STEPS.map((step) => (
-            <div className="bw-rule" key={step}>
-              <p>{backwordOnboardingText(step, mode)}</p>
-              {step === "connectedLetters" ? <BackwordRevealExamples kind="exactMatch" /> : null}
-              {step === "freeReveals" && !hard ? <BackwordRevealExamples kind="freeLetters" /> : null}
-            </div>
-          ))}
-        </div>
+        <InstructionSection icon="attempts" title={BACKWORD_GUESS_PROMPT}>
+          <p>Enter a valid six-letter word and press Submit.</p>
+        </InstructionSection>
 
-        <div className="bw-divider" />
-        <label className="bw-mode-row">
-          <span>
-            <strong>Hard Mode - {hard ? "On" : "Off"}</strong>
-            <small>Turn on to play without bonus letters</small>
-          </span>
-          <input
-            aria-label="Hard Mode"
-            checked={hard}
-            onChange={(event) => onModeChange(event.target.checked ? "normal" : "easy")}
-            role="switch"
-            type="checkbox"
-          />
-        </label>
+        <InstructionSection icon="example" title="Lock in the letters">
+          <p>{backwordOnboardingText("connectedLetters", mode)}</p>
+          <BackwordRevealExamples kind="exactMatch" />
+        </InstructionSection>
 
-        <div className="bw-divider" />
-        <section className="bw-scoring">
-          <h3>Scoring</h3>
-          {scoringRows.map(([label, points]) => (
-            <div key={label}>
-              <span>{label}</span>
-              <strong>{points}</strong>
-            </div>
-          ))}
+        <InstructionSection icon="hint" title="Bonus letters">
+          <p>{backwordOnboardingText("freeReveals", mode)}</p>
+          {!hard ? <BackwordRevealExamples kind="freeLetters" /> : null}
+        </InstructionSection>
+
+        <section className="game-instructions__section">
+          <label className="bw-mode-row">
+            <span>
+              <strong>Hard Mode - {hard ? "On" : "Off"}</strong>
+              <small>Turn on to play without bonus letters</small>
+            </span>
+            <input
+              aria-label="Hard Mode"
+              checked={hard}
+              onChange={(event) => onModeChange(event.target.checked ? "normal" : "easy")}
+              role="switch"
+              type="checkbox"
+            />
+          </label>
         </section>
+
+        <InstructionSection icon="scoring" title="Scoring">
+          <p>{backwordOnboardingText("scoring", mode)}</p>
+          <dl className="game-instructions__scoring">
+            {scoringRows.map(([label, points]) => (
+              <div key={label}><dt>{label}</dt><dd>{points}</dd></div>
+            ))}
+          </dl>
+          <p>Solves add points to your rolling 14-day rating.</p>
+        </InstructionSection>
       </div>
     </BackwordModal>
   );

@@ -47,7 +47,9 @@ struct BackwordRevealExamplesView: View {
                 freeLetterSection
             }
         }
+        .padding(AppLayout.keyboardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.appAccent.opacity(0.1), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
 
     private var freeLetterSection: some View {
@@ -97,7 +99,7 @@ struct BackwordRevealExamplesView: View {
     private func caption(_ description: LocalizedStringKey) -> some View {
         Text(description)
             .font(AppFont.backwordInstruction)
-            .foregroundStyle(Color.appTextSecondary)
+            .foregroundStyle(Color.appTextPrimary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

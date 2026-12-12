@@ -2129,6 +2129,12 @@ and clears any partially typed guess. Turning Hard Mode on can hide bonus letter
 that appear in none of the saved guesses at the correct position. Both modes use
 the same scoring and statistics rules.
 
+Backword’s iOS and web How to Play use Decifr’s section layout: accent-coloured
+icons, primary-colour body text, tinted example cards, dividers, and a spacious
+scoring table with the rolling 14-day rating explanation. Backword keeps its
+blue accent, five-guess scoring, Hard Mode toggle, and returning-player notice.
+The web instruction dialogs share their responsive sheet and close-button styles.
+
 How to Play places the BANTER example below the locked-letter rule and
 shows the BUNDLE walkthrough for wrong guesses 3 and 4 below the free-letter
 rule while Hard Mode is off. The walkthrough uses the live board's green
