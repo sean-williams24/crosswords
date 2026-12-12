@@ -3,17 +3,18 @@ import SwiftUI
 struct ProCrosswordCardIdentity: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     var showsDimensions = true
+    var alignment: HorizontalAlignment = .center
 
     var body: some View {
-        VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
+        VStack(alignment: alignment, spacing: AnagramHomeCardLayout.identitySpacing) {
             Text("PRO\nCROSSWORD")
                 .font(AppFont.clueLabel(AppLayout(sizeClass: sizeClass).isiPad ? 20 : 16))
                 .foregroundStyle(AppGradient.pro)
                 .tracking(3)
-                .padding(.trailing, -3)
+                .padding(.trailing, alignment == .center ? -3 : 0)
                 .lineLimit(2)
                 .minimumScaleFactor(0.35)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(alignment == .center ? .center : .leading)
                 .accessibilityLabel("Pro Crossword")
             if showsDimensions {
                 Text("13×13")

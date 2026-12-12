@@ -18,6 +18,7 @@
 		A5F010000000000000000109 /* DecifrDailyPuzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000009 /* DecifrDailyPuzzle.swift */; };
 		A5F020000000000000000101 /* DecifrStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000001 /* DecifrStats.swift */; };
 		A5F010000000000000000101 /* DecifrGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000001 /* DecifrGuess.swift */; };
+		7DA93B8B0000000000000001 /* HomeGamePreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000001 /* HomeGamePreviewSamples.swift */; };
 		A5F010000000000000000102 /* DecifrViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000002 /* DecifrViewModel.swift */; };
 		A5F010000000000000000103 /* DecifrView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000003 /* DecifrView.swift */; };
 		A5F010000000000000000113 /* DecifrNavigationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000013 /* DecifrNavigationBar.swift */; };
@@ -300,6 +301,10 @@
 		F10000000000000000000002 /* HomeCardIssueNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* HomeCardIssueNumber.swift */; };
 		F10000000000000000000004 /* HomeGameCardContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* HomeGameCardContent.swift */; };
 		F10000000000000000000006 /* HomeGameCardLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* HomeGameCardLayout.swift */; };
+		7DA93B8B0000000000000004 /* HomeGamePreviewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */; };
+		7DA93B8B0000000000000005 /* HomeGameLogoLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */; };
+		7DA93B8B0000000000000003 /* HomeGamePreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000003 /* HomeGamePreviewCard.swift */; };
+		7DA93B8B0000000000000002 /* HomeGamePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000002 /* HomeGamePreview.swift */; };
 		F10000000000000000000008 /* HomeGameCardFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* HomeGameCardFooter.swift */; };
 		F1000000000000000000000A /* HomeGameCardHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* HomeGameCardHeader.swift */; };
 		F1000000000000000000000C /* ProOnlyBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* ProOnlyBadge.swift */; };
@@ -352,6 +357,7 @@
 		A5F010000000000000000009 /* DecifrDailyPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrDailyPuzzle.swift; sourceTree = "<group>"; };
 		A5F020000000000000000001 /* DecifrStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrStats.swift; sourceTree = "<group>"; };
 		A5F010000000000000000001 /* DecifrGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrGuess.swift; sourceTree = "<group>"; };
+		7DA93B8A0000000000000001 /* HomeGamePreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreviewSamples.swift; sourceTree = "<group>"; };
 		A5F010000000000000000002 /* DecifrViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrViewModel.swift; sourceTree = "<group>"; };
 		A5F010000000000000000003 /* DecifrView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrView.swift; sourceTree = "<group>"; };
 		A5F010000000000000000013 /* DecifrNavigationBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrNavigationBar.swift; sourceTree = "<group>"; };
@@ -633,6 +639,10 @@
 		F10000000000000000000001 /* HomeCardIssueNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCardIssueNumber.swift; sourceTree = "<group>"; };
 		F10000000000000000000003 /* HomeGameCardContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardContent.swift; sourceTree = "<group>"; };
 		F10000000000000000000005 /* HomeGameCardLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardLayout.swift; sourceTree = "<group>"; };
+		7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreviewLayout.swift; sourceTree = "<group>"; };
+		7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameLogoLayout.swift; sourceTree = "<group>"; };
+		7DA93B8A0000000000000003 /* HomeGamePreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreviewCard.swift; sourceTree = "<group>"; };
+		7DA93B8A0000000000000002 /* HomeGamePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreview.swift; sourceTree = "<group>"; };
 		F10000000000000000000007 /* HomeGameCardFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardFooter.swift; sourceTree = "<group>"; };
 		F10000000000000000000009 /* HomeGameCardHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardHeader.swift; sourceTree = "<group>"; };
 		F1000000000000000000000B /* ProOnlyBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProOnlyBadge.swift; sourceTree = "<group>"; };
@@ -816,6 +826,7 @@
 				A8593FC71ACF6AF5027A308D /* MidwordPuzzle.swift */,
 				A84B19CBE925E605AAA62242 /* MidwordProgress.swift */,
 				A5F010000000000000000001 /* DecifrGuess.swift */,
+				7DA93B8A0000000000000001 /* HomeGamePreviewSamples.swift */,
 				A0B000000000000000000001 /* MidwordStatsHistory.swift */,
 				A0A000000000000000000018 /* AnagramCompletionPresentation.swift */,
 				A0A000000000000000000002 /* AnagramProgress.swift */,
@@ -992,6 +1003,10 @@
 				F10000000000000000000003 /* HomeGameCardContent.swift */,
 				F4E000013017000000000001 /* HomeGameCardsGrid.swift */,
 				F10000000000000000000005 /* HomeGameCardLayout.swift */,
+				7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */,
+				7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */,
+				7DA93B8A0000000000000003 /* HomeGamePreviewCard.swift */,
+				7DA93B8A0000000000000002 /* HomeGamePreview.swift */,
 				F10000000000000000000007 /* HomeGameCardFooter.swift */,
 				F10000000000000000000009 /* HomeGameCardHeader.swift */,
 				86E5C0092FA9211200A42156 /* WeeklyCrosswordCard.swift */,
@@ -1450,6 +1465,7 @@
 				A5F01000000000000000010E /* DecifrPracticeView.swift in Sources */,
 				A5F01000000000000000010F /* DecifrHomeCard.swift in Sources */,
 				A5F010000000000000000101 /* DecifrGuess.swift in Sources */,
+				7DA93B8B0000000000000001 /* HomeGamePreviewSamples.swift in Sources */,
 				A5F010000000000000000102 /* DecifrViewModel.swift in Sources */,
 				A5F010000000000000000103 /* DecifrView.swift in Sources */,
 				A5F010000000000000000113 /* DecifrNavigationBar.swift in Sources */,
@@ -1532,6 +1548,10 @@
 				F10000000000000000000004 /* HomeGameCardContent.swift in Sources */,
 				F4E000023017000000000001 /* HomeGameCardsGrid.swift in Sources */,
 				F10000000000000000000006 /* HomeGameCardLayout.swift in Sources */,
+				7DA93B8B0000000000000004 /* HomeGamePreviewLayout.swift in Sources */,
+				7DA93B8B0000000000000005 /* HomeGameLogoLayout.swift in Sources */,
+				7DA93B8B0000000000000003 /* HomeGamePreviewCard.swift in Sources */,
+				7DA93B8B0000000000000002 /* HomeGamePreview.swift in Sources */,
 				F10000000000000000000008 /* HomeGameCardFooter.swift in Sources */,
 				F1000000000000000000000A /* HomeGameCardHeader.swift in Sources */,
 				86E5C00E2FA94D8A00A42156 /* StreakButton.swift in Sources */,

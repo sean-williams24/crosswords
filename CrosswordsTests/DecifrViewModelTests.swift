@@ -6,6 +6,15 @@ import Testing
 @MainActor
 @Suite("Decifr rounds")
 struct DecifrViewModelTests {
+    @Test("Decifr issue numbers follow the release calendar on both sides of the year boundary")
+    func homeIssueNumber() {
+        #expect(DecifrDailyPuzzle(date: "2026-12-06", answer: "LETTER").issueNumber == nil)
+        #expect(DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER").issueNumber == 1)
+        #expect(DecifrDailyPuzzle(date: "2026-12-12", answer: "LETTER").issueNumber == 6)
+        #expect(DecifrDailyPuzzle(date: "2027-01-01", answer: "LETTER").issueNumber == 26)
+        #expect(DecifrDailyPuzzle(date: "2027-02-31", answer: "LETTER").issueNumber == nil)
+    }
+
     @Test("Decifr has a Home card status before the first puzzle loads")
     func homeStatusBeforePuzzleLoads() {
         let model = DecifrDayViewModel()
@@ -146,7 +155,7 @@ struct DecifrViewModelTests {
         #expect(model.draft.isEmpty)
         #expect(model.boardMessage == nil)
         submit("TELLER", to: model)
-        #expect(model.boardMessage == "You’ve already tried that word.")
+        #expect(model.boardMessage == "You’ve already tried that word")
         #expect(model.invalidWordMessage == nil)
         #expect(model.draft == "TELLER")
         #expect(model.guesses.map(\.word) == ["TELLER"])
@@ -169,7 +178,7 @@ struct DecifrViewModelTests {
         }
 
         submit("ZZZZZZ", to: model)
-        #expect(model.invalidWordMessage == "Not a valid word.")
+        #expect(model.invalidWordMessage == "Not a valid word")
         #expect(model.boardMessage == nil)
 
         for await _ in changes {
@@ -264,7 +273,7 @@ struct DecifrViewModelTests {
 
         let rejected = submit("ZZZZZZ", to: model)
         #expect(rejected == nil)
-        #expect(model.invalidWordMessage == "Not a valid word.")
+        #expect(model.invalidWordMessage == "Not a valid word")
         #expect(model.boardMessage == nil)
         #expect(writes.isEmpty)
         for _ in model.draft { model.deleteLetter() }

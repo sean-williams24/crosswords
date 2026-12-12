@@ -631,7 +631,13 @@ struct HomeView: View {
         case .midword:
             midwordCard
         case .decifr:
-            DecifrHomeCard(status: decifrDay.homeStatus(for: accountService.userID), streak: ratingService.decifrStreak) {
+            let isCurrentAccount = decifrDay.account == accountService.userID
+            DecifrHomeCard(
+                status: decifrDay.homeStatus(for: accountService.userID),
+                streak: ratingService.decifrStreak,
+                issueNumber: isCurrentAccount ? decifrDay.puzzle?.issueNumber : nil,
+                score: isCurrentAccount ? decifrDay.game?.dailyScore : nil
+            ) {
                 navigateToDailyChallenge(.decifr)
             }
             .modifier(HomeDailyChallengeCardHighlight(

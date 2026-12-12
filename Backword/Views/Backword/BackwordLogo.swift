@@ -7,12 +7,19 @@ struct BackwordLogo: View {
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric var frame: CGFloat = 38
     var forceDark: Bool = false
+    var fitsHomeCardArtwork = false
 
     var body: some View {
-        Image(logoName)
-            .resizable()
-            .scaledToFit()
-            .frame(height: frame)
+        if fitsHomeCardArtwork {
+            HomeGameLogoLayout(artwork: .backword, idealImageHeight: frame) {
+                Image(logoName).resizable()
+            }
+        } else {
+            Image(logoName)
+                .resizable()
+                .scaledToFit()
+                .frame(height: frame)
+        }
     }
 
     private var logoName: String {

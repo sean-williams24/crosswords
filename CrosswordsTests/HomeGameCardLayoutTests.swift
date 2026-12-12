@@ -10,6 +10,105 @@ import AppKit
 
 @Suite("Home card identity alignment")
 struct HomeGameCardLayoutTests {
+    @MainActor
+    @Test("Enhanced cards align branding and issues at the leading edge and keep badges together at the bottom")
+    func enhancedCardAlignment() {
+        #if canImport(UIKit)
+        let title = UIView()
+        let issue = UIView()
+        let status = UIView()
+        let streak = UIView()
+        let card = HomeGamePreviewCard(game: .quickCrossword, minimumHeight: AppLayout.cardHeightSmall) {
+            CardRegionMarker(view: title).frame(width: 80, height: 30)
+        } issue: {
+            CardRegionMarker(view: issue).frame(width: 28, height: 16)
+        } score: {
+            EmptyView()
+        } status: {
+            CardRegionMarker(view: status).frame(width: 40, height: 24)
+        } streak: {
+            CardRegionMarker(view: streak).frame(width: 28, height: 24)
+        }
+        .environment(\.dynamicTypeSize, .large)
+        .frame(width: 350)
+        let host = UIHostingController(rootView: card)
+        let size = host.sizeThatFits(in: CGSize(width: 350, height: 10_000))
+        let frames = withLaidOutHostingController(host, size: size) {
+            [title, issue, status, streak].map { $0.convert($0.bounds, to: host.view) }
+        }
+
+        #expect(size.height == AppLayout.cardHeightSmall)
+        #expect(abs(frames[0].minX - frames[1].minX) < 0.5)
+        #expect(abs(frames[1].minY - frames[0].maxY - 4) < 0.5)
+        #expect(abs(frames[2].midY - frames[3].midY) < 0.5)
+        #expect(frames[2].maxX <= frames[3].minX)
+        #expect(abs(frames[2].maxY - (size.height - AnagramHomeCardLayout.verticalPadding)) < 1)
+        #endif
+    }
+
+    @MainActor
+    @Test("Home cards keep four points between scaled logo artwork and the issue label",
+          arguments: [HomeGamesLayout.Game.backword, .midword], [DynamicTypeSize.large, .accessibility1])
+    func logoIssueSpacing(game: HomeGamesLayout.Game, textSize: DynamicTypeSize) {
+        #if canImport(UIKit)
+        let logo = UIView()
+        let issue = UIView()
+        let artwork: HomeGameLogoLayout.Artwork = game == .backword ? .backword : .midword
+        let card = HomeGamePreviewCard(game: game, minimumHeight: AppLayout.cardHeightSmall) {
+            HomeGameLogoLayout(artwork: artwork, idealImageHeight: AppLayout.homeCardLogoHeight) {
+                GeometryReader { geometry in
+                    CardRegionMarker(view: logo).frame(width: geometry.size.width, height: geometry.size.height)
+                }
+            }
+        } issue: {
+            CardRegionMarker(view: issue).frame(width: 28, height: 16)
+        } score: {
+            EmptyView()
+        } status: {
+            Color.clear.frame(width: 40, height: 24)
+        } streak: {
+            EmptyView()
+        }
+        .environment(\.dynamicTypeSize, textSize)
+        .frame(width: 180)
+        let host = UIHostingController(rootView: card)
+        let size = host.sizeThatFits(in: CGSize(width: 180, height: 10_000))
+        let (logoFrame, issueFrame) = withLaidOutHostingController(host, size: size) {
+            (logo.convert(logo.bounds, to: host.view), issue.convert(issue.bounds, to: host.view))
+        }
+        let artworkBottom = logoFrame.minY + logoFrame.height * artwork.bounds.maxY / artwork.size.height
+
+        #expect(logoFrame.height > 0)
+        #expect(abs(issueFrame.minY - artworkBottom - 4) < 0.5)
+        #endif
+    }
+
+    @Test("The preview leaves room for card details at compact and regular widths",
+          arguments: [CGFloat(244), 320, 600])
+    func enhancedCardColumns(width: CGFloat) {
+        let columns = HomeGamePreviewLayout.columnWidths(for: width)
+        #expect(abs(columns.leading + columns.spacing + columns.preview - width) < 0.5)
+        #expect(columns.preview > 0 && columns.preview <= AppLayout.homeGamePreviewMaxWidth)
+        #expect(columns.leading > columns.preview)
+    }
+
+    @Test("Illustrative crossword numbers follow the sample Across and Down starts")
+    func previewCrosswordClueNumbers() {
+        let quick = HomeGamePreviewSamples.quickCrossword.flatMap { $0 }
+        let pro = HomeGamePreviewSamples.proCrossword.flatMap { $0 }
+        #expect(quick.indices.filter { quick[$0].clueNumber != nil } == [0, 1, 3, 5, 7, 10, 14, 16, 20, 23])
+        #expect(pro.indices.filter { pro[$0].clueNumber != nil } == [0, 1, 3, 4, 7, 9, 13, 15, 19, 23, 25, 28, 31, 33, 37, 41, 43, 47])
+        #expect(pro.compactMap(\.clueNumber) == Array(1...18))
+    }
+
+    @Test("The letter previews use the example feedback")
+    func previewLetterFeedback() {
+        #expect(HomeGamePreviewSamples.backwordLockedIndices == [0, 2])
+        #expect(HomeGamePreviewSamples.decifrGuesses.map(\.word) == ["DIRECT", "DEICER", "DECIFR"])
+        #expect(HomeGamePreviewSamples.decifrGuesses.last?.feedback == Array(repeating: .rightPlace, count: 6))
+        #expect(HomeGamePreviewSamples.anagramLetters.sorted() == "ANAGRAM".sorted())
+    }
+
     @Test("Decifr is the first Home game in both grid layouts")
     func decifrAppearsFirst() {
         #expect(HomeGamesLayout.games.first == .decifr)

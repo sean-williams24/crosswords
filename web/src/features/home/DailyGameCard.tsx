@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { DashboardStatus } from "./backwordStatus";
 import { DashboardStatusLabel } from "./DashboardStatusLabel";
-import { HomeGameIssueNumber } from "./HomeGameIssueNumber";
+import { HomeGameCardHeading } from "./HomeGameCardHeading";
 import { HomeGamePreview } from "./HomeGamePreview";
 
 type DailyGameCardProps = {
@@ -44,9 +44,9 @@ export function DailyGameCard({
     <Link aria-label={issueNumber === null ? title : `${title}, issue #${issueNumber}`} className={`home-game-card ${className}`} to={destination}>
       <HomeGameStreak streak={streak} />
       <div className="home-game-card__identity">
-        {children}
-        <p className="home-game-card__title">{title}</p>
-        {description ? <p className="home-game-card__description">{description}</p> : null}
+        <HomeGameCardHeading issueNumber={issueNumber}>
+          {children ?? <span className="home-game-card__title">{title}</span>}
+        </HomeGameCardHeading>
       </div>
       {preview ? <HomeGamePreview game={preview} /> : null}
       <div className="home-game-card__details">
@@ -56,7 +56,7 @@ export function DailyGameCard({
           </div>
         ) : null}
         <DashboardStatusLabel status={status} />
-        <HomeGameIssueNumber issueNumber={issueNumber} />
+        {description ? <p className="home-game-card__description">{description}</p> : null}
       </div>
     </Link>
   );

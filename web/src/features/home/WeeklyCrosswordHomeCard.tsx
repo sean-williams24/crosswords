@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { HomeGameScore } from "./DailyGameCard";
-import { HomeGameIssueNumber } from "./HomeGameIssueNumber";
+import { HomeGameCardHeading } from "./HomeGameCardHeading";
 import { HomeGamePreview } from "./HomeGamePreview";
 import { HomeGameStreak } from "./HomeGameStreak";
 import type { DashboardStatus } from "./backwordStatus";
@@ -22,8 +22,9 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
     >
       <HomeGameStreak streak={streak} unit="week" />
       <span className="weekly-card__identity">
-        <span className="weekly-card__title">PRO CROSSWORD</span>
-        <small className="weekly-card__description">13×13</small>
+        <HomeGameCardHeading issueNumber={issueNumber} issueClassName="weekly-card__issue">
+          <span className="weekly-card__title">PRO CROSSWORD</span>
+        </HomeGameCardHeading>
       </span>
       <HomeGamePreview game="weekly" />
       <span className="weekly-card__details">
@@ -31,7 +32,7 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
         <span className="weekly-card__status">
           <span className={`home-status home-status--${isPro ? status.tone : "pro-only"}`}>{isPro ? status.label : "Unlock"}</span>
         </span>
-        <HomeGameIssueNumber className="weekly-card__issue" issueNumber={issueNumber} />
+        <small className="weekly-card__description">13×13</small>
       </span>
     </Link>
   );

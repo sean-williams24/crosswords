@@ -57,6 +57,7 @@ targets:
       - path: CrosswordsTests/DeferredAdConsentTests.swift
       - path: CrosswordsTests/AnalyticsStartupServiceTests.swift
       - path: CrosswordsTests/CompletedBackwordCardLayoutTests.swift
+      - path: CrosswordsTests/HomeGameCardLayoutTests.swift
       - path: CrosswordsTests/TimedGameStartLayoutTests.swift
       - path: CrosswordsTests/TimedMidwordTests.swift
       - path: CrosswordsTests/DecifrViewModelTests.swift

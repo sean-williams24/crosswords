@@ -4,7 +4,7 @@ import { DailyGameCard } from "./DailyGameCard";
 import { HomeGameIssueNumber } from "./HomeGameIssueNumber";
 
 describe("DailyGameCard", () => {
-  it("groups crossword dimensions beneath the centred title", () => {
+  it("groups the issue with the title and puts the crossword size in the footer", () => {
     render(
       <MemoryRouter>
         <DailyGameCard
@@ -26,15 +26,9 @@ describe("DailyGameCard", () => {
     expect(identity).not.toBeNull();
     expect(details).not.toBeNull();
     expect(within(identity as HTMLElement).getByText("Quick Crossword")).toBeInTheDocument();
-    expect(within(identity as HTMLElement).getByText("9×9").parentElement).toBe(identity);
-    expect(within(card).getByText("9×9")).toHaveClass("home-game-card__description");
-    expect(within(identity as HTMLElement).queryByLabelText("Issue #123")).not.toBeInTheDocument();
-    expect(within(card).getByLabelText("Issue #123").parentElement).toBe(details);
-    expect(Array.from((identity as HTMLElement).children).map((child) => child.className)).toEqual([
-      "home-game-card__title",
-      "home-game-card__description"
-    ]);
-    expect(within(details as HTMLElement).queryByText("9×9")).not.toBeInTheDocument();
+    expect(within(identity as HTMLElement).queryByText("9×9")).not.toBeInTheDocument();
+    expect(within(details as HTMLElement).getByText("9×9")).toHaveClass("home-game-card__description");
+    expect(within(card).getByText("Quick Crossword").nextElementSibling).toBe(within(card).getByLabelText("Issue #123"));
     expect(details?.querySelector(".home-status")).toBe(within(card).getByLabelText("Status: New"));
   });
 

@@ -489,7 +489,7 @@ must be retained when an existing Backword entry is replaced.
 Midword issue numbers are assigned at publication and never reused or renumbered.
 The `midword_puzzles.date` value is the local-calendar release key. Like other
 daily games, only a win completed on that release date earns rating points.
-Decifr's web Home card numbers each calendar day from its first release.
+Decifr's Home cards number each calendar day from its first release.
 December 7, 2026 is issue #1. The puzzle's release date supplies the number
 even from an offline cache, and a missed release leaves a gap in the sequence.
 
@@ -586,11 +586,8 @@ alpha mask is filled with semantic green above a 49% vertical split and white
 below it. Light Mode retains the original green-and-black image. The separate
 Home-card wordmark is unchanged.
 
-The Midword Home card matches Anagram's layout and typography: its logo is
-centred horizontally and vertically, its issue number stays at the bottom-right,
-status stays at the bottom centre, and completed score stays at the bottom-left,
-with the same spacing and padding. It
-uses a dedicated semantic foreground: white text and a translucent white status
+The Midword Home card shares Anagram's preview layout, with its logo above
+the issue number. On iOS it uses a dedicated semantic foreground: white text and a translucent white status
 badge in Light Mode, retaining the existing black foreground in Dark Mode.
 Gameplay controls continue to use their separate on-accent colour.
 Empty progress is New; a started timer or existing legacy guesses are In
@@ -1071,9 +1068,8 @@ width and gives every game card the tallest measured height in both one- and
 two-column layouts. The full Archive card shares that height in two columns.
 Dynamic Type, loading, errors, and completed states can increase that shared
 height, including when the current logo, cells, and footer exceed the minimum;
-smaller text or
-wider columns can reduce it again. Cards fill the proposed height only inside
-this grid, keeping centred branding and bottom-aligned footers. The compact
+smaller text or wider columns can reduce it again. Cards fill the proposed
+height inside this grid, keeping branding at the top and status at the bottom. The compact
 archive upsell between Quick Crossword and Midword retains its own height and
 does not affect game-card sizing; hiding it removes its slot and extra spacing.
 
@@ -1081,7 +1077,7 @@ At maximum scroll, the last iOS Home card sits one game-card spacing (20 points)
 above the visible tab bar. The bottom safe-area inset already reserves the bar,
 so scroll-content bottom padding subtracts the bar's top padding from that gap.
 
-From 681px up to 1136px, web Home uses three columns. Decifr, Backword, and
+Above 540px and below 1136px, web Home uses three columns. Decifr, Backword, and
 Midword form the first row. Anagram, Quick Crossword, and Pro Crossword form
 the second row, followed by a compact, full-width Archive. At 1136px and
 above, Home uses four columns in a grid capped at 1120px. Anagram joins the
@@ -1100,7 +1096,7 @@ reserve the collapsed Word of the Day position.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
 Anagram retains its slot while the issue number is unavailable.
 At 1136px and wider, the rows containing games match heights with a 304px
-minimum. From 681px to below 1136px, the detailed game cards have a 276px
+minimum. Above 540px and below 1136px, the detailed game cards have a 276px
 minimum and the three-column grid is capped at 804px.
 The game cards use decorative board previews made from fixed sample cells
 independent of the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
@@ -1117,12 +1113,14 @@ Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
 sample answer DECIFR. Three empty rows fade toward the top of the board. The detailed cards use
 each game's background and the Pro Crossword border.
 Archive uses the same icon and title typography at all widths.
-The preview panel uses a dark surface in both themes. Status, score, and
-issue number share a footer. On wider screens, game branding sits above the
-preview with the streak beside the title.
+The preview panel uses a dark surface in both themes. On wider screens, game
+branding and the issue number sit above the preview, with the streak beside
+the heading. Status and any earned score stay in the footer, with crossword
+grid sizes at its trailing edge. Above 540px through 680px, the streak sits
+beside the issue label so the title can use the full card width.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
-At mobile widths up to 680px, Word of the Day comes first, followed by Decifr
+At widths of 540px and below, Word of the Day comes first, followed by Decifr
 (when available), Backword, Quick Crossword, Archive, Midword, Anagram, and
 Pro Crossword in one column. The title or logo sits at the top of the
 leading side, with the issue number and earned score underneath when
@@ -1137,15 +1135,19 @@ individual game archive buttons are removed. Its centred title and icon have
 link's accessible description. The Archive card has a thin outline drawn inside
 its bounds, using white on mobile and the theme border colour on wider screens.
 
-On iOS, each game's main logo or title is centred horizontally and
-vertically within its Home card. Completed iOS Backword centres its logo and
-revealed word together in the space above the footer, independently of the
-top-right streak. Taller iPad and shared grid cards split extra space evenly
-above and below this group; compact iPhone cards retain their existing fit.
-All five game cards show their own positive current streak at the top-right;
-zero streaks are hidden. On iOS, tapping a streak badge shows a popover using
-the dark surface and its light primary text in either appearance. Anagram's
-streak badge and game-opening button are separate controls.
+On iOS, all six game cards use the same decorative sample boards as the web.
+The board is on the trailing side in the iPhone and iPad game grids. The title
+or visible logo, issue number, and earned score align above the bottom row,
+where status and positive streak sit together. Crossword dimensions sit
+toward the preview and move onto a second line when the row needs more room.
+Completed Backword retains its revealed word or failure markers alongside the
+preview. At accessibility text sizes the preview stacks below the title and
+issue number, with the streak above and status and score below. Every game
+card spaces its title or logo four points on iOS and four CSS pixels on web
+above the issue label. The Backword and Midword logos exclude transparent
+bottom padding from that measurement. Tapping a streak badge
+shows a popover using the dark surface and its light primary text in either
+appearance. Anagram's streak badge and game-opening button are separate controls.
 Web badges share `HomeGameStreak`: a compact 26px
 pill, bold 11px count, Lucide's outline Flame SVG, and subtle tinted background.
 The flame uses `currentColor` for its stroke, retaining the orange default and
@@ -1156,31 +1158,11 @@ Anagram's flame inherits its count colour, matching iOS: near-black in Dark Mode
 and white in Light Mode, using the shared Anagram on-accent palette.
 They have no outline in either theme; game-specific count colours remain legible
 on Anagram, Midword, and Pro cards. Backword and Midword use the same account-scoped release-day
-statistics as their Stats screens; weekly crossword counts consecutive release
-weeks. Points stay at the bottom-left,
-status at the bottom centre, and issue numbers at the bottom-right. The top
-badges and
-bottom footer stay independent of the centred branding; footer side regions
-reserve equal widths so badges do not shift the centred status.
-When a footer cannot fit horizontally, including at larger Dynamic Type sizes,
-its side information moves below status, keeping points left-aligned and the
-issue number right-aligned.
-Pro-only and loading states use the same arrangement.
-
-Normal Home cards keep Anagram and Midword's compact height: 144 points on iPhone
-and 194 on iPad (144px on web). Larger accessibility text can grow them to prevent
-overlap. Quick Crossword's `9×9` and Pro Crossword's `13×13` sit beneath
-their titles in the same identity group, centred as one view within the card.
-Crossword groups use the available space between the top streak and bottom
-status without adding extra row gaps, retaining the compact card height.
-Backword's completed word stays below its logo in that centred group. The iOS Backword
-Home logo uses a 56-point base height, with 32-point letter cells and 4-point content gaps
-to retain the compact completed card height.
-Letter spacing is balanced at title edges, and title lines contain no trailing spaces.
-The iOS layout identifies regions using layout values rather than array
-positions: SwiftUI can omit an `EmptyView` or an inactive conditional region
-during loading and previews. Absent regions measure as zero. Header spacers
-anchor the streak to the trailing edge even when the centre is an `EmptyView`.
+statistics as their Stats screens. Weekly crossword counts consecutive release
+weeks. Normal Home cards keep Anagram and Midword's compact height of 144
+points on iPhone and 194 on iPad. Cards can grow for completion details and
+larger text. Backword's completed answer falls back to text when the letter
+cells cannot fit.
 
 Web cards and their loading placeholders use a 144px minimum height to match
 compact iOS cards; longer content can grow them. On iOS, Midword's Home logo
@@ -1190,8 +1172,8 @@ The card grows to keep the logo clear of its badges
 and footer. Web Backword uses a 48px logo height and Midword uses 40px. Backword uses smaller vertical
 content gaps to fit the larger logo within the existing card height. The web Midword Home card uses the
 unchanged iOS `MidwordLogoLight` image (white MID and black WORD) in both themes,
-without a colour filter. iOS cards share `HomeGameCardContent`,
-`HomeGameCardHeader`, and `HomeGameCardFooter` for this arrangement.
+without a colour filter. On iOS, `HomeGamePreviewCard` sizes the preview and
+places metadata and badges consistently across the six cards.
 
 Pro Crossword retains its gold gradient and border, Pro navigation, and non-Pro
 paywall behaviour. The locked Home card shows an “Unlock” badge on iOS and web.
@@ -2056,7 +2038,9 @@ Backword keeps its onboarding-first behaviour: the Backword ad gate is skipped u
 
 Daily and weekly crossword cards display summary scores from `HomeViewModel`, not by reading progress files directly in the view. Cards ask the view model to refresh saved `UserProgress` when they appear; scores fall back to the loaded puzzle's clue count if legacy progress has no `totalClues` metadata. Weekly cards use `UserStats.currentStreak(isWeekly: true)` for their streak display.
 
-The Backword card uses the same stats row shape, but its score is hidden until `BackwordProgress.isComplete` because Backword only awards points at the end of a game. Its status stays at the bottom centre before and after completion, with points at the bottom-left and streak at the top-right. When the footer cannot fit horizontally, points and the issue number move below the centred status.
+The Backword card shows its score once `BackwordProgress.isComplete`, because
+Backword awards points at the end of a game. Its completion status and streak
+share the bottom row in the preview layout.
 
 Backword archive rows keep the guess-count status label after a win. On-time wins use the same solved gold as on-time crossword archive completions, while wins finished on a later local release date use the normal correct green. Only Backwords completed on their local release date contribute points or update Backword statistics; archive completions remain visible in progress but score zero.
 
@@ -2356,11 +2340,8 @@ The game screen centres the Anagram title and issue label together across the
 available content width on both iOS and web, including before Start.
 The shared Anagram action button caps Dynamic Type at Large so Start and all
 five gameplay controls keep their full labels in the fixed-width button rows.
-The Anagram Home card centres its title horizontally and vertically, with the
-issue number independently at the bottom-right, streak at the top-right, status at
-the bottom centre, and score at the bottom-left. These regions stay in separate rows at every Dynamic Type
-size. The title scales within the available card width so neither the loaded
-card nor its placeholder widens the Home scroll content. The card
+The Anagram Home card scales its title within the preview layout. Loaded and
+placeholder cards both fit the available Home width. The card
 uses a dedicated semantic background colour so Home can match the web card without
 changing the orange used by Anagram gameplay, stats, completion, archive, or
 sharing. Its default appearance matches the existing light card orange; its

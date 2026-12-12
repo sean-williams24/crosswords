@@ -43,16 +43,16 @@ struct DailyCrosswordCard: View {
     }
 
     private var content: some View {
-        HomeGameCardContent(minimumHeight: appLayout.cardHeight, spacing: .zero) {
+        HomeGamePreviewCard(game: .quickCrossword, minimumHeight: appLayout.cardHeight) {
             identityView
-        } details: {
-            detailsView
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle)
-            }
+        } issue: {
+            issueLabel
+        } score: {
+            scoreView
+        } status: {
+            statusView
+        } streak: {
+            StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle)
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .background(DailyHomeCardBackground(game: .crossword))
@@ -62,19 +62,12 @@ struct DailyCrosswordCard: View {
     }
 
     private var identityView: some View {
-        VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
-            Text("QUICK\nCROSSWORD")
-                .font(AppFont.clueLabel(appLayout.isiPad ? 20 : 16))
-                .foregroundColor(.dailyCardTitle)
-                .tracking(3)
-                .padding(.trailing, -3)
-                .lineLimit(2)
-                .minimumScaleFactor(0.35)
-                .multilineTextAlignment(.center)
-            Text("9×9")
-                .font(AppFont.caption())
-                .foregroundColor(.dailyCardDescription)
-        }
+        Text("QUICK\nCROSSWORD")
+            .font(AppFont.clueLabel(appLayout.isiPad ? 20 : 16))
+            .foregroundColor(.dailyCardTitle)
+            .tracking(3)
+            .lineLimit(2)
+            .minimumScaleFactor(0.35)
     }
 
     @ViewBuilder
@@ -84,26 +77,21 @@ struct DailyCrosswordCard: View {
         }
     }
 
-    private var detailsView: some View {
-        HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-            scoreView
-        } status: {
-            if viewModel.state == .loading {
-                ProgressView()
-            } else if viewModel.todaysPuzzle == nil {
-                Text("Failed to fetch today's crossword.\nTap here to try again.")
-                    .font(AppFont.caption())
-                    .foregroundColor(.appTextSecondary)
-                    .multilineTextAlignment(.center)
-            } else {
-                StatusLabelView(
-                    status: viewModel.puzzleStatus,
-                    textStyle: DailyCrosswordCardStatusStyle.textStyle(for: viewModel.puzzleStatus),
-                    borderStyle: badgeBorderStyle
-                )
-            }
-        } issue: {
-            issueLabel
+    @ViewBuilder
+    private var statusView: some View {
+        if viewModel.state == .loading {
+            ProgressView()
+        } else if viewModel.todaysPuzzle == nil {
+            Text("Failed to fetch today's crossword.\nTap here to try again.")
+                .font(AppFont.caption())
+                .foregroundColor(.appTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            StatusLabelView(
+                status: viewModel.puzzleStatus,
+                textStyle: DailyCrosswordCardStatusStyle.textStyle(for: viewModel.puzzleStatus),
+                borderStyle: badgeBorderStyle
+            )
         }
     }
 

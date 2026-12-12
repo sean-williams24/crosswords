@@ -27,16 +27,16 @@ struct MidwordCard: View {
     }
 
     private var cardContent: some View {
-        HomeGameCardContent(minimumHeight: appLayout.cardHeight) {
-            MidwordHomeCardLogo()
-        } details: {
-            detailsView
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                StreakButton(streak: currentStreak, textColor: .midwordHomeCardForeground)
-            }
+        HomeGamePreviewCard(game: .midword, minimumHeight: appLayout.cardHeight) {
+            MidwordHomeCardLogo(fitsHomeCardArtwork: true)
+        } issue: {
+            issueLabel
+        } score: {
+            if puzzle != nil { scoreLabel }
+        } status: {
+            statusView
+        } streak: {
+            StreakButton(streak: currentStreak, textColor: .midwordHomeCardForeground)
         }
         .foregroundStyle(Color.midwordHomeCardForeground)
         .background {
@@ -52,20 +52,15 @@ struct MidwordCard: View {
         }
     }
 
-    private var detailsView: some View {
-        HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-            if puzzle != nil { scoreLabel }
-        } status: {
-            if puzzle != nil {
-                statusLabel
-            } else if isLoading {
-                ProgressView().tint(.midwordHomeCardForeground)
-            } else if loadFailed {
-                Button("Try again", action: retry)
-                    .font(AppFont.caption().bold())
-            }
-        } issue: {
-            issueLabel
+    @ViewBuilder
+    private var statusView: some View {
+        if puzzle != nil {
+            statusLabel
+        } else if isLoading {
+            ProgressView().tint(.midwordHomeCardForeground)
+        } else if loadFailed {
+            Button("Try again", action: retry)
+                .font(AppFont.caption().bold())
         }
     }
 

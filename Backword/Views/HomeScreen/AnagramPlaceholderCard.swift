@@ -23,10 +23,16 @@ struct AnagramPlaceholderCard: View {
     }
 
     private var content: some View {
-        HomeGameCardContent(minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .anagram, minimumHeight: appLayout.cardHeight) {
             title
-        } details: {
+        } issue: {
+            EmptyView()
+        } score: {
+            EmptyView()
+        } status: {
             detail
+        } streak: {
+            EmptyView()
         }
         .foregroundStyle(Color.anagramOnOrange)
         .background(DailyHomeCardBackground(game: .anagram))
@@ -37,7 +43,6 @@ struct AnagramPlaceholderCard: View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
             .tracking(3)
-            .padding(.trailing, -3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
     }
@@ -48,15 +53,14 @@ struct AnagramPlaceholderCard: View {
                 ProgressView()
                     .tint(.anagramOnOrange)
             } else {
-                VStack(alignment: .center, spacing: AnagramHomeCardLayout.contentSpacing) {
+                VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
                     Text("Failed to load today's puzzle.")
                         .font(AppFont.caption())
                     Label("Tap to retry", systemImage: "arrow.clockwise")
                         .font(AppFont.caption().bold())
                 }
-                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .bottom)
     }
 }

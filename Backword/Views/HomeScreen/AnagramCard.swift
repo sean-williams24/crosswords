@@ -12,20 +12,24 @@ struct AnagramCard: View {
     }
 
     var body: some View {
-        HomeGameCardContent(minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .anagram, minimumHeight: appLayout.cardHeight) {
             identityView
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-        } details: {
-            detailsView
+        } issue: {
+            issueLabel
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                streakButton
-            }
+        } score: {
+            scoreLabel
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } status: {
+            statusLabel
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } streak: {
+            streakButton
         }
         .foregroundStyle(Color.anagramOnOrange)
         .background {
@@ -43,23 +47,12 @@ struct AnagramCard: View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
             .tracking(3)
-            .padding(.trailing, -3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
     }
 
     private var issueLabel: some View {
         HomeCardIssueNumber(issueNumber: puzzle.puzzleNumber, color: .anagramOnOrange)
-    }
-
-    private var detailsView: some View {
-        HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-            scoreLabel
-        } status: {
-            statusLabel
-        } issue: {
-            issueLabel
-        }
     }
 
     private var statusLabel: some View {

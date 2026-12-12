@@ -34,32 +34,28 @@ struct BackwordCard: View {
     }
 
     private var cardContainer: some View {
-        HomeGameCardContent(
-            minimumHeight: appLayout.cardHeight,
-            identityPosition: progress?.isComplete == true ? .aboveFooter : .center,
-            spacing: AnagramHomeCardLayout.identitySpacing
-        ) {
-            BackwordLogo(frame: AppLayout.homeCardLogoHeight, forceDark: true)
-        } details: {
-            bottomStatsView
-        } accessory: {
-            if let progress, progress.isComplete {
-                completedPuzzleContent(progress: progress)
+        HomeGamePreviewCard(game: .backword, minimumHeight: appLayout.cardHeight) {
+            BackwordLogo(frame: AppLayout.homeCardLogoHeight, forceDark: true, fitsHomeCardArtwork: true)
+        } issue: {
+            issueNumberLabel
+        } score: {
+            completionDetails
+        } status: {
+            if progress?.isComplete == true {
+                statusLabel
             } else if service.isLoading {
-                loadingView
+                ProgressView()
             } else if service.todaysWord == nil {
                 errorView
+            } else {
+                statusLabel
             }
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                StreakButton(
-                    streak: statsService.stats.liveCurrentStreak,
-                    backgroundStyle: .inProgress,
-                    borderStyle: badgeBorderStyle
-                )
-            }
+        } streak: {
+            StreakButton(
+                streak: statsService.stats.liveCurrentStreak,
+                backgroundStyle: .inProgress,
+                borderStyle: badgeBorderStyle
+            )
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .background(DailyHomeCardBackground(game: .backword))
@@ -73,13 +69,13 @@ struct BackwordCard: View {
         }
     }
 
-    private var bottomStatsView: some View {
-        HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-            scoreView
-        } status: {
-            statusLabel
-        } issue: {
-            issueNumberLabel
+    @ViewBuilder
+    private var completionDetails: some View {
+        if let progress, progress.isComplete {
+            VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
+                scoreView
+                completedPuzzleContent(progress: progress)
+            }
         }
     }
 
@@ -125,11 +121,10 @@ struct BackwordCard: View {
     }
 
     private var errorView: some View {
-        VStack(alignment: .center, spacing: 8) {
+        VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
             Text("Failed to load today's puzzle.")
                 .font(AppFont.caption())
                 .foregroundColor(.appTextSecondary)
-                .multilineTextAlignment(.center)
 
             HStack(spacing: 4) {
                 Image(systemName: "arrow.clockwise")
@@ -138,7 +133,7 @@ struct BackwordCard: View {
             .font(AppFont.caption().bold())
             .foregroundColor(.appAccent)
         }
-        .padding(.bottom, 16)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func retryFetch() {
@@ -152,16 +147,6 @@ struct BackwordCard: View {
             return "Guess the 6-letter word"
         }
         return "\(progress.guesses.count) / 5 guesses"
-    }
-
-    private var loadingView: some View {
-        HStack {
-            Spacer()
-            ProgressView()
-            Spacer()
-        }
-        .frame(height: 34)
-        .padding(.bottom, 20)
     }
 
     @ViewBuilder
@@ -199,11 +184,18 @@ struct BackwordCard: View {
 
     @ViewBuilder
     private func completedPuzzleContent(progress: BackwordProgress) -> some View {
-        VStack(spacing: 8) {
-            if progress.isFailed {
-                guessCounter
-            } else {
+        if progress.isFailed {
+            guessCounter
+                .accessibilityHidden(true)
+        } else {
+            ViewThatFits(in: .horizontal) {
                 todaysWordView
+                if let word = service.todaysWord, progress.isWon {
+                    Text(word.word.uppercased())
+                        .font(AppFont.clueLabel(AppLayout.homeCardIssueNumberFontSize))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
             }
         }
     }
@@ -242,7 +234,8 @@ private var guessCounter: some View {
                             lineWidth: 1
                         )
                 )
-                .frame(width: 36, height: 10)
+                .frame(height: AppLayout.decifrCapsuleHeight)
+                .frame(maxWidth: AppLayout.decifrCapsuleWidth)
         }
     }
 }

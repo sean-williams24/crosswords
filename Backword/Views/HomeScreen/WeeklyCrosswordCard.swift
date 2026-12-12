@@ -50,16 +50,16 @@ struct WeeklyCrosswordCard: View {
     }
 
     private var content: some View {
-        HomeGameCardContent(minimumHeight: appLayout.cardHeight, spacing: .zero) {
-            ProCrosswordCardIdentity()
-        } details: {
-            detailsView
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                StreakButton(streak: statsService.stats.currentStreak(isWeekly: true), borderStyle: badgeBorderStyle)
-            }
+        HomeGamePreviewCard(game: .proCrossword, minimumHeight: appLayout.cardHeight) {
+            ProCrosswordCardIdentity(showsDimensions: false, alignment: .leading)
+        } issue: {
+            issueLabel
+        } score: {
+            scoreView
+        } status: {
+            statusView
+        } streak: {
+            StreakButton(streak: statsService.stats.currentStreak(isWeekly: true), borderStyle: badgeBorderStyle)
         }
         .modifier(ProCrosswordCardStyle())
         .sheet(isPresented: $showPaywall) {
@@ -78,30 +78,25 @@ struct WeeklyCrosswordCard: View {
         }
     }
 
-    private var detailsView: some View {
-        HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-            scoreView
-        } status: {
-            if viewModel.state == .loading {
-                ProgressView()
-            } else if isProUser {
-                if viewModel.weeklyPuzzle == nil {
-                    Text("Failed to fetch today's crossword.\nTap here to try again.")
-                        .font(AppFont.caption())
-                        .foregroundColor(.appTextSecondary)
-                        .multilineTextAlignment(.center)
-                } else {
-                    StatusLabelView(
-                        status: viewModel.weeklyPuzzleStatus,
-                        textStyle: WeeklyCrosswordCardStatusStyle.textStyle(for: viewModel.weeklyPuzzleStatus),
-                        borderStyle: badgeBorderStyle
-                    )
-                }
+    @ViewBuilder
+    private var statusView: some View {
+        if viewModel.state == .loading {
+            ProgressView()
+        } else if isProUser {
+            if viewModel.weeklyPuzzle == nil {
+                Text("Failed to fetch today's crossword.\nTap here to try again.")
+                    .font(AppFont.caption())
+                    .foregroundColor(.appTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                ProOnlyBadge()
+                StatusLabelView(
+                    status: viewModel.weeklyPuzzleStatus,
+                    textStyle: WeeklyCrosswordCardStatusStyle.textStyle(for: viewModel.weeklyPuzzleStatus),
+                    borderStyle: badgeBorderStyle
+                )
             }
-        } issue: {
-            issueLabel
+        } else {
+            ProOnlyBadge()
         }
     }
 

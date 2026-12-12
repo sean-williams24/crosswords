@@ -58,8 +58,7 @@ describe("AnagramHomeCard", () => {
 
     const card = screen.getByRole("link", { name: "Anagram, issue #7" });
     const stats = card.querySelector(".anagram-home-card__stats");
-    expect(within(card).getByLabelText("Issue #7").parentElement).toBe(card.querySelector(".anagram-home-card__details"));
-    expect(card.querySelector(".anagram-home-card__identity")).not.toHaveTextContent("#7");
+    expect(within(card).getByLabelText("Issue #7").parentElement).toBe(card.querySelector(".home-game-card__heading"));
 
     expect(within(card).queryByText(/letters/i)).not.toBeInTheDocument();
     expect(stats).toHaveClass("home-game-card__stats");

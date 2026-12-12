@@ -2,10 +2,18 @@ import Foundation
 
 struct DecifrDailyPuzzle: Codable, Equatable, Identifiable {
     static let attemptLimit = 6
+    private static let issueDateFormat = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().dateSeparator(.dash)
+    private static let firstIssueDate = try? issueDateFormat.parse("2026-12-07")
 
     let date: String
     let answer: String
     var id: String { date }
+
+    var issueNumber: Int? {
+        guard let first = Self.firstIssueDate, let release = try? Self.issueDateFormat.parse(date),
+              Self.issueDateFormat.format(release) == date, release >= first else { return nil }
+        return 1 + Int(release.timeIntervalSince(first) / 86_400)
+    }
 
     static func isSixLetterWord(_ word: String) -> Bool {
         word.utf8.count == 6 && word.utf8.allSatisfy { (65...90).contains($0) }

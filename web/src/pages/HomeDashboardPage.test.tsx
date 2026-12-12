@@ -558,7 +558,7 @@ describe("web home dashboard", () => {
     });
   });
 
-  it("keeps the game order and shows a full-width Archive in the three-column grid", () => {
+  it("keeps the game order and full-width Archive in the three-column grid above 540px", () => {
     testDecifr.hasPuzzle = true;
     const { container } = renderDashboard();
     const layout = container.querySelector(".home-dashboard__daily-layout");
@@ -568,20 +568,20 @@ describe("web home dashboard", () => {
 
     expect(layout?.children[0]).toBe(wordOfTheDay);
     expect(layout?.children[1]).toBe(gamesGrid);
-    const desktopStyles = styles.split("@media (min-width: 681px) {")[1].split("\n}")[0];
+    const desktopStyles = styles.split("@media (width > 540px) {")[1].split("\n}")[0];
     expect(desktopStyles).toContain(".home-dashboard__games-grid { order: -1; }");
     for (const [index, variant] of ["decifr", "backword", "midword", "anagram", "crossword", "weekly", "archive"].entries()) {
       expect(desktopStyles).toContain(`.home-dashboard__game--${variant},\n  .home-dashboard-loading-card--${variant} { order: ${index - 1};`);
       expect(gamesGrid?.querySelector(`.home-dashboard__game--${variant}`)).toBeInTheDocument();
     }
-    const threeColumnStyles = styles.split("@media (681px <= width < 1136px) {")[1].split("\n}")[0];
+    const threeColumnStyles = styles.split("@media (540px < width < 1136px) {")[1].split("\n}")[0];
     expect(threeColumnStyles).toMatch(/\.home-dashboard__game--archive,\s*\.home-dashboard-loading-card--archive\s*\{\s*grid-column: 1 \/ -1;/);
     expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(7);
     expect(styles).toMatch(/\.home-dashboard__games-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);[^}]*grid-template-rows:\s*repeat\(2, minmax\(var\(--home-game-row-height, 144px\), 1fr\)\) auto;[^}]*align-items:\s*stretch;/);
     expect(styles).toMatch(/\.home-dashboard__game\s*\{[^}]*display:\s*grid;[^}]*min-width:\s*0;/);
     for (const wrapper of gamesGrid?.children ?? []) expect(wrapper.children).toHaveLength(1);
     expect(styles).not.toContain(".home-archive-link");
-    expect(styles).toContain("@media (min-width: 681px) and (max-width: 1200px) {");
+    expect(styles).toContain("@media (540px < width <= 1200px) {");
     expect(styles).not.toContain(".home-dashboard__games-grid { grid-template-columns: repeat(2,");
     expect(styles).not.toMatch(/\.home-dashboard-loading-card--weekly\s*\{[^}]*[;{]\s*height:/);
   });
@@ -597,9 +597,17 @@ describe("web home dashboard", () => {
     });
 
     expect(previewDisplayRules).toEqual([[undefined, "grid"]]);
-    const detailedLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(min-width: 681px)");
+    const detailedLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width > 540px)");
     expect(detailedLayout?.toString()).toContain("--home-game-row-height: 276px;");
     expect(styles.toString()).toContain('grid-template-areas: "identity streak" "preview preview" "details details";');
+  });
+
+  it("gives titles the full heading width when narrow detailed cards show a streak", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const narrowLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(540px < width <= 680px)");
+
+    expect(narrowLayout?.toString()).toMatch(/:has\(> \.home-game-card__streak\)\s*\{[^}]*grid-template-areas:\s*"identity" "preview" "details";/);
+    expect(narrowLayout?.toString()).toMatch(/\.home-game-card__streak\s*\{\s*grid-area:\s*identity;\s*align-self:\s*end;/);
   });
 
   it("moves the crosswords and Archive below full-width WOTD when expanded on wide desktops", () => {
@@ -648,7 +656,7 @@ describe("web home dashboard", () => {
       const card = screen.getByRole("link", { name: new RegExp(`^${game}, issue #`) });
       const image = within(card).getByRole("img", { name: game });
       expect(image).toHaveAttribute("src", `/brand/${logo}`);
-      expect(image.parentElement?.nextElementSibling).toHaveClass("home-game-preview");
+      expect(image.parentElement?.parentElement?.nextElementSibling).toHaveClass("home-game-preview");
     }
 
     for (const [selector, title] of [
@@ -663,7 +671,7 @@ describe("web home dashboard", () => {
 
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     styles.walkRules(/img|__logo|__identity|__title/, rule => {
-      if (rule.parent?.type === "atrule" && rule.parent.params.startsWith("(max-width:")) return;
+      if (rule.parent?.type === "atrule" && (rule.parent.params.startsWith("(max-width:") || rule.parent.params === "(540px < width <= 680px)")) return;
       rule.walkDecls(/^(?:display|font(?:-.+)?|letter-spacing|text-transform)$/, declaration => {
         expect.fail(`Desktop branding override: ${rule.selector} { ${declaration} }`);
       });
@@ -799,9 +807,9 @@ describe("web home dashboard", () => {
     }
   });
 
-  it("matches mobile Archive and loading heights to the compact WOTD card", () => {
+  it("uses a single column with compact Archive and WOTD cards at 540px and below", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
-    const mobileStyles = styles.split("@media (max-width: 680px) {")[1].split("\n}")[0];
+    const mobileStyles = styles.split("@media (width <= 540px) {")[1].split("\n}")[0];
 
     expect(styles).toContain("--home-compact-card-height: 95px;");
     expect(styles).toMatch(/\.wotd-card\s*\{[^}]*height:\s*var\(--home-compact-card-height\);/);
@@ -816,16 +824,22 @@ describe("web home dashboard", () => {
 
   it("puts the issue below the title and groups mobile status, streak and crossword size in the footer", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
-    const mobileLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(max-width: 680px)");
+    const mobileLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width <= 540px)");
 
-    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity identity preview"\s*"issue issue issue preview"\s*"score score score preview"\s*"status streak size preview";/);
-    expect(mobileLayout?.toString()).toMatch(/\.home-game-card__issue\s*\{\s*grid-area:\s*issue;/);
+    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity identity preview"\s*"score score score preview"\s*"status streak size preview";/);
     expect(mobileLayout?.toString()).toMatch(/\.weekly-card__status\s*\{\s*grid-area:\s*status;/);
     expect(mobileLayout?.toString()).toMatch(/:is\(\.home-game-card__description, \.weekly-card__description\)\s*\{\s*grid-area:\s*size;[^}]*margin-inline-end:\s*6px;/);
-    expect(mobileLayout?.toString()).toMatch(/\.weekly-card__title, \.anagram-home-card__identity strong\)[^{]*\{\s*padding-left:\s*0;/);
-    expect(mobileLayout?.toString()).toMatch(/\.home-game-card__logo\s*\{\s*margin-inline-start:\s*-15px;/);
-    expect(mobileLayout?.toString()).toMatch(/\.midword-home-card__identity img\s*\{\s*margin-inline-start:\s*-4px;/);
     expect(mobileLayout?.toString()).toContain(":not(.home-game-card--archive)");
+  });
+
+  it("puts both crossword grid sizes at the trailing edge of the wider card footers", () => {
+    const { container } = renderDashboard();
+    expect(container.querySelector(".home-game-card__details > .home-game-card__description")).toHaveTextContent("9×9");
+    expect(container.querySelector(".weekly-card__details > .weekly-card__description")).toHaveTextContent("13×13");
+
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const wideLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width > 540px)");
+    expect(wideLayout?.toString()).toMatch(/:is\(\.home-game-card__description, \.weekly-card__description\)\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/);
   });
 
   it("keeps the Anagram grid position when its issue number has not loaded", () => {
@@ -873,9 +887,9 @@ describe("web home dashboard", () => {
     expect(proScore).toHaveClass("home-game-card__score");
     expect(proCard.querySelector(".weekly-card__details")?.querySelector(".weekly-card__status")).toHaveClass("weekly-card__status");
     expect(proCard.querySelector(".weekly-card__details")?.firstElementChild?.contains(proScore)).toBe(true);
-    expect(proCard.querySelector(".weekly-card__details > .weekly-card__issue")).toBeInTheDocument();
+    expect(proCard.querySelector(".home-game-card__heading > .weekly-card__issue")).toBeInTheDocument();
     expect(proCard.querySelector(":scope > .home-game-card__streak")).toBeInTheDocument();
-    expect(proCard.querySelector(".weekly-card__identity > .weekly-card__description")).toHaveTextContent("13×13");
+    expect(proCard.querySelector(".weekly-card__details > .weekly-card__description")).toHaveTextContent("13×13");
     expect(proCard.querySelector(".weekly-card__details .home-game-card__streak")).not.toBeInTheDocument();
   });
 
@@ -907,33 +921,24 @@ describe("web home dashboard", () => {
     expect(styles).not.toMatch(/\.weekly-modal__hero\s*\{[^}]*\bbackground\s*:/);
   });
 
-  it("centres every game brand independently of its footer issue number", () => {
+  it("uses the same title-to-issue spacing for all six games across breakpoints", () => {
+    testDecifr.hasPuzzle = true;
     const { container } = renderDashboard();
-    const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
-    const midwordStyles = readFileSync(resolve(process.cwd(), "src/features/midword/midword.css"), "utf8");
-
-    for (const [cardSelector, identitySelector] of [
-      [".home-game-card--backword", ".home-game-card__identity"],
-      [".home-game-card--crossword", ".home-game-card__identity"],
-      [".home-game-card--anagram", ".anagram-home-card__identity"],
-      [".home-game-card--midword", ".midword-home-card__identity"],
-      [".weekly-card", ".weekly-card__identity"]
-    ]) {
-      const card = container.querySelector(cardSelector)!;
-      expect(card.querySelector(".home-game-card__issue")).toBeInTheDocument();
-      expect(card.querySelector(`${identitySelector} .home-game-card__issue`)).not.toBeInTheDocument();
-      const identityRule = new RegExp(`${identitySelector.replace(".", "\\.")}\\s*\\{[^}]*align-items:\\s*center;[^}]*justify-content:\\s*center;`);
-      expect(styles + midwordStyles).toMatch(identityRule);
+    const headings = container.querySelectorAll(".home-game-card__heading");
+    expect(headings).toHaveLength(6);
+    for (const heading of headings) {
+      expect(heading.children).toHaveLength(2);
+      expect(heading.lastElementChild).toHaveClass("home-game-card__issue");
     }
+    expect(container.querySelectorAll(".home-game-card__issue")).toHaveLength(6);
 
-    expect(styles).toContain('grid-template-areas: ". . streak" "identity identity identity" "details details details";');
-    expect(styles).toMatch(/\.home-game-card__issue\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/);
-    expect(styles).toMatch(/\.midword-home-card__details\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\);[^}]*align-items:\s*end;/);
-    expect(styles).not.toContain("transform: translateX(-16.3%)");
-    expect(container.querySelector(".weekly-card__identity > .weekly-card__description")).toHaveTextContent("13×13");
-    expect(container.querySelector(".weekly-card > .weekly-card__description")).toBeNull();
-    expect(container.querySelector(".weekly-card__description")?.previousElementSibling).toHaveClass("weekly-card__title");
-    expect(container.querySelector(".home-game-card--crossword .home-game-card__description")).toHaveTextContent("9×9");
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const gaps: string[] = [];
+    styles.walkRules(".home-game-card__heading", rule => {
+      expect(rule.parent?.type).toBe("root");
+      rule.walkDecls("gap", ({ value }) => { gaps.push(value); });
+    });
+    expect(gaps).toEqual(["4px"]);
   });
 
   it("centres branding between equal top and bottom spaces within compact cards", () => {
@@ -943,7 +948,6 @@ describe("web home dashboard", () => {
       const rule = styles.match(new RegExp(`^\\.${selector}\\s*\\{([^}]+)\\}`, "m"))![1];
       expect(rule).toContain("grid-template-rows: minmax(32px, 1fr) auto minmax(32px, 1fr);");
     }
-    expect(styles).toMatch(/\.home-game-card__issue\s*\{[^}]*align-self:\s*end;/);
     expect(styles).toMatch(/\.midword-home-card__details\s*\{[^}]*align-self:\s*end;/);
     expect(styles).not.toMatch(/\.home-game-card__description\s*\{[^}]*(?:grid-area|position):/);
     expect(styles).not.toMatch(/\.weekly-card__description\s*\{[^}]*(?:grid-area|position):/);
