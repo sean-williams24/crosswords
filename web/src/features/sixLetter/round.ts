@@ -2,6 +2,10 @@ import { validEnglishWords } from "../backword/validGuesses";
 
 export const wordLength = 6;
 export const attemptLimit = 6;
+export const invalidWordMessages = {
+  daily: "Not a valid word",
+  practice: "That word is outside the practice dictionary."
+};
 const answers = ["LETTER", "PLANET", "VIOLET"];
 
 export type LetterFeedback = "rightPlace" | "elsewhere" | "noMatch";
@@ -25,6 +29,7 @@ export type Action =
   | { type: "letter"; letter: string }
   | { type: "delete" }
   | { type: "submit" }
+  | { type: "dismissMessage"; round: Round }
   | { type: "next" };
 
 export function startRound(answerIndex = 0): Round {
@@ -83,6 +88,8 @@ export function updateRound(round: Round, action: Action): Round {
   switch (action.type) {
     case "next":
       return round;
+    case "dismissMessage":
+      return round === action.round ? { ...round, message: "" } : round;
     case "letter":
       if (round.draft.length === wordLength || !/^[A-Z]$/.test(action.letter)) return round;
       return { ...round, draft: round.draft + action.letter, message: "" };
@@ -92,7 +99,7 @@ export function updateRound(round: Round, action: Action): Round {
       const word = round.draft;
       if (word.length !== wordLength) return { ...round, message: "Enter six letters." };
       if (word !== round.answer && !validEnglishWords.has(word)) {
-        const message = round.answerIndex === null ? "Not a valid word." : "That word is outside the practice dictionary.";
+        const message = round.answerIndex === null ? invalidWordMessages.daily : invalidWordMessages.practice;
         return { ...round, message };
       }
       if (round.guesses.some((guess) => guess.word === word)) {

@@ -1398,9 +1398,10 @@ exit so its text fades with its height instead of disappearing immediately.
 Hidden labels are excluded from the accessibility tree; visible labels remain
 assertive alerts. The message is grouped with its preceding input or attempts
 indicator, so a collapsed label leaves no extra flex gap. Reduce Motion removes
-the transition. Midword matches Backword's invalid-word feedback: the input
-row uses the shared 420ms horizontal shake, its shake state clears after 500ms,
-and the red, bold `Not a valid word` alert automatically hides after three seconds.
+the transition. Backword and Midword use a 420ms horizontal shake and clear the
+shake state after 500ms. Backword and Decifr hide invalid-word labels after two
+seconds, while Midword hides them after three. In Decifr, resubmitting an
+invalid word restarts the timer without changing the draft or using a guess.
 Midword's duplicate-guess label uses the same feedback. Editing or an accepted
 submission clears Midword feedback immediately, and repeated rejections restart
 the dismissal timers; clearing feedback or leaving the game cancels them.

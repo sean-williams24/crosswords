@@ -3,7 +3,7 @@ import { GameInputMessage } from "../../components/GameInputMessage";
 import { GameSubmitButton } from "../../components/GameSubmitButton";
 import { BackwordKeyboard } from "../backword/components/BackwordKeyboard";
 import { feedbackLabels, GuessBoard } from "./GuessBoard";
-import { attemptLimit, keyboardFeedback, roundAnswer, wordLength, type Action, type Round } from "./round";
+import { attemptLimit, invalidWordMessages, keyboardFeedback, roundAnswer, wordLength, type Action, type Round } from "./round";
 
 export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNextPuzzle }: {
   round: Round;
@@ -29,6 +29,12 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
     if (wasFinished.current && !finished) playArea.current?.focus({ preventScroll: true });
     wasFinished.current = finished;
   }, [finished]);
+
+  useEffect(() => {
+    if (!Object.values(invalidWordMessages).includes(round.message)) return;
+    const timer = window.setTimeout(() => dispatch({ type: "dismissMessage", round }), 2_000);
+    return () => window.clearTimeout(timer);
+  }, [dispatch, round]);
 
   useLayoutEffect(() => {
     const scrollArea = gameContent.current;
@@ -69,7 +75,7 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
         <div className="six-letter-board-content">
           <div className="game-title-spacing six-letter-intro">
             <h1>Decifr</h1>
-            <p>Find the hidden word in six guesses.</p>
+            <p>Find the hidden word in six guesses</p>
           </div>
           <div className="six-letter-play-area" ref={playArea} tabIndex={-1}>
             <div aria-label="Guesses used" className="bw-guess-counter six-letter-attempts" role="status">

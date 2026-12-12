@@ -85,7 +85,7 @@ struct DecifrBoardView: View {
             Text("Decifr")
                 .font(AppFont.header())
                 .accessibilityAddTraits(.isHeader)
-            Text("Find the hidden word in six guesses.")
+            Text("Find the hidden word in six guesses")
                 .font(AppFont.body())
                 .foregroundStyle(Color.appTextPrimary.opacity(0.75))
         }

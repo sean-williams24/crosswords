@@ -53,6 +53,15 @@ describe("Six-letter rounds", () => {
     expect(submitWord(lost, "LETTER")).toBe(lost);
   });
 
+  it("only dismisses feedback for the rejection that started the timer", () => {
+    const rejected = submitWord(startRound(), "ZXZXZX");
+    const retried = updateRound(rejected, { type: "submit" });
+
+    expect(updateRound(retried, { type: "dismissMessage", round: rejected })).toBe(retried);
+    expect(updateRound(retried, { type: "dismissMessage", round: retried }))
+      .toEqual({ ...retried, message: "" });
+  });
+
   it("clears the round when advancing and cycles through all three answers", () => {
     let round = startRound();
     expect(updateRound(round, { type: "next" })).toBe(round);

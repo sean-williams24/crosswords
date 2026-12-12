@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -93,6 +93,27 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+it("hides invalid-word feedback two seconds after the latest rejection without using a guess", async () => {
+  vi.useRealTimers();
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 7, 12));
+  await act(async () => { render(page()); });
+
+  for (const key of [..."zxzxzx", "Enter"]) fireEvent.keyDown(window, { key });
+  expect(screen.getByRole("alert")).toHaveTextContent("Not a valid word");
+
+  act(() => { vi.advanceTimersByTime(1_500); });
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  act(() => { vi.advanceTimersByTime(1_999); });
+  expect(screen.getByRole("alert")).toHaveTextContent("Not a valid word.");
+
+  act(() => { vi.advanceTimersByTime(1); });
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Current guess, Z X Z X Z X" })).toBeInTheDocument();
+  expect(screen.getByRole("status", { name: "Guesses used" })).toHaveTextContent("0 of 6");
+  expect(server.requests).toEqual([]);
 });
 
 it("restores the archived round and keeps its date when local midnight passes", async () => {
