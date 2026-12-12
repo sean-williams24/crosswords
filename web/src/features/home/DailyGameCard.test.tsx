@@ -27,7 +27,7 @@ describe("DailyGameCard", () => {
     expect(details).not.toBeNull();
     expect(within(identity as HTMLElement).getByText("Quick Crossword")).toBeInTheDocument();
     expect(within(identity as HTMLElement).queryByText("9×9")).not.toBeInTheDocument();
-    expect(within(details as HTMLElement).getByText("9×9")).toHaveClass("home-game-card__description");
+    expect(details?.querySelector(".home-crossword-card__result")).toHaveTextContent("9×9");
     expect(within(card).getByText("Quick Crossword").nextElementSibling).toBe(within(card).getByLabelText("Issue #123"));
     expect(details?.querySelector(".home-status")).toBe(within(card).getByLabelText("Status: New"));
   });
@@ -39,6 +39,7 @@ describe("DailyGameCard", () => {
         <MemoryRouter>
           <DailyGameCard
             className={className}
+            description={className === "home-game-card--crossword" ? "9×9" : undefined}
             destination="/crossword"
             score={0}
             streak={3}
@@ -50,8 +51,13 @@ describe("DailyGameCard", () => {
 
       const card = screen.getByRole("link", { name: "Game" });
       const details = card.querySelector(".home-game-card__details")!;
-      expect(details.firstElementChild).toHaveClass("home-game-card__stats");
-      expect(within(details.firstElementChild as HTMLElement).getByText("0")).toBeInTheDocument();
+      if (className === "home-game-card--crossword") {
+        expect(details.querySelector(".home-crossword-card__result")).toHaveTextContent("9×9");
+        expect(details.querySelector(".home-game-card__score")).toBeNull();
+      } else {
+        expect(details.firstElementChild).toHaveClass("home-game-card__stats");
+        expect(within(details.firstElementChild as HTMLElement).getByText("0")).toBeInTheDocument();
+      }
       expect(within(details).queryByLabelText("3-day streak")).not.toBeInTheDocument();
       expect(within(card).getByLabelText("3-day streak").parentElement).toBe(card);
       expect(details.querySelector(".home-status")).toBe(screen.getByLabelText("Status: In Progress"));

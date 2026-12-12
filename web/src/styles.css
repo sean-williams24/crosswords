@@ -2033,6 +2033,9 @@ body {
 .anagram-home-card__identity strong { font-size: 16px; }
 .home-game-card__title { margin: 0; padding-left: 0.18em; color: #f6f6f6; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; }
 .home-game-card__description { margin: 0; color: #b4b4b8; font-size: 14px; font-weight: 500; }
+.home-crossword-card__size { color: var(--app-text-secondary); font-size: 14px; }
+.home-game-card--crossword .home-crossword-card__size { font-weight: 500; }
+.home-crossword-card__result .home-game-card__score { font-family: "Outfit", sans-serif; }
 .home-game-card__issue { color: rgb(var(--app-primary-rgb) / 58%); font-family: "Outfit", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .home-game-card__stats { display: contents; color: var(--app-text-muted); font-family: "Outfit", sans-serif; }
 .home-game-card__score { grid-column: 1; grid-row: 1; justify-self: start; align-self: end; display: inline-flex; gap: 4px; align-items: baseline; }
@@ -2061,7 +2064,6 @@ body {
 .home-status--solved { color: #d6be87; }
 .home-status--failed { color: #f17a7a; }
 
-.home-game-card--crossword .home-game-card__description,
 .home-game-card--crossword .home-game-card__issue { color: var(--app-text-secondary); }
 .home-game-card--crossword .home-game-card__streak,
 .home-game-card--crossword .home-status { background: rgb(36 16 15 / 56%); }
@@ -2187,7 +2189,6 @@ body {
 .weekly-card__identity { grid-area: identity; align-self: center; align-items: center; justify-content: center; gap: 6px; text-align: center; }
 .weekly-card__title { padding-left: 0.18em; color: color(srgb 0.85 0.65 0.25); background: linear-gradient(135deg, color(srgb 0.85 0.65 0.25), color(srgb 0.78 0.52 0.2), color(srgb 0.85 0.65 0.25)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: 0.18em; }
 .weekly-card__issue { color: color(srgb 0.92 0.72 0.22 / 0.58); }
-.weekly-card__description { color: var(--app-text-secondary); font-size: 14px; }
 .weekly-card .home-status--pro-only { color: #fff; }
 .weekly-card { text-decoration: none; }
 .weekly-card__status { display: flex; min-height: 20px; flex-direction: column; align-items: center; gap: 5px; color: var(--app-text-primary); font-size: 12px; text-align: right; }

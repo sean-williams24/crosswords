@@ -1116,9 +1116,11 @@ Web Home card text titles, including Archive, use 16 CSS pixels at all widths.
 Archive uses the same icon at all widths.
 The preview panel uses a dark surface in both themes. On wider screens, game
 branding and the issue number sit above the preview, with the streak beside
-the heading. Status and any earned score stay in the footer, with crossword
-grid sizes at its trailing edge. Above 540px through 680px, the streak sits
-beside the issue label so the title can use the full card width.
+the heading. Status and earned points appear in the footer. Quick and Pro
+Crossword show the grid size at the trailing edge until a solve or give-up,
+then use that slot for the final points, including zero. Above 540px through
+680px, the streak sits beside the issue label so the title can use the full
+card width.
 On wider layouts, Quick and Pro Crossword also place the streak beside the
 issue label. Their titles wrap only between words at every width.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
@@ -1128,8 +1130,8 @@ At widths of 540px and below, Word of the Day comes first, followed by Decifr
 Pro Crossword in one column. The title or logo sits at the top of the
 leading side, with the issue number and earned score underneath when
 available. The visible logo and title edges align with the issue number.
-Status and streak sit side by side at the bottom, and the crossword grid
-size sits in the same row with space between it and the trailing preview.
+Status and streak sit side by side at the bottom, and crossword grid size or
+final points share that row beside the trailing preview.
 Archive matches the compact Word of the Day card’s 95px height. Loading
 placeholders follow the same order.
 The single Archive card opens all game archives, using the existing Pro upgrade route when needed;

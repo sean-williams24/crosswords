@@ -2,7 +2,7 @@ import { HomeGameStreak } from "../home/HomeGameStreak";
 import { Link } from "react-router-dom";
 import { DashboardStatusLabel } from "../home/DashboardStatusLabel";
 import { HomeGameCardHeading } from "../home/HomeGameCardHeading";
-import { HomeGameScore } from "../home/DailyGameCard";
+import { HomeGameScore } from "../home/HomeGameScore";
 import { HomeGamePreview } from "../home/HomeGamePreview";
 import type { DashboardStatus } from "../home/backwordStatus";
 

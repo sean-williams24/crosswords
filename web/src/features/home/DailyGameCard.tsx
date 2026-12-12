@@ -2,9 +2,11 @@ import { HomeGameStreak } from "./HomeGameStreak";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { DashboardStatus } from "./backwordStatus";
+import { CrosswordHomeCardResult } from "./CrosswordHomeCardResult";
 import { DashboardStatusLabel } from "./DashboardStatusLabel";
 import { HomeGameCardHeading } from "./HomeGameCardHeading";
 import { HomeGamePreview } from "./HomeGamePreview";
+import { HomeGameScore } from "./HomeGameScore";
 
 type DailyGameCardProps = {
   children?: ReactNode;
@@ -19,15 +21,6 @@ type DailyGameCardProps = {
   title: string;
 };
 
-export function HomeGameScore({ score }: { score: number }) {
-  return (
-    <span className={`home-game-card__score ${score === 5 ? "is-perfect" : ""}`}>
-      <strong>{score}</strong>
-      <small>/ 5</small>
-    </span>
-  );
-}
-
 export function DailyGameCard({
   children,
   className,
@@ -40,6 +33,7 @@ export function DailyGameCard({
   status,
   title
 }: DailyGameCardProps) {
+  const isCrossword = className === "home-game-card--crossword";
   return (
     <Link aria-label={issueNumber === null ? title : `${title}, issue #${issueNumber}`} className={`home-game-card ${className}`} to={destination}>
       <HomeGameStreak streak={streak} />
@@ -50,13 +44,14 @@ export function DailyGameCard({
       </div>
       {preview ? <HomeGamePreview game={preview} /> : null}
       <div className="home-game-card__details">
-        {score !== undefined || streak !== undefined ? (
+        {!isCrossword ? (
           <div className="home-game-card__stats">
             {score !== null && score !== undefined ? <HomeGameScore score={score} /> : null}
           </div>
         ) : null}
         <DashboardStatusLabel status={status} />
-        {description ? <p className="home-game-card__description">{description}</p> : null}
+        {isCrossword ? <CrosswordHomeCardResult score={score} size={description} tone={status.tone} />
+          : description ? <p className="home-game-card__description">{description}</p> : null}
       </div>
     </Link>
   );

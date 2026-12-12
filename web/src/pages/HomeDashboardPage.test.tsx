@@ -503,10 +503,7 @@ describe("web home dashboard", () => {
     expect(backwordLink).toBeDefined();
     const crosswordCard = screen.getByRole("link", { name: "Quick Crossword, issue #122" });
     expect(crosswordCard).toHaveAttribute("href", "/crossword");
-    const crosswordStats = crosswordCard.querySelector(".home-game-card__stats");
-    expect(crosswordStats).not.toBeNull();
-    expect(crosswordStats?.parentElement).toHaveClass("home-game-card__details");
-    expect(crosswordStats?.querySelector(".home-game-card__streak")).toBeNull();
+    expect(crosswordCard.querySelector(".home-game-card__details > .home-crossword-card__result")).toHaveTextContent("9×9");
     const gamesGrid = crosswordCard.closest(".home-dashboard__games-grid");
     expect(gamesGrid).not.toBeNull();
     expect(gamesGrid?.querySelectorAll(":scope > .home-dashboard__game")).toHaveLength(7);
@@ -850,24 +847,57 @@ describe("web home dashboard", () => {
     expect(mobileStyles).toMatch(/\.home-dashboard__game--unavailable,\s*\.home-dashboard-loading-card--decifr\s*\{\s*display:\s*none;/);
   });
 
-  it("puts the issue below the title and groups mobile status, streak and crossword size in the footer", () => {
+  it("puts the issue below the title and groups mobile status, streak and crossword results in the footer", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     const mobileLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width <= 540px)");
 
     expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity identity preview"\s*"score score score preview"\s*"status streak size preview";/);
     expect(mobileLayout?.toString()).toMatch(/\.weekly-card__status\s*\{\s*grid-area:\s*status;/);
-    expect(mobileLayout?.toString()).toMatch(/:is\(\.home-game-card__description, \.weekly-card__description\)\s*\{\s*grid-area:\s*size;[^}]*margin-inline-end:\s*6px;/);
+    expect(mobileLayout?.toString()).toMatch(/\.home-crossword-card__result\s*\{\s*grid-area:\s*size;[^}]*margin-inline-end:\s*6px;/);
     expect(mobileLayout?.toString()).toContain(":not(.home-game-card--archive)");
   });
 
-  it("puts both crossword grid sizes at the trailing edge of the wider card footers", () => {
+  it("puts crossword results at the trailing edge of the wider card footers", () => {
     const { container } = renderDashboard();
-    expect(container.querySelector(".home-game-card__details > .home-game-card__description")).toHaveTextContent("9×9");
-    expect(container.querySelector(".weekly-card__details > .weekly-card__description")).toHaveTextContent("13×13");
+    expect(container.querySelector(".home-game-card__details > .home-crossword-card__result")).toHaveTextContent("9×9");
+    expect(container.querySelector(".weekly-card__details > .home-crossword-card__result")).toHaveTextContent("13×13");
 
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
-    const wideLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width > 540px)");
-    expect(wideLayout?.toString()).toMatch(/:is\(\.home-game-card__description, \.weekly-card__description\)\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/);
+    const resultRule = styles.nodes.find(node => node.type === "rule" && node.selector === ".home-dashboard__game .home-crossword-card__result");
+    expect(resultRule?.toString()).toMatch(/grid-column:\s*2;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/);
+  });
+
+  it.each([
+    { label: "In Progress", complete: false, gaveUp: false, score: 2 },
+    { label: "Solved", complete: true, gaveUp: false, score: 5 },
+    { label: "Gave up", complete: true, gaveUp: true, score: 0 }
+  ])("shows the correct crossword footer result for $label", ({ label, complete, gaveUp, score }) => {
+    testAuth.value.entitlement = { isPro: true, expiresAt: null };
+    const now = new Date().toISOString();
+    const puzzles = [
+      { kind: "daily", id: "quick", date: localDateString(), size: 9, title: "Quick Crossword, issue #122", dimensions: "9×9" },
+      { kind: "weekly", id: "pro", date: localWeekStartString(), size: 13, title: "Pro Crossword, issue #23", dimensions: "13×13" }
+    ] as const;
+    for (const puzzle of puzzles) {
+      createCrosswordStorage(undefined, { kind: puzzle.kind }).saveProgress({
+        ...emptyProgress(puzzle),
+        completedAt: complete ? now : null,
+        completedClueIds: [1],
+        gaveUpAt: gaveUp ? now : null,
+        releaseDateScore: score
+      });
+    }
+
+    renderDashboard();
+
+    for (const { title, dimensions } of puzzles) {
+      const card = screen.getByRole("link", { name: title });
+      const result = card.querySelector(".home-crossword-card__result");
+      expect(card.querySelector(".home-status")).toHaveTextContent(label);
+      expect(result).toHaveTextContent(complete ? `${score}/ 5` : dimensions);
+      expect(card.querySelectorAll(".home-game-card__score")).toHaveLength(complete ? 1 : 0);
+      expect(card.querySelectorAll(".home-crossword-card__size")).toHaveLength(complete ? 0 : 1);
+    }
   });
 
   it("keeps the Anagram grid position when its issue number has not loaded", () => {
@@ -910,14 +940,13 @@ describe("web home dashboard", () => {
     expect(backwordCard?.querySelector(".home-game-card__details")?.querySelector(".home-status")).toHaveClass("home-status");
     const proCard = screen.getAllByRole("link", { name: /^Pro Crossword/ })
       .find((link) => link.getAttribute("href") === "/weekly-crossword")!;
-    const proScore = proCard.querySelector(".weekly-card__stats .home-game-card__score");
+    const proScore = proCard.querySelector(".weekly-card__details > .home-crossword-card__result > .home-game-card__score");
     expect(proScore).toHaveTextContent("3/ 5");
     expect(proScore).toHaveClass("home-game-card__score");
     expect(proCard.querySelector(".weekly-card__details")?.querySelector(".weekly-card__status")).toHaveClass("weekly-card__status");
-    expect(proCard.querySelector(".weekly-card__details")?.firstElementChild?.contains(proScore)).toBe(true);
     expect(proCard.querySelector(".home-game-card__heading > .weekly-card__issue")).toBeInTheDocument();
     expect(proCard.querySelector(":scope > .home-game-card__streak")).toBeInTheDocument();
-    expect(proCard.querySelector(".weekly-card__details > .weekly-card__description")).toHaveTextContent("13×13");
+    expect(within(proCard).queryByText("13×13")).not.toBeInTheDocument();
     expect(proCard.querySelector(".weekly-card__details .home-game-card__streak")).not.toBeInTheDocument();
   });
 
@@ -978,7 +1007,7 @@ describe("web home dashboard", () => {
     }
     expect(styles).toMatch(/\.midword-home-card__details\s*\{[^}]*align-self:\s*end;/);
     expect(styles).not.toMatch(/\.home-game-card__description\s*\{[^}]*(?:grid-area|position):/);
-    expect(styles).not.toMatch(/\.weekly-card__description\s*\{[^}]*(?:grid-area|position):/);
+    expect(styles).not.toMatch(/\.home-crossword-card__size\s*\{[^}]*(?:grid-area|position):/);
     expect(styles).toMatch(/\.home-game-card--crossword\s*\{[^}]*row-gap:\s*0;/);
     expect(styles).toMatch(/\.weekly-card\s*\{[^}]*row-gap:\s*0;/);
 
