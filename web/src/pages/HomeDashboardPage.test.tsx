@@ -124,6 +124,28 @@ describe("web home dashboard", () => {
     expect(within(decifr).getByLabelText("1-day streak")).toBeInTheDocument();
   });
 
+  it.each([
+    { score: 4, guessCount: 3, label: "Solved" },
+    { score: 0, guessCount: 6, label: "Unsolved" },
+    { score: null, guessCount: 2, label: "In Progress" }
+  ])("shows $label on the Decifr card from synced history without opening the game", ({ score, guessCount, label }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 12, 12));
+    testAuth.value.user = { id: "player" };
+    testDecifr.hasPuzzle = true;
+    localStorage.setItem("intervls:deduce:v1:player:history", JSON.stringify([
+      { date: localDateString(), score, guessCount, updatedAt: Date.now() / 1000 }
+    ]));
+
+    renderDashboard();
+
+    const card = screen.getByRole("link", { name: "Decifr, issue #6" });
+    const badge = within(card).getByLabelText(`Status: ${label}`);
+    expect(badge).toHaveTextContent(label);
+    if (score !== null && score > 0) expect(badge.querySelector(".home-status__icon")).toHaveTextContent("✓");
+    if (score !== null) expect(card.querySelector(".home-game-card__score")).toHaveTextContent(`${score}/ 5`);
+  });
+
   it("uses a 6px corner radius for the shared Daily Intervls guide card and buttons", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/features/home/dailyIntervlsGuide.css"), "utf8");
     expect(styles).toMatch(/\.daily-intervls-guide__card,\s*\.daily-intervls-guide__actions button\s*\{\s*border-radius:\s*6px;/);
@@ -654,7 +676,24 @@ describe("web home dashboard", () => {
 
     expect(cardLayout).toBeDefined();
     expect(cardLayout?.toString()).not.toMatch(/\b(?:background(?:-color|-image)?|border)\s*:/);
-    expect(styles.toString()).toMatch(/\.home-game-preview\s*\{[^}]*--preview-surface:\s*color-mix\(in srgb, var\(--home-card-tint\) 8%, black\);[^}]*background:\s*var\(--preview-surface\);/);
+    expect(styles.toString()).toMatch(/\.home-game-preview\s*\{[^}]*--preview-surface:\s*color-mix\(in srgb, var\(--preview-tint\) 8%, black\);[^}]*background:\s*var\(--preview-surface\);/);
+  });
+
+  it("uses a greyscale palette for both crossword previews", () => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const crosswordPreviews = ":is(.home-game-preview--crossword, .home-game-preview--weekly)";
+    const palette = new Map<string, string>();
+    styles.walkRules(crosswordPreviews, (rule) => {
+      rule.walkDecls(({ prop, value }) => { palette.set(prop, value); });
+    });
+
+    expect(palette.get("--preview-tint")).toBe("#6b6b6b");
+    expect(palette.get("--preview-ink")).toBe("#eee");
+    styles.walkDecls(/^(?:background|border)$/, (declaration) => {
+      if (declaration.parent?.type === "rule" && declaration.parent.selector.startsWith(".home-game-preview__cell")) {
+        expect(declaration.value).toContain("var(--preview-tint)");
+      }
+    });
   });
 
   it("reuses the original logos and desktop title typography alongside the previews", () => {
@@ -893,7 +932,9 @@ describe("web home dashboard", () => {
     for (const { title, dimensions } of puzzles) {
       const card = screen.getByRole("link", { name: title });
       const result = card.querySelector(".home-crossword-card__result");
-      expect(card.querySelector(".home-status")).toHaveTextContent(label);
+      const badge = within(card).getByLabelText(`Status: ${label}`);
+      expect(badge).toHaveTextContent(label);
+      if (label === "Solved") expect(badge.querySelector(".home-status__icon")).toHaveTextContent("✓");
       expect(result).toHaveTextContent(complete ? `${score}/ 5` : dimensions);
       expect(card.querySelectorAll(".home-game-card__score")).toHaveLength(complete ? 1 : 0);
       expect(card.querySelectorAll(".home-crossword-card__size")).toHaveLength(complete ? 0 : 1);

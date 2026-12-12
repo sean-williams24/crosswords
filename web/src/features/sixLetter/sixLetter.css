@@ -70,12 +70,8 @@
   scroll-padding-bottom: 2.375rem;
 }
 
-.six-letter-board-content {
-  flex: 0 0 auto;
-  margin-bottom: auto;
-}
-
 .six-letter-play-area {
+  flex-shrink: 0;
   width: min(96%, 22rem);
   margin-inline: auto;
 }
@@ -158,7 +154,7 @@
     animation: six-letter-cell-in 180ms ease-out both;
   }
 
-  .six-letter-row--win > .six-letter-cell {
+  .six-letter-row--win > .bw-letter-cell {
     animation-name: six-letter-win-flip;
     animation-timing-function: ease-in-out;
     animation-fill-mode: both;
@@ -198,9 +194,6 @@
   text-align: center;
 }
 
-.six-letter-result { margin-top: 1.25rem; text-align: center; }
-.six-letter-result > p { margin: 0 0 .75rem; font-size: .875rem; }
-
 .six-letter-page .bw-distribution-track span {
   background: linear-gradient(90deg, color-mix(in srgb, var(--six-letter-right) 70%, transparent), var(--six-letter-right));
 }
@@ -211,18 +204,57 @@
 
 .six-letter-page .bw-distribution .is-highlighted strong { color: var(--six-letter-right); }
 
-.six-letter-completion .bw-completion-scroll > h2:not(.is-failed),
+.six-letter-completion {
+  --completion-share-foreground: var(--six-letter-focus);
+}
+
+.six-letter-completion .bw-completion-scroll > * { flex-shrink: 0; }
+
+.six-letter-completion-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.six-letter-completion-header h2 {
+  margin: 0;
+  color: var(--six-letter-focus);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.six-letter-completion-header[data-outcome="lost"] h2 { color: var(--bw-failed); }
+
+.six-letter-completion-header > strong {
+  color: var(--six-letter-focus);
+  font-size: .875rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.six-letter-completion-header p,
+.six-letter-completion-points { margin: 0; text-align: center; }
+
 .six-letter-completion .bw-countdown span,
 .six-letter-completion-history h3 { color: var(--six-letter-focus); }
 
 .six-letter-completion-answer {
-  --six-letter-gap: clamp(.3rem, 1.6vw, .625rem);
-  width: min(100%, 20rem);
+  --six-letter-gap: clamp(.25rem, 1.6vw, .5rem);
+  --decifr-completion-tile: var(--six-letter-focus);
+  width: min(94%, 19rem);
   margin-inline: auto;
 }
 
-.six-letter-completion-answer .six-letter-cell:not([data-feedback]) {
-  background: color-mix(in srgb, var(--bw-failed) 18%, var(--app-control));
+.six-letter-completion-answer[data-outcome="lost"] { --decifr-completion-tile: var(--bw-failed); }
+
+.six-letter-completion-answer > .bw-letter-cell {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--decifr-completion-tile) 60%, transparent);
+  background: color-mix(in srgb, var(--decifr-completion-tile) 15%, var(--app-elevated));
+  color: var(--app-text-primary);
+  font-size: clamp(.875rem, 4.5vw, 1.25rem);
 }
 
 .six-letter-next-puzzle { align-self: center; color: var(--six-letter-on-right); }
@@ -329,8 +361,9 @@
 }
 
 .home-game-card--decifr {
+  --home-solved-foreground: #231735;
   background: #9b80c7;
-  color: #231735;
+  color: var(--home-solved-foreground);
 }
 
 .archive-entry-card--decifr {

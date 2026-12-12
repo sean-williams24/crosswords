@@ -1,12 +1,17 @@
 import SwiftUI
 
 enum DecifrWinReveal {
-    static let stagger = 110
+    private static let stagger = 110
     static let turn = 126
     static let glow = 119
     static let settle = 115
+
+    static func startDelay(for index: Int) -> Int {
+        index * stagger
+    }
+
     @MainActor static var totalMilliseconds: Int {
-        (DecifrViewModel.wordLength - 1) * stagger + turn + glow + settle
+        startDelay(for: DecifrViewModel.wordLength - 1) + turn + glow + settle
     }
 }
 
@@ -50,11 +55,11 @@ struct DecifrWinningTile<Tile: View>: View {
         }
 
         do {
-            try await animate(.edge, after: index * DecifrWinReveal.stagger, duration: DecifrWinReveal.turn)
+            try await animate(.edge, after: DecifrWinReveal.startDelay(for: index), duration: DecifrWinReveal.turn)
             try await animate(.glow, after: DecifrWinReveal.turn, duration: DecifrWinReveal.glow)
             try await animate(.settled, after: DecifrWinReveal.glow, duration: DecifrWinReveal.settle)
         } catch {
-            // The board was dismissed or Reduce Motion changed.
+            // The tile disappeared or Reduce Motion changed.
         }
     }
 

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { cachedDecifrHistory, decifrHistoryChanged, refreshDecifrHistory } from "./daily";
+import { cachedDecifrHistory, decifrHistoryChanged, refreshDecifrArchiveHistory, refreshDecifrHistory } from "./daily";
 
-export function useDecifrHistory(account: string | undefined, today: string, enabled = true) {
+type HistoryOptions = { enabled?: boolean; archiveMonth?: string };
+
+export function useDecifrHistory(account: string | undefined, today: string, { enabled = true, archiveMonth }: HistoryOptions = {}) {
   const [revision, setRevision] = useState(0);
-  const history = useMemo(() => enabled ? cachedDecifrHistory(account) : [], [account, enabled, revision, today]);
+  const history = useMemo(() => enabled ? cachedDecifrHistory(account, archiveMonth) : [], [account, archiveMonth, enabled, revision, today]);
   useEffect(() => {
     if (!enabled) return;
     let request: AbortController | undefined;
@@ -12,7 +14,9 @@ export function useDecifrHistory(account: string | undefined, today: string, ena
       request?.abort();
       const current = new AbortController();
       request = current;
-      void refreshDecifrHistory(account, today, current.signal).then(() => {
+      const refreshHistory = archiveMonth ? refreshDecifrArchiveHistory(account, archiveMonth, current.signal)
+        : refreshDecifrHistory(account, today, current.signal);
+      void refreshHistory.then(() => {
         if (!current.signal.aborted) update();
       }).catch(() => undefined);
     };
@@ -26,6 +30,6 @@ export function useDecifrHistory(account: string | undefined, today: string, ena
       window.removeEventListener("online", refresh);
       window.removeEventListener(decifrHistoryChanged, update);
     };
-  }, [account, enabled, today]);
+  }, [account, archiveMonth, enabled, today]);
   return history;
 }

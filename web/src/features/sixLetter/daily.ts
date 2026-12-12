@@ -16,6 +16,7 @@ const prefix = (id: string | undefined) => `intervls:deduce:v1:${id ?? "guest"}:
 const puzzleKey = (date: string) => `intervls:deduce:v1:puzzle:${date}`;
 const progressKey = (id: string | undefined, date: string) => `${prefix(id)}progress:${date}`;
 const historyKey = (id: string | undefined) => `${prefix(id)}history`;
+const archiveHistoryKey = (id: string | undefined, month: string) => `${prefix(id)}archive-history:${month}`;
 const archiveMonthsKey = "intervls:deduce:v1:archive-months";
 const archiveMonthKey = (month: string) => `intervls:deduce:v1:archive-month:${month}`;
 
@@ -61,9 +62,14 @@ export function cachedDecifrHistoryEntry(account: string | undefined, date: stri
   return mergeCachedProgress(account, date, cloud);
 }
 
-export function cachedDecifrHistory(account: string | undefined): DecifrHistoryEntry[] {
+export function cachedDecifrHistory(account: string | undefined, archiveMonth?: string): DecifrHistoryEntry[] {
   const saved = read<DecifrHistoryEntry[]>(historyKey(account));
   const history = new Map((Array.isArray(saved) ? saved : []).map((entry) => [entry.date, entry]));
+  const archive = archiveMonth ? read<DecifrHistoryEntry[]>(archiveHistoryKey(account, archiveMonth)) : null;
+  for (const entry of Array.isArray(archive) ? archive : []) {
+    const recent = history.get(entry.date);
+    history.set(entry.date, recent ? preferredHistoryEntry(recent, entry) : entry);
+  }
   const puzzlePrefix = puzzleKey("");
   let keys: string[];
   try { keys = storageKeys(localStorage); } catch { return [...history.values()]; }
@@ -80,14 +86,17 @@ export function cachedDecifrHistory(account: string | undefined): DecifrHistoryE
 function mergeCachedProgress(account: string | undefined, date: string, cloud?: DecifrHistoryEntry): DecifrHistoryEntry | null {
   const puzzle = cachedDecifrPuzzle(date);
   if (!puzzle) return cloud ?? null;
-  const existing = cloud ?? { date, score: null, updatedAt: null };
-  const progress = cachedDecifrProgress(account, date);
+  return decifrPuzzleHistoryEntry(puzzle, cachedDecifrProgress(account, date), cloud);
+}
+
+export function decifrPuzzleHistoryEntry(puzzle: DecifrPuzzle, progress: DecifrProgress | null, cloud?: DecifrHistoryEntry): DecifrHistoryEntry {
+  const existing = cloud ?? { date: puzzle.date, score: null, updatedAt: null };
   if (!progress) return existing;
   const guessCount = progress.guesses.length;
   const score = progress.guesses.at(-1) === puzzle.answer ? decifrPoints(guessCount)
     : guessCount === attemptLimit ? 0 : null;
   const updatedAt = Date.parse(progress.updatedAt) / 1000;
-  return preferredHistoryEntry(existing, { date, score, updatedAt, guessCount });
+  return preferredHistoryEntry(existing, { date: puzzle.date, score, updatedAt, guessCount });
 }
 
 function preferredHistoryEntry(saved: DecifrHistoryEntry, local: DecifrHistoryEntry): DecifrHistoryEntry {
@@ -151,6 +160,32 @@ export async function loadDecifrArchiveMonths(): Promise<string[]> {
   }
 }
 
+function nextDecifrMonthStart(start: string) {
+  const nextMonth = new Date(`${start}T12:00:00Z`);
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+  return nextMonth.toISOString().slice(0, 10);
+}
+
+export async function refreshDecifrArchiveHistory(account: string | undefined, month: string, signal: AbortSignal) {
+  const start = `${month}-01`;
+  if (!isLocalDateString(start)) throw new Error("Invalid Decifr month.");
+  if (!supabase || !account) return;
+  const { data, error } = await supabase.from("game_progress")
+    .select("content_key,status,progress_rank,client_updated_at")
+    .eq("user_id", account).eq("game_type", "deduce")
+    .gte("content_key", start).lt("content_key", nextDecifrMonthStart(start))
+    .abortSignal(signal);
+  if (error) throw error;
+  signal.throwIfAborted();
+  const entries: DecifrHistoryEntry[] = data.map((row) => ({
+    date: row.content_key,
+    score: row.status === "solved" ? decifrPoints(row.progress_rank) : row.status === "failed" ? 0 : null,
+    guessCount: row.progress_rank,
+    updatedAt: Date.parse(row.client_updated_at) / 1000
+  }));
+  write(archiveHistoryKey(account, month), entries);
+}
+
 export async function loadDecifrArchiveMonth(month: string): Promise<DecifrPuzzle[]> {
   const start = `${month}-01`;
   if (!isLocalDateString(start)) throw new Error("Invalid Decifr month.");
@@ -158,10 +193,8 @@ export async function loadDecifrArchiveMonth(month: string): Promise<DecifrPuzzl
   if (start > today) return [];
   try {
     if (!supabase) throw new Error("This Decifr month is unavailable right now.");
-    const nextMonth = new Date(`${start}T12:00:00Z`);
-    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
     const { data, error } = await supabase.from("deduce_puzzles").select("date,answer")
-      .gte("date", start).lt("date", nextMonth.toISOString().slice(0, 10))
+      .gte("date", start).lt("date", nextDecifrMonthStart(start))
       .lte("date", today).order("date", { ascending: false });
     if (error) throw error;
     const puzzles: DecifrPuzzle[] = data.filter((row) => isLocalDateString(row.date)

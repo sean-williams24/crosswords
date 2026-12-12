@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "postcss";
@@ -47,6 +47,18 @@ const auth = vi.hoisted(() => ({
   }
 }));
 
+const cloud = vi.hoisted(() => {
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    gte: vi.fn().mockReturnThis(),
+    lt: vi.fn().mockReturnThis(),
+    abortSignal: vi.fn()
+  };
+  return { query, from: vi.fn(() => query) };
+});
+
+vi.mock("../lib/supabase", () => ({ supabase: { from: cloud.from } }));
 vi.mock("../features/auth/AuthProvider", () => ({ useAuth: () => auth.value }));
 vi.mock("../features/auth/AuthButton", () => ({ AuthButton: () => <a href="/sign-in">Sign in</a> }));
 vi.mock("../features/backword/components/GameMenu", () => ({ GameMenu: () => <button type="button">Menu</button> }));
@@ -60,9 +72,17 @@ vi.mock("../features/sixLetter/daily", async (importOriginal) => ({
   loadDecifrArchiveMonth: repositories.decifr.getArchiveMonth
 }));
 
+function BrowserBackButton() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate(-1)}>Browser Back</button>;
+}
+
 describe("ArchivePage", () => {
   beforeEach(() => {
     localStorage.clear();
+    cloud.from.mockClear();
+    for (const operation of Object.values(cloud.query)) operation.mockClear();
+    cloud.query.abortSignal.mockReset().mockResolvedValue({ data: [] });
     auth.value = { entitlement: { isPro: true, expiresAt: null }, entitlementReady: true, ready: true, user: { id: "pro-player" } };
     repositories.backword.getArchiveMonths.mockClear();
     repositories.anagram.getArchiveMonths.mockClear();
@@ -75,6 +95,8 @@ describe("ArchivePage", () => {
     repositories.decifr.getArchiveMonths.mockClear();
     repositories.decifr.getArchiveMonth.mockClear();
   });
+
+  afterEach(() => vi.useRealTimers());
 
   it("redirects non-Pro visitors to the subscription page before loading archive data", () => {
     auth.value = { entitlement: null, entitlementReady: true, ready: true, user: null };
@@ -115,6 +137,48 @@ describe("ArchivePage", () => {
 
     await waitFor(() => expect(repositories.crossword.getArchiveMonth).toHaveBeenCalledWith("daily", "2026-08"));
     expect(await screen.findByRole("link", { name: /New/i })).toHaveAttribute("href", "/crossword/2026-08-05");
+  });
+
+  it("restores the selected game and month when going back from a puzzle", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/", "/archive"]}>
+      <BrowserBackButton />
+      <Routes>
+        <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/archive" element={<ArchivePage />} />
+        <Route path="/decifr/:date" element={<h1>Decifr puzzle</h1>} />
+      </Routes>
+    </MemoryRouter>);
+
+    const gameTab = () => screen.getAllByRole("button", { name: "Decifr" })[0];
+    const olderMonth = () => screen.getAllByRole("button", { name: "November 2026" })[0];
+    await user.click(gameTab());
+    const [november] = await screen.findAllByRole("button", { name: "November 2026" });
+    await user.click(november);
+    await user.click(await screen.findByRole("link", { name: /Nov 30/ }));
+    expect(screen.getByRole("heading", { name: "Decifr puzzle" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Browser Back" }));
+    const restoredPuzzle = await screen.findByRole("link", { name: /Nov 30/ });
+    expect(restoredPuzzle).toHaveAttribute("href", "/decifr/2026-11-30");
+    expect(gameTab()).toHaveAttribute("aria-pressed", "true");
+    expect(olderMonth()).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Browser Back" }));
+    expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument();
+  });
+
+  it("remembers a game's selected month when switching archive tabs", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/archive?game=decifr&month=2026-11"]}><ArchivePage /></MemoryRouter>);
+    expect(await screen.findByRole("link", { name: /Nov 30/ })).toHaveAttribute("href", "/decifr/2026-11-30");
+
+    await user.click(screen.getByRole("button", { name: "Quick Crossword" }));
+    expect(await screen.findByRole("link", { name: /Aug 5/ })).toHaveAttribute("href", "/crossword/2026-08-05");
+    await user.click(screen.getAllByRole("button", { name: "Decifr" })[0]);
+
+    expect(await screen.findByRole("link", { name: /Nov 30/ })).toHaveAttribute("href", "/decifr/2026-11-30");
+    expect(repositories.decifr.getArchiveMonth).toHaveBeenCalledExactlyOnceWith("2026-11");
   });
 
   it("opens a dated Anagram from the Pro archive without exposing its answer", async () => {
@@ -159,6 +223,49 @@ describe("ArchivePage", () => {
     expect(await screen.findByRole("link", { name: /New/i })).toHaveAttribute("href", "/decifr/2026-11-30");
     expect(repositories.decifr.getArchiveMonth).toHaveBeenCalledWith("2026-11");
     expect(screen.queryByText("PLANET")).not.toBeInTheDocument();
+  });
+
+  it("shows Decifr results from another device before opening any game, even for older unfinished releases", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 0, 10, 12));
+    const dates = ["2026-12-10", "2026-12-09", "2026-12-08", "2026-12-07"];
+    repositories.decifr.getArchiveMonth.mockResolvedValueOnce(dates.map((date) => ({ date, answer: "LETTER" })));
+    const entry = (date: string, status: string, guessCount: number) => ({
+      content_key: date, status, progress_rank: guessCount, client_updated_at: `${date}T10:00:00Z`
+    });
+    cloud.query.abortSignal.mockResolvedValueOnce({ data: [
+      entry(dates[0], "solved", 3), entry(dates[1], "failed", 6), entry(dates[2], "in_progress", 2)
+    ] });
+
+    render(<MemoryRouter initialEntries={["/archive?game=decifr"]}><ArchivePage /></MemoryRouter>);
+
+    const solved = await screen.findByRole("link", { name: /, Solved$/ });
+    expect(solved).toHaveAttribute("href", `/decifr/${dates[0]}`);
+    expect(solved).toHaveTextContent("4/5");
+    const failed = screen.getByRole("link", { name: /, Failed$/ });
+    expect(failed).toHaveAttribute("href", `/decifr/${dates[1]}`);
+    expect(failed).toHaveTextContent("0/5");
+    expect(screen.getByRole("link", { name: /, In Progress$/ })).toHaveAttribute("href", `/decifr/${dates[2]}`);
+    expect(screen.getByRole("link", { name: /, New$/ })).toHaveAttribute("href", `/decifr/${dates[3]}`);
+    expect(cloud.from).toHaveBeenCalledExactlyOnceWith("game_progress");
+    expect(cloud.query.eq.mock.calls).toEqual([["user_id", "pro-player"], ["game_type", "deduce"]]);
+    expect(cloud.query.gte).toHaveBeenCalledExactlyOnceWith("content_key", "2026-12-01");
+    expect(cloud.query.lt).toHaveBeenCalledExactlyOnceWith("content_key", "2027-01-01");
+  });
+
+  it("retains the signed-in player's last archive status when the cloud is unavailable", async () => {
+    const date = "2026-12-08";
+    cloud.query.abortSignal.mockResolvedValueOnce({ data: [{
+      content_key: date, status: "in_progress", progress_rank: 2, client_updated_at: `${date}T10:00:00Z`
+    }] });
+    const archive = <MemoryRouter initialEntries={["/archive?game=decifr"]}><ArchivePage /></MemoryRouter>;
+    const view = render(archive);
+    expect(await screen.findByRole("link", { name: /, In Progress$/ })).toHaveAttribute("href", `/decifr/${date}`);
+    view.unmount();
+
+    cloud.query.abortSignal.mockResolvedValueOnce({ error: new Error("Offline") });
+    render(archive);
+    expect(await screen.findByRole("link", { name: /, In Progress$/ })).toHaveAttribute("href", `/decifr/${date}`);
   });
 
   it("uses Quick as the compact crossword archive label", async () => {

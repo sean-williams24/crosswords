@@ -37,6 +37,7 @@ extension Color {
     static let dailyCardTitle = Color("DailyCardTitle")
     static let dailyCardDescription = Color("DailyCardDescription")
     static let homeCardBrightnessOverlay = Color.white
+    static let crosswordHomePreviewTint = Color(white: 107 / 255)
     static let homeArchiveBorder = Color.white
     static func homeCardProOnlyForeground(for colorScheme: ColorScheme) -> Color {
         colorScheme == .light ? .black : .white
@@ -62,6 +63,11 @@ extension Color {
     static let anagramInk = Color("AnagramInk")
     static let anagramOnOrange = Color("AnagramOnOrange")
     static let decifrRightPlace = Color(red: 155 / 255, green: 128 / 255, blue: 199 / 255)
+    static func decifrCompletionAccent(for colorScheme: ColorScheme) -> Color {
+        colorScheme == .light
+            ? Color(red: 103 / 255, green: 66 / 255, blue: 156 / 255)
+            : Color(red: 208 / 255, green: 182 / 255, blue: 255 / 255)
+    }
     static let decifrOnRightPlace = Color(red: 35 / 255, green: 23 / 255, blue: 53 / 255)
     static let decifrElsewhere = Color(red: 255 / 255, green: 191 / 255, blue: 181 / 255)
     static let decifrOnElsewhere = Color(red: 72 / 255, green: 39 / 255, blue: 35 / 255)
@@ -201,6 +207,7 @@ enum AdFreeExperienceButtonAppearance {
 // MARK: - Typography
 
 enum AppFont {
+    static let clueLabelFontName = "Outfit-Black"
     static let settingsAccountIcon: Font = .title3
     static let settingsRowChevron: Font = .caption.weight(.semibold)
     static let dailyCompletionChevron: Font = .caption2.weight(.semibold)
@@ -221,7 +228,7 @@ enum AppFont {
     }
 
     static func clueLabel(_ size: CGFloat = 12) -> Font {
-        .custom("Outfit-Black", size: size, relativeTo: .caption)
+        .custom(clueLabelFontName, size: size, relativeTo: .caption)
     }
 
     static func clueText(_ size: CGFloat = 15) -> Font {
@@ -276,7 +283,7 @@ struct AppLayout {
     static let homeCardLogoHeight: CGFloat = 56
     static let midwordHomeCardLogoHeight: CGFloat = 40
     static let homeCardLetterCellSize: CGFloat = 32
-    static let homeGameTitleIssueSpacing: CGFloat = 4
+    static let homeGameTitleIssueSpacing: CGFloat = 10
     static let homeGamePreviewSpacing: CGFloat = 12
     static let homeGamePreviewInset: CGFloat = 7
     static let homeGamePreviewCornerRadius: CGFloat = 6
@@ -286,6 +293,8 @@ struct AppLayout {
     static let homeGamePreviewBoardWidth: CGFloat = 152
     static let homeGamePreviewCrosswordWidth: CGFloat = 104
     static let homeGamePreviewTileSize: CGFloat = 24
+    static let homeGamePreviewClueSizeRatio: CGFloat = 0.40
+    static let homeGamePreviewClueInsetRatio: CGFloat = 0.12
     static let homeGamePreviewLabelSize: CGFloat = 12
     static let homeGamePreviewCapsuleHeight: CGFloat = 5
     static let cardHeightSmall: CGFloat = 144
@@ -413,6 +422,11 @@ struct AppLayout {
     static let decifrBoardMaxWidth: CGFloat = 464
     static let decifrPreferredCellSize: CGFloat = 68
     static let decifrInstructionCellSize: CGFloat = 34
+    static let decifrCompletionTitleSize: CGFloat = 40
+    static let decifrCompletionIssueSize: CGFloat = 14
+    static let decifrCompletionIssueTracking: CGFloat = 3
+    static let decifrCompletionCellSize: CGFloat = 44
+    static let decifrCompletionCellSpacing: CGFloat = 8
     static let decifrLetterFontSize: CGFloat = 21
     static let decifrUnusedTileOpacity = 0.2
     static let decifrCapsuleWidth: CGFloat = 36

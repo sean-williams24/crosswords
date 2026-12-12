@@ -9,6 +9,7 @@ import UIKit
 /// include a Backword answer or guess, crossword clue, or grid cell content.
 struct PuzzleShareResult: Equatable {
     enum Game: String, Equatable {
+        case decifr
         case backword
         case anagram
         case midword
@@ -17,6 +18,7 @@ struct PuzzleShareResult: Equatable {
 
         var displayName: String {
             switch self {
+            case .decifr: "Decifr"
             case .backword: "Backword"
             case .anagram: "Anagram"
             case .midword: "Midword"
@@ -27,6 +29,7 @@ struct PuzzleShareResult: Equatable {
 
         var analyticsGame: BackwordAnalyticsEvent.Game {
             switch self {
+            case .decifr: .decifr
             case .backword: .backword
             case .anagram: .anagram
             case .midword: .midword
@@ -37,6 +40,7 @@ struct PuzzleShareResult: Equatable {
 
         var pathPrefix: String {
             switch self {
+            case .decifr: "/decifr/"
             case .backword: "/backword/"
             case .anagram: "/anagram/"
             case .midword: "/midword/"
@@ -45,10 +49,9 @@ struct PuzzleShareResult: Equatable {
             }
         }
 
-        /// Backword, Anagram, and Pro Crossword cards retain their dark visual identities
-        /// independently of the device appearance used to create the share image.
+        /// These cards retain their dark appearance on every device.
         var usesDarkShareCardAppearance: Bool {
-            self == .backword || self == .anagram || self == .midword || self == .weeklyCrossword
+            self == .decifr || self == .backword || self == .anagram || self == .midword || self == .weeklyCrossword
         }
 
         /// The lavender Backword card needs a darker label treatment than the
@@ -113,6 +116,26 @@ struct PuzzleShareResult: Equatable {
             values.insert(timeStat.value, at: 2)
         }
         return "\(verb) \(issueLabel)\n\(values.joined(separator: " · "))\nPlay: \(shareURL.absoluteString)"
+    }
+
+    static func decifr(
+        date: String, issueNumber: Int?, won: Bool, guessCount: Int,
+        stats: DecifrStats, rating: OverallRating, isPro: Bool
+    ) -> PuzzleShareResult {
+        PuzzleShareResult(
+            game: .decifr,
+            issueNumber: issueNumber,
+            date: date,
+            outcome: won ? "SOLVED" : "COMPLETED",
+            score: won ? DecifrDailyPuzzle.points(forWinningGuess: guessCount) : 0,
+            streak: stats.currentStreak,
+            totalGamesSolved: stats.gamesWon,
+            ratingTier: rating.tier(isPro: isPro).displayName,
+            ratingPoints: rating.totalPoints(isPro: isPro),
+            ratingMaxPoints: rating.maxPoints(isPro: isPro),
+            primaryStat: Stat(label: "ATTEMPTS", value: "\(guessCount)/\(DecifrDailyPuzzle.attemptLimit)"),
+            timeStat: nil
+        )
     }
 
     static func backword(
@@ -330,6 +353,8 @@ private struct PuzzleResultShareCard: View {
     @ViewBuilder
     private var cardBackground: some View {
         switch result.game {
+        case .decifr:
+            Color.appBackground
         case .backword:
             ZStack {
                 Color.appCrosswordBackground
@@ -432,6 +457,8 @@ private struct PuzzleResultShareCard: View {
             return .shareCardBackwordStatLabel
         }
         switch result.game {
+        case .decifr:
+            return .decifrCompletionAccent(for: .dark)
         case .anagram:
             return .anagramOrange
         case .midword:
@@ -445,6 +472,8 @@ private struct PuzzleResultShareCard: View {
 
     private var footerColor: Color {
         switch result.game {
+        case .decifr:
+            return .decifrCompletionAccent(for: .dark)
         case .anagram:
             return .anagramOrange
         case .midword:

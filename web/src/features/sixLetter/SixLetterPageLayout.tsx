@@ -4,11 +4,12 @@ import { GameActionButton } from "../../components/GameActionButton";
 import { GameMasthead } from "../../components/GameMasthead";
 import { BackwordStats } from "../backword/components/BackwordStats";
 import type { BackwordStats as GuessGameStats } from "../backword/types";
-import { winRevealDurationMs } from "./GuessBoard";
+import type { PuzzleShareResult } from "../share/puzzleResult";
 import { SixLetterCompletion } from "./SixLetterCompletion";
 import { SixLetterGame } from "./SixLetterGame";
 import { SixLetterInstructions } from "./SixLetterInstructions";
 import { attemptLimit, type Action, type Round } from "./round";
+import { winRevealDurationMs } from "./winReveal";
 
 const completionPauseMs = 220;
 
@@ -16,10 +17,12 @@ type SixLetterPageLayoutProps = {
   game?: { round: Round; dispatch: (action: Action) => void; animateWin: boolean };
   stats?: GuessGameStats;
   dailyReleaseDate?: string;
+  issueNumber?: number | null;
+  shareResult?: PuzzleShareResult | null;
   children?: ReactNode;
 };
 
-export function SixLetterPageLayout({ game, stats, dailyReleaseDate, children }: SixLetterPageLayoutProps) {
+export function SixLetterPageLayout({ game, stats, dailyReleaseDate, issueNumber, shareResult, children }: SixLetterPageLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -101,7 +104,8 @@ export function SixLetterPageLayout({ game, stats, dailyReleaseDate, children }:
         </main>
         {showInstructions ? <SixLetterInstructions isPractice={round?.answerIndex != null} onClose={() => setShowInstructions(false)} /> : null}
         {showStats && stats ? <BackwordStats gameName="Decifr" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
-        {showCompletion && round ? <SixLetterCompletion dailyReleaseDate={dailyReleaseDate} onClose={closeCompletion} onNextPuzzle={nextPuzzle} round={round} stats={stats} /> : null}
+        {showCompletion && round ? <SixLetterCompletion dailyReleaseDate={dailyReleaseDate} issueNumber={issueNumber} onClose={closeCompletion}
+          onNextPuzzle={nextPuzzle} round={round} shareResult={shareResult} stats={stats} /> : null}
       </div>
       <div inert={inputBlocked}><Footer /></div>
     </div>

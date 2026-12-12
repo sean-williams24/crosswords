@@ -34,12 +34,15 @@ struct BackwordCard: View {
     }
 
     private var cardContainer: some View {
-        HomeGamePreviewCard(game: .backword, minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(
+            game: .backword,
+            minimumHeight: appLayout.cardHeight,
+            score: progress?.completedScore,
+            backgroundColorScheme: BackwordCardAppearance.backgroundColorScheme(for: systemColorScheme)
+        ) {
             BackwordLogo(frame: AppLayout.homeCardLogoHeight, forceDark: true, fitsHomeCardArtwork: true)
         } issue: {
             issueNumberLabel
-        } score: {
-            completionDetails
         } status: {
             if progress?.isComplete == true {
                 statusLabel
@@ -56,6 +59,10 @@ struct BackwordCard: View {
                 backgroundStyle: .inProgress,
                 borderStyle: badgeBorderStyle
             )
+        } completionDetails: {
+            if let progress, progress.isComplete {
+                completedPuzzleContent(progress: progress)
+            }
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .background(DailyHomeCardBackground(game: .backword))
@@ -70,36 +77,13 @@ struct BackwordCard: View {
     }
 
     @ViewBuilder
-    private var completionDetails: some View {
-        if let progress, progress.isComplete {
-            VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
-                scoreView
-                completedPuzzleContent(progress: progress)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var scoreView: some View {
-        if let score = progress?.completedScore {
-            HStack(spacing: 4) {
-                Text("\(score)")
-                    .font(AppFont.header(24))
-                    .foregroundColor(score == 5 ? .appCorrect : .appAccent)
-                Text("/ 5")
-                    .font(AppFont.header(12))
-                    .foregroundColor(.appTextSecondary)
-            }
-        }
-    }
-
-    @ViewBuilder
     private var statusLabel: some View {
         if let progress, progress.isComplete {
             StatusLabelView(
                 status: .status(for: progress),
                 textStyle: BackwordCardStatusStyle.textStyle,
-                borderStyle: badgeBorderStyle
+                borderStyle: badgeBorderStyle,
+                completionColor: systemColorScheme == .light ? .decifrOnRightPlace : .appTextPrimary
             )
         } else if !service.isLoading, service.todaysWord != nil, let status {
             StatusLabelView(

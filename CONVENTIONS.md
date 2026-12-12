@@ -1106,6 +1106,10 @@ the Midword and Anagram preview cell radius and uses squarer guess capsules.
 Anagram shows GRAMANA, a rearrangement of ANAGRAM, in a single seven-tile row.
 Quick and Pro Crossword number the starts of Across and Down entries in their
 sample grids, scanning left to right and top to bottom like the playable grids.
+Their preview panels, cells, and clue numbers use a shared greyscale palette
+on iOS and web in both appearances. The surrounding cards use their game colours.
+On iOS, each preview clue number sits inside the cell's top-leading corner.
+Its font size and inset scale with the cell so two-digit numbers fit on compact cards.
 Midword uses the gameplay board layout with FLASH above the solved LIGHT row
 and HOUSE below, illustrating FLASHLIGHT and LIGHTHOUSE. The clue words extend
 past the tile row on wide cards and move inward to its edges as the card narrows.
@@ -1148,9 +1152,10 @@ toward the preview and move onto a second line when the row needs more room.
 Completed Backword retains its revealed word or failure markers alongside the
 preview. At accessibility text sizes the preview stacks below the title and
 issue number, with the streak above and status and score below. Every game
-card spaces its title or logo four points on iOS and four CSS pixels on web
-above the issue label. The Backword and Midword logos exclude transparent
-bottom padding from that measurement. Tapping a streak badge
+card spaces its title or logo ten points on iOS and four CSS pixels on web
+above the issue label. On iOS the heading removes the line-box space below
+the last title baseline and above the issue glyphs. Backword and Midword
+use the bottom edge of their visible artwork. Tapping a streak badge
 shows a popover using the dark surface and its light primary text in either
 appearance. Anagram's streak badge and game-opening button are separate controls.
 Web badges share `HomeGameStreak`: a compact 26px
@@ -1240,6 +1245,10 @@ retain the shared status-label background.
 The same iOS Light Mode white outline applies to the Backword success badge
 and the status and streak badges on both crossword home cards. On web, the
 status and streak pills are borderless, and status icons retain their outlines.
+
+Successful Home badges use the card's contrasting monochrome foreground for
+the label and tick. This applies to `Solved`, `Finished`, and Backword's
+guess-count badge. Archive rows retain their status colours.
 
 Won Backword cells on the Light Mode home card use a white surface fill with
 the Backword game's Correct-green outline and dark primary text. Dark Mode
@@ -1456,6 +1465,13 @@ and sync as daily play, and retains Decifr's existing scoring and history rules.
 On the web, `/decifr/:date` requires Pro for past releases and is free for the
 current local release. `/decifr` continues to follow local midnight.
 
+Web Archive cards fetch the signed-in player's saved Decifr outcomes for the
+selected release month, including older unfinished games outside the rating
+window. The cards cache these outcomes for offline viewing and reconcile them
+with local saves using Decifr's existing precedence rules. The web Home card
+uses the same account's rating history alongside its date-scoped save to display
+status and points.
+
 The daily and practice web screens use the shared game masthead and site
 footer. Rules sits on the right when a puzzle is playable. The Decifr title and
 subtitle are centred above the board. The play area caps the six-column grid at
@@ -1466,12 +1482,17 @@ viewport and the footer follows in document flow at the site's usual desktop
 widths.
 
 A new Decifr win flips each tile side to side, staggered from left to right on
-the board, before opening the completion sheet. The daily sheet shows the
-answer, guess count, and local-midnight countdown. Submitted guesses appear
-on the board and in the web practice result, which offers Next puzzle. Saved
-results reopen on entry, and losses and Reduce Motion show the sheet
-immediately. Players can reopen a dismissed result from Stats. If Rules or the
-menu is open, the sheet waits for dismissal.
+the board, before opening the completion sheet. The daily and Archive sheets
+show the release's puzzle number and summarize a win by guess count. The six
+answer cells replay the board's left-to-right flip and purple glow on a win.
+Losses show the red answer cells immediately. The layout stays in place during
+the flip, and Reduce Motion shows the final cells immediately. Share result uses
+the dated Decifr link and includes aggregate result metadata. Daily Intervls
+navigation and the local-midnight countdown follow it. Submitted guesses appear on the board and
+in the web practice result, which offers Next puzzle. Saved results reopen on
+entry. Losses and Reduce Motion skip the wait for the board animation. Players
+can reopen a dismissed result from Stats. If Rules or the menu is open, the
+sheet waits for dismissal.
 
 Daily play on both platforms accepts the existing Intervls six-letter English
 dictionary. Regenerate the attributed iOS resource from the web list with
@@ -1500,13 +1521,17 @@ the brain icon for daily Stats, and the info icon for How to Play. The loading
 and unavailable states show Back alone. Swipe-back works throughout. After
 completion, the Stats button reopens the result.
 
-The iOS Decifr title and subtitle stay above the scrolling board. An invalid
-word temporarily replaces the subtitle and crossfades back after two seconds.
+An invalid word temporarily replaces the iOS subtitle and crossfades back after
+two seconds.
 Editing the draft restores the subtitle immediately, and retrying the invalid
 word restarts the timer. Reduce Motion swaps the text without animation.
 Incomplete and duplicate guess messages still appear below the draft.
 
 ### Decifr board rows
+
+The title and subtitle stay above the scrolling board on both platforms. A
+completed round replaces the subtitle with the answer and, for a win, the guess
+count. Starting the next practice puzzle restores the instructions.
 
 The daily and practice boards on both platforms always render six attempt rows.
 Submitted guesses show their feedback, and the current guess has a highlighted
@@ -2041,17 +2066,30 @@ Backword keeps its onboarding-first behaviour: the Backword ad gate is skipped u
 
 ## Home Card Stats Rows
 
-Daily and weekly crossword cards display summary scores from `HomeViewModel`, not by reading progress files directly in the view. Cards ask the view model to refresh saved `UserProgress` when they appear; scores fall back to the loaded puzzle's clue count if legacy progress has no `totalClues` metadata. Weekly cards use `UserStats.currentStreak(isWeekly: true)` for their streak display.
+iOS game cards show final points at the trailing edge of the footer beside the
+status and streak. Quick and Pro Crossword use that slot for grid dimensions
+until a solve or give-up. Like web Home, they then show the saved release-date
+score, including zero. The locked Pro card shows dimensions. On iOS, cards ask
+`HomeViewModel` to refresh the saved `UserProgress` when they appear, and Pro
+Crossword uses `UserStats.currentStreak(isWeekly: true)` for its streak.
+
+iOS Home scores use Decifr's near-black text on brighter cards, with the
+denominator at 70% opacity. Dark card surfaces use light text with the same
+opacity treatment. A perfect score uses the same palette as other scores.
 
 The Backword card shows its score once `BackwordProgress.isComplete`, because
-Backword awards points at the end of a game. Its completion status and streak
-share the bottom row in the preview layout.
+Backword awards points at the end of a game. Its completed word or guess
+indicators sit beneath the issue number in the preview layout.
 
 Backword archive rows keep the guess-count status label after a win. On-time wins use the same solved gold as on-time crossword archive completions, while wins finished on a later local release date use the normal correct green. Only Backwords completed on their local release date contribute points or update Backword statistics; archive completions remain visible in progress but score zero.
 
 ### Backword home-card appearance
 
-The home-screen Backword card always resolves its semantic colours in Dark Mode. Its dark crossword-colour backing is retained beneath the translucent Backword background, so the card background, logo, status, score, streak, loading/error, and completed-word states remain visually identical in Light and Dark Mode without changing the rest of the Home screen's appearance. The web card has no visible border at rest in either appearance; its shared focus border remains available for keyboard navigation. Status labels keep their status-coloured icon and chip, while the label text uses the primary semantic colour for legibility.
+The home-screen Backword card resolves its logo and non-completion statuses
+using the Dark Mode palette. The successful badge uses dark text and a dark
+tick on the pastel Light Mode surface and light text and a light tick on the
+Dark Mode surface. The web card has no visible border at rest in either
+appearance. Its shared focus border remains available for keyboard navigation.
 
 On iOS, the Quick Crossword card retains its Dark Mode content palette and its `#B4B4B8` dimensions label over the gradient in both appearances. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
 
@@ -2168,10 +2206,9 @@ Midword for each letter, including revealed give-up answers. Dismissing the shee
 stops remaining reveal impacts; Reduce Motion skips these per-letter impacts
 along with the staged reveal.
 
-On iOS and web, all five completion sheets place Share result and any available
+On iOS and web, completion sheets place Share result and any available
 navigation buttons directly above the next-release countdown. Both crossword
-sheets reveal these controls together after the grid reveal. Decifr places its
-Daily Intervls navigation directly above its next-release countdown.
+sheets reveal these controls together after the grid reveal.
 
 The daily completion sheet places the next game's large centered logo above
 the smaller white “Play now” label. The button sits directly below Share result
@@ -3061,6 +3098,12 @@ The web archive game selector emphasises the selected game with primary text
 colour and a slightly larger font, matching iOS. Game buttons keep transparent
 backgrounds and borders, including on hover; keyboard focus has a visible
 outline. This applies to both the desktop sidebar and compact mobile selector.
+
+The web archive records the selected game and month in the current history
+entry so browser Back from a puzzle restores that selection. Changing the game
+or month replaces the current archive entry and keeps it one step in browser
+history. Switching games within the archive also remembers each game's last
+selected month for that visit.
 
 The iOS archive game selector uses one horizontal row at standard Dynamic
 Type sizes. At accessibility sizes, it switches to two rows of three so all six

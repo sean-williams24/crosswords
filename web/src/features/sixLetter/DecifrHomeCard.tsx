@@ -1,11 +1,10 @@
 import { DailyGameCard } from "../home/DailyGameCard";
 import { HomeDashboardLoadingCard } from "../home/HomeDashboardLoadingCard";
 import { HomeGamePreview } from "../home/HomeGamePreview";
-import { decifrIssueNumber } from "./daily";
-import { decifrPoints, restoreRound } from "./round";
+import { decifrIssueNumber, decifrPuzzleHistoryEntry, type DecifrHistoryEntry } from "./daily";
 import { useDecifrDay } from "./useDecifrDay";
 
-export function DecifrHomeCard({ account, date, streak = 0 }: { account?: string; date: string; streak?: number }) {
+export function DecifrHomeCard({ account, date, historyEntry, streak = 0 }: { account?: string; date: string; historyEntry?: DecifrHistoryEntry; streak?: number }) {
   const { puzzle, progress, status: loadStatus } = useDecifrDay(account, date);
   if (!puzzle) {
     return loadStatus === "loading" ? <HomeDashboardLoadingCard variant="decifr" /> : (
@@ -22,11 +21,10 @@ export function DecifrHomeCard({ account, date, streak = 0 }: { account?: string
       </div>
     );
   }
-  const round = restoreRound(puzzle.answer, progress?.guesses);
-  const score = round.status === "won" ? decifrPoints(round.guesses.length) : round.status === "lost" ? 0 : null;
-  const status = round.status === "won" ? { label: "Solved", tone: "solved" as const }
-    : round.status === "lost" ? { label: "Unsolved", tone: "failed" as const }
-    : progress ? { label: "In Progress", tone: "progress" as const }
+  const { score, guessCount } = decifrPuzzleHistoryEntry(puzzle, progress, historyEntry);
+  const status = score !== null && score > 0 ? { label: "Solved", tone: "solved" as const }
+    : score === 0 ? { label: "Unsolved", tone: "failed" as const }
+    : guessCount ? { label: "In Progress", tone: "progress" as const }
     : { label: "New", tone: "new" as const };
 
   return (

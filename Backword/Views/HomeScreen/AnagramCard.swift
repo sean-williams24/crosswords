@@ -12,16 +12,12 @@ struct AnagramCard: View {
     }
 
     var body: some View {
-        HomeGamePreviewCard(game: .anagram, minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .anagram, minimumHeight: appLayout.cardHeight, score: summary.score) {
             identityView
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } issue: {
             issueLabel
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        } score: {
-            scoreLabel
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } status: {
@@ -66,19 +62,6 @@ struct AnagramCard: View {
         .padding(.vertical, 5)
         .background(Color.anagramOnOrange.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
-    }
-
-    @ViewBuilder
-    private var scoreLabel: some View {
-        if let score = summary.score {
-            HStack(spacing: 4) {
-                Text("\(score)")
-                    .font(AppFont.header(24))
-                Text("/ 5")
-                    .font(AppFont.header(12))
-                    .opacity(0.7)
-            }
-        }
     }
 
     var streakButton: StreakButton {

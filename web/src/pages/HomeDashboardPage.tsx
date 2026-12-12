@@ -124,7 +124,7 @@ export function HomeDashboardPage() {
     const now = new Date();
     return weeklyCrosswordDashboardStatus(storage.loadProgressForDate(localWeekStartString(now)), now, storage.loadAllProgress());
   }, [syncRevision, today, user?.id]);
-  const decifrHistory = useDecifrHistory(user?.id, today, ready);
+  const decifrHistory = useDecifrHistory(user?.id, today, { enabled: ready });
   const profileRecords = useMemo(() => loadLocalProfileRecords(user?.id), [user?.id, today, syncRevision]);
   const profileRating = useMemo(() => buildPlayerProfileRating({
     ...profileRecords, decifr: decifrHistory
@@ -218,7 +218,7 @@ export function HomeDashboardPage() {
               </>
             ) : (
               <>
-                <DecifrHomeCard account={user?.id} date={today} streak={decifrStreak(decifrHistory, today)} />
+                <DecifrHomeCard account={user?.id} date={today} historyEntry={decifrHistory.find((entry) => entry.date === today)} streak={decifrStreak(decifrHistory, today)} />
                 <div className={`home-dashboard__game home-dashboard__game--backword daily-backword${daily.games.find(g => g.game === "backword")?.state === "finished" ? " is-daily-finished" : ""}`}>
                   <DailyGameCard
                     className="home-game-card--backword"

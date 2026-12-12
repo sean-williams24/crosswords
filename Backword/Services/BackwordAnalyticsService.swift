@@ -286,6 +286,7 @@ struct BackwordAnalyticsEvent: Equatable {
     }
 
     enum Game: String {
+        case decifr
         case backword
         case anagram
         case midword

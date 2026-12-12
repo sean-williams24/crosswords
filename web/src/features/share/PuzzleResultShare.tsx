@@ -34,6 +34,8 @@ const shareCardCornerRadius = 48;
 /** Keep the exported card in step with the corresponding iOS share card. */
 function shareCardPalette(game: PuzzleShareResult["game"]): ShareCardPalette {
   switch (game) {
+    case "decifr":
+      return { background: "#181818", statBackground: "#000000", statLabel: "#d0b6ff", footer: "#d0b6ff" };
     case "backword":
       // The opaque sRGB result of Dark Mode BackwordBackground over the
       // dark crossword backing used by the iOS home card.

@@ -43,12 +43,11 @@ struct DailyCrosswordCard: View {
     }
 
     private var content: some View {
-        HomeGamePreviewCard(game: .quickCrossword, minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .quickCrossword, minimumHeight: appLayout.cardHeight,
+                            score: viewModel.state == .success ? viewModel.dailyCrosswordScore : nil) {
             identityView
         } issue: {
             issueLabel
-        } score: {
-            scoreView
         } status: {
             statusView
         } streak: {
@@ -90,22 +89,9 @@ struct DailyCrosswordCard: View {
             StatusLabelView(
                 status: viewModel.puzzleStatus,
                 textStyle: DailyCrosswordCardStatusStyle.textStyle(for: viewModel.puzzleStatus),
-                borderStyle: badgeBorderStyle
+                borderStyle: badgeBorderStyle,
+                completionColor: .appTextPrimary
             )
-        }
-    }
-
-    @ViewBuilder
-    private var scoreView: some View {
-        if let score = viewModel.dailyCrosswordScore {
-            HStack(spacing: 4) {
-                Text("\(score)")
-                    .font(AppFont.header(24))
-                    .foregroundColor(score == 5 ? .appCorrect : .appAccent)
-                Text("/ 5")
-                    .font(AppFont.header(12))
-                    .foregroundColor(.appTextSecondary)
-            }
         }
     }
 

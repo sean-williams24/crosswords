@@ -9,7 +9,7 @@ struct DecifrHomeCard: View {
     let onOpen: () -> Void
 
     var body: some View {
-        HomeGamePreviewCard(game: .decifr, minimumHeight: AppLayout(sizeClass: sizeClass).cardHeight) {
+        HomeGamePreviewCard(game: .decifr, minimumHeight: AppLayout(sizeClass: sizeClass).cardHeight, score: score) {
             Text("DECIFR")
                 .font(AppFont.clueLabel(24))
                 .tracking(3)
@@ -23,21 +23,8 @@ struct DecifrHomeCard: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-        } score: {
-            if let score {
-                HStack(spacing: AnagramHomeCardLayout.identitySpacing) {
-                    Text("\(score)").font(AppFont.header(24))
-                    Text("/ 5").font(AppFont.header(12)).opacity(0.7)
-                }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
         } status: {
-            Text(status)
-                .font(AppFont.clueLabel(11))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color.decifrOnRightPlace.opacity(0.12), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
+            statusLabel
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } streak: {
@@ -51,6 +38,19 @@ struct DecifrHomeCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(accessibilitySummary)
+        }
+    }
+
+    @ViewBuilder
+    private var statusLabel: some View {
+        if status == PuzzleStatus.completedOnTime.label {
+            StatusLabelView(status: .completedOnTime, completionColor: .decifrOnRightPlace)
+        } else {
+            Text(status)
+                .font(AppFont.clueLabel(11))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.decifrOnRightPlace.opacity(0.12), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         }
     }
 

@@ -1,17 +1,20 @@
 import SwiftUI
 
-struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: View, Streak: View>: View {
+struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: View, CompletionDetails: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.homeCardFillsProposedHeight) private var fillsProposedHeight
     @Environment(\.layoutDirection) private var layoutDirection
 
     let game: HomeGamesLayout.Game
     let minimumHeight: CGFloat
+    var score: Int? = nil
+    var backgroundColorScheme: ColorScheme? = nil
     @ViewBuilder var identity: () -> Identity
     @ViewBuilder var issue: () -> Issue
-    @ViewBuilder var score: () -> Score
     @ViewBuilder var status: () -> Status
     @ViewBuilder var streak: () -> Streak
+    @ViewBuilder var completionDetails: () -> CompletionDetails
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -24,7 +27,7 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
             ) {
                 VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
                     heading(alignment: .leading)
-                    score()
+                    completionDetails()
                     Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
                     footer
                 }
@@ -39,8 +42,9 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
     }
 
     private func heading(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: AppLayout.homeGameTitleIssueSpacing) {
+        HomeGameCardHeading(alignment: alignment, usesLogo: game == .backword || game == .midword) {
             identity()
+        } issue: {
             issue()
         }
     }
@@ -50,9 +54,9 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
             HStack(spacing: AnagramHomeCardLayout.identitySpacing) {
                 status()
                 streak()
-                if dimensions != nil {
+                if result.isVisible {
                     Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
-                    dimensionsLabel
+                    result
                 }
             }
 
@@ -61,8 +65,8 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
                     status()
                     streak().fixedSize()
                 }
-                if dimensions != nil {
-                    dimensionsLabel.frame(maxWidth: .infinity, alignment: .trailing)
+                if result.isVisible {
+                    result.frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
         }
@@ -70,15 +74,17 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
 
     private var stackedCard: some View {
         HomeGameCardContent(minimumHeight: minimumHeight) {
-            VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
-                heading(alignment: .center)
-                dimensionsLabel
-            }
+            heading(alignment: .center)
         } details: {
-            HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-                score()
-            } status: {
-                status()
+            VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
+                completionDetails()
+                HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
+                    EmptyView()
+                } status: {
+                    status()
+                } issue: {
+                    result
+                }
             }
         } accessory: {
             HomeGamePreview(game: game)
@@ -92,21 +98,23 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Score: View, Status: Vie
         }
     }
 
-    private var dimensions: String? {
-        switch game {
-        case .quickCrossword: "9×9"
-        case .proCrossword: "13×13"
-        default: nil
-        }
+    private var result: HomeGameCardResult {
+        HomeGameCardResult(game: game, score: score, backgroundColorScheme: backgroundColorScheme ?? colorScheme)
     }
+}
 
-    @ViewBuilder
-    private var dimensionsLabel: some View {
-        if let dimensions {
-            Text(dimensions)
-                .font(AppFont.caption())
-                .foregroundStyle(game == .quickCrossword ? Color.dailyCardDescription : .appTextSecondary)
-                .fixedSize(horizontal: true, vertical: false)
-        }
+extension HomeGamePreviewCard where CompletionDetails == EmptyView {
+    init(
+        game: HomeGamesLayout.Game,
+        minimumHeight: CGFloat,
+        score: Int? = nil,
+        @ViewBuilder identity: @escaping () -> Identity,
+        @ViewBuilder issue: @escaping () -> Issue,
+        @ViewBuilder status: @escaping () -> Status,
+        @ViewBuilder streak: @escaping () -> Streak
+    ) {
+        self.init(game: game, minimumHeight: minimumHeight, score: score,
+                  identity: identity, issue: issue, status: status, streak: streak,
+                  completionDetails: { EmptyView() })
     }
 }

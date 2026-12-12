@@ -99,14 +99,18 @@ struct HomeGamePreview: View {
                         let shape = RoundedRectangle(cornerRadius: AppLayout.cellCornerRadius)
                         shape.fill(cell.isHighlighted ? tint : cell.isOpen ? tint.opacity(0.25) : .appSplashBackground)
                             .overlay { shape.strokeBorder(tint.opacity(cell.isOpen ? 0.85 : 0.35)) }
+                            .frame(width: size.cellSize, height: size.cellSize)
                             .overlay(alignment: .topLeading) {
                                 if let number = cell.clueNumber {
                                     Text("\(number)")
-                                        .font(AppFont.clueLabel(size.cellSize * 0.48))
+                                        .font(AppFont.clueLabel(size.cellSize * AppLayout.homeGamePreviewClueSizeRatio))
                                         .foregroundStyle(Color.appTextPrimary)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.5)
+                                        .padding([.top, .leading], size.cellSize * AppLayout.homeGamePreviewClueInsetRatio)
                                 }
                             }
-                            .frame(width: size.cellSize, height: size.cellSize)
+                            .clipShape(shape)
                     }
                 }
             }
@@ -151,10 +155,9 @@ struct HomeGamePreview: View {
         switch game {
         case .decifr: .decifrRightPlace
         case .backword: .homeDailyBackword
-        case .quickCrossword: .appCoralText
+        case .quickCrossword, .proCrossword: .crosswordHomePreviewTint
         case .midword: .midwordAccent
         case .anagram: .anagramOrange
-        case .proCrossword: .solvedGold
         }
     }
 }

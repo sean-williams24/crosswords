@@ -50,12 +50,11 @@ struct WeeklyCrosswordCard: View {
     }
 
     private var content: some View {
-        HomeGamePreviewCard(game: .proCrossword, minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .proCrossword, minimumHeight: appLayout.cardHeight,
+                            score: isProUser && viewModel.state == .success ? viewModel.weeklyCrosswordScore : nil) {
             ProCrosswordCardIdentity(showsDimensions: false, alignment: .leading)
         } issue: {
             issueLabel
-        } score: {
-            scoreView
         } status: {
             statusView
         } streak: {
@@ -92,25 +91,12 @@ struct WeeklyCrosswordCard: View {
                 StatusLabelView(
                     status: viewModel.weeklyPuzzleStatus,
                     textStyle: WeeklyCrosswordCardStatusStyle.textStyle(for: viewModel.weeklyPuzzleStatus),
-                    borderStyle: badgeBorderStyle
+                    borderStyle: badgeBorderStyle,
+                    completionColor: .appTextPrimary
                 )
             }
         } else {
             ProOnlyBadge()
-        }
-    }
-
-    @ViewBuilder
-    private var scoreView: some View {
-        if let score = viewModel.weeklyCrosswordScore {
-            HStack(spacing: 4) {
-                Text("\(score)")
-                    .font(AppFont.header(24))
-                    .foregroundColor(score == 5 ? .appCorrect : .appAccent)
-                Text("/ 5")
-                    .font(AppFont.header(12))
-                    .foregroundColor(.appTextSecondary)
-            }
         }
     }
 

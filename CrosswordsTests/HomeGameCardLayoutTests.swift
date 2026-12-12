@@ -11,6 +11,33 @@ import AppKit
 @Suite("Home card identity alignment")
 struct HomeGameCardLayoutTests {
     @MainActor
+    @Test("Home completion badges use the card foreground for successful statuses",
+          arguments: [PuzzleStatus.completedOnTime, .completedLate, .wonBackword(3), .wonBackwordOnTime(3)])
+    func completionBadgeColors(status: PuzzleStatus) {
+        for foreground in [Color.appTextPrimary, .decifrOnRightPlace] {
+            let badge = StatusLabelView(status: status, completionColor: foreground)
+
+            #expect(status.icon == "checkmark.circle.fill")
+            #expect(badge.labelForeground == foreground)
+            #expect(badge.badgeBackground == foreground.opacity(0.12))
+        }
+
+        let archiveBadge = StatusLabelView(status: status)
+        #expect(archiveBadge.labelForeground == status.color)
+        #expect(archiveBadge.badgeBackground == status.backgroundColor)
+    }
+
+    @MainActor
+    @Test("Unfinished home badges keep their status styling")
+    func unfinishedBadgeColors() {
+        let status = PuzzleStatus.inProgress
+        let badge = StatusLabelView(status: status, completionColor: .appTextPrimary)
+
+        #expect(badge.labelForeground == status.color)
+        #expect(badge.badgeBackground == status.backgroundColor)
+    }
+
+    @MainActor
     @Test("Enhanced cards align branding and issues at the leading edge and keep badges together at the bottom")
     func enhancedCardAlignment() {
         #if canImport(UIKit)
@@ -22,8 +49,6 @@ struct HomeGameCardLayoutTests {
             CardRegionMarker(view: title).frame(width: 80, height: 30)
         } issue: {
             CardRegionMarker(view: issue).frame(width: 28, height: 16)
-        } score: {
-            EmptyView()
         } status: {
             CardRegionMarker(view: status).frame(width: 40, height: 24)
         } streak: {
@@ -39,7 +64,7 @@ struct HomeGameCardLayoutTests {
 
         #expect(size.height == AppLayout.cardHeightSmall)
         #expect(abs(frames[0].minX - frames[1].minX) < 0.5)
-        #expect(abs(frames[1].minY - frames[0].maxY - 4) < 0.5)
+        #expect(abs(frames[1].minY - frames[0].maxY - 10) < 0.5)
         #expect(abs(frames[2].midY - frames[3].midY) < 0.5)
         #expect(frames[2].maxX <= frames[3].minX)
         #expect(abs(frames[2].maxY - (size.height - AnagramHomeCardLayout.verticalPadding)) < 1)
@@ -47,7 +72,76 @@ struct HomeGameCardLayoutTests {
     }
 
     @MainActor
-    @Test("Home cards keep four points between scaled logo artwork and the issue label",
+    @Test("All six Home games show final points in the result slot, including zero",
+          arguments: HomeGamesLayout.Game.allCases)
+    func resultSlot(game: HomeGamesLayout.Game) {
+        let unfinished = HomeGameCardResult(game: game, score: nil)
+        let expectedDimensions: String? = switch game {
+        case .quickCrossword: "9×9"
+        case .proCrossword: "13×13"
+        default: nil
+        }
+        #expect(unfinished.dimensions == expectedDimensions)
+        #expect(unfinished.isVisible == (expectedDimensions != nil))
+
+        for score in [0, 3, 5] {
+            let finished = HomeGameCardResult(game: game, score: score)
+            #expect(finished.dimensions == nil)
+            #expect(finished.isVisible)
+        }
+    }
+
+    @MainActor
+    @Test("Home scores use Decifr's text treatment with contrast for dark cards",
+          arguments: HomeGamesLayout.Game.allCases, [ColorScheme.light, .dark])
+    func scoreColors(game: HomeGamesLayout.Game, appearance: ColorScheme) {
+        let usesLightInk = game == .quickCrossword || game == .proCrossword
+            || (game == .backword && appearance == .dark)
+        let expected: Color = usesLightInk ? .appTextPrimary : .decifrOnRightPlace
+
+        for score in [0, 3, 5] {
+            let result = HomeGameCardResult(game: game, score: score, backgroundColorScheme: appearance)
+            #expect(result.scoreForeground == expected)
+            #expect(result.scoreMaximumForeground == expected.opacity(0.7))
+        }
+    }
+
+    @MainActor
+    @Test("Quick and Pro Home cards use saved release points only for finished crosswords",
+          arguments: [false, true])
+    func completedCrosswordPoints(isWeekly: Bool) {
+        let viewModel = HomeViewModel(puzzleService: PuzzleService(), storeService: StoreService())
+        let progressKey = isWeekly ? \HomeViewModel.weeklyProgress : \HomeViewModel.todaysProgress
+        let scoreKey = isWeekly ? \HomeViewModel.weeklyCrosswordScore : \HomeViewModel.dailyCrosswordScore
+        #expect(viewModel[keyPath: scoreKey] == nil)
+
+        var progress = UserProgress(puzzleId: "home-result", size: isWeekly ? 13 : 9,
+                                    totalClues: 3, isWeekly: isWeekly)
+        progress.completedClueIds = [1]
+        progress.releaseDateScore = 2
+        viewModel[keyPath: progressKey] = progress
+        #expect(viewModel[keyPath: scoreKey] == nil)
+
+        progress.completedAt = Date()
+        progress.completedClueIds = [1, 2, 3]
+        progress.releaseDateScore = 4
+        viewModel[keyPath: progressKey] = progress
+        #expect(viewModel[keyPath: scoreKey] == 4)
+
+        progress.gaveUpAt = progress.completedAt
+        progress.gaveUpScore = 3
+        progress.releaseDateScore = 0
+        viewModel[keyPath: progressKey] = progress
+        #expect(viewModel[keyPath: scoreKey] == 0)
+
+        progress.completedAt = nil
+        progress.releaseDateScore = 2
+        viewModel[keyPath: progressKey] = progress
+        #expect(viewModel[keyPath: scoreKey] == 2)
+    }
+
+    @MainActor
+    @Test("Home cards keep ten points between scaled logo artwork and the issue label",
           arguments: [HomeGamesLayout.Game.backword, .midword], [DynamicTypeSize.large, .accessibility1])
     func logoIssueSpacing(game: HomeGamesLayout.Game, textSize: DynamicTypeSize) {
         #if canImport(UIKit)
@@ -62,8 +156,6 @@ struct HomeGameCardLayoutTests {
             }
         } issue: {
             CardRegionMarker(view: issue).frame(width: 28, height: 16)
-        } score: {
-            EmptyView()
         } status: {
             Color.clear.frame(width: 40, height: 24)
         } streak: {
@@ -79,8 +171,56 @@ struct HomeGameCardLayoutTests {
         let artworkBottom = logoFrame.minY + logoFrame.height * artwork.bounds.maxY / artwork.size.height
 
         #expect(logoFrame.height > 0)
-        #expect(abs(issueFrame.minY - artworkBottom - 4) < 0.5)
+        #expect(abs(issueFrame.minY - artworkBottom - 10) < 0.5)
         #endif
+    }
+
+    @MainActor
+    @Test("Visible title glyphs and issue numbers keep the same gap",
+          arguments: ["DECIFR", "ANAGRAM", "QUICK\nCROSSWORD", "PRO\nCROSSWORD"],
+          [DynamicTypeSize.large, .accessibility1])
+    func headingIssueGlyphSpacing(title: String, textSize: DynamicTypeSize) throws {
+        let isCrossword = title.contains("\n")
+        let heading = HomeGameCardHeading(alignment: textSize.isAccessibilitySize ? .center : .leading, usesLogo: false) {
+            Text(title)
+                .font(AppFont.clueLabel(isCrossword ? 16 : 24))
+                .tracking(3)
+                .foregroundStyle(Color.green)
+                .lineLimit(isCrossword ? 2 : 1)
+                .minimumScaleFactor(0.35)
+        } issue: {
+            HomeCardIssueNumber(issueNumber: 108, color: .red)
+        }
+        .environment(\.dynamicTypeSize, textSize)
+        .frame(width: textSize.isAccessibilitySize ? 240 : 140)
+
+        let renderer = ImageRenderer(content: heading)
+        renderer.scale = 3
+        let image = try #require(renderer.cgImage)
+        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+        let bytesPerRow = image.width * 4
+        let context = try #require(CGContext(
+            data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow, space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)))
+        let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+        let rows = 0..<image.height
+        let titleRows = rows.filter { row in
+            (0..<image.width).contains { column in bytes[row * bytesPerRow + column * 4 + 1] > 80 }
+        }
+        let issueRows = rows.filter { row in
+            (0..<image.width).contains { column in bytes[row * bytesPerRow + column * 4] > 80 }
+        }
+        let firstTitleRow = try #require(titleRows.first)
+        let lastTitleRow = try #require(titleRows.last)
+        let firstIssueRow = try #require(issueRows.first)
+        let lastIssueRow = try #require(issueRows.last)
+        let emptyRows = max(firstIssueRow - lastTitleRow, firstTitleRow - lastIssueRow) - 1
+        let visibleGap = CGFloat(emptyRows) / renderer.scale
+
+        #expect(abs(visibleGap - 10) <= 1)
     }
 
     @Test("The preview leaves room for card details at compact and regular widths",
@@ -99,6 +239,60 @@ struct HomeGameCardLayoutTests {
         #expect(quick.indices.filter { quick[$0].clueNumber != nil } == [0, 1, 3, 5, 7, 10, 14, 16, 20, 23])
         #expect(pro.indices.filter { pro[$0].clueNumber != nil } == [0, 1, 3, 4, 7, 9, 13, 15, 19, 23, 25, 28, 31, 33, 37, 41, 43, 47])
         #expect(pro.compactMap(\.clueNumber) == Array(1...18))
+    }
+
+    @MainActor
+    @Test("Crossword Home previews use greyscale and keep clue numbers inside their top-left corners",
+          arguments: [HomeGamesLayout.Game.quickCrossword, .proCrossword], [ColorScheme.light, .dark])
+    func crosswordPreviewRendering(game: HomeGamesLayout.Game, appearance: ColorScheme) throws {
+        let rows = game == .quickCrossword ? HomeGamePreviewSamples.quickCrossword : HomeGamePreviewSamples.proCrossword
+        for width: CGFloat in [84, 120] {
+            let renderer = ImageRenderer(content: HomeGamePreview(game: game)
+                .environment(\.colorScheme, appearance)
+                .frame(width: width, height: width))
+            renderer.scale = 3
+            let image = try #require(renderer.cgImage)
+            let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            let bytesPerRow = image.width * 4
+            let context = try #require(CGContext(
+                data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                bytesPerRow: bytesPerRow, space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)))
+            let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+            let pixels = 0..<(image.width * image.height)
+
+            #expect(pixels.allSatisfy { pixel in
+                let index = pixel * 4
+                let red = Int(bytes[index])
+                return abs(red - Int(bytes[index + 1])) <= 1 && abs(red - Int(bytes[index + 2])) <= 1
+            })
+
+            // Only the clue numbers are brighter than the preview's grey fills and borders.
+            let ink = pixels.filter { bytes[$0 * 4] > 145 }.map { pixel in
+                CGPoint(x: (CGFloat(pixel % image.width) + 0.5) / renderer.scale,
+                        y: (CGFloat(pixel / image.width) + 0.5) / renderer.scale)
+            }
+            let boardWidth = min(width - 2 * AppLayout.homeGamePreviewInset, AppLayout.homeGamePreviewCrosswordWidth)
+            let size = LetterRowSizing(count: rows.count, availableWidth: boardWidth,
+                                       preferredCellSize: AppLayout.homeGamePreviewTileSize, spacing: AppLayout.gridSpacing)
+            let origin = (width - boardWidth) / 2
+            let step = size.cellSize + size.spacing
+            var expectedInkCount = 0
+            for (row, cells) in rows.enumerated() {
+                for (column, cell) in cells.enumerated() where cell.clueNumber != nil {
+                    let inset = size.cellSize * 0.07
+                    let corner = CGRect(x: origin + CGFloat(column) * step + inset,
+                                        y: origin + CGFloat(row) * step + inset,
+                                        width: size.cellSize * 0.68, height: size.cellSize * 0.68)
+                    let count = ink.count(where: corner.contains)
+                    #expect(count > 0, "Missing clue number \(cell.clueNumber ?? 0) at preview width \(width)")
+                    expectedInkCount += count
+                }
+            }
+            #expect(ink.count == expectedInkCount, "Clue number ink extends outside a top-left corner at preview width \(width)")
+        }
     }
 
     @Test("The letter previews use the example feedback")

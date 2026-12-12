@@ -6,6 +6,13 @@ import Testing
 @MainActor
 @Suite("Decifr rounds")
 struct DecifrViewModelTests {
+    @Test("The winning flip starts on the left and gives the last tile time to settle")
+    func winningTileTiming() {
+        let delays = (0..<DecifrViewModel.wordLength).map { DecifrWinReveal.startDelay(for: $0) }
+        #expect(delays == [0, 110, 220, 330, 440, 550])
+        #expect(DecifrWinReveal.totalMilliseconds == 910)
+    }
+
     @Test("Decifr issue numbers follow the release calendar on both sides of the year boundary")
     func homeIssueNumber() {
         #expect(DecifrDailyPuzzle(date: "2026-12-06", answer: "LETTER").issueNumber == nil)
@@ -13,6 +20,52 @@ struct DecifrViewModelTests {
         #expect(DecifrDailyPuzzle(date: "2026-12-12", answer: "LETTER").issueNumber == 6)
         #expect(DecifrDailyPuzzle(date: "2027-01-01", answer: "LETTER").issueNumber == 26)
         #expect(DecifrDailyPuzzle(date: "2027-02-31", answer: "LETTER").issueNumber == nil)
+    }
+
+    @Test("A restored completion exposes the answer and correct result wording",
+          arguments: [["TELLER"], ["LETTER"], ["TELLER", "LETTER"],
+                      ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL", "FAMILY"]])
+    func restoredCompletion(guesses: [String]) {
+        let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
+        let progress = DecifrProgress(date: puzzle.date, guesses: guesses, updatedAt: "2026-12-07T08:00:00Z")
+        let model = DecifrViewModel(puzzle: puzzle, progress: progress, onSubmission: { _ in })
+
+        let completion = model.completion
+        if guesses == ["TELLER"] {
+            #expect(completion == nil)
+            #expect(model.subtitle == "Find the hidden word in six guesses")
+        } else {
+            let won = guesses.last == puzzle.answer
+            #expect(completion == .init(answer: "LETTER", won: won, guessCount: guesses.count))
+            #expect(completion?.title == (won ? "Solved!" : "Not this time"))
+            let summary = switch guesses.count {
+            case 1: "Solved in 1 guess"
+            case 2: "Solved in 2 guesses"
+            default: "The answer was…"
+            }
+            #expect(completion?.summary == summary)
+            let subtitle = switch guesses.count {
+            case 1: "You found LETTER in 1 guess"
+            case 2: "You found LETTER in 2 guesses"
+            default: "The word was LETTER."
+            }
+            #expect(model.subtitle == subtitle)
+        }
+    }
+
+    @Test("Shared Decifr results use the dated route and include only aggregate stats", arguments: [true, false])
+    func sharesCompletion(won: Bool) {
+        let date = "2026-12-07"
+        let result = PuzzleShareResult.decifr(
+            date: date, issueNumber: 1, won: won, guessCount: won ? 3 : 6,
+            stats: DecifrStats(history: [:]), rating: OverallRating(), isPro: false
+        )
+
+        #expect(result.caption.hasPrefix(won ? "I solved Decifr #1" : "I completed Decifr #1"))
+        #expect(result.score == (won ? 4 : 0))
+        #expect(result.primaryStat.value == (won ? "3/6" : "6/6"))
+        #expect(result.shareURL.path == "/decifr/2026-12-07")
+        #expect(result.timeStat == nil)
     }
 
     @Test("Decifr has a Home card status before the first puzzle loads")
@@ -123,7 +176,7 @@ struct DecifrViewModelTests {
         submit("LETTER", to: model)
         #expect(model.keyboardFeedback["L"] == .rightPlace)
         #expect(model.outcome == .won)
-        #expect(model.result == "You found LETTER in 3 guesses.")
+        #expect(model.subtitle == "You found LETTER in 3 guesses")
     }
 
     @Test("Invalid and duplicate guesses preserve the draft and do not consume attempts")
@@ -178,7 +231,7 @@ struct DecifrViewModelTests {
         }
 
         submit("ZZZZZZ", to: model)
-        #expect(model.invalidWordMessage == "Not a valid word")
+        #expect(model.subtitle == "Not a valid word")
         #expect(model.boardMessage == nil)
 
         for await _ in changes {
@@ -186,6 +239,7 @@ struct DecifrViewModelTests {
         }
 
         #expect(pauses == [.seconds(2)])
+        #expect(model.subtitle == "Find the hidden word in six guesses")
         #expect(model.draft == "ZZZZZZ")
         #expect(model.guesses.isEmpty)
     }
@@ -221,7 +275,7 @@ struct DecifrViewModelTests {
         let lastMiss = submit("FAMILY", to: model)
         #expect(lastMiss == nil)
         #expect(model.outcome == .lost)
-        #expect(model.result == "The word was LETTER.")
+        #expect(model.subtitle == "The word was LETTER.")
         let afterLoss = submit("LETTER", to: model)
         #expect(afterLoss == nil)
         #expect(model.guesses.count == 6)
@@ -232,9 +286,9 @@ struct DecifrViewModelTests {
         #expect(model.guesses.isEmpty)
         #expect(model.keyboardFeedback.isEmpty)
         #expect(model.draft.isEmpty)
-        #expect(model.result == nil)
+        #expect(model.subtitle == "Find the hidden word in six guesses")
         submit("PLANET", to: model)
-        #expect(model.result == "You found PLANET in 1 guess.")
+        #expect(model.subtitle == "You found PLANET in 1 guess")
     }
 
     @Test("The sixth guess can win and the three sample answers cycle")
@@ -245,7 +299,7 @@ struct DecifrViewModelTests {
         let winningGuess = submit("LETTER", to: model)
         #expect(winningGuess?.id == "LETTER")
         #expect(model.outcome == .won)
-        #expect(model.result == "You found LETTER in 6 guesses.")
+        #expect(model.subtitle == "You found LETTER in 6 guesses")
         #expect(model.dailyScore == nil)
 
         for answer in ["PLANET", "VIOLET", "LETTER"] {
@@ -253,7 +307,7 @@ struct DecifrViewModelTests {
             let winningGuess = submit(answer, to: model)
             #expect(winningGuess?.id == answer)
             #expect(model.outcome == .won)
-            #expect(model.result == "You found \(answer) in 1 guess.")
+            #expect(model.subtitle == "You found \(answer) in 1 guess")
         }
     }
 
@@ -282,7 +336,7 @@ struct DecifrViewModelTests {
         let winningGuess = submit("LETTER", to: model)
         #expect(winningGuess?.id == "LETTER")
         #expect(writes == [["TELLER", "STREAM"], ["TELLER", "STREAM", "LETTER"]])
-        #expect(model.result == "You found LETTER in 3 guesses.")
+        #expect(model.subtitle == "You found LETTER in 3 guesses")
         #expect(model.dailyScore == 4)
         model.nextPuzzle()
         #expect(model.outcome == .won)

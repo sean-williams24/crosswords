@@ -3,6 +3,9 @@ import SwiftUI
 struct DecifrStatsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject private var ratingService: OverallRatingService
+    @EnvironmentObject private var storeService: StoreService
     @ObservedObject var day: DecifrDayViewModel
     @ObservedObject var game: DecifrViewModel
     let isCompletion: Bool
@@ -15,18 +18,23 @@ struct DecifrStatsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
-                    if isCompletion { result }
-                    scoreBar(stats.rollingScore)
-                    StatsView(decifr: stats)
-                    GuessDistributionView(
-                        counts: stats.guessDistribution,
-                        highlightGuessCount: isCompletion && game.outcome == .won ? game.guesses.count : nil,
-                        animatesBars: animates, barAnimation: .easeOut, guessLimit: DecifrViewModel.attemptLimit,
-                        accentColor: .decifrRightPlace, highlightColor: .decifrRightPlace, showsEmptyBins: true
-                    )
-                    GuessStatsHistoryView(rows: stats.rows, accentColor: .decifrRightPlace)
+                    if isCompletion, let completion = game.completion, let puzzle = day.puzzle {
+                        result(completion, puzzle: puzzle, stats: stats)
+                    }
+                    VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
+                        scoreBar(stats.rollingScore)
+                        StatsView(decifr: stats)
+                        GuessDistributionView(
+                            counts: stats.guessDistribution,
+                            highlightGuessCount: isCompletion && game.outcome == .won ? game.guesses.count : nil,
+                            animatesBars: animates, barAnimation: .easeOut, guessLimit: DecifrViewModel.attemptLimit,
+                            accentColor: .decifrRightPlace, highlightColor: .decifrRightPlace, showsEmptyBins: true
+                        )
+                        GuessStatsHistoryView(rows: stats.rows, accentColor: .decifrRightPlace)
+                    }
+                    .padding(.horizontal, AppLayout.screenPadding)
                 }
-                .padding(AppLayout.screenPadding)
+                .padding(.vertical, AppLayout.screenPadding)
             }
             .background(Color.appBackground.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -41,31 +49,38 @@ struct DecifrStatsSheet: View {
         }
     }
 
-    private var result: some View {
-        VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
-            Text(game.outcome == .won ? "Solved!" : "Not this time")
-                .font(AppFont.header())
-                .accessibilityAddTraits(.isHeader)
-            if let summary = game.result {
-                Text(summary).font(AppFont.body())
-            }
+    private func result(_ completion: DecifrViewModel.Completion, puzzle: DecifrDailyPuzzle, stats: DecifrStats) -> some View {
+        let accent = Color.decifrCompletionAccent(for: colorScheme)
+        let shareResult = PuzzleShareResult.decifr(
+            date: puzzle.date, issueNumber: puzzle.issueNumber, won: completion.won,
+            guessCount: completion.guessCount, stats: stats, rating: ratingService.rating,
+            isPro: storeService.isProUser
+        )
+        return VStack(spacing: AppLayout.dailyCompletionCardSpacing) {
+            DecifrCompletionHeader(completion: completion, issueNumber: puzzle.issueNumber, accent: accent)
+                .padding(.horizontal, AppLayout.screenPadding)
             if let score = game.dailyScore {
-                Text("\(score) / 5 points").font(AppFont.caption())
+                Text("\(score) / 5 points").font(AppFont.body())
             }
-            DailyGameCompletionActions()
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack {
-                    Text("NEXT DECIFR IN")
-                        .font(AppFont.caption())
-                        .foregroundStyle(Color.decifrRightPlace)
-                    Text(BackwordCountdownText.value(at: context.date))
-                        .font(AppFont.header())
-                        .monospacedDigit()
-                }
-                .accessibilityElement(children: .combine)
+            GameCompletionControls(result: shareResult, foregroundColor: accent) {
+                countdown(accent: accent)
             }
         }
         .multilineTextAlignment(.center)
+    }
+
+    private func countdown(accent: Color) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            VStack {
+                Text("NEXT DECIFR IN")
+                    .font(AppFont.caption())
+                    .foregroundStyle(accent)
+                Text(BackwordCountdownText.value(at: context.date))
+                    .font(AppFont.header())
+                    .monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private func scoreBar(_ points: Int) -> some View {

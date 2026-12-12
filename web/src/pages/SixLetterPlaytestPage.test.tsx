@@ -47,7 +47,8 @@ it("shows a practice example in How to Play and preserves the draft while it is 
 
 it("accepts both keyboards, exposes letter feedback in text and clears it on the next puzzle", async () => {
   const user = openPlaytest();
-  expect(screen.getByRole("heading", { level: 1, name: "Decifr" })).toBeInTheDocument();
+  const subtitle = screen.getByRole("heading", { level: 1, name: "Decifr" }).nextElementSibling;
+  expect(subtitle).toHaveTextContent("Find the hidden word in six guesses");
   expect(document.title).toBe("Decifr | Intervls");
   expectGuessesUsed(0);
   expect(screen.queryByText("Your guesses")).toBeNull();
@@ -66,7 +67,7 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   await user.click(keyboard.getByRole("button", { name: "Delete letter" }));
   await user.click(keyboard.getByRole("button", { name: /^R,/ }));
   await user.click(screen.getByRole("button", { name: "Submit" }));
-  expect(screen.getByText("You found LETTER in 2 guesses.")).toBeInTheDocument();
+  expect(subtitle).toHaveTextContent("You found LETTER in 2 guesses.");
   expectGuessesUsed(2);
   expect(screen.queryByRole("group", { name: /^Current guess/ })).toBeNull();
 
@@ -76,6 +77,7 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   scrollArea.scrollTop = 400;
   const results = await screen.findByRole("dialog", { name: "Solved!" }, { timeout: 2500 });
   await user.click(within(results).getByRole("button", { name: "Next puzzle" }));
+  expect(subtitle).toHaveTextContent("Find the hidden word in six guesses");
   expect(scrollArea.scrollTop).toBe(0);
   expectGuessesUsed(0);
   expect(screen.queryByRole("list", { name: "Submitted guesses" })).toBeNull();
@@ -98,6 +100,8 @@ it("flips the winning tiles side to side in sequence, pauses, then opens a dismi
     for (const key of [..."letter", "Enter"]) fireEvent.keyDown(window, { key });
 
     const winningRow = within(screen.getByRole("list", { name: "Submitted guesses" })).getByRole("listitem");
+    const tileTimings = (row: Element) => Array.from(row.children, tile => (tile as HTMLElement).style.cssText);
+    const boardTimings = tileTimings(winningRow);
     expect(winningRow).toHaveClass("six-letter-row--win");
     expect(Array.from(winningRow.children, (tile) => (tile as HTMLElement).style.animationDelay))
       .toEqual(["0ms", "110ms", "220ms", "330ms", "440ms", "550ms"]);
@@ -108,7 +112,9 @@ it("flips the winning tiles side to side in sequence, pauses, then opens a dismi
 
     const dialog = screen.getByRole("dialog", { name: "Solved!" });
     const results = within(dialog);
-    expect(results.getByRole("group", { name: "Answer: LETTER" })).toBeInTheDocument();
+    const answer = results.getByRole("group", { name: "Answer: LETTER" });
+    expect(answer).toHaveClass("six-letter-row--win");
+    expect(tileTimings(answer)).toEqual(boardTimings);
     expect(results.getByRole("button", { name: /home/i })).toHaveFocus();
     expect(winningRow).not.toHaveClass("six-letter-row--win");
     expect(screen.getByRole("main")).toHaveAttribute("inert");
@@ -131,7 +137,7 @@ it("opens a fresh result immediately with reduced motion", async () => {
     const user = openPlaytest();
     await user.keyboard("letter{Enter}");
     expect(screen.getByRole("dialog", { name: "Solved!" })).toBeInTheDocument();
-    expect(document.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
+    expect(document.querySelector("main .six-letter-row--win")).not.toBeInTheDocument();
   } finally {
     vi.unstubAllGlobals();
   }

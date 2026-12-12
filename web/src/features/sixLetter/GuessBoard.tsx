@@ -1,14 +1,11 @@
 import { attemptLimit, wordLength, type Guess, type LetterFeedback } from "./round";
+import { winTileAnimationStyle } from "./winReveal";
 
 export const feedbackLabels: Record<LetterFeedback, string> = {
   rightPlace: "Right place",
   elsewhere: "Elsewhere",
   noMatch: "No remaining match"
 };
-
-const winLetterStaggerMs = 110;
-const winLetterDurationMs = 360;
-export const winRevealDurationMs = (wordLength - 1) * winLetterStaggerMs + winLetterDurationMs;
 
 export function GuessBoard({ guesses, draft, celebrating = false, showUnusedRows = false, guessListLabel = "Submitted guesses" }: {
   guesses: readonly Guess[];
@@ -28,7 +25,7 @@ export function GuessBoard({ guesses, draft, celebrating = false, showUnusedRows
               <li key={word} className={`six-letter-row${winningRow ? " six-letter-row--win" : ""}`}>
                 {feedback.map((status, index) => (
                   <span className="bw-letter-cell six-letter-cell" data-feedback={status} key={index}
-                    style={winningRow ? { animationDelay: `${index * winLetterStaggerMs}ms`, animationDuration: `${winLetterDurationMs}ms` } : undefined}>
+                    style={winningRow ? winTileAnimationStyle(index) : undefined}>
                     <span aria-hidden="true">{word[index]}</span>
                     <span className="sr-only">{word[index]}, {feedbackLabels[status]}</span>
                   </span>

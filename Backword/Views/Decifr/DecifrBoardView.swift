@@ -8,7 +8,8 @@ struct DecifrBoardView: View {
     let draft: String?
     let unusedRowCount: Int
     let boardMessage: String?
-    let invalidWordMessage: String?
+    let subtitle: String
+    let showsInvalidWord: Bool
     let winningGuessID: String?
 
     var body: some View {
@@ -97,11 +98,11 @@ struct DecifrBoardView: View {
             Text("Decifr")
                 .font(AppFont.header())
                 .accessibilityAddTraits(.isHeader)
-            Text(invalidWordMessage ?? "Find the hidden word in six guesses")
+            Text(subtitle)
                 .font(AppFont.body())
-                .foregroundStyle(Color.appTextPrimary.opacity(invalidWordMessage == nil ? 0.75 : 1))
+                .foregroundStyle(Color.appTextPrimary.opacity(showsInvalidWord ? 1 : 0.75))
                 .contentTransition(.opacity)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: invalidWordMessage)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: subtitle)
         }
         .multilineTextAlignment(.center)
     }

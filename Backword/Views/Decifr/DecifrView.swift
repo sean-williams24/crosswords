@@ -29,7 +29,8 @@ struct DecifrView: View {
                     draft: viewModel.outcome == .playing ? viewModel.draft : nil,
                     unusedRowCount: viewModel.unusedRowCount,
                     boardMessage: viewModel.boardMessage,
-                    invalidWordMessage: viewModel.invalidWordMessage,
+                    subtitle: viewModel.subtitle,
+                    showsInvalidWord: viewModel.invalidWordMessage != nil,
                     winningGuessID: winningGuessID
                 )
                 controls
@@ -94,27 +95,21 @@ struct DecifrView: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            if let result = viewModel.result {
-                VStack(spacing: AppLayout.backwordLetterCellSpacing) {
-                    Text(result)
-                        .font(AppFont.body())
-                        .multilineTextAlignment(.center)
-                    if let score = viewModel.dailyScore {
-                        Text("\(score) / 5 points")
-                            .font(AppFont.caption())
+            if viewModel.outcome != .playing {
+                if let score = viewModel.dailyScore {
+                    Text("\(score) / 5 points")
+                        .font(AppFont.caption())
+                } else if viewModel.isPractice {
+                    GameSubmitButton(
+                        backgroundColor: .decifrRightPlace,
+                        textColor: .decifrOnRightPlace,
+                        title: "Next puzzle"
+                    ) {
+                        winningGuessID = nil
+                        viewModel.nextPuzzle()
                     }
-                    if viewModel.isPractice {
-                        GameSubmitButton(
-                            backgroundColor: .decifrRightPlace,
-                            textColor: .decifrOnRightPlace,
-                            title: "Next puzzle"
-                        ) {
-                            winningGuessID = nil
-                            viewModel.nextPuzzle()
-                        }
-                    }
+                    .padding(.horizontal, AppLayout.screenPadding)
                 }
-                .padding(.horizontal, AppLayout.screenPadding)
             } else if viewModel.canSubmit {
                 GameSubmitButton(backgroundColor: .decifrRightPlace, textColor: .decifrOnRightPlace) {
                     winningGuessID = viewModel.submitGuess()?.id

@@ -100,19 +100,16 @@ final class HomeViewModel: ObservableObject {
     }
 
     var dailyCrosswordScore: Int? {
-        crosswordScore(progress: todaysProgress, totalClues: todaysPuzzle?.clues.count)
+        completedCrosswordScore(for: todaysProgress)
     }
 
     var weeklyCrosswordScore: Int? {
-        crosswordScore(progress: weeklyProgress, totalClues: weeklyPuzzle?.clues.count)
+        completedCrosswordScore(for: weeklyProgress)
     }
 
-    private func crosswordScore(progress: UserProgress?, totalClues: Int?) -> Int? {
-        guard let progress,
-              let total = progress.totalClues ?? totalClues, total > 0,
-              progress.completedClueIds.count > 0 else { return nil }
-        let pct = Int(Double(progress.completedClueIds.count) / Double(total) * 100)
-        return max(0, Int.crosswordScore(percentComplete: pct) - progress.hintsUsed / 3)
+    private func completedCrosswordScore(for progress: UserProgress?) -> Int? {
+        guard let progress, progress.isComplete || progress.gaveUpAt != nil else { return nil }
+        return progress.releaseDateScore
     }
 
     var puzzleStatus: PuzzleStatus {

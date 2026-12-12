@@ -3,7 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthProvider";
 import { isLocalDateString, localDateString, secondsUntilNextLocalMidnight } from "../features/backword/date";
 import { ProAccessRedirect } from "../features/pro/ProAccessRedirect";
-import { saveDecifrProgress, syncDecifrProgress, type DecifrProgress, type DecifrPuzzle } from "../features/sixLetter/daily";
+import { buildPlayerProfileRating } from "../features/profile/profileRating";
+import { loadLocalProfileRecords } from "../features/profile/profileRecords";
+import { buildDecifrShareResult } from "../features/share/puzzleResult";
+import { decifrIssueNumber, saveDecifrProgress, syncDecifrProgress, type DecifrProgress, type DecifrPuzzle } from "../features/sixLetter/daily";
 import { restoreRound, updateRound, type Action, type Round } from "../features/sixLetter/round";
 import { useDecifrDay } from "../features/sixLetter/useDecifrDay";
 import { SixLetterPageLayout } from "../features/sixLetter/SixLetterPageLayout";
@@ -43,10 +46,10 @@ export function DecifrPage() {
   if (date < today && !entitlement?.isPro) {
     return <ProAccessRedirect feature="archive" returnTo={`/decifr/${date}`} />;
   }
-  return <DecifrRelease account={user?.id} date={date} today={today} key={`${user?.id ?? "guest"}:${date}`} />;
+  return <DecifrRelease account={user?.id} date={date} today={today} isPro={entitlement?.isPro === true} key={`${user?.id ?? "guest"}:${date}`} />;
 }
 
-function DecifrRelease({ account, date, today }: { account?: string; date: string; today: string }) {
+function DecifrRelease({ account, date, today, isPro }: { account?: string; date: string; today: string; isPro: boolean }) {
   const { puzzle, progress, status } = useDecifrDay(account, date);
   const history = useDecifrHistory(account, today);
   const stats = useMemo(() => buildDecifrStats(history, today), [today, history]);
@@ -55,7 +58,7 @@ function DecifrRelease({ account, date, today }: { account?: string; date: strin
     : status === "offline" ? `${puzzleLabel} couldn’t load. Reconnect to try again.`
     : `${puzzleLabel} is unavailable.`;
   return (
-    <DailyDecifrGame account={account} puzzle={puzzle} progress={progress} stats={stats}>
+    <DailyDecifrGame account={account} isPro={isPro} puzzle={puzzle} progress={progress} stats={stats}>
       <DecifrUnavailable message={message} loading={status === "loading"} isArchive={date < today} />
     </DailyDecifrGame>
   );
@@ -71,8 +74,9 @@ function DecifrUnavailable({ message, loading, isArchive }: { message: string; l
   );
 }
 
-function DailyDecifrGame({ account, puzzle, progress, stats, children }: {
+function DailyDecifrGame({ account, isPro, puzzle, progress, stats, children }: {
   account?: string;
+  isPro: boolean;
   puzzle: DecifrPuzzle | null;
   progress: DecifrProgress | null;
   stats: ReturnType<typeof buildDecifrStats>;
@@ -83,6 +87,12 @@ function DailyDecifrGame({ account, puzzle, progress, stats, children }: {
   const restored = useMemo(() => answer ? restoreRound(answer, progress?.guesses) : null, [answer, progress]);
   const [played, setPlayed] = useState<Round | null>(null);
   const round = played ?? restored;
+  const issueNumber = date ? decifrIssueNumber(date) : null;
+  const shareResult = useMemo(() => {
+    if (!date || issueNumber === null || !round || round.status === "playing") return null;
+    const rating = buildPlayerProfileRating(loadLocalProfileRecords(account), isPro);
+    return buildDecifrShareResult({ date, issueNumber, won: round.status === "won", guessCount: round.guesses.length, stats, rating });
+  }, [account, date, isPro, issueNumber, round, stats]);
   const activeRound = useRef(round);
   useLayoutEffect(() => { activeRound.current = round; }, [round]);
 
@@ -100,5 +110,5 @@ function DailyDecifrGame({ account, puzzle, progress, stats, children }: {
   }, [account, date]);
 
   const game = puzzle && round ? { round, dispatch, animateWin: played !== null } : undefined;
-  return <SixLetterPageLayout dailyReleaseDate={date} game={game} stats={stats}>{children}</SixLetterPageLayout>;
+  return <SixLetterPageLayout dailyReleaseDate={date} game={game} issueNumber={issueNumber} shareResult={shareResult} stats={stats}>{children}</SixLetterPageLayout>;
 }

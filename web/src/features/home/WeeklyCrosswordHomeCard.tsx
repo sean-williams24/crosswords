@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CrosswordHomeCardResult } from "./CrosswordHomeCardResult";
+import { DashboardStatusLabel } from "./DashboardStatusLabel";
 import { HomeGameCardHeading } from "./HomeGameCardHeading";
 import { HomeGamePreview } from "./HomeGamePreview";
 import { HomeGameStreak } from "./HomeGameStreak";
@@ -29,7 +30,7 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
       <HomeGamePreview game="weekly" />
       <span className="weekly-card__details">
         <span className="weekly-card__status">
-          <span className={`home-status home-status--${isPro ? status.tone : "pro-only"}`}>{isPro ? status.label : "Unlock"}</span>
+          {isPro ? <DashboardStatusLabel status={status} /> : <span className="home-status home-status--pro-only">Unlock</span>}
         </span>
         <CrosswordHomeCardResult score={isPro ? score : null} size="13×13" tone={status.tone} />
       </span>

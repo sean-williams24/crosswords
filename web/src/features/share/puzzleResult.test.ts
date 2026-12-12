@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { buildDecifrStats } from "../sixLetter/decifrStats";
 import { puzzleResultCardSvg } from "./PuzzleResultShare";
-import { buildAnagramShareResult, buildBackwordShareResult, buildCrosswordShareResult, formatCompletionTime, shareUrl } from "./puzzleResult";
+import { buildAnagramShareResult, buildBackwordShareResult, buildCrosswordShareResult, buildDecifrShareResult, formatCompletionTime, shareUrl } from "./puzzleResult";
 
 const rating = {
   days: [],
@@ -13,6 +14,21 @@ const rating = {
 };
 
 describe("puzzle share results", () => {
+  it.each([true, false])("shares Decifr's dated puzzle and aggregate stats (won: %s)", won => {
+    const date = "2026-12-07";
+    const guessCount = won ? 3 : 6;
+    const stats = buildDecifrStats([{ date, score: won ? 4 : 0, guessCount, updatedAt: null }], date);
+    const result = buildDecifrShareResult({ date, issueNumber: 1, won, guessCount, stats, rating });
+
+    expect(result).toMatchObject({ game: "decifr", outcome: won ? "SOLVED" : "COMPLETED", score: won ? 4 : 0,
+      primaryStat: { label: "ATTEMPTS", value: `${guessCount}/6` }, timeStat: null });
+    expect(result.url).toBe("https://intervls.com/decifr/2026-12-07?utm_source=share&utm_medium=social&utm_campaign=completed_puzzle");
+    expect(result.caption).toContain(won ? "I solved Decifr #1" : "I completed Decifr #1");
+    const card = puzzleResultCardSvg(result);
+    expect(card).toContain("Decifr #1");
+    expect(card).toContain("ATTEMPTS");
+  });
+
   it.each(["daily", "weekly"] as const)("shares a %s give-up as a completed reveal with its retained score", kind => {
     const result = buildCrosswordShareResult({
       kind,

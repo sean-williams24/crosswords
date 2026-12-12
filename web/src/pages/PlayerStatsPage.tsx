@@ -25,7 +25,7 @@ export function PlayerStatsPage() {
   const dailyIntervlsGuideButton = useRef<HTMLButtonElement>(null);
   const [anagramFirstRelease, setAnagramFirstRelease] = useState(() => createAnagramStorage().firstReleaseDate());
   const localRecords = useMemo(() => loadLocalProfileRecords(userId), [userId]);
-  const decifrHistory = useDecifrHistory(userId, localDateString(), ready);
+  const decifrHistory = useDecifrHistory(userId, localDateString(), { enabled: ready });
 
   useEffect(() => {
     if (!userId) return;

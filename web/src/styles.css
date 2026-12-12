@@ -2061,7 +2061,7 @@ body {
 .home-status__icon { display: grid; width: 13px; height: 13px; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; }
 .home-status--new { color: var(--app-text-primary); }
 .home-status--progress { color: #bcd9ef; }
-.home-status--solved { color: #d6be87; }
+.home-status--solved { color: var(--home-solved-foreground, var(--app-text-primary)); background: color-mix(in srgb, currentColor 12%, transparent); }
 .home-status--failed { color: #f17a7a; }
 
 .home-game-card--crossword .home-game-card__issue { color: var(--app-text-secondary); }
@@ -2459,7 +2459,7 @@ html[data-theme="light"] .home-game-card--backword {
   background: color(display-p3 0.670 0.655 0.845);
 }
 html[data-theme="light"] .home-game-card--backword .home-game-card__streak-icon { color: #fff; }
-html[data-theme="light"] .home-game-card--backword .home-status { color: #eeeeee; background: rgb(255 255 255 / 10%); }
+html[data-theme="light"] .home-game-card--backword .home-status:where(:not(.home-status--solved)) { color: #eeeeee; background: rgb(255 255 255 / 10%); }
 html[data-theme="light"] .home-game-card--backword .home-status--progress { color: #bcd9ef; }
 html[data-theme="light"] .home-game-card--backword .home-game-card__issue,
 html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }

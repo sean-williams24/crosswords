@@ -6,8 +6,9 @@ import { completedInReleaseWindow, crosswordElapsedSeconds, formatDuration, type
 import type { CrosswordKind, CrosswordProgress, CrosswordPuzzle, CrosswordStats } from "../crossword/types";
 import type { PlayerProfileRating } from "../profile/profileRating";
 import type { MidwordProgress, MidwordPuzzle, MidwordStats } from "../midword/engine";
+import { attemptLimit, decifrPoints } from "../sixLetter/round";
 
-export type ShareGame = "backword" | "daily_crossword" | "weekly_crossword" | "anagram" | "midword";
+export type ShareGame = "decifr" | "backword" | "daily_crossword" | "weekly_crossword" | "anagram" | "midword";
 
 export type PuzzleShareResult = {
   game: ShareGame;
@@ -29,12 +30,27 @@ export type PuzzleShareResult = {
 
 function gamePath(game: ShareGame, date: string) {
   switch (game) {
+    case "decifr": return `/decifr/${date}`;
     case "backword": return `/backword/${date}`;
     case "daily_crossword": return `/crossword/${date}`;
     case "weekly_crossword": return `/weekly-crossword/${date}`;
     case "anagram": return `/anagram/${date}`;
     case "midword": return `/midword/${date}`;
   }
+}
+
+export function buildDecifrShareResult({ date, issueNumber, won, guessCount, stats, rating }: {
+  date: string; issueNumber: number; won: boolean; guessCount: number;
+  stats: BackwordStats; rating: PlayerProfileRating;
+}): PuzzleShareResult {
+  return withCaption({
+    game: "decifr", gameName: "Decifr", issueNumber, date,
+    outcome: won ? "SOLVED" : "COMPLETED", score: won ? decifrPoints(guessCount) : 0,
+    streak: stats.currentStreak, totalGamesSolved: stats.gamesWon,
+    ratingTier: rating.tier, ratingPoints: rating.totalPoints, ratingMaxPoints: rating.maxPoints,
+    primaryStat: { label: "ATTEMPTS", value: `${guessCount}/${attemptLimit}` }, timeStat: null,
+    url: shareUrl("decifr", date)
+  });
 }
 
 export function buildMidwordShareResult({ puzzle, progress, stats, rating, origin }: {

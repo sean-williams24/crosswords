@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 enum HomeCardIssueNumberLayout {
@@ -10,14 +11,35 @@ struct HomeCardIssueNumber: View {
     var color: Color = .appTextPrimary
 
     var body: some View {
-        Text(HomeCardIssueNumberContent.label(for: issueNumber))
-            .font(AppFont.clueLabel(AppLayout.homeCardIssueNumberFontSize))
-            .foregroundColor(color.opacity(0.58))
-            .fixedSize(horizontal: true, vertical: false)
-            // The label occupies the cards' existing top whitespace. Capping
-            // its Dynamic Type size prevents it from intruding on card content.
+        HomeCardIssueNumberLabel(issueNumber: issueNumber, color: color)
             .dynamicTypeSize(.xSmall ... .xLarge)
-            .accessibilityLabel(HomeCardIssueNumberContent.accessibilityLabel(for: issueNumber))
+    }
+}
+
+private struct HomeCardIssueNumberLabel: View {
+    @ScaledMetric(relativeTo: .caption) private var fontSize = AppLayout.homeCardIssueNumberFontSize
+    let issueNumber: Int
+    let color: Color
+
+    var body: some View {
+        HomeGameHeadingTextLayout(edge: .issue(glyphHeight: glyphHeight)) {
+            Text(text)
+                .font(AppFont.clueLabel(AppLayout.homeCardIssueNumberFontSize))
+                .foregroundColor(color.opacity(0.58))
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel(HomeCardIssueNumberContent.accessibilityLabel(for: issueNumber))
+        }
+    }
+
+    private var text: String {
+        HomeCardIssueNumberContent.label(for: issueNumber)
+    }
+
+    private var glyphHeight: CGFloat {
+        let font = CTFontCreateWithName(AppFont.clueLabelFontName as CFString, fontSize, nil)
+        let label = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
+        let line = CTLineCreateWithAttributedString(label)
+        return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).maxY
     }
 }
 

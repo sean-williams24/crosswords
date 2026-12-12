@@ -19,7 +19,7 @@ struct MidwordCard: View {
             if let puzzle {
                 Button(action: play) { cardContent }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Midword number \(puzzle.puzzleNumber): \(puzzle.firstWord), missing word, \(puzzle.secondWord). \(status.label). Play")
+                    .accessibilityLabel(accessibilitySummary(for: puzzle))
             } else {
                 cardContent
             }
@@ -27,12 +27,10 @@ struct MidwordCard: View {
     }
 
     private var cardContent: some View {
-        HomeGamePreviewCard(game: .midword, minimumHeight: appLayout.cardHeight) {
+        HomeGamePreviewCard(game: .midword, minimumHeight: appLayout.cardHeight, score: score) {
             MidwordHomeCardLogo(fitsHomeCardArtwork: true)
         } issue: {
             issueLabel
-        } score: {
-            if puzzle != nil { scoreLabel }
         } status: {
             statusView
         } streak: {
@@ -77,17 +75,14 @@ struct MidwordCard: View {
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
 
-    @ViewBuilder
-    private var scoreLabel: some View {
-        if let progress, progress.isComplete {
-            HStack(spacing: 4) {
-                Text("\(progress.releaseDateScore)")
-                    .font(AppFont.header(24))
-                Text("/ 5")
-                    .font(AppFont.header(12))
-                    .opacity(0.7)
-            }
-        }
+    private var score: Int? {
+        guard puzzle != nil, let progress, progress.isComplete else { return nil }
+        return progress.releaseDateScore
+    }
+
+    private func accessibilitySummary(for puzzle: MidwordPuzzle) -> String {
+        let points = score.map { " \($0) of 5 points." } ?? ""
+        return "Midword number \(puzzle.puzzleNumber): \(puzzle.firstWord), missing word, \(puzzle.secondWord). \(status.label).\(points) Play"
     }
 
     private var status: PuzzleStatus {

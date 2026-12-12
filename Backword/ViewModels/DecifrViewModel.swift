@@ -6,6 +6,19 @@ final class DecifrViewModel: ObservableObject {
         case playing, won, lost
     }
 
+    struct Completion: Equatable {
+        let answer: String
+        let won: Bool
+        let guessCount: Int
+
+        var title: String { won ? "Solved!" : "Not this time" }
+
+        var summary: String {
+            guard won else { return "The answer was…" }
+            return "Solved in \(guessCount) \(guessCount == 1 ? "guess" : "guesses")"
+        }
+    }
+
     private enum ValidationFeedback {
         case incomplete, duplicate, invalidWord
     }
@@ -91,11 +104,16 @@ final class DecifrViewModel: ObservableObject {
         return outcome == .won ? DecifrDailyPuzzle.points(forWinningGuess: guesses.count) : 0
     }
 
-    var result: String? {
+    var completion: Completion? {
+        guard outcome != .playing else { return nil }
+        return Completion(answer: answer, won: outcome == .won, guessCount: guesses.count)
+    }
+
+    var subtitle: String {
         switch outcome {
-        case .playing: nil
+        case .playing: invalidWordMessage ?? "Find the hidden word in six guesses"
         case .won where guesses.count == 1: "You found \(answer) in 1 guess."
-        case .won: "You found \(answer) in \(guesses.count) guesses."
+        case .won: "You found \(answer) in \(guesses.count) guesses"
         case .lost: "The word was \(answer)."
         }
     }

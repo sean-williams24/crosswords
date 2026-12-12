@@ -7,24 +7,45 @@ struct StatusLabelView: View {
     var textStyle: StatusLabelTextStyle = .statusColor
     var backgroundStyle: StatusLabelBackgroundStyle = .status
     var borderStyle: HomeCardBadgeBorderStyle = .none
+    var completionColor: Color? = nil
+
+    private var completionForeground: Color? {
+        status.usesWhiteCheckmark ? completionColor : nil
+    }
+
+    var labelForeground: Color {
+        completionForeground ?? textStyle.color(for: status)
+    }
+
+    var badgeBackground: Color {
+        if let completionForeground { return completionForeground.opacity(0.12) }
+        switch backgroundStyle {
+        case .status: return status.backgroundColor
+        case .inProgress: return PuzzleStatus.inProgress.backgroundColor
+        }
+    }
 
     var body: some View {
         HStack(spacing: 4) {
             statusIcon
             Text(status.label)
                 .font(AppFont.clueLabel(11))
-                .foregroundColor(textStyle.color(for: status))
+                .foregroundColor(labelForeground)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(background)
+        .background(badgeBackground)
         .cornerRadius(12)
         .overlay(border)
     }
 
     @ViewBuilder
     private var statusIcon: some View {
-        if status.usesWhiteCheckmark {
+        if let completionForeground {
+            Image(systemName: status.icon)
+                .font(.caption2)
+                .foregroundColor(completionForeground)
+        } else if status.usesWhiteCheckmark {
             ZStack {
                 Image(systemName: "circle.fill")
                     .foregroundColor(status.color)
@@ -37,16 +58,6 @@ struct StatusLabelView: View {
             Image(systemName: status.icon)
                 .font(.caption2)
                 .foregroundColor(status.color)
-        }
-    }
-
-    @ViewBuilder
-    private var background: some View {
-        switch backgroundStyle {
-        case .status:
-            status.backgroundColor
-        case .inProgress:
-            PuzzleStatus.inProgress.backgroundColor
         }
     }
 

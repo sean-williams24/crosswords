@@ -107,7 +107,7 @@ it("hides invalid-word feedback two seconds after the latest rejection without u
   act(() => { vi.advanceTimersByTime(1_500); });
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   act(() => { vi.advanceTimersByTime(1_999); });
-  expect(screen.getByRole("alert")).toHaveTextContent("Not a valid word.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Not a valid word");
 
   act(() => { vi.advanceTimersByTime(1); });
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -167,7 +167,30 @@ it("offers the next Daily Intervls game in today's Decifr completion sheet", asy
   });
   render(page());
   const completion = await screen.findByRole("dialog", { name: "Solved!" });
+  expect(within(completion).getByText("PUZZLE #1")).toBeInTheDocument();
+  expect(within(completion).getByText("Solved in 1 guess")).toBeInTheDocument();
+  expect(within(completion).getByRole("button", { name: "Share result" })).toBeInTheDocument();
   expect(within(completion).getByRole("link", { name: "Play Backword" })).toHaveAttribute("href", "/backword");
+});
+
+it("reveals a failed Decifr answer and offers result sharing", async () => {
+  const user = userEvent.setup();
+  const date = "2026-12-07";
+  server.saved.set(`player:${date}`, {
+    schemaVersion: 1, date, guesses: ["PEOPLE", "SHOULD", "BEFORE", "AROUND", "SCHOOL", "FAMILY"], updatedAt: `${date}T10:00:00Z`
+  });
+  render(page());
+  const result = within(await screen.findByRole("dialog", { name: "Not this time" }));
+  expect(result.getByText("The answer was…")).toBeInTheDocument();
+  const answer = result.getByRole("group", { name: "Answer: LETTER" });
+  expect(answer).toHaveAttribute("data-outcome", "lost");
+  expect(answer).not.toHaveClass("six-letter-row--win");
+  expect(result.getByText("0 / 5 points")).toBeInTheDocument();
+  expect(result.getByRole("button", { name: "Share result" })).toBeInTheDocument();
+  await user.click(result.getByRole("button", { name: /back to game/i }));
+  const title = screen.getByRole("heading", { name: "Decifr" });
+  expect(title.nextElementSibling).toHaveTextContent("The word was LETTER.");
+  expect(screen.getAllByText("The word was LETTER.")).toHaveLength(1);
 });
 
 it("centres the compact game board and title", async () => {
@@ -177,7 +200,7 @@ it("centres the compact game board and title", async () => {
 
   try {
     render(page());
-    const subtitle = await screen.findByText("Find the hidden word in six guesses.");
+    const subtitle = await screen.findByText("Find the hidden word in six guesses");
     const title = screen.getByRole("heading", { name: "Decifr" });
     const intro = title.parentElement!;
     expect(intro).toHaveClass("game-title-spacing");
@@ -187,6 +210,7 @@ it("centres the compact game board and title", async () => {
     expect(getComputedStyle(subtitle).fontSize).toBe("clamp(.8125rem, 1.6vw, .875rem)");
 
     const draft = screen.getByRole("group", { name: "Current guess, empty" });
+    expect(draft.closest(".six-letter-game-content")).not.toContainElement(intro);
     const board = draft.closest(".six-letter-board")!;
     expect(Number(getComputedStyle(board).getPropertyValue("--six-letter-unused-opacity"))).toBe(.2);
     const playArea = draft.closest(".six-letter-play-area")!;
@@ -282,8 +306,11 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   const user = userEvent.setup();
   const game = render(page());
   await screen.findByRole("group", { name: "Letter keyboard" });
+  const subtitle = screen.getByRole("heading", { name: "Decifr" }).nextElementSibling;
+  expect(subtitle).toHaveTextContent("Find the hidden word in six guesses");
   await user.keyboard("letter{Enter}");
-  expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
+  expect(subtitle).toHaveTextContent("You found LETTER in 1 guess.");
+  expect(screen.getAllByText("You found LETTER in 1 guess.")).toHaveLength(1);
   expect(game.container.querySelector(".six-letter-row--win")).toBeInTheDocument();
   expect(screen.queryByRole("dialog", { name: "Solved!" })).not.toBeInTheDocument();
   expect(server.requests).toEqual([]);
@@ -299,7 +326,7 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   expect(within(within(table).getAllByRole("row")[1]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
     expect.stringContaining("TODAYSOLVED"), "5", "1"
   ]);
-  expect(restored.container.querySelector(".six-letter-row--win")).not.toBeInTheDocument();
+  expect(restored.container.querySelector("main .six-letter-row--win")).not.toBeInTheDocument();
   expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
 });
 
@@ -376,14 +403,21 @@ it("restores a completion from another device and offers one daily attempt", asy
   });
   render(page());
   const results = within(await screen.findByRole("dialog", { name: "Solved!" }));
-  expect(results.getByRole("group", { name: "Answer: LETTER" })).toBeInTheDocument();
-  expect(results.getByText("In 2 guesses")).toBeInTheDocument();
+  const answer = results.getByRole("group", { name: "Answer: LETTER" });
+  expect(answer).toHaveAttribute("data-outcome", "won");
+  const cells = Array.from(answer.querySelectorAll("span"));
+  expect(cells.map((cell) => cell.textContent)).toEqual(["L", "E", "T", "T", "E", "R"]);
+  expect(answer).toHaveClass("six-letter-row--win");
+  expect(cells.map((cell) => cell.style.animationDelay)).toEqual(["0ms", "110ms", "220ms", "330ms", "440ms", "550ms"]);
+  expect(results.getByText("Solved in 2 guesses")).toBeInTheDocument();
   expect(results.getByText("NEXT DECIFR IN")).toBeInTheDocument();
   expect(results.getByText("12:00:00")).toBeInTheDocument();
   expect(results.getByRole("table", { name: "Last 14 days" })).toBeInTheDocument();
   expect(results.queryByRole("list", { name: "Submitted guesses" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Next puzzle" })).toBeNull();
   await user.click(results.getByRole("button", { name: /back to game/i }));
+  expect(screen.getByRole("heading", { name: "Decifr" }).nextElementSibling)
+    .toHaveTextContent("You found LETTER in 2 guesses.");
   expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("button", { name: "L, Right place" })).toBeDisabled();
   expect(server.requests).toEqual([]);

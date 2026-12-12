@@ -21,9 +21,12 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
   const keyboard = Object.fromEntries(
     Array.from(keyboardFeedback(round.guesses), ([letter, status]) => [letter, { status, label: feedbackLabels[status] }])
   );
-  const result = round.status === "won"
-    ? `You found ${roundAnswer(round)} in ${round.guesses.length} ${round.guesses.length === 1 ? "guess" : "guesses"}.`
-    : `The word was ${roundAnswer(round)}.`;
+  let subtitle = "Find the hidden word in six guesses";
+  if (round.status === "won") {
+    subtitle = `You found ${roundAnswer(round)} in ${guessesUsed} ${guessesUsed === 1 ? "guess" : "guesses"}`;
+  } else if (round.status === "lost") {
+    subtitle = `The word was ${roundAnswer(round)}.`;
+  }
 
   useEffect(() => {
     if (wasFinished.current && !finished) playArea.current?.focus({ preventScroll: true });
@@ -71,30 +74,25 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
 
   return (
     <section aria-label="Guess board" className="six-letter-layout">
+      <div className="game-title-spacing six-letter-intro">
+        <h1>Decifr</h1>
+        <p aria-live="polite">{subtitle}</p>
+      </div>
       <div className="six-letter-game-content" ref={gameContent}>
-        <div className="six-letter-board-content">
-          <div className="game-title-spacing six-letter-intro">
-            <h1>Decifr</h1>
-            <p>Find the hidden word in six guesses</p>
+        <div className="six-letter-play-area" ref={playArea} tabIndex={-1}>
+          <div aria-label="Guesses used" className="bw-guess-counter six-letter-attempts" role="status">
+            <p className="sr-only">{guessesUsed} of {attemptLimit} guesses used</p>
+            {Array.from({ length: attemptLimit }, (_, index) => (
+              <span aria-hidden="true" className={index < guessesUsed ? "is-used" : undefined} key={index} />
+            ))}
           </div>
-          <div className="six-letter-play-area" ref={playArea} tabIndex={-1}>
-            <div aria-label="Guesses used" className="bw-guess-counter six-letter-attempts" role="status">
-              <p className="sr-only">{guessesUsed} of {attemptLimit} guesses used</p>
-              {Array.from({ length: attemptLimit }, (_, index) => (
-                <span aria-hidden="true" className={index < guessesUsed ? "is-used" : undefined} key={index} />
-              ))}
-            </div>
-            <GuessBoard celebrating={celebrating} draft={finished ? null : round.draft} guesses={round.guesses} showUnusedRows />
-          </div>
+          <GuessBoard celebrating={celebrating} draft={finished ? null : round.draft} guesses={round.guesses} showUnusedRows />
         </div>
       </div>
 
       <div className="bw-game-controls bw-game-controls--fade six-letter-controls">
         {finished ? (
-          <div className="six-letter-result">
-            <p role="status">{result}</p>
-            {onNextPuzzle ? <button className="bw-submit" onClick={onNextPuzzle} type="button">Next puzzle</button> : null}
-          </div>
+          onNextPuzzle && <button className="bw-submit" onClick={onNextPuzzle} type="button">Next puzzle</button>
         ) : (
           <>
             <GameInputMessage className="six-letter-message" message={round.message} />

@@ -27,8 +27,6 @@ struct AnagramPlaceholderCard: View {
             title
         } issue: {
             EmptyView()
-        } score: {
-            EmptyView()
         } status: {
             detail
         } streak: {

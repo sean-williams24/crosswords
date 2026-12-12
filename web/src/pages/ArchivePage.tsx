@@ -67,7 +67,8 @@ export function ArchivePage() {
 }
 
 function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, "entitlement" | "user">) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeType = archiveTypeFromSearch(searchParams.get("game"));
   const repositories = useMemo((): {
     backword: BackwordRepository | null;
     anagram: ReturnType<typeof createAnagramRepository> | null;
@@ -81,15 +82,12 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
       return { backword: null, anagram: null, midword: null, crossword: null, error: "The archive needs its Supabase configuration before it can load." };
     }
   }, []);
-  const [activeType, setActiveType] = useState<ArchiveGameType>(() => archiveTypeFromSearch(searchParams.get("game")));
   const [months, setMonths] = useState<MonthsByType>(emptyMonths);
   const [selectedMonths, setSelectedMonths] = useState<SelectedMonths>({});
   const [content, setContent] = useState<Record<string, ArchiveItem[]>>({});
   const [loadingMonths, setLoadingMonths] = useState(true);
   const [loadingContent, setLoadingContent] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<ArchiveGameType, string>>>({});
-  const decifrHistory = useDecifrHistory(user?.id, localDateString(), activeType === "decifr");
-  const decifrHistoryByDate = useMemo(() => new Map(decifrHistory.map((entry) => [entry.date, entry])), [decifrHistory]);
 
   useEffect(() => {
     if (!repositories.backword || !repositories.anagram || !repositories.midword || !repositories.crossword) {
@@ -116,14 +114,6 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
         weekly: weekly.status === "fulfilled" ? weekly.value : []
       };
       setMonths(nextMonths);
-      setSelectedMonths((current) => ({
-        decifr: current.decifr ?? nextMonths.decifr[0],
-        backword: current.backword ?? nextMonths.backword[0],
-        anagram: current.anagram ?? nextMonths.anagram[0],
-        midword: current.midword ?? nextMonths.midword[0],
-        daily: current.daily ?? nextMonths.daily[0],
-        weekly: current.weekly ?? nextMonths.weekly[0]
-      }));
       setErrors({
         ...(decifr.status === "rejected" ? { decifr: "Decifr history is unavailable right now." } : {}),
         ...(backword.status === "rejected" ? { backword: "Backword history is unavailable right now." } : {}),
@@ -137,7 +127,14 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
     return () => { cancelled = true; };
   }, [repositories]);
 
-  const selectedMonth = selectedMonths[activeType] ?? null;
+  const requestedMonth = searchParams.get("month");
+  const selectedMonth = requestedMonth && months[activeType].includes(requestedMonth)
+    ? requestedMonth : months[activeType][0] ?? null;
+  const decifrHistory = useDecifrHistory(user?.id, localDateString(), {
+    enabled: activeType === "decifr" && selectedMonth !== null,
+    archiveMonth: selectedMonth ?? undefined
+  });
+  const decifrHistoryByDate = useMemo(() => new Map(decifrHistory.map((entry) => [entry.date, entry])), [decifrHistory]);
   const contentKey = selectedMonth ? `${activeType}:${selectedMonth}` : null;
   const selectedContent = contentKey ? content[contentKey] : undefined;
 
@@ -161,8 +158,21 @@ function ArchiveContent({ entitlement, user }: Pick<ReturnType<typeof useAuth>, 
     return () => { cancelled = true; };
   }, [activeType, content, contentKey, repositories, selectedMonth]);
 
-  const selectType = (type: ArchiveGameType) => setActiveType(type);
-  const selectMonth = (month: string) => setSelectedMonths((current) => ({ ...current, [activeType]: month }));
+  const updateSelection = (type: ArchiveGameType, month?: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("game", type);
+    if (month) params.set("month", month);
+    else params.delete("month");
+    setSearchParams(params, { replace: true });
+  };
+  const selectType = (type: ArchiveGameType) => {
+    if (type === activeType) return;
+    if (selectedMonth) setSelectedMonths((current) => ({ ...current, [activeType]: selectedMonth }));
+    updateSelection(type, selectedMonths[type]);
+  };
+  const selectMonth = (month: string) => {
+    if (month !== selectedMonth) updateSelection(activeType, month);
+  };
   const activeLabel = archiveGames[activeType].label;
   const isLoading = loadingMonths || (contentKey !== null && loadingContent === contentKey);
 
