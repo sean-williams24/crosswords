@@ -10,6 +10,7 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     let minimumHeight: CGFloat
     var score: Int? = nil
     var backgroundColorScheme: ColorScheme? = nil
+    var appColorScheme: ColorScheme? = nil
     @ViewBuilder var identity: () -> Identity
     @ViewBuilder var issue: () -> Issue
     @ViewBuilder var status: () -> Status
@@ -50,26 +51,30 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
-            streak()
-
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .bottom, spacing: AnagramHomeCardLayout.identitySpacing) {
-                    status()
-                    if result.isVisible {
-                        Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
-                        result
-                    }
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: AnagramHomeCardLayout.identitySpacing) {
+                badges
+                if result.isVisible {
+                    Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
+                    result
                 }
+            }
 
-                VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
-                    status()
-                    if result.isVisible {
-                        result.frame(maxWidth: .infinity, alignment: .trailing)
-                    }
+            VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
+                badges
+                if result.isVisible {
+                    result.frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
         }
+    }
+
+    private var badges: some View {
+        VStack(alignment: .leading, spacing: AppLayout.homeCardBadgeSpacing) {
+            streak()
+            status()
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var stackedCard: some View {
@@ -93,7 +98,9 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     }
 
     private var result: HomeGameCardResult {
-        HomeGameCardResult(game: game, score: score, backgroundColorScheme: backgroundColorScheme ?? colorScheme)
+        HomeGameCardResult(game: game, score: score,
+                           backgroundColorScheme: backgroundColorScheme ?? colorScheme,
+                           appColorScheme: appColorScheme ?? colorScheme)
     }
 }
 
@@ -102,12 +109,13 @@ extension HomeGamePreviewCard where CompletionDetails == EmptyView {
         game: HomeGamesLayout.Game,
         minimumHeight: CGFloat,
         score: Int? = nil,
+        appColorScheme: ColorScheme? = nil,
         @ViewBuilder identity: @escaping () -> Identity,
         @ViewBuilder issue: @escaping () -> Issue,
         @ViewBuilder status: @escaping () -> Status,
         @ViewBuilder streak: @escaping () -> Streak
     ) {
-        self.init(game: game, minimumHeight: minimumHeight, score: score,
+        self.init(game: game, minimumHeight: minimumHeight, score: score, appColorScheme: appColorScheme,
                   identity: identity, issue: issue, status: status, streak: streak,
                   completionDetails: { EmptyView() })
     }

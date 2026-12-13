@@ -4,6 +4,7 @@ struct HomeGameCardResult: View {
     let game: HomeGamesLayout.Game
     let score: Int?
     var backgroundColorScheme: ColorScheme = .light
+    var appColorScheme: ColorScheme? = nil
 
     var isVisible: Bool { score != nil || dimensions != nil }
 
@@ -40,6 +41,13 @@ struct HomeGameCardResult: View {
     }
 
     var scoreForeground: Color {
+        if (appColorScheme ?? backgroundColorScheme) == .light {
+            return .homeCardScoreLightForeground
+        }
+        return cardForeground
+    }
+
+    private var cardForeground: Color {
         switch game {
         case .quickCrossword, .proCrossword: return .appTextPrimary
         case .backword where backgroundColorScheme == .dark: return .appTextPrimary
@@ -48,6 +56,6 @@ struct HomeGameCardResult: View {
     }
 
     var scoreMaximumForeground: Color {
-        scoreForeground.opacity(0.7)
+        cardForeground.opacity(0.7)
     }
 }

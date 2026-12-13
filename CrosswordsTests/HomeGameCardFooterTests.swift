@@ -153,6 +153,41 @@ struct HomeGameCardFooterTests {
         #expect(abs(topDistance) < 0.5)
     }
 
+    @Test("Streak popovers extend inward from the leading screen margin",
+          arguments: [CGFloat(120), 240], [LayoutDirection.leftToRight, .rightToLeft])
+    func streakPopupStaysInsideScreen(popupWidth: CGFloat, direction: LayoutDirection) {
+        #if canImport(UIKit)
+        let popupView = UIView()
+        #else
+        let popupView = NSView()
+        #endif
+        let content = Color.clear.frame(width: 52, height: 24)
+            .overlay(alignment: StreakButton.popupAlignment) {
+                FooterStatusMarker(view: popupView).frame(width: popupWidth, height: 40)
+            }
+            .frame(width: 320, height: 100, alignment: .leading)
+            .padding(.horizontal, 20)
+            .environment(\.layoutDirection, direction)
+
+        #if canImport(UIKit)
+        let host = UIHostingController(rootView: content)
+        let size = host.sizeThatFits(in: CGSize(width: 360, height: 100))
+        let frame = withLaidOutHostingController(host, size: size) {
+            popupView.convert(popupView.bounds, to: host.view)
+        }
+        #else
+        let host = NSHostingView(rootView: content)
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        let frame = popupView.convert(popupView.bounds, to: host)
+        #endif
+
+        #expect(frame.minX >= 19.5)
+        #expect(frame.maxX <= 340.5)
+        let leadingEdge = direction == .leftToRight ? frame.minX : frame.maxX
+        #expect(abs(leadingEdge - (direction == .leftToRight ? 20 : 340)) < 0.5)
+    }
+
     @Test("Home streak buttons hide zero counts and keep positive counts visible", arguments: [0, 3])
     func streakVisibility(streak: Int) {
         let button = StreakButton(streak: streak)

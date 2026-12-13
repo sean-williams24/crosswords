@@ -41,6 +41,7 @@ extension Color {
     static func homeCardBadgeForeground(for colorScheme: ColorScheme) -> Color {
         colorScheme == .light ? .white : .black
     }
+    static let homeCardScoreLightForeground = Color.white
     static let homeArchiveBorder = Color.white
     static func homeCardProOnlyForeground(for colorScheme: ColorScheme) -> Color {
         colorScheme == .light ? .black : .white
@@ -285,6 +286,7 @@ struct AppLayout {
     static let homeCardBadgeFontSize: CGFloat = 11
     static let homeCardBadgeHorizontalPadding: CGFloat = 10
     static let homeCardBadgeVerticalPadding: CGFloat = 5
+    static let homeCardBadgeSpacing: CGFloat = 4
     static let proCrosswordCardBorderWidth: CGFloat = 1.5
     static let homeCardLogoHeight: CGFloat = 56
     static let midwordHomeCardLogoHeight: CGFloat = 40

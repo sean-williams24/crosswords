@@ -51,7 +51,8 @@ struct WeeklyCrosswordCard: View {
 
     private var content: some View {
         HomeGamePreviewCard(game: .proCrossword, minimumHeight: appLayout.cardHeight,
-                            score: isProUser && viewModel.state == .success ? viewModel.weeklyCrosswordScore : nil) {
+                            score: isProUser && viewModel.state == .success ? viewModel.weeklyCrosswordScore : nil,
+                            appColorScheme: systemColorScheme) {
             ProCrosswordCardIdentity(showsDimensions: false, alignment: .leading)
         } issue: {
             issueLabel

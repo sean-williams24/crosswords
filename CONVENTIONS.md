@@ -1148,6 +1148,8 @@ On iOS, all six game cards use the same decorative sample boards as the web.
 The board is on the trailing side in the iPhone and iPad game grids. The title
 or visible logo and issue number align above the footer. In the horizontal
 layout, a positive streak sits directly above the status at the leading edge.
+The two tags form one group with a fixed four-point gap on every game card,
+including completed cards. Score height cannot increase the gap between tags.
 Status and earned points share the bottom row when they fit; otherwise points
 move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
@@ -1172,7 +1174,8 @@ above the issue label. On iOS the heading removes the line-box space below
 the last title baseline and above the issue glyphs. Backword and Midword
 use the bottom edge of their visible artwork. Tapping a streak badge
 shows a popover using the dark surface and its light primary text in either
-appearance. Anagram's streak badge and game-opening button are separate controls.
+appearance. Align the popover to the streak badge’s leading edge so its text
+extends into the card instead of past the screen edge, including in RTL layouts. Anagram's streak badge and game-opening button are separate controls.
 Web badges share `HomeGameStreak`: a compact 26px
 pill, bold 11px count, Lucide's outline Flame SVG, and subtle tinted background.
 The flame uses `currentColor` for its stroke, retaining the orange default and
@@ -2092,9 +2095,10 @@ score, including zero. The locked Pro card shows dimensions. On iOS, cards ask
 `HomeViewModel` to refresh the saved `UserProgress` when they appear, and Pro
 Crossword uses `UserStats.currentStreak(isWeekly: true)` for its streak.
 
-iOS Home scores use Decifr's near-black text on brighter cards, with the
-denominator at 70% opacity. Dark card surfaces use light text with the same
-opacity treatment. A perfect score uses the same palette as other scores.
+iOS Home earned-points numbers are white in Light Mode, including on cards
+that force a dark palette internally. Dark Mode retains each card's existing
+score foreground. The denominator keeps its original card colour at 70%
+opacity in both appearances. A perfect score uses the same palette as other scores.
 
 The Backword card shows its score once `BackwordProgress.isComplete`, because
 Backword awards points at the end of a game. Its completed word or guess

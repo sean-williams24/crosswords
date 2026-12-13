@@ -44,7 +44,8 @@ struct DailyCrosswordCard: View {
 
     private var content: some View {
         HomeGamePreviewCard(game: .quickCrossword, minimumHeight: appLayout.cardHeight,
-                            score: viewModel.state == .success ? viewModel.dailyCrosswordScore : nil) {
+                            score: viewModel.state == .success ? viewModel.dailyCrosswordScore : nil,
+                            appColorScheme: systemColorScheme) {
             identityView
         } issue: {
             issueLabel

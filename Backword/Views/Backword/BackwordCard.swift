@@ -38,7 +38,8 @@ struct BackwordCard: View {
             game: .backword,
             minimumHeight: appLayout.cardHeight,
             score: progress?.completedScore,
-            backgroundColorScheme: BackwordCardAppearance.backgroundColorScheme(for: systemColorScheme)
+            backgroundColorScheme: BackwordCardAppearance.backgroundColorScheme(for: systemColorScheme),
+            appColorScheme: systemColorScheme
         ) {
             BackwordLogo(frame: AppLayout.homeCardLogoHeight, forceDark: true, fitsHomeCardArtwork: true)
         } issue: {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StreakButton: View {
     static let popupColorScheme: ColorScheme = .dark
+    static let popupAlignment: Alignment = .topLeading
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -47,7 +48,7 @@ struct StreakButton: View {
                 .overlay(border)
             }
             .buttonStyle(.plain)
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: Self.popupAlignment) {
                 if showPopup {
                     Text("\(streak)-day streak")
                         .fixedSize()

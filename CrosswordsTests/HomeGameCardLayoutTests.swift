@@ -84,9 +84,60 @@ struct HomeGameCardLayoutTests {
         #expect(abs(frames[0].minX - frames[1].minX) < 0.5)
         #expect(abs(frames[1].minY - frames[0].maxY - 10) < 0.5)
         #expect(abs(frames[2].minX - frames[3].minX) < 0.5)
-        #expect(abs(frames[2].minY - frames[3].maxY - AnagramHomeCardLayout.identitySpacing) < 0.5)
+        #expect(abs(frames[2].minY - frames[3].maxY - AppLayout.homeCardBadgeSpacing) < 0.5)
         #expect(abs(frames[2].maxY - (size.height - AnagramHomeCardLayout.verticalPadding)) < 1)
         #endif
+    }
+
+    @MainActor
+    @Test("Streak-to-status gaps stay equal with scores, dimensions and narrow footers",
+          arguments: HomeGamesLayout.Game.allCases, [nil, 5] as [Int?])
+    func badgeSpacing(game: HomeGamesLayout.Game, score: Int?) throws {
+        for width: CGFloat in [180, 350] {
+            for textSize in [DynamicTypeSize.large, .xxxLarge] {
+                let card = HomeGamePreviewCard(game: game, minimumHeight: AppLayout.cardHeightSmall, score: score) {
+                    Color.clear.frame(width: 40, height: 30)
+                } issue: {
+                    Color.clear.frame(width: 28, height: 16)
+                } status: {
+                    Color.blue.frame(width: 40, height: 24)
+                } streak: {
+                    Color.red.frame(width: 28, height: 24)
+                }
+                .environment(\.dynamicTypeSize, textSize)
+                .frame(width: width)
+
+                let renderer = ImageRenderer(content: card)
+                renderer.scale = 3
+                let image = try #require(renderer.cgImage)
+                let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+                let bytesPerRow = image.width * 4
+                let context = try #require(CGContext(
+                    data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                    bytesPerRow: bytesPerRow, space: colorSpace,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ))
+                context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)))
+                let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+                // Sample inside the leading tags, clear of the score and trailing preview.
+                let column = Int((AnagramHomeCardLayout.horizontalPadding + 2) * renderer.scale)
+                let streakRows = (0..<image.height).filter { row in
+                    let index = row * bytesPerRow + column * 4
+                    return bytes[index] > 180 && bytes[index + 2] < 60
+                }
+                let statusRows = (0..<image.height).filter { row in
+                    let index = row * bytesPerRow + column * 4
+                    return bytes[index + 2] > 180 && bytes[index] < 60
+                }
+                let streakFirst = try #require(streakRows.first)
+                let streakLast = try #require(streakRows.last)
+                let statusFirst = try #require(statusRows.first)
+                let statusLast = try #require(statusRows.last)
+                let gap = CGFloat(max(statusFirst - streakLast, streakFirst - statusLast) - 1) / renderer.scale
+
+                #expect(abs(gap - AppLayout.homeCardBadgeSpacing) <= 0.5)
+            }
+        }
     }
 
     @MainActor
@@ -110,7 +161,7 @@ struct HomeGameCardLayoutTests {
     }
 
     @MainActor
-    @Test("Home scores use Decifr's text treatment with contrast for dark cards",
+    @Test("Earned Home points are white in Light Mode and retain the card palette in Dark Mode",
           arguments: HomeGamesLayout.Game.allCases, [ColorScheme.light, .dark])
     func scoreColors(game: HomeGamesLayout.Game, appearance: ColorScheme) {
         let usesLightInk = game == .quickCrossword || game == .proCrossword
@@ -119,9 +170,22 @@ struct HomeGameCardLayoutTests {
 
         for score in [0, 3, 5] {
             let result = HomeGameCardResult(game: game, score: score, backgroundColorScheme: appearance)
-            #expect(result.scoreForeground == expected)
+            #expect(result.scoreForeground == (appearance == .light ? .homeCardScoreLightForeground : expected))
             #expect(result.scoreMaximumForeground == expected.opacity(0.7))
         }
+    }
+
+    @MainActor
+    @Test("Light Mode earned points stay white on cards that force a dark palette",
+          arguments: HomeGamesLayout.Game.allCases)
+    func lightModeScoreOnDarkCard(game: HomeGamesLayout.Game) {
+        let result = HomeGameCardResult(game: game, score: 3,
+                                        backgroundColorScheme: .dark, appColorScheme: .light)
+        let previous = HomeGameCardResult(game: game, score: 3,
+                                          backgroundColorScheme: .dark, appColorScheme: .dark)
+
+        #expect(result.scoreForeground == Color.white)
+        #expect(result.scoreMaximumForeground == previous.scoreMaximumForeground)
     }
 
     @MainActor
