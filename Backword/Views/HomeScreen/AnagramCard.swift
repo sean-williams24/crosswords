@@ -76,7 +76,7 @@ struct AnagramCard: View {
     }
 
     private var badgeForeground: Color {
-        .homeCardBadgeForeground(for: systemColorScheme)
+        .homeCardBadgeForeground(for: systemColorScheme, lightForeground: .anagramHomeCardForeground)
     }
 
     private var statusText: String {

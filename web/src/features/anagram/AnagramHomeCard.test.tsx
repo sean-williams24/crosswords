@@ -20,9 +20,14 @@ describe("AnagramHomeCard", () => {
       const alias = value.match(/^var\(--([\w-]+)\)$/);
       return alias ? resolveToken(alias[1]) : value;
     };
+    const cardPalette = styles.match(/html\[data-theme="light"\] \.home-game-card--anagram\s*\{([^}]+)\}/)![1];
+    if (theme === "light") {
+      for (const match of cardPalette.matchAll(/--([\w-]+):\s*([^;]+);/g)) tokens[match[1]] = match[2];
+    }
     const background = resolveToken("anagram-home-card-accent");
     const foreground = resolveToken("anagram-home-card-foreground");
-    expect(resolveToken("home-card-badge-foreground")).toBe(theme === "light" ? "#ffffff" : "#efefef");
+    const badgeForeground = resolveToken("home-card-badge-foreground");
+    expect(badgeForeground).toBe(theme === "light" ? "#5c2614" : "#efefef");
     if (theme === "light") {
       expect(background).toBe(resolveToken("anagram-surface"));
       expect(background).toBe("#ffeddb");
@@ -46,6 +51,9 @@ describe("AnagramHomeCard", () => {
     const light = Math.max(luminance(background), luminance(foreground));
     const dark = Math.min(luminance(background), luminance(foreground));
     expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+    const badgeLight = Math.max(luminance(background), luminance(badgeForeground));
+    const badgeDark = Math.min(luminance(background), luminance(badgeForeground));
+    expect((badgeLight + 0.05) / (badgeDark + 0.05)).toBeGreaterThanOrEqual(4.5);
     if (theme === "light") {
       expect(resolveToken("anagram-accent")).toBe("#b3330a");
       expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*color:\s*var\(--anagram-accent\);/);

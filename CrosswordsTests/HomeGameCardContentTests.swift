@@ -115,7 +115,7 @@ struct HomeGameCardContentTests {
         #expect([surface.red, surface.green, surface.blue].allSatisfy { $0 < 0.2 })
     }
 
-    @Test("Anagram uses white light-mode streak text and icons with its own background tint", arguments: [false, true])
+    @Test("Anagram uses dark ink for light-mode streak text and icons with its own background tint", arguments: [false, true])
     func anagramStreakButton(solved: Bool) throws {
         let now = try #require(ISO8601DateFormatter().date(from: "2026-10-12T12:00:00Z"))
         var calendar = Calendar(identifier: .gregorian)
@@ -134,8 +134,8 @@ struct HomeGameCardContentTests {
 
         #expect(button.streak == (solved ? 1 : 0))
         #expect(button.badgeBackground == Color.anagramHomeCardForeground.opacity(0.12))
-        #expect(button.textColor == .white)
-        #expect(button.flameColor == .white)
+        #expect(button.textColor == .anagramHomeCardForeground)
+        #expect(button.flameColor == .anagramHomeCardForeground)
     }
 
     @Test("Cards without an issue or score retain their minimum height")

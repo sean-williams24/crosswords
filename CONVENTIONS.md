@@ -1164,7 +1164,9 @@ move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
 match as Dynamic Type grows. All iOS and web Home streak and status tags, including
 Unlock, use white text and icons
-in Light Mode and subtle off-white (`#EFEFEF`) in Dark Mode, including Anagram.
+in Light Mode and subtle off-white (`#EFEFEF`) in Dark Mode. Anagram is the
+Light Mode exception: its tags use Anagram ink (`#5C2614`) for contrast against
+the pale surface. Its Dark Mode tags retain the shared off-white.
 iOS uses `homeCardBadgeForeground(for:)`; web uses `--home-card-badge-foreground`
 for all six games and every status, in compact and detailed layouts.
 Web background tints use a separate `--home-card-badge-tint` in the grid so
@@ -2449,7 +2451,7 @@ The iOS and web Light Mode Home cards use the answer-cell surface (`#FFEDDB`),
 including its loading placeholder. Its Anagram title uses the gameplay title
 accent (`#B3330A`); other text uses Anagram ink (`#5C2614`) for contrast
 on the pale background. On both platforms, streak and status text
-and icons use a white Light Mode foreground. Dedicated Home foreground tokens keep
+and icons use Anagram ink (`#5C2614`) in Light Mode. Dedicated Home foreground tokens keep
 gameplay tile lettering unchanged. iOS applies the same
 light palette to loaded, loading, and retry cards, including score text. The
 Anagram Play next button shares this surface and the same readable title. Its

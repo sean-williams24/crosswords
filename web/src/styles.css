@@ -3637,6 +3637,10 @@ html[data-theme="light"] {
   text-align: left;
 }
 
+html[data-theme="light"] .home-game-card--anagram {
+  --home-card-badge-foreground: var(--anagram-home-card-foreground);
+}
+
 .home-game-card--anagram .home-status {
   border: 0;
   color: var(--home-card-badge-foreground);
