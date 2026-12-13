@@ -116,10 +116,10 @@ struct HomeGameCardFooterTests {
         }
     }
 
-    @Test("Anagram keeps its light ink and shares the dark badge foreground", arguments: [ColorScheme.light, .dark])
+    @Test("Anagram shares badge text and icon colours while keeping its background tint", arguments: [ColorScheme.light, .dark])
     func anagramBadgeForeground(scheme: ColorScheme) {
-        let foreground = Color.homeCardBadgeForeground(for: scheme, lightForeground: .anagramHomeCardForeground)
-        let expected: Color = scheme == .light ? .anagramHomeCardForeground : .homeCardBadgeForeground(for: .dark)
+        let foreground = Color.homeCardBadgeForeground(for: scheme)
+        let expected: Color = scheme == .light ? .white : Color(white: 239 / 255)
         #expect(foreground == expected)
         let streak = StreakButton(streak: 2, backgroundTint: .anagramHomeCardForeground, foregroundColor: foreground)
         #expect(streak.textColor == expected)
