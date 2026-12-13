@@ -161,7 +161,7 @@ struct HomeGameCardLayoutTests {
     }
 
     @MainActor
-    @Test("Earned Home points are white in Light Mode and retain the card palette in Dark Mode",
+    @Test("Earned Home points use readable foregrounds for each card appearance",
           arguments: HomeGamesLayout.Game.allCases, [ColorScheme.light, .dark])
     func scoreColors(game: HomeGamesLayout.Game, appearance: ColorScheme) {
         let usesLightInk = game == .quickCrossword || game == .proCrossword
@@ -170,13 +170,16 @@ struct HomeGameCardLayoutTests {
 
         for score in [0, 3, 5] {
             let result = HomeGameCardResult(game: game, score: score, backgroundColorScheme: appearance)
-            #expect(result.scoreForeground == (appearance == .light ? .homeCardScoreLightForeground : expected))
-            #expect(result.scoreMaximumForeground == expected.opacity(0.7))
+            let isLightAnagram = game == .anagram && appearance == .light
+            let foreground: Color = isLightAnagram ? .anagramHomeCardForeground
+                : (appearance == .light ? .homeCardScoreLightForeground : expected)
+            #expect(result.scoreForeground == foreground)
+            #expect(result.scoreMaximumForeground == (isLightAnagram ? Color.anagramHomeCardForeground : expected).opacity(0.7))
         }
     }
 
     @MainActor
-    @Test("Light Mode earned points stay white on cards that force a dark palette",
+    @Test("Light Mode score colours follow the app appearance on cards with a dark background",
           arguments: HomeGamesLayout.Game.allCases)
     func lightModeScoreOnDarkCard(game: HomeGamesLayout.Game) {
         let result = HomeGameCardResult(game: game, score: 3,
@@ -184,8 +187,9 @@ struct HomeGameCardLayoutTests {
         let previous = HomeGameCardResult(game: game, score: 3,
                                           backgroundColorScheme: .dark, appColorScheme: .dark)
 
-        #expect(result.scoreForeground == Color.white)
-        #expect(result.scoreMaximumForeground == previous.scoreMaximumForeground)
+        #expect(result.scoreForeground == (game == .anagram ? .anagramHomeCardForeground : Color.white))
+        #expect(result.scoreMaximumForeground == (game == .anagram
+            ? Color.anagramHomeCardForeground.opacity(0.7) : previous.scoreMaximumForeground))
     }
 
     @MainActor

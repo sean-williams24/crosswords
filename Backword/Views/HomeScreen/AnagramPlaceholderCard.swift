@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AnagramPlaceholderCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var colorScheme
 
     let isLoading: Bool
     let retry: () -> Void
@@ -32,7 +33,7 @@ struct AnagramPlaceholderCard: View {
         } streak: {
             EmptyView()
         }
-        .foregroundStyle(Color.anagramOnOrange)
+        .foregroundStyle(Color.anagramHomeCardForeground)
         .background(DailyHomeCardBackground(game: .anagram))
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
@@ -40,6 +41,7 @@ struct AnagramPlaceholderCard: View {
     private var title: some View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
+            .foregroundStyle(Color.anagramHomeCardTitle(for: colorScheme))
             .tracking(3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
@@ -49,7 +51,7 @@ struct AnagramPlaceholderCard: View {
         Group {
             if isLoading {
                 ProgressView()
-                    .tint(.anagramOnOrange)
+                    .tint(.anagramHomeCardForeground)
             } else {
                 VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
                     Text("Failed to load today's puzzle.")

@@ -68,7 +68,7 @@ struct HomeDailyChallengeCelebrationLogo: View {
                 }
             }
         case .anagram, .decifr:
-            let cardTitleColor: Color = game == .decifr ? .decifrOnRightPlace : .anagramOnOrange
+            let cardTitleColor: Color = game == .decifr ? .decifrOnRightPlace : .anagramHomeCardTitle(for: colorScheme)
             Text(game.displayName.uppercased())
                 .font(AppFont.clueLabel(style.gameTitleSize))
                 .tracking(2)

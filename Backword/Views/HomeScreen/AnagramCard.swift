@@ -28,7 +28,7 @@ struct AnagramCard: View {
         } streak: {
             streakButton
         }
-        .foregroundStyle(Color.anagramOnOrange)
+        .foregroundStyle(Color.anagramHomeCardForeground)
         .background {
             Button(action: open) {
                 DailyHomeCardBackground(game: .anagram)
@@ -43,13 +43,14 @@ struct AnagramCard: View {
     private var identityView: some View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
+            .foregroundStyle(Color.anagramHomeCardTitle(for: systemColorScheme))
             .tracking(3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
     }
 
     private var issueLabel: some View {
-        HomeCardIssueNumber(issueNumber: puzzle.puzzleNumber, color: .anagramOnOrange)
+        HomeCardIssueNumber(issueNumber: puzzle.puzzleNumber, color: .anagramHomeCardForeground)
     }
 
     private var statusLabel: some View {
@@ -59,18 +60,18 @@ struct AnagramCard: View {
             Text(statusText)
                 .font(AppFont.clueLabel(11))
         }
-        .foregroundStyle(Color.homeCardBadgeForeground(for: systemColorScheme))
+        .foregroundStyle(Color.anagramHomeCardBadgeForeground(for: systemColorScheme))
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Color.anagramOnOrange.opacity(0.12))
+        .background(Color.anagramHomeCardForeground.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
     }
 
     var streakButton: StreakButton {
         StreakButton(
             streak: summary.streak,
-            backgroundTint: .anagramOnOrange,
-            foregroundColor: .homeCardBadgeForeground(for: systemColorScheme)
+            backgroundTint: .anagramHomeCardForeground,
+            foregroundColor: .anagramHomeCardBadgeForeground(for: systemColorScheme)
         )
     }
 

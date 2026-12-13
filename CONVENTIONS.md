@@ -1259,7 +1259,8 @@ existing darker purple. The card has no outline in either appearance.
 
 All iOS Home status backgrounds use the same 12% tint as their card's streak,
 regardless of state. Their text and icons are white in Light Mode and soft
-charcoal (`#1A1A1A`) in Dark Mode. Status and streak tags are borderless. Archive rows retain their
+charcoal (`#1A1A1A`) in Dark Mode, except Anagram uses brown ink in Light Mode
+against its pale surface. Status and streak tags are borderless. Archive rows retain their
 status colours. On web, status and streak pills remain borderless and status
 icons retain their outlines.
 
@@ -2103,8 +2104,10 @@ Crossword uses `UserStats.currentStreak(isWeekly: true)` for its streak.
 
 iOS Home earned-points numbers are white in Light Mode, including on cards
 that force a dark palette internally. Dark Mode retains each card's existing
-score foreground. The denominator keeps its original card colour at 70%
-opacity in both appearances. A perfect score uses the same palette as other scores.
+score foreground. Anagram is the Light Mode exception: its pale Home surface
+uses brown ink for points and the denominator at 70% opacity. Other denominators
+keep their original card colour at 70% opacity in both appearances. A perfect
+score uses the same palette as other scores.
 
 The Backword card shows its score once `BackwordProgress.isComplete`, because
 Backword awards points at the end of a game. Its completed word or guess
@@ -2423,14 +2426,16 @@ The iOS Anagram Home card scales its title within the preview layout. Loaded and
 placeholder cards both fit the available Home width. The card
 uses a dedicated semantic background colour so Home can match the web card without
 changing the orange used by Anagram gameplay, stats, completion, archive, or
-sharing. Its default appearance matches the existing light card orange; its
+sharing. Its default appearance matches the answer-cell surface (`#FFEDDB`); its
 dark appearance matches the web Home card's sRGB `0.967, 0.434, 0.040`.
-The web Light Mode Home card instead uses the answer-cell surface (`#FFEDDB`),
+The iOS and web Light Mode Home cards use the answer-cell surface (`#FFEDDB`),
 including its loading placeholder. Its Anagram title uses the gameplay title
 accent (`#B3330A`); other text and badges use Anagram ink (`#5C2614`) for contrast
 on the pale background. Dedicated Home foreground tokens keep
-gameplay tile lettering and the Dark Mode card unchanged. iOS retains its
-existing Home card background until that platform is updated separately.
+gameplay tile lettering and the Dark Mode card unchanged. iOS applies the same
+light palette to loaded, loading, and retry cards, including score text. The
+Anagram Play next button shares this surface and the same readable title. Its
+Dark Mode status and streak badges retain the existing shared charcoal foreground.
 It shows a score only after completion. The streak counts consecutive on-time solved
 releases and continues from yesterday until today's attempt is completed; a
 give-up or late solve today ends it. The DEBUG review puzzle remains available

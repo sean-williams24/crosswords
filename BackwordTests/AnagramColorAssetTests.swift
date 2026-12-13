@@ -20,7 +20,7 @@ struct AnagramColorAssetTests {
         #expect(components(in: darkAppearance) == ["red": "0.949", "green": "0.667", "blue": "0.412", "alpha": "1.000"])
     }
 
-    @Test("Home card uses the web card orange only in dark mode")
+    @Test("Home card uses the answer-cell surface in light mode and keeps dark orange")
     func anagramHomeCardAppearances() throws {
         let asset = try #require(loadAsset(named: "AnagramHomeCardBackground")["colors"] as? [[String: Any]])
         let anyAppearance = try #require(asset.first)
@@ -31,8 +31,8 @@ struct AnagramColorAssetTests {
             }
         )
 
-        #expect(colorSpace(in: anyAppearance) == "display-p3")
-        #expect(components(in: anyAppearance) == ["red": "1.000", "green": "0.604", "blue": "0.331", "alpha": "1.000"])
+        #expect(colorSpace(in: anyAppearance) == "srgb")
+        #expect(components(in: anyAppearance) == ["red": "0xFF", "green": "0xED", "blue": "0xDB", "alpha": "1.000"])
         #expect(colorSpace(in: darkAppearance) == "srgb")
         #expect(components(in: darkAppearance) == ["red": "0.967", "green": "0.434", "blue": "0.040", "alpha": "1.000"])
     }

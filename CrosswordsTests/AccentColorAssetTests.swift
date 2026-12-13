@@ -45,6 +45,8 @@ struct LightModeColorAssetTests {
         ("AnagramOrange", "anagram-accent"),
         ("AnagramGaveUp", "anagram-gave-up"),
         ("AnagramSurface", "anagram-surface"),
+        ("AnagramHomeCardBackground", "anagram-surface"),
+        ("AnagramHomeCardForeground", "anagram-ink"),
         ("AnagramInk", "anagram-ink"),
         ("AnagramOnOrange", "anagram-on-accent"),
         ("AnagramSecondary", "anagram-secondary")
@@ -79,6 +81,8 @@ struct LightModeColorAssetTests {
         ("AnagramOrange", "display-p3", ["red": "0.949", "green": "0.667", "blue": "0.412", "alpha": "1.000"]),
         ("AnagramGaveUp", "display-p3", ["red": "0.949", "green": "0.460", "blue": "0.310", "alpha": "1.000"]),
         ("AnagramSurface", "srgb", ["red": "0.25", "green": "0.17", "blue": "0.13", "alpha": "1.000"]),
+        ("AnagramHomeCardBackground", "srgb", ["red": "0.967", "green": "0.434", "blue": "0.040", "alpha": "1.000"]),
+        ("AnagramHomeCardForeground", "srgb", ["red": "0.13", "green": "0.07", "blue": "0.03", "alpha": "1.000"]),
         ("AnagramInk", "srgb", ["red": "1.00", "green": "0.93", "blue": "0.85", "alpha": "1.000"]),
         ("TextSecondary", "srgb", ["red": "0.467", "green": "0.467", "blue": "0.467", "alpha": "1.000"])
     ])
