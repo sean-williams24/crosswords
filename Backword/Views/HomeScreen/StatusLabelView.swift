@@ -3,6 +3,7 @@
 import SwiftUI
 
 struct StatusLabelView: View {
+    @ScaledMetric(relativeTo: .caption) private var iconHeight = AppLayout.homeCardBadgeFontSize
     let status: PuzzleStatus
     var textStyle: StatusLabelTextStyle = .statusColor
     var backgroundStyle: StatusLabelBackgroundStyle = .status
@@ -28,14 +29,15 @@ struct StatusLabelView: View {
     var body: some View {
         HStack(spacing: 4) {
             statusIcon
+                .frame(height: iconHeight)
             Text(status.label)
-                .font(AppFont.clueLabel(11))
+                .font(AppFont.clueLabel(AppLayout.homeCardBadgeFontSize))
                 .foregroundColor(labelForeground)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .padding(.horizontal, AppLayout.homeCardBadgeHorizontalPadding)
+        .padding(.vertical, AppLayout.homeCardBadgeVerticalPadding)
         .background(badgeBackground)
-        .cornerRadius(12)
+        .cornerRadius(AppLayout.cardCornerRadius)
         .overlay(border)
     }
 
@@ -67,7 +69,7 @@ struct StatusLabelView: View {
         case .none:
             EmptyView()
         case .white:
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius)
                 .strokeBorder(Color.appSurface, lineWidth: 1)
                 .environment(\.colorScheme, .light)
         }

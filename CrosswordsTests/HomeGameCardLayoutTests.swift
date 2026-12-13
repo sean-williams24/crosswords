@@ -38,7 +38,7 @@ struct HomeGameCardLayoutTests {
     }
 
     @MainActor
-    @Test("Enhanced cards align branding and issues at the leading edge and keep badges together at the bottom")
+    @Test("Horizontal cards align the streak above the bottom status at the leading edge")
     func enhancedCardAlignment() {
         #if canImport(UIKit)
         let title = UIView()
@@ -65,8 +65,8 @@ struct HomeGameCardLayoutTests {
         #expect(size.height == AppLayout.cardHeightSmall)
         #expect(abs(frames[0].minX - frames[1].minX) < 0.5)
         #expect(abs(frames[1].minY - frames[0].maxY - 10) < 0.5)
-        #expect(abs(frames[2].midY - frames[3].midY) < 0.5)
-        #expect(frames[2].maxX <= frames[3].minX)
+        #expect(abs(frames[2].minX - frames[3].minX) < 0.5)
+        #expect(abs(frames[2].minY - frames[3].maxY - AnagramHomeCardLayout.identitySpacing) < 0.5)
         #expect(abs(frames[2].maxY - (size.height - AnagramHomeCardLayout.verticalPadding)) < 1)
         #endif
     }

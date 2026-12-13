@@ -28,8 +28,7 @@ struct DecifrHomeCard: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } streak: {
-            StreakButton(streak: streak, backgroundStyle: .tinted,
-                         textColor: .decifrOnRightPlace, flameColor: .decifrOnRightPlace)
+            StreakButton(streak: streak, textColor: .decifrOnRightPlace)
         }
         .foregroundStyle(Color.decifrOnRightPlace)
         .background {

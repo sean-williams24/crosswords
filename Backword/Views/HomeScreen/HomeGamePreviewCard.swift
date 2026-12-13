@@ -50,23 +50,23 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     }
 
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: AnagramHomeCardLayout.identitySpacing) {
-                status()
-                streak()
-                if result.isVisible {
-                    Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
-                    result
-                }
-            }
+        VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
+            streak()
 
-            VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
-                HStack(spacing: AnagramHomeCardLayout.identitySpacing) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: AnagramHomeCardLayout.identitySpacing) {
                     status()
-                    streak().fixedSize()
+                    if result.isVisible {
+                        Spacer(minLength: AnagramHomeCardLayout.identitySpacing)
+                        result
+                    }
                 }
-                if result.isVisible {
-                    result.frame(maxWidth: .infinity, alignment: .trailing)
+
+                VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
+                    status()
+                    if result.isVisible {
+                        result.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
                 }
             }
         }

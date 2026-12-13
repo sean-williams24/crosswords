@@ -1146,8 +1146,15 @@ its bounds, using white on mobile and the theme border colour on wider screens.
 
 On iOS, all six game cards use the same decorative sample boards as the web.
 The board is on the trailing side in the iPhone and iPad game grids. The title
-or visible logo, issue number, and earned score align above the bottom row,
-where status and positive streak sit together. Crossword dimensions sit
+or visible logo and issue number align above the footer. In the horizontal
+layout, a positive streak sits directly above the status at the leading edge.
+Status and earned points share the bottom row when they fit; otherwise points
+move onto a trailing-aligned row below the status. Streaks use the status tag's
+11-point type, caption2 icon, padding, and corner radius so their capsule heights
+match as Dynamic Type grows. Every iOS streak flame uses the number's colour,
+and every streak background uses that colour at 12% opacity, matching the
+tinted status tags. There are no separate orange-flame, dark-surface, or
+in-progress streak styles. Existing badge outlines are retained. Crossword dimensions sit
 toward the preview and move onto a second line when the row needs more room.
 Completed Backword retains its revealed word or failure markers alongside the
 preview. At accessibility text sizes the title and issue number sit at the top,
@@ -1242,10 +1249,10 @@ content in either appearance. Its background follows the system colour scheme:
 Light Mode uses a flat, opaque pastel lavender, while Dark Mode keeps the
 existing darker purple. The card has no outline in either appearance.
 
-The iOS Light Mode Backword `New` status label and streak badge use the same
-background as the `In Progress` label for contrast against the pastel card.
-They have a one-point white outline in Light Mode; other Backword statuses
-retain the shared status-label background.
+The iOS Light Mode Backword `New` status label uses the `In Progress` label's
+background for contrast against the pastel card. The streak uses the shared
+12% foreground tint. Both have a one-point white outline in Light Mode;
+other Backword statuses retain the shared status-label background.
 
 The same iOS Light Mode white outline applies to the Backword success badge
 and the status and streak badges on both crossword home cards. On web, the

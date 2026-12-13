@@ -279,6 +279,9 @@ struct AppLayout {
     static let gridSpacing: CGFloat = 2
     static let cellCornerRadius: CGFloat = 2
     static let cardCornerRadius: CGFloat = 12
+    static let homeCardBadgeFontSize: CGFloat = 11
+    static let homeCardBadgeHorizontalPadding: CGFloat = 10
+    static let homeCardBadgeVerticalPadding: CGFloat = 5
     static let proCrosswordCardBorderWidth: CGFloat = 1.5
     static let homeCardLogoHeight: CGFloat = 56
     static let midwordHomeCardLogoHeight: CGFloat = 40

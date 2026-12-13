@@ -8,6 +8,48 @@ import AppKit
 @testable import Backword
 
 @MainActor
+@Suite("Home streak badge sizing")
+struct HomeStreakBadgeSizingTests {
+    @Test("Streak and status capsules have matching heights as text grows",
+          arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5], [1, 123])
+    func matchingBadgeHeights(dynamicTypeSize: DynamicTypeSize, streak: Int) throws {
+        let streakRenderer = ImageRenderer(content: StreakButton(streak: streak)
+            .environment(\.dynamicTypeSize, dynamicTypeSize)
+            .fixedSize())
+        streakRenderer.scale = 3
+        let streakImage = try #require(streakRenderer.cgImage)
+
+        for status in [PuzzleStatus.notStarted, .inProgress, .completedOnTime] {
+            let statusRenderer = ImageRenderer(content: StatusLabelView(status: status, completionColor: .appTextPrimary)
+                .environment(\.dynamicTypeSize, dynamicTypeSize)
+                .fixedSize())
+            statusRenderer.scale = 3
+            let statusImage = try #require(statusRenderer.cgImage)
+
+            #expect(abs(streakImage.height - statusImage.height) <= 1)
+        }
+    }
+
+    @Test("Every streak uses its count colour for the flame and the shared tinted background",
+          arguments: [Color.appTextPrimary, .decifrOnRightPlace, .anagramOnOrange, .midwordHomeCardForeground])
+    func matchingBadgeBackground(foreground: Color) {
+        let streak = StreakButton(streak: 2, textColor: foreground)
+        let status = StatusLabelView(status: .completedOnTime, completionColor: foreground)
+
+        #expect(streak.badgeBackground == status.badgeBackground)
+        #expect(streak.flameColor == streak.textColor)
+    }
+
+    @Test("Default crossword streaks use a light foreground tint instead of a dark surface")
+    func defaultBadgeBackground() {
+        let streak = StreakButton(streak: 1)
+
+        #expect(streak.flameColor == Color.appTextPrimary)
+        #expect(streak.badgeBackground == Color.appTextPrimary.opacity(0.12))
+    }
+}
+
+@MainActor
 @Suite("Home game card footer")
 struct HomeGameCardFooterTests {
     @Test("Unlock badge adds the compact status capsule padding", arguments: [false, true])

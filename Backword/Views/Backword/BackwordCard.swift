@@ -56,7 +56,6 @@ struct BackwordCard: View {
         } streak: {
             StreakButton(
                 streak: statsService.stats.liveCurrentStreak,
-                backgroundStyle: .inProgress,
                 borderStyle: badgeBorderStyle
             )
         } completionDetails: {

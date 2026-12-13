@@ -133,7 +133,7 @@ struct HomeGameCardContentTests {
         let button = AnagramCard(puzzle: puzzle, summary: summary, open: {}).streakButton
 
         #expect(button.streak == (solved ? 1 : 0))
-        #expect(button.backgroundStyle == .tinted)
+        #expect(button.badgeBackground == Color.anagramOnOrange.opacity(0.12))
         #expect(button.textColor == .anagramOnOrange)
         #expect(button.flameColor == .anagramOnOrange)
     }

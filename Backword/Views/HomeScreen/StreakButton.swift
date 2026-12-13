@@ -1,22 +1,17 @@
 import SwiftUI
 
-enum StreakButtonBackgroundStyle: Equatable {
-    case surface
-    case inProgress
-    case tinted
-}
-
 struct StreakButton: View {
     static let popupColorScheme: ColorScheme = .dark
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var iconHeight = AppLayout.homeCardBadgeFontSize
     @State private var showPopup = false
 
     let streak: Int
-    var backgroundStyle: StreakButtonBackgroundStyle = .surface
     var borderStyle: HomeCardBadgeBorderStyle = .none
     var textColor: Color = .appTextPrimary
-    var flameColor: Color = .orange
+
+    var flameColor: Color { textColor }
 
     var body: some View {
         if streak > 0 {
@@ -34,14 +29,15 @@ struct StreakButton: View {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill")
                         .foregroundColor(flameColor)
-                        .font(.caption)
+                        .font(.caption2)
+                        .frame(height: iconHeight)
                     Text("\(streak)")
-                        .font(AppFont.clueLabel(12))
+                        .font(AppFont.clueLabel(AppLayout.homeCardBadgeFontSize))
                         .foregroundColor(textColor)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(backgroundColor)
+                .padding(.horizontal, AppLayout.homeCardBadgeHorizontalPadding)
+                .padding(.vertical, AppLayout.homeCardBadgeVerticalPadding)
+                .background(badgeBackground)
                 .cornerRadius(AppLayout.cardCornerRadius)
                 .overlay(border)
             }
@@ -69,15 +65,8 @@ struct StreakButton: View {
         }
     }
 
-    private var backgroundColor: Color {
-        switch backgroundStyle {
-        case .surface:
-            return .appSurface.opacity(0.5)
-        case .inProgress:
-            return PuzzleStatus.inProgress.backgroundColor
-        case .tinted:
-            return textColor.opacity(0.12)
-        }
+    var badgeBackground: Color {
+        textColor.opacity(0.12)
     }
 
     @ViewBuilder

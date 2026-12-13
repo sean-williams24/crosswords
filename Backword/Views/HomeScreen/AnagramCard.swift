@@ -67,9 +67,7 @@ struct AnagramCard: View {
     var streakButton: StreakButton {
         StreakButton(
             streak: summary.streak,
-            backgroundStyle: .tinted,
-            textColor: .anagramOnOrange,
-            flameColor: .anagramOnOrange
+            textColor: .anagramOnOrange
         )
     }
 
