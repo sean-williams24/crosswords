@@ -51,7 +51,8 @@ struct DailyCrosswordCard: View {
         } status: {
             statusView
         } streak: {
-            StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle)
+            StreakButton(streak: statsService.stats.liveCurrentStreak, borderStyle: badgeBorderStyle,
+                         foregroundColor: .homeCardBadgeForeground(for: systemColorScheme))
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .background(DailyHomeCardBackground(game: .crossword))
@@ -90,7 +91,8 @@ struct DailyCrosswordCard: View {
                 status: viewModel.puzzleStatus,
                 textStyle: DailyCrosswordCardStatusStyle.textStyle(for: viewModel.puzzleStatus),
                 borderStyle: badgeBorderStyle,
-                completionColor: .appTextPrimary
+                completionColor: .appTextPrimary,
+                foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         }
     }

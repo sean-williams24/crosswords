@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DecifrHomeCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var systemColorScheme
     let status: String
     let streak: Int
     var issueNumber: Int? = nil
@@ -28,7 +29,8 @@ struct DecifrHomeCard: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } streak: {
-            StreakButton(streak: streak, textColor: .decifrOnRightPlace)
+            StreakButton(streak: streak, backgroundTint: .decifrOnRightPlace,
+                         foregroundColor: .homeCardBadgeForeground(for: systemColorScheme))
         }
         .foregroundStyle(Color.decifrOnRightPlace)
         .background {
@@ -43,10 +45,15 @@ struct DecifrHomeCard: View {
     @ViewBuilder
     private var statusLabel: some View {
         if status == PuzzleStatus.completedOnTime.label {
-            StatusLabelView(status: .completedOnTime, completionColor: .decifrOnRightPlace)
+            StatusLabelView(
+                status: .completedOnTime,
+                completionColor: .decifrOnRightPlace,
+                foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
+            )
         } else {
             Text(status)
                 .font(AppFont.clueLabel(11))
+                .foregroundStyle(Color.homeCardBadgeForeground(for: systemColorScheme))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(Color.decifrOnRightPlace.opacity(0.12), in: RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))

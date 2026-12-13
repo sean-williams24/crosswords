@@ -58,7 +58,8 @@ struct WeeklyCrosswordCard: View {
         } status: {
             statusView
         } streak: {
-            StreakButton(streak: statsService.stats.currentStreak(isWeekly: true), borderStyle: badgeBorderStyle)
+            StreakButton(streak: statsService.stats.currentStreak(isWeekly: true), borderStyle: badgeBorderStyle,
+                         foregroundColor: .homeCardBadgeForeground(for: systemColorScheme))
         }
         .modifier(ProCrosswordCardStyle())
         .sheet(isPresented: $showPaywall) {
@@ -92,11 +93,12 @@ struct WeeklyCrosswordCard: View {
                     status: viewModel.weeklyPuzzleStatus,
                     textStyle: WeeklyCrosswordCardStatusStyle.textStyle(for: viewModel.weeklyPuzzleStatus),
                     borderStyle: badgeBorderStyle,
-                    completionColor: .appTextPrimary
+                    completionColor: .appTextPrimary,
+                    foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
                 )
             }
         } else {
-            ProOnlyBadge()
+            ProOnlyBadge(foregroundColor: .homeCardBadgeForeground(for: systemColorScheme))
         }
     }
 

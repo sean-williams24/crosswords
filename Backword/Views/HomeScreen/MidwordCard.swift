@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MidwordCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var systemColorScheme
     let puzzle: MidwordPuzzle?
     let progress: MidwordProgress?
     let isLoading: Bool
@@ -34,7 +35,8 @@ struct MidwordCard: View {
         } status: {
             statusView
         } streak: {
-            StreakButton(streak: currentStreak, textColor: .midwordHomeCardForeground)
+            StreakButton(streak: currentStreak, backgroundTint: .midwordHomeCardForeground,
+                         foregroundColor: .homeCardBadgeForeground(for: systemColorScheme))
         }
         .foregroundStyle(Color.midwordHomeCardForeground)
         .background {
@@ -69,6 +71,7 @@ struct MidwordCard: View {
             Text(status.label)
                 .font(AppFont.clueLabel(11))
         }
+        .foregroundStyle(Color.homeCardBadgeForeground(for: systemColorScheme))
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(Color.midwordHomeCardForeground.opacity(0.12))

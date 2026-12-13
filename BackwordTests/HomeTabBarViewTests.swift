@@ -171,9 +171,9 @@ struct HomeCardStreakLayoutTests {
         #expect(BackwordCardAppearance.correctCellStyle(for: .dark) == .game)
     }
 
-    @Test("Light Mode home card badges use a thin white border")
+    @Test("Home card badges have no border in either appearance")
     func homeCardBadgeBorderStyle() {
-        #expect(BackwordCardAppearance.badgeBorderStyle(for: .light) == .white)
+        #expect(BackwordCardAppearance.badgeBorderStyle(for: .light) == .none)
         #expect(BackwordCardAppearance.badgeBorderStyle(for: .dark) == .none)
     }
 

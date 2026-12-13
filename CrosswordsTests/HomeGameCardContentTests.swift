@@ -134,8 +134,8 @@ struct HomeGameCardContentTests {
 
         #expect(button.streak == (solved ? 1 : 0))
         #expect(button.badgeBackground == Color.anagramOnOrange.opacity(0.12))
-        #expect(button.textColor == .anagramOnOrange)
-        #expect(button.flameColor == .anagramOnOrange)
+        #expect(button.textColor == .homeCardBadgeForeground(for: .light))
+        #expect(button.flameColor == .homeCardBadgeForeground(for: .light))
     }
 
     @Test("Cards without an issue or score retain their minimum height")

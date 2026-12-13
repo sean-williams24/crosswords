@@ -9,13 +9,18 @@ struct StatusLabelView: View {
     var backgroundStyle: StatusLabelBackgroundStyle = .status
     var borderStyle: HomeCardBadgeBorderStyle = .none
     var completionColor: Color? = nil
+    var foregroundOverride: Color? = nil
 
     private var completionForeground: Color? {
         status.usesWhiteCheckmark ? completionColor : nil
     }
 
     var labelForeground: Color {
-        completionForeground ?? textStyle.color(for: status)
+        foregroundOverride ?? completionForeground ?? textStyle.color(for: status)
+    }
+
+    var iconForeground: Color? {
+        foregroundOverride ?? completionForeground
     }
 
     var badgeBackground: Color {
@@ -43,10 +48,10 @@ struct StatusLabelView: View {
 
     @ViewBuilder
     private var statusIcon: some View {
-        if let completionForeground {
+        if let iconForeground {
             Image(systemName: status.icon)
                 .font(.caption2)
-                .foregroundColor(completionForeground)
+                .foregroundColor(iconForeground)
         } else if status.usesWhiteCheckmark {
             ZStack {
                 Image(systemName: "circle.fill")

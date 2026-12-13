@@ -56,7 +56,8 @@ struct BackwordCard: View {
         } streak: {
             StreakButton(
                 streak: statsService.stats.liveCurrentStreak,
-                borderStyle: badgeBorderStyle
+                borderStyle: badgeBorderStyle,
+                foregroundColor: .homeCardBadgeForeground(for: systemColorScheme)
             )
         } completionDetails: {
             if let progress, progress.isComplete {
@@ -82,7 +83,8 @@ struct BackwordCard: View {
                 status: .status(for: progress),
                 textStyle: BackwordCardStatusStyle.textStyle,
                 borderStyle: badgeBorderStyle,
-                completionColor: systemColorScheme == .light ? .decifrOnRightPlace : .appTextPrimary
+                completionColor: systemColorScheme == .light ? .decifrOnRightPlace : .appTextPrimary,
+                foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         } else if !service.isLoading, service.todaysWord != nil, let status {
             StatusLabelView(
@@ -92,7 +94,8 @@ struct BackwordCard: View {
                     for: status,
                     systemColorScheme: systemColorScheme
                 ),
-                borderStyle: badgeBorderStyle
+                borderStyle: badgeBorderStyle,
+                foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         }
     }

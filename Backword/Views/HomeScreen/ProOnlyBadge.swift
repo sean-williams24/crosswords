@@ -5,7 +5,11 @@ struct ProOnlyBadge: View {
     @ScaledMetric private var iconSize: CGFloat = 10
     @ScaledMetric private var iconOffset: CGFloat = 1
 
-    private var foreground: Color {
+    var foregroundColor: Color? = nil
+
+    var textColor: Color { foregroundColor ?? .homeCardBadgeForeground(for: colorScheme) }
+
+    private var backgroundTint: Color {
         .homeCardProOnlyForeground(for: colorScheme)
     }
 
@@ -18,10 +22,10 @@ struct ProOnlyBadge: View {
                 .font(.system(size: iconSize))
                 .offset(y: iconOffset)
         }
-        .foregroundColor(foreground)
+        .foregroundColor(textColor)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(foreground.opacity(0.12))
+        .background(backgroundTint.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         .accessibilityElement(children: .combine)
     }

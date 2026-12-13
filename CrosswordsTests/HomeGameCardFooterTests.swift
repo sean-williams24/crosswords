@@ -30,21 +30,26 @@ struct HomeStreakBadgeSizingTests {
         }
     }
 
-    @Test("Every streak uses its count colour for the flame and the shared tinted background",
+    @Test("Streaks use the app appearance for text and flame while preserving background tints",
           arguments: [Color.appTextPrimary, .decifrOnRightPlace, .anagramOnOrange, .midwordHomeCardForeground])
     func matchingBadgeBackground(foreground: Color) {
-        let streak = StreakButton(streak: 2, textColor: foreground)
         let status = StatusLabelView(status: .completedOnTime, completionColor: foreground)
+        for scheme in [ColorScheme.light, .dark] {
+            let color = Color.homeCardBadgeForeground(for: scheme)
+            let streak = StreakButton(streak: 2, backgroundTint: foreground, foregroundColor: color)
+            let unlock = ProOnlyBadge(foregroundColor: color)
 
-        #expect(streak.badgeBackground == status.badgeBackground)
-        #expect(streak.flameColor == streak.textColor)
+            #expect(streak.badgeBackground == status.badgeBackground)
+            #expect(streak.flameColor == color)
+            #expect(streak.textColor == color)
+            #expect(unlock.textColor == color)
+        }
     }
 
-    @Test("Default crossword streaks use a light foreground tint instead of a dark surface")
+    @Test("Default crossword streaks keep their original background tint")
     func defaultBadgeBackground() {
         let streak = StreakButton(streak: 1)
 
-        #expect(streak.flameColor == Color.appTextPrimary)
         #expect(streak.badgeBackground == Color.appTextPrimary.opacity(0.12))
     }
 }
@@ -80,9 +85,9 @@ struct HomeGameCardFooterTests {
         #expect(abs(badgeSize.height - contentSize.height - 10) < 1)
     }
 
-    @Test("Unlock text and lock use black in Light Mode and white in Dark Mode", arguments: [false, true])
-    func proOnlyForeground(dark: Bool) {
-        let foreground = Color.homeCardProOnlyForeground(for: dark ? .dark : .light)
+    @Test("Home badge text and icons are white in Light Mode and black in Dark Mode", arguments: [false, true])
+    func homeBadgeForeground(dark: Bool) {
+        let foreground = Color.homeCardBadgeForeground(for: dark ? .dark : .light)
         var components: [CGFloat] = []
         #if canImport(UIKit)
         let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
@@ -102,7 +107,7 @@ struct HomeGameCardFooterTests {
             }
         }
         #endif
-        #expect(components == (dark ? [1, 1, 1, 1] : [0, 0, 0, 1]))
+        #expect(components == (dark ? [0, 0, 0, 1] : [1, 1, 1, 1]))
     }
 
     @Test("Header content stays at the top centre while streak badges stay at the top-right",

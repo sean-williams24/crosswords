@@ -1151,10 +1151,13 @@ layout, a positive streak sits directly above the status at the leading edge.
 Status and earned points share the bottom row when they fit; otherwise points
 move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
-match as Dynamic Type grows. Every iOS streak flame uses the number's colour,
-and every streak background uses that colour at 12% opacity, matching the
-tinted status tags. There are no separate orange-flame, dark-surface, or
-in-progress streak styles. Existing badge outlines are retained. Crossword dimensions sit
+match as Dynamic Type grows. All iOS Home streak and status tags, including
+Unlock, use the shared `homeCardBadgeForeground(for:)`: white text and icons
+in Light Mode and black in Dark Mode. Resolve this from the app appearance
+before applying any card-specific Dark Mode override. Background tints remain independent of this foreground,
+retaining each game's existing tag backgrounds. There are no separate orange-flame, dark-surface, or
+in-progress streak styles. All streak and status capsules have no border in
+either appearance. Crossword dimensions sit
 toward the preview and move onto a second line when the row needs more room.
 Completed Backword retains its revealed word or failure markers alongside the
 preview. At accessibility text sizes the title and issue number sit at the top,
@@ -1176,7 +1179,7 @@ The flame uses `currentColor` for its stroke, retaining the orange default and
 game-specific CSS colours. Its ISC license ships at `/licenses/lucide.txt`.
 Backword's web streak flame is white in Light Mode and keeps the orange default
 in Dark Mode.
-Anagram's flame inherits its count colour, matching iOS: near-black in Dark Mode
+Anagram's web flame inherits its count colour: near-black in Dark Mode
 and white in Light Mode, using the shared Anagram on-accent palette.
 They have no outline in either theme; game-specific count colours remain legible
 on Anagram, Midword, and Pro cards. Backword and Midword use the same account-scoped release-day

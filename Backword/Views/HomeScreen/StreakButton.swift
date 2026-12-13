@@ -3,13 +3,18 @@ import SwiftUI
 struct StreakButton: View {
     static let popupColorScheme: ColorScheme = .dark
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption) private var iconHeight = AppLayout.homeCardBadgeFontSize
     @State private var showPopup = false
 
     let streak: Int
     var borderStyle: HomeCardBadgeBorderStyle = .none
-    var textColor: Color = .appTextPrimary
+    var backgroundTint: Color = .appTextPrimary
+
+    var foregroundColor: Color? = nil
+
+    var textColor: Color { foregroundColor ?? .homeCardBadgeForeground(for: colorScheme) }
 
     var flameColor: Color { textColor }
 
@@ -66,7 +71,7 @@ struct StreakButton: View {
     }
 
     var badgeBackground: Color {
-        textColor.opacity(0.12)
+        backgroundTint.opacity(0.12)
     }
 
     @ViewBuilder

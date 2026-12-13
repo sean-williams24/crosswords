@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AnagramCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var systemColorScheme
 
     let puzzle: AnagramPuzzle
     let summary: AnagramHomeCardSummary
@@ -58,6 +59,7 @@ struct AnagramCard: View {
             Text(statusText)
                 .font(AppFont.clueLabel(11))
         }
+        .foregroundStyle(Color.homeCardBadgeForeground(for: systemColorScheme))
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(Color.anagramOnOrange.opacity(0.12))
@@ -67,7 +69,8 @@ struct AnagramCard: View {
     var streakButton: StreakButton {
         StreakButton(
             streak: summary.streak,
-            textColor: .anagramOnOrange
+            backgroundTint: .anagramOnOrange,
+            foregroundColor: .homeCardBadgeForeground(for: systemColorScheme)
         )
     }
 
