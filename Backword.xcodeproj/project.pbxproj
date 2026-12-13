@@ -246,6 +246,7 @@
 		ABCD10000000000000000005 /* FeedbackEmailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCD10000000000000000002 /* FeedbackEmailContent.swift */; };
 		ABCD10000000000000000006 /* MailComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCD10000000000000000003 /* MailComposerView.swift */; };
 		AC638DF36320A3F8C6EFDE6E /* CompletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741EF0B3C1470452272529E1 /* CompletionView.swift */; };
+		AD1313000000000000000001 /* AdPrivacyConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1313000000000000000002 /* AdPrivacyConfigurationTests.swift */; };
 		AD5100013011000000000001 /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD5100023011000000000001 /* AdServices.framework */; };
 		AD5100033011000000000001 /* AppleAdsAttributionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5100043011000000000001 /* AppleAdsAttributionService.swift */; };
 		AD5100053011000000000001 /* AppleAdsAttributionServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5100063011000000000001 /* AppleAdsAttributionServiceTests.swift */; };
@@ -591,6 +592,7 @@
 		ABCD10000000000000000001 /* FeedbackEmailContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackEmailContentTests.swift; sourceTree = "<group>"; };
 		ABCD10000000000000000002 /* FeedbackEmailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackEmailContent.swift; sourceTree = "<group>"; };
 		ABCD10000000000000000003 /* MailComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailComposerView.swift; sourceTree = "<group>"; };
+		AD1313000000000000000002 /* AdPrivacyConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AdPrivacyConfigurationTests.swift; path = ../CrosswordsTests/AdPrivacyConfigurationTests.swift; sourceTree = "<group>"; };
 		AD5100023011000000000001 /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
 		AD5100043011000000000001 /* AppleAdsAttributionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAdsAttributionService.swift; sourceTree = "<group>"; };
 		AD5100063011000000000001 /* AppleAdsAttributionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleAdsAttributionServiceTests.swift; path = ../CrosswordsTests/AppleAdsAttributionServiceTests.swift; sourceTree = "<group>"; };
@@ -749,6 +751,7 @@
 				07B0C8EE5084C41DFB4EB830 /* ../CrosswordsTests/DailyChallengeSnapshotTests.swift */,
 				ADA130023011000000000001 /* AnalyticsStartupServiceTests.swift */,
 				ADA120043011000000000001 /* DeferredAdConsentTests.swift */,
+				AD1313000000000000000002 /* AdPrivacyConfigurationTests.swift */,
 				ADA110043011000000000001 /* PreGameAdConfigurationTests.swift */,
 				ADA110063011000000000001 /* PreGameAdServiceTests.swift */,
 				A0B000000000000000000003 /* MidwordStatsHistoryTests.swift */,
@@ -1406,6 +1409,7 @@
 				07AB00043008000000000001 /* BackwordRulesUpdateNoticeTests.swift in Sources */,
 				049A8A912FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift in Sources */,
 				04ADAE912FFD100000000001 /* AdExplainerPresentationPolicyTests.swift in Sources */,
+				AD1313000000000000000001 /* AdPrivacyConfigurationTests.swift in Sources */,
 				ADA110053011000000000001 /* PreGameAdConfigurationTests.swift in Sources */,
 				ADA110073011000000000001 /* PreGameAdServiceTests.swift in Sources */,
 				04F1AE892FE2A3E6007A1001 /* AppVersionInfoTests.swift in Sources */,
@@ -1694,13 +1698,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = DN4729AK8V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Backword/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Intervls;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Intervls uses your device identifier to show personalized ads and measure ad performance.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -1887,13 +1890,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Backword/Backword.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = DN4729AK8V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Backword/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Intervls;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Intervls uses your device identifier to show personalized ads and measure ad performance.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";

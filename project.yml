@@ -53,6 +53,7 @@ targets:
       - path: CrosswordsTests/IntervlsBrandTests.swift
       - path: CrosswordsTests/AppleAdsAttributionServiceTests.swift
       - path: CrosswordsTests/PreGameAdConfigurationTests.swift
+      - path: CrosswordsTests/AdPrivacyConfigurationTests.swift
       - path: CrosswordsTests/PreGameAdServiceTests.swift
       - path: CrosswordsTests/DeferredAdConsentTests.swift
       - path: CrosswordsTests/AnalyticsStartupServiceTests.swift

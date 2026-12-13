@@ -2100,6 +2100,14 @@ ad-related Pro benefits are hidden. Saved consent, ad impression dates, and
 explainer preferences are retained. Firebase analytics and Apple Ads acquisition
 attribution remain independent of this switch.
 
+While ads are paused, neither the app Info.plist nor any Xcode build
+configuration may declare `NSUserTrackingUsageDescription`. App Store Connect
+checks the uploaded binary for this key and requires tracking disclosures when
+it is present, even if the ATT prompt is unreachable. Removing it requires a
+new uploaded build before submitting with no-tracking privacy answers.
+If advertising tracking is restored, restore the permission description and
+review the App Store privacy answers before releasing that build.
+
 To restore rewarded ads, set `adsEnabled` to `true`; this also restores the
 retained iOS instructions, hint offers, privacy controls, and ad-related Pro
 copy. Pre-game ads additionally require `preGameInterstitialsEnabled = true`.
