@@ -1273,6 +1273,9 @@ The app's first-launch theme preference is System. Light and Dark remain
 explicit user choices; System applies no preferred colour scheme so iOS follows
 the device setting.
 
+The shared light-mode accent is blue `#3D81BB`, including the selected crossword
+cell and clue accents. Keep the iOS Accent asset and web accent/RGB tokens in sync.
+
 ## Website Appearance
 
 The Info page's Home preview uses the current app screenshot at

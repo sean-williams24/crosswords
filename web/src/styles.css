@@ -104,7 +104,7 @@ html[data-theme="light"] {
   --app-text-primary: #1a1a1a;
   --app-text-secondary: #666666;
   --app-text-muted: #777777;
-  --app-accent: #63a4de;
+  --app-accent: #3d81bb;
   --app-instruction-icon: #ffd60a;
   --app-correct: #66bb6a;
   --app-background-rgb: 245 242 235;
@@ -112,7 +112,7 @@ html[data-theme="light"] {
   --app-primary-rgb: 26 26 26;
   --app-text-secondary-rgb: 102 102 102;
   --app-grid-rgb: 224 221 214;
-  --app-accent-rgb: 99 164 222;
+  --app-accent-rgb: 61 129 187;
   --app-correct-rgb: 102 187 106;
 }
 
