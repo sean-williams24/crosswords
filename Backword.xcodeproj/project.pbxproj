@@ -327,6 +327,7 @@
 		F4E000023017000000000001 /* HomeGameCardsGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E000013017000000000001 /* HomeGameCardsGrid.swift */; };
 		F4E000043017000000000001 /* ../CrosswordsTests/HomeGameCardsGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E000033017000000000001 /* ../CrosswordsTests/HomeGameCardsGridTests.swift */; };
 		F4F000023020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F000013020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift */; };
+		E541DB62EC5B415CB778D87B /* ../CrosswordsTests/StatsHomeBarColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DDFE361B2A47E7B60B7ECD /* ../CrosswordsTests/StatsHomeBarColorTests.swift */; };
 		F4F000043020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F000033020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift */; };
 		F4F000063020000000000001 /* ../CrosswordsTests/CompletionLetterRevealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F000053020000000000001 /* ../CrosswordsTests/CompletionLetterRevealTests.swift */; };
 		F4F000083020000000000001 /* ../CrosswordsTests/AnagramGameplayHapticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F000073020000000000001 /* ../CrosswordsTests/AnagramGameplayHapticsTests.swift */; };
@@ -671,6 +672,7 @@
 		F4E000013017000000000001 /* HomeGameCardsGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardsGrid.swift; sourceTree = "<group>"; };
 		F4E000033017000000000001 /* ../CrosswordsTests/HomeGameCardsGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeGameCardsGridTests.swift; sourceTree = "<group>"; };
 		F4F000013020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/StatsHomeBarTests.swift; sourceTree = "<group>"; };
+		F6DDFE361B2A47E7B60B7ECD /* ../CrosswordsTests/StatsHomeBarColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/StatsHomeBarColorTests.swift; sourceTree = "<group>"; };
 		F4F000033020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/CompletionSheetLayoutTests.swift; sourceTree = "<group>"; };
 		F4F000053020000000000001 /* ../CrosswordsTests/CompletionLetterRevealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/CompletionLetterRevealTests.swift; sourceTree = "<group>"; };
 		F4F000073020000000000001 /* ../CrosswordsTests/AnagramGameplayHapticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/AnagramGameplayHapticsTests.swift; sourceTree = "<group>"; };
@@ -757,6 +759,7 @@
 				A0A000000000000000000009 /* AnagramProgressTests.swift */,
 				F4F0000B3020000000000001 /* ../CrosswordsTests/ScoringRuleViewTests.swift */,
 				F4F000013020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift */,
+				F6DDFE361B2A47E7B60B7ECD /* ../CrosswordsTests/StatsHomeBarColorTests.swift */,
 				F4F000033020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift */,
 				F4F000093020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift */,
 				A5F010000000000000000007 /* ../CrosswordsTests/DecifrViewModelTests.swift */,
@@ -1364,6 +1367,7 @@
 				A0A000000000000000000109 /* AnagramProgressTests.swift in Sources */,
 				F4F0000C3020000000000001 /* ../CrosswordsTests/ScoringRuleViewTests.swift in Sources */,
 				F4F000023020000000000001 /* ../CrosswordsTests/StatsHomeBarTests.swift in Sources */,
+				E541DB62EC5B415CB778D87B /* ../CrosswordsTests/StatsHomeBarColorTests.swift in Sources */,
 				F4F000043020000000000001 /* ../CrosswordsTests/CompletionSheetLayoutTests.swift in Sources */,
 				F4F0000A3020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift in Sources */,
 				A5F010000000000000000107 /* ../CrosswordsTests/DecifrViewModelTests.swift in Sources */,

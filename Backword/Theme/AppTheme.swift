@@ -33,6 +33,7 @@ extension Color {
     static let appTextPrimary = Color("TextPrimary")
     static let appTextHeading = Color("TextHeading")
     static let appTextSecondary = Color("TextSecondary")
+    static let statsHomeBarForeground = Color("StatsHomeBarForeground")
     static let appCoralText = Color("HomeDailyCrossword")
     static let dailyCardTitle = Color("DailyCardTitle")
     static let dailyCardDescription = Color("DailyCardDescription")

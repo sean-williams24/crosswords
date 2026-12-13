@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct StatsHomeBar: View {
-    var foregroundColor: Color = .appTextSecondary
+    var foregroundColor: Color = .statsHomeBarForeground
     var backgroundColor: Color = .appBackground
     let onBackToGame: () -> Void
     var action: (() -> Void)? = nil

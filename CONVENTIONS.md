@@ -2269,6 +2269,9 @@ scale through XXX Large and fit on one line, with a minimum 44-point touch targe
 Completion sheets offer Home and Back to game. Ordinary stats sheets offer only
 Back to game, which dismisses the sheet. Game-specific foreground colours and
 completion reveal timing remain intact.
+On iOS, Decifr and both crosswords use `StatsHomeBarForeground`: primary text
+in Light Mode for contrast against the glass, retaining the previous secondary
+text in Dark Mode. Other games keep their explicit game-colour overrides.
 Stats sheets retain their titles but omit the redundant top-right close button
 on both platforms. Web stats focus Back to game on opening; Escape and backdrop
 dismissal remain available.

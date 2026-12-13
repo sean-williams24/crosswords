@@ -70,6 +70,7 @@ targets:
       - path: CrosswordsTests/HomeDailyChallengeLayoutTests.swift
       - path: CrosswordsTests/RatingBreakdownTableLayoutTests.swift
       - path: CrosswordsTests/GuessDistributionViewTests.swift
+      - path: CrosswordsTests/StatsHomeBarColorTests.swift
       - path: CrosswordsTests/PlayerAccountNavigationTests.swift
       - path: CrosswordsTests/ViewHostingTestSupport.swift
     dependencies:
