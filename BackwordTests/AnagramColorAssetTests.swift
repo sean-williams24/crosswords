@@ -3,7 +3,7 @@ import Testing
 
 @Suite("Anagram colour assets")
 struct AnagramColorAssetTests {
-    @Test("Gameplay orange retains its existing light and dark appearances")
+    @Test("Gameplay orange matches web light mode and retains its dark appearance")
     func anagramGameplayOrangeAppearances() throws {
         let asset = try #require(loadAsset(named: "AnagramOrange")["colors"] as? [[String: Any]])
         let anyAppearance = try #require(asset.first)
@@ -14,8 +14,8 @@ struct AnagramColorAssetTests {
             }
         )
 
-        #expect(colorSpace(in: anyAppearance) == "display-p3")
-        #expect(components(in: anyAppearance) == ["red": "1.000", "green": "0.604", "blue": "0.331", "alpha": "1.000"])
+        #expect(colorSpace(in: anyAppearance) == "srgb")
+        #expect(components(in: anyAppearance) == ["red": "0xB3", "green": "0x33", "blue": "0x0A", "alpha": "1.000"])
         #expect(colorSpace(in: darkAppearance) == "display-p3")
         #expect(components(in: darkAppearance) == ["red": "0.949", "green": "0.667", "blue": "0.412", "alpha": "1.000"])
     }
@@ -39,6 +39,7 @@ struct AnagramColorAssetTests {
 
     private func loadAsset(named name: String) throws -> [String: Any] {
         let url = URL(fileURLWithPath: #filePath)
+            .resolvingSymlinksInPath()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .appendingPathComponent("Backword/Resources/Assets.xcassets/\(name).colorset/Contents.json")

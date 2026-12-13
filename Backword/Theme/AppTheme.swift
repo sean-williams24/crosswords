@@ -66,6 +66,7 @@ extension Color {
     static let anagramHomeCardBackground = Color("AnagramHomeCardBackground")
     static let anagramSurface = Color("AnagramSurface")
     static let anagramInk = Color("AnagramInk")
+    static let anagramSecondary = Color("AnagramSecondary")
     static let anagramOnOrange = Color("AnagramOnOrange")
     static let decifrRightPlace = Color(red: 155 / 255, green: 128 / 255, blue: 199 / 255)
     static func decifrCompletionAccent(for colorScheme: ColorScheme) -> Color {

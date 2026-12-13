@@ -286,7 +286,7 @@ struct AnagramView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Text(viewModel.puzzle.puzzleNumber == 0 ? "Review puzzle" : "Puzzle #\(viewModel.puzzle.puzzleNumber)")
                 .font(AppFont.caption())
-                .foregroundStyle(Color.appTextSecondary)
+                .foregroundStyle(Color.anagramSecondary)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .multilineTextAlignment(.center)

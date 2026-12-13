@@ -1276,6 +1276,14 @@ the device setting.
 The shared light-mode accent is blue `#3D81BB`, including the selected crossword
 cell and clue accents. Keep the iOS Accent asset and web accent/RGB tokens in sync.
 
+iOS light colours follow the web semantic tokens in `web/src/styles.css`.
+Secondary app text uses `#666666`. Anagram uses burnt orange `#B3330A`,
+give-up red `#9E1E10`, cream surfaces `#FFEDDB`, brown ink `#5C2614`, and
+white on-orange text. Its issue label uses the dedicated `AnagramSecondary`
+colour (`#777777` in both themes), matching the web's Anagram secondary token.
+Keep these colours in sRGB so they match CSS hex colours. These light palette
+changes preserve existing dark appearances and the separate Home card colours.
+
 ## Website Appearance
 
 The Info page's Home preview uses the current app screenshot at
