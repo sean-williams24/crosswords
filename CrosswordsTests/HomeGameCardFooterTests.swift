@@ -86,7 +86,7 @@ struct HomeGameCardFooterTests {
         #expect(abs(badgeSize.height - contentSize.height - 10) < 1)
     }
 
-    @Test("Home badge text and icons are white in Light Mode and soft charcoal in Dark Mode", arguments: [false, true])
+    @Test("Home badge text and icons are white in Light Mode and subtle off-white in Dark Mode", arguments: [false, true])
     func homeBadgeForeground(dark: Bool) {
         let foreground = Color.homeCardBadgeForeground(for: dark ? .dark : .light)
         var components: [CGFloat] = []
@@ -108,12 +108,23 @@ struct HomeGameCardFooterTests {
             }
         }
         #endif
-        let ink: CGFloat = dark ? 26 / 255 : 1
+        let ink: CGFloat = dark ? 239 / 255 : 1
         let expected: [CGFloat] = [ink, ink, ink, 1]
         #expect(components.count == expected.count)
         for (actual, target) in zip(components, expected) {
             #expect(abs(actual - target) < 0.0001)
         }
+    }
+
+    @Test("Anagram keeps its light ink and shares the dark badge foreground", arguments: [ColorScheme.light, .dark])
+    func anagramBadgeForeground(scheme: ColorScheme) {
+        let foreground = Color.homeCardBadgeForeground(for: scheme, lightForeground: .anagramHomeCardForeground)
+        let expected: Color = scheme == .light ? .anagramHomeCardForeground : .homeCardBadgeForeground(for: .dark)
+        #expect(foreground == expected)
+        let streak = StreakButton(streak: 2, backgroundTint: .anagramHomeCardForeground, foregroundColor: foreground)
+        #expect(streak.textColor == expected)
+        #expect(streak.flameColor == expected)
+        #expect(streak.badgeBackground == Color.anagramHomeCardForeground.opacity(0.12))
     }
 
     @Test("Header content stays at the top centre while streak badges stay at the top-right",

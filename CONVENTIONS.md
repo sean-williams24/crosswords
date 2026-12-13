@@ -1164,7 +1164,9 @@ move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
 match as Dynamic Type grows. All iOS Home streak and status tags, including
 Unlock, use the shared `homeCardBadgeForeground(for:)`: white text and icons
-in Light Mode and soft charcoal (`#1A1A1A`) in Dark Mode. Resolve this from the app appearance
+in Light Mode and subtle off-white (`#EFEFEF`) in Dark Mode. Anagram supplies
+its existing ink as the Light Mode foreground and shares the off-white in Dark Mode.
+Resolve this from the app appearance
 before applying any card-specific Dark Mode override. Background tints remain independent of this foreground. Every status tag,
 including New, In Progress, Solved, Finished, Failed, Gave up and Unlock, uses
 its card’s streak background tint at 12% opacity. Status never changes the
@@ -2448,7 +2450,8 @@ gameplay tile lettering unchanged. iOS applies the same
 light palette to loaded, loading, and retry cards, including score text. The
 Anagram Play next button shares this surface and the same readable title. Its
 Dark Mode title uses the gameplay orange, with cream (`#FFEDD9`) for other
-text, scores, and badges. Both platforms use a 12% foreground tint for badges
+text and scores. iOS streak and status text/icons use the shared off-white
+(`#EFEFEF`) in Dark Mode; web badges retain cream. Both platforms use a 12% foreground tint for badges
 on the dark brown card, including loading and Play next surfaces.
 It shows a score only after completion. The streak counts consecutive on-time solved
 releases and continues from yesterday until today's attempt is completed; a
