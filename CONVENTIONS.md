@@ -1150,8 +1150,13 @@ or visible logo, issue number, and earned score align above the bottom row,
 where status and positive streak sit together. Crossword dimensions sit
 toward the preview and move onto a second line when the row needs more room.
 Completed Backword retains its revealed word or failure markers alongside the
-preview. At accessibility text sizes the preview stacks below the title and
-issue number, with the streak above and status and score below. Every game
+preview. At accessibility text sizes the title and issue number sit at the top,
+with the preview directly below. The footer places the streak at the leading
+edge, status in the centre, and score or dimensions at the trailing edge. When
+these do not fit on one row, status moves above the streak and result row.
+The stacked layout reserves only the space its content needs rather than
+mirroring the footer height above the heading. All game cards retain their
+shared grid height, with any extra space between the preview and footer. Every game
 card spaces its title or logo ten points on iOS and four CSS pixels on web
 above the issue label. On iOS the heading removes the line-box space below
 the last title baseline and above the issue glyphs. Backword and Midword

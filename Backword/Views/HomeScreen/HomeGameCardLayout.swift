@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Centres branding independently of the top badges and bottom completion details.
+/// Positions branding independently of the top badges and bottom completion details.
 struct HomeGameCardLayout: Layout {
     enum Region: Hashable {
         case header, identity, accessory, details
     }
 
     enum IdentityPosition {
-        case center, aboveFooter
+        case center, aboveFooter, top
     }
 
     struct RegionKey: LayoutValueKey {
@@ -59,6 +59,10 @@ struct HomeGameCardLayout: Layout {
             // Centre completed branding in the space above the footer, beside the streak.
             height = max(minimumHeight, max(headerHeight, brandingHeight) + footerInset)
             identityY = (height - footerInset - brandingHeight) / 2
+        case .top:
+            let headerInset = headerHeight > 0 ? headerHeight + spacing : 0
+            height = max(minimumHeight, headerInset + brandingHeight + footerInset)
+            identityY = headerInset
         }
         return Frames(
             header: CGRect(x: 0, y: 0, width: width, height: headerHeight),

@@ -73,13 +73,13 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     }
 
     private var stackedCard: some View {
-        HomeGameCardContent(minimumHeight: minimumHeight) {
+        HomeGameCardContent(minimumHeight: minimumHeight, identityPosition: .top) {
             heading(alignment: .center)
         } details: {
             VStack(spacing: AnagramHomeCardLayout.identitySpacing) {
                 completionDetails()
                 HomeGameCardFooter(spacing: AnagramHomeCardLayout.statsSpacing) {
-                    EmptyView()
+                    streak()
                 } status: {
                     status()
                 } issue: {
@@ -89,12 +89,6 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
         } accessory: {
             HomeGamePreview(game: game)
                 .frame(height: AppLayout.homeGamePreviewStackedHeight)
-        } header: {
-            HomeGameCardHeader(spacing: AnagramHomeCardLayout.statsSpacing) {
-                EmptyView()
-            } streak: {
-                streak()
-            }
         }
     }
 

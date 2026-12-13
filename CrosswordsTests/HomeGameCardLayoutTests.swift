@@ -618,3 +618,52 @@ private struct CardRegionMarker: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {}
 }
 #endif
+
+@Suite("Top-aligned Home card geometry")
+struct HomeGameCardTopAlignmentTests {
+    @Test("A large footer does not reserve matching empty space above the heading",
+          arguments: [CGFloat(60), 180])
+    func footerDoesNotShiftHeading(footerHeight: CGFloat) {
+        let frames = HomeGameCardLayout.frames(
+            width: 320, minimumHeight: 144,
+            heights: [.identity: 90, .accessory: 120, .details: footerHeight],
+            spacing: 8, identityPosition: .top
+        )
+
+        #expect(frames.identity.minY == 0)
+        #expect(frames.accessory.minY == 98)
+        #expect(frames.details.minY == 226)
+        #expect(frames.size.height == 226 + footerHeight)
+    }
+
+    @Test("Equal-height cards keep the heading at the top and all footers at the bottom",
+          arguments: [CGFloat(0), 60, 180])
+    func sharedHeight(footerHeight: CGFloat) {
+        let frames = HomeGameCardLayout.frames(
+            width: 320, minimumHeight: 600,
+            heights: [.identity: 90, .accessory: 120, .details: footerHeight],
+            spacing: 8, identityPosition: .top
+        )
+
+        #expect(frames.size.height == 600)
+        #expect(frames.identity.minY == 0)
+        #expect(frames.accessory.minY == 98)
+        #expect(frames.accessory.maxY + 8 <= frames.details.minY)
+        #expect(frames.details.maxY == 600)
+    }
+
+    @Test("Top-aligned content grows to fit each region without overlaps",
+          arguments: [CGFloat(0), 80], [CGFloat(0), 120])
+    func contentFits(headerHeight: CGFloat, accessoryHeight: CGFloat) {
+        let frames = HomeGameCardLayout.frames(
+            width: 280, minimumHeight: 144,
+            heights: [.header: headerHeight, .identity: 200, .accessory: accessoryHeight, .details: 180],
+            spacing: 8, identityPosition: .top
+        )
+
+        #expect(frames.identity.minY == (headerHeight > 0 ? headerHeight + 8 : 0))
+        #expect(frames.accessory.minY == frames.identity.maxY + (accessoryHeight > 0 ? 8 : 0))
+        #expect(frames.accessory.maxY + 8 <= frames.details.minY)
+        #expect(frames.details.maxY == frames.size.height)
+    }
+}
