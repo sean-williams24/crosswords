@@ -302,6 +302,9 @@ struct AppLayout {
     static let homeGamePreviewMaxWidth: CGFloat = 184
     static let homeGamePreviewIdealCardWidth: CGFloat = 320
     static let homeGamePreviewStackedHeight: CGFloat = 120
+    static let homeThreeColumnMinimumWidth: CGFloat = 900
+    static let homeGamePreviewLargeHeight: CGFloat = 180
+    static let homeGamePreviewLargeBoardWidth: CGFloat = 240
     static let homeGamePreviewBoardWidth: CGFloat = 152
     static let homeGamePreviewCrosswordWidth: CGFloat = 104
     static let homeGamePreviewTileSize: CGFloat = 24

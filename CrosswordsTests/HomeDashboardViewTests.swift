@@ -10,6 +10,23 @@ import AppKit
 @MainActor
 @Suite("Home dashboard viewport adaptation")
 struct HomeDashboardViewTests {
+    @Test("Wide iPad layout follows the window width and screenshot order")
+    func wideLayoutPolicy() {
+        #expect(HomeGamesLayout.usesThreeColumns(for: .regular, width: 1_032))
+        #expect(HomeGamesLayout.usesThreeColumns(for: .regular, width: 900))
+        #expect(!HomeGamesLayout.usesThreeColumns(for: .regular, width: 899))
+        #expect(!HomeGamesLayout.usesThreeColumns(for: .compact, width: 1_032))
+        #expect(HomeGamesLayout.wideGames == [.decifr, .backword, .midword, .anagram, .quickCrossword, .proCrossword])
+    }
+
+    @Test("Wide windows retain expanded content when its height requires scrolling")
+    func scrollingExpandedDashboard() {
+        let selection = selectedLayout(width: 1_032, height: 600, expandedHeight: 1_500,
+                                       scrollsExpandedContent: true)
+        #expect(selection.value == .expanded)
+        #expect(selection.showsArchiveCard == true)
+    }
+
     #if canImport(UIKit)
     @Test("A completion trigger brings the daily markers back into view")
     func completionScrollsToTop() async throws {
@@ -118,11 +135,12 @@ struct HomeDashboardViewTests {
     }
 
     private func selectedLayout(
-        width: CGFloat, height: CGFloat, expandedHeight: CGFloat, usesTwoColumns: Bool = true
+        width: CGFloat, height: CGFloat, expandedHeight: CGFloat, usesTwoColumns: Bool = true,
+        scrollsExpandedContent: Bool = false
     ) -> Selection {
         let selection = Selection()
         let content = dashboard(selection: selection, expandedHeight: expandedHeight,
-                                usesTwoColumns: usesTwoColumns)
+                                usesTwoColumns: usesTwoColumns, scrollsExpandedContent: scrollsExpandedContent)
             .environment(\.horizontalSizeClass, usesTwoColumns ? .regular : .compact)
         #if canImport(UIKit)
         let host = UIHostingController(rootView: content)
@@ -137,8 +155,9 @@ struct HomeDashboardViewTests {
         #endif
     }
 
-    private func dashboard(selection: Selection, expandedHeight: CGFloat, usesTwoColumns: Bool = true) -> some View {
-        HomeDashboardView(usesTwoColumns: usesTwoColumns) {
+    private func dashboard(selection: Selection, expandedHeight: CGFloat, usesTwoColumns: Bool = true,
+                           scrollsExpandedContent: Bool = false) -> some View {
+        HomeDashboardView(usesTwoColumns: usesTwoColumns, scrollsExpandedContent: scrollsExpandedContent) {
             PlacementProbe(selection: selection, presentation: .expanded, height: expandedHeight,
                            showsArchiveCard: true) {
                 Color.clear

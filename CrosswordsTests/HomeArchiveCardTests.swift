@@ -10,6 +10,17 @@ import AppKit
 @MainActor
 @Suite("Home Archive card")
 struct HomeArchiveCardTests {
+    @Test("The wide Archive banner spans the page without taking a game card's height",
+          arguments: [false, true])
+    func wideBanner(isProUser: Bool) {
+        let card = HomeArchiveCard(isProUser: isProUser, usesBannerLayout: true, openArchive: {})
+            .environment(\.horizontalSizeClass, .regular)
+        let size = measuredSize(card, width: 952)
+        #expect(abs(size.width - 952) < 0.5)
+        #expect(size.height >= AppLayout.minimumTouchTarget)
+        #expect(size.height < AppLayout.cardHeightLarge)
+    }
+
     @Test("The Archive title uses at most one line beside its icon at larger text sizes",
           arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5],
           [CGFloat(180), 280])

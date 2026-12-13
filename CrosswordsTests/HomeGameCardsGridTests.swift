@@ -10,6 +10,43 @@ import AppKit
 @MainActor
 @Suite("Equal Home card sizes")
 struct HomeGameCardsGridTests {
+    @Test("The wide grid gives six vertical preview cards equal heights in two rows",
+          arguments: [DynamicTypeSize.large, .accessibility5])
+    func wideGrid(dynamicTypeSize: DynamicTypeSize) throws {
+        let measurements = Measurements()
+        let width: CGFloat = 952
+        let grid = HomeGameCardsGrid(columns: 3, spacing: HomeGamesLayout.spacing) {
+            ForEach(Array(HomeGamesLayout.wideGames.enumerated()), id: \.offset) { index, game in
+                CardProbe(index: index, measurements: measurements) {
+                    HomeGamePreviewCard(game: game, minimumHeight: AppLayout.cardHeightLarge) {
+                        Text("GAME").font(AppFont.clueLabel(20))
+                    } issue: {
+                        Text("#257").font(AppFont.caption())
+                    } status: {
+                        Text(index == 0 ? "In Progress" : "New").font(AppFont.caption())
+                    } streak: {
+                        if index == 0 {
+                            Text("12-day streak").font(AppFont.caption())
+                        }
+                    }
+                }
+            }
+        }
+        .environment(\.homeCardUsesVerticalPreview, true)
+        .environment(\.horizontalSizeClass, .regular)
+        .environment(\.dynamicTypeSize, dynamicTypeSize)
+        let size = layout(grid, width: width)
+        let tallest = try #require(measurements.idealHeights.values.max())
+        #expect(measurements.frames.count == 6)
+        #expect(abs(size.height - (2 * tallest + HomeGamesLayout.spacing)) < 0.5)
+        for index in 0..<6 {
+            let frame = try #require(measurements.frames[index])
+            #expect(abs(frame.width - (width - 2 * HomeGamesLayout.spacing) / 3) < 0.5)
+            #expect(abs(frame.height - tallest) < 0.5)
+            #expect(abs(frame.minY - CGFloat(index / 3) * (tallest + HomeGamesLayout.spacing)) < 0.5)
+        }
+    }
+
     @Test("All game and Archive cards fill the tallest card's height as text grows",
           arguments: [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5],
           [CGFloat(580), 900])

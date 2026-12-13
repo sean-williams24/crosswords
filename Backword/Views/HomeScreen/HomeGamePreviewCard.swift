@@ -5,6 +5,7 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.homeCardFillsProposedHeight) private var fillsProposedHeight
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.homeCardUsesVerticalPreview) private var usesVerticalPreview
 
     let game: HomeGamesLayout.Game
     let minimumHeight: CGFloat
@@ -18,7 +19,9 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     @ViewBuilder var completionDetails: () -> CompletionDetails
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if usesVerticalPreview {
+            verticalCard
+        } else if dynamicTypeSize.isAccessibilitySize {
             stackedCard
         } else {
             HomeGamePreviewLayout(
@@ -40,6 +43,21 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
             .padding(.horizontal, AnagramHomeCardLayout.horizontalPadding)
             .padding(.vertical, AnagramHomeCardLayout.verticalPadding)
         }
+    }
+
+    private var verticalCard: some View {
+        VStack(alignment: .leading, spacing: AppLayout.homeGamePreviewSpacing) {
+            heading(alignment: .leading)
+            completionDetails()
+            HomeGamePreview(game: game, maximumBoardWidth: AppLayout.homeGamePreviewLargeBoardWidth)
+                .frame(height: AppLayout.homeGamePreviewLargeHeight)
+            Spacer(minLength: 0)
+            footer
+        }
+        .padding(.horizontal, AnagramHomeCardLayout.horizontalPadding)
+        .padding(.vertical, AnagramHomeCardLayout.verticalPadding)
+        .frame(maxWidth: .infinity, minHeight: minimumHeight,
+               maxHeight: fillsProposedHeight ? .infinity : nil, alignment: .topLeading)
     }
 
     private func heading(alignment: HorizontalAlignment) -> some View {
@@ -101,6 +119,17 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
         HomeGameCardResult(game: game, score: score,
                            backgroundColorScheme: backgroundColorScheme ?? colorScheme,
                            appColorScheme: appColorScheme ?? colorScheme)
+    }
+}
+
+private struct HomeCardUsesVerticalPreviewKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var homeCardUsesVerticalPreview: Bool {
+        get { self[HomeCardUsesVerticalPreviewKey.self] }
+        set { self[HomeCardUsesVerticalPreviewKey.self] = newValue }
     }
 }
 

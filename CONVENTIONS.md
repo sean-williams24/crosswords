@@ -1050,8 +1050,15 @@ clear it, and an ordinary progress refresh or cloud sync never re-arms it.
 
 iOS Home presents Decifr, Backword, Quick Crossword, Midword, Anagram, and Pro Crossword
 in that order, with the same grid spacing between every game card and no extra
-Midword padding. Regular-width iPad layouts use two equal columns, while compact layouts
-use one column. In the single-column layout, the archive upsell sits between
+Midword padding. Regular-width iPad windows below 900 points use two equal
+columns, while compact layouts use one column. At 900 points and wider,
+regular-width windows use three equal columns in screenshot order: Decifr,
+Backword, Midword, then Anagram, Quick Crossword, Pro Crossword. These wide
+cards place their heading and issue above a larger sample board, with status
+and results below it. Archive spans the full width beneath the six games.
+The detailed Word of the Day follows Archive and stays expanded when the
+page needs to scroll, including after text-size or window-height changes.
+In the single-column layout, the archive upsell sits between
 Quick Crossword and Midword when visible. The two game grids retain the same
 spacing when the upsell is hidden for Pro users. In the compact dashboard, Word
 of the Day precedes the games. The compact archive upsell uses the semantic
@@ -1064,8 +1071,9 @@ The Pro Crossword card fills its grid column rather than keeping a fixed iPad
 width.
 
 The iOS game grid measures all game cards at the available column
-width and gives every game card the tallest measured height in both one- and
-two-column layouts. The full Archive card shares that height in two columns.
+width and gives every game card the tallest measured height in one-, two-, and
+three-column layouts. The full Archive card shares that height only
+in two columns; the wide Archive banner retains its own content height.
 Dynamic Type, loading, errors, and completed states can increase that shared
 height, including when the current logo, cells, and footer exceed the minimum;
 smaller text or wider columns can reduce it again. Cards fill the proposed
@@ -1145,7 +1153,8 @@ link's accessible description. The Archive card has a thin outline drawn inside
 its bounds, using white on mobile and the theme border colour on wider screens.
 
 On iOS, all six game cards use the same decorative sample boards as the web.
-The board is on the trailing side in the iPhone and iPad game grids. The title
+The board is on the trailing side in single- and two-column game grids;
+wide three-column cards put it below the heading. The title
 or visible logo and issue number align above the footer. In the horizontal
 layout, a positive streak sits directly above the status at the leading edge.
 The two tags form one group with a fixed four-point gap on every game card,
@@ -1234,18 +1243,21 @@ typography (10-point Outfit Black with 0.8-point tracking), and the text and
 lock sit in a lightly tinted capsule with the same padding and corner radius
 as the other home card status badges.
 
-iOS Home shows the complete Word of the Day entry below the games only when a
-regular-width dashboard fits in the available height above the tab bar. Every
+Below the wide-layout breakpoint, iOS Home shows the complete Word of the Day
+entry below the games only when a regular-width dashboard fits in the available
+height above the tab bar. Wide layouts always keep the detailed entry below
+the full-width Archive banner, scrolling when necessary. Every
 two-column layout fills the sixth grid position, beside Pro Crossword, with an Archive
 card matching the web card's title, description, surface, and white outline.
-It remains present when Word of the Day becomes compact, and disappears only
-when the game cards stack into one column. It replaces the compact archive
+It remains present when Word of the Day becomes compact, becomes a full-width
+banner in three columns, and disappears when the game cards stack into one column.
+It replaces the compact archive
 upsell in two-column layouts and remains visible for Pro users;
 both Archive entry points share the existing entitlement-gated destination.
 The full iOS Archive card keeps its title on one line, scaling the text down
 beside the icon when larger Dynamic Type or a narrow column needs more room.
 Its description continues to wrap freely.
-An eager grid and `ViewThatFits` measure the full content, including larger
+Below the wide-layout breakpoint, an eager grid and `ViewThatFits` measure the full content, including larger
 text, completed cards, spacing, and padding. If it no longer fits after a window
 resize or content change, Home restores the compact Word of the Day button above
 the games and its scrolling layout. Width still determines whether those games

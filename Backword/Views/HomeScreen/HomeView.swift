@@ -168,13 +168,17 @@ struct HomeView: View {
             ZStack {
                 AppBackgroundGradient()
 
-                HomeDashboardView(
-                    usesTwoColumns: HomeGamesLayout.usesTwoColumns(for: sizeClass),
-                    scrollToTopTrigger: dailyChallenge.isCelebrating ? dailyChallenge.celebrationID : 0
-                ) {
-                    homeContent(isExpanded: true)
-                } compact: {
-                    homeContent(isExpanded: false)
+                GeometryReader { geometry in
+                    let isWide = HomeGamesLayout.usesThreeColumns(for: sizeClass, width: geometry.size.width)
+                    HomeDashboardView(
+                        usesTwoColumns: HomeGamesLayout.usesTwoColumns(for: sizeClass),
+                        scrollsExpandedContent: isWide,
+                        scrollToTopTrigger: dailyChallenge.isCelebrating ? dailyChallenge.celebrationID : 0
+                    ) {
+                        homeContent(isExpanded: true, isWide: isWide)
+                    } compact: {
+                        homeContent(isExpanded: false)
+                    }
                 }
             }
             .modifier(DecifrRefreshModifier(model: decifrDay, isPlaying: false))
@@ -559,7 +563,7 @@ struct HomeView: View {
         refreshDailyChallenge(source: .restored)
     }
 
-    private func homeContent(isExpanded: Bool) -> some View {
+    private func homeContent(isExpanded: Bool, isWide: Bool = false) -> some View {
         VStack(spacing: HomeGamesLayout.spacing) {
             RatingBarView(
                 rating: ratingService.rating, isPro: storeService.isProUser,
@@ -574,10 +578,16 @@ struct HomeView: View {
                 wordOfTheDay(showsInlineDetails: false)
             }
 
-            HomeGamesView {
-                twoColumnGamesGrid
-            } stacked: {
-                gamesGrid
+            if isWide {
+                wideGamesGrid
+                HomeArchiveCard(isProUser: storeService.isProUser, usesBannerLayout: true, openArchive: openArchive)
+                    .padding(.horizontal, appLayout.homeHorizontalPadding)
+            } else {
+                HomeGamesView {
+                    twoColumnGamesGrid
+                } stacked: {
+                    gamesGrid
+                }
             }
 
             if isExpanded {
@@ -602,6 +612,16 @@ struct HomeView: View {
             }
             HomeArchiveCard(isProUser: storeService.isProUser, openArchive: openArchive)
         }
+        .padding(.horizontal, appLayout.homeHorizontalPadding)
+    }
+
+    private var wideGamesGrid: some View {
+        HomeGameCardsGrid(columns: 3, spacing: HomeGamesLayout.spacing) {
+            ForEach(HomeGamesLayout.wideGames, id: \.self) { game in
+                gameCard(for: game)
+            }
+        }
+        .environment(\.homeCardUsesVerticalPreview, true)
         .padding(.horizontal, appLayout.homeHorizontalPadding)
     }
 
@@ -1070,6 +1090,7 @@ enum HomeGamesLayout {
     }
 
     static let games = Game.allCases
+    static let wideGames: [Game] = [.decifr, .backword, .midword, .anagram, .quickCrossword, .proCrossword]
     static let gamesBeforeArchiveButton = Array(games.prefix { $0 != .midword })
     static let gamesAfterArchiveButton = Array(games.drop { $0 != .midword })
     static let spacing: CGFloat = 20
@@ -1078,6 +1099,10 @@ enum HomeGamesLayout {
 
     static func usesTwoColumns(for sizeClass: UserInterfaceSizeClass?) -> Bool {
         sizeClass == .regular
+    }
+
+    static func usesThreeColumns(for sizeClass: UserInterfaceSizeClass?, width: CGFloat) -> Bool {
+        sizeClass == .regular && width >= AppLayout.homeThreeColumnMinimumWidth
     }
 
     static func columns(for sizeClass: UserInterfaceSizeClass?) -> [GridItem] {

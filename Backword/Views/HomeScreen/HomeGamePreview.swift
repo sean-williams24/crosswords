@@ -2,10 +2,11 @@ import SwiftUI
 
 struct HomeGamePreview: View {
     let game: HomeGamesLayout.Game
+    var maximumBoardWidth: CGFloat = AppLayout.homeGamePreviewBoardWidth
 
     var body: some View {
         GeometryReader { geometry in
-            let width = max(0, min(geometry.size.width, geometry.size.height, AppLayout.homeGamePreviewBoardWidth))
+            let width = max(0, min(geometry.size.width, geometry.size.height, maximumBoardWidth))
             board(width: width)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

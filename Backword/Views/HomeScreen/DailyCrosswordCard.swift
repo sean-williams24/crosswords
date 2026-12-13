@@ -9,6 +9,7 @@ enum HomeCardStreakLayout {
 struct DailyCrosswordCard: View {
     @Environment(\.horizontalSizeClass) var sizeClass
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.homeCardUsesVerticalPreview) private var usesVerticalPreview
     @EnvironmentObject private var statsService: StatsService
     @ObservedObject var viewModel: HomeViewModel
     var showDailyCrossword: () -> Void
@@ -63,11 +64,11 @@ struct DailyCrosswordCard: View {
     }
 
     private var identityView: some View {
-        Text("QUICK\nCROSSWORD")
+        Text(usesVerticalPreview ? "QUICK CROSSWORD" : "QUICK\nCROSSWORD")
             .font(AppFont.clueLabel(appLayout.isiPad ? 20 : 16))
             .foregroundColor(.dailyCardTitle)
             .tracking(3)
-            .lineLimit(2)
+            .lineLimit(usesVerticalPreview ? 1 : 2)
             .minimumScaleFactor(0.35)
     }
 
