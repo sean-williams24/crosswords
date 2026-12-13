@@ -77,12 +77,12 @@ struct LightModeColorAssetTests {
         #expect(try component(#require(components["alpha"])) == 1)
     }
 
-    @Test("Changed assets retain their dark colours", arguments: [
+    @Test("Dark assets use their intended palettes", arguments: [
         ("AnagramOrange", "display-p3", ["red": "0.949", "green": "0.667", "blue": "0.412", "alpha": "1.000"]),
         ("AnagramGaveUp", "display-p3", ["red": "0.949", "green": "0.460", "blue": "0.310", "alpha": "1.000"]),
         ("AnagramSurface", "srgb", ["red": "0.25", "green": "0.17", "blue": "0.13", "alpha": "1.000"]),
-        ("AnagramHomeCardBackground", "srgb", ["red": "0.967", "green": "0.434", "blue": "0.040", "alpha": "1.000"]),
-        ("AnagramHomeCardForeground", "srgb", ["red": "0.13", "green": "0.07", "blue": "0.03", "alpha": "1.000"]),
+        ("AnagramHomeCardBackground", "srgb", ["red": "0x40", "green": "0x2B", "blue": "0x21", "alpha": "1.000"]),
+        ("AnagramHomeCardForeground", "srgb", ["red": "0xFF", "green": "0xED", "blue": "0xD9", "alpha": "1.000"]),
         ("AnagramInk", "srgb", ["red": "1.00", "green": "0.93", "blue": "0.85", "alpha": "1.000"]),
         ("TextSecondary", "srgb", ["red": "0.467", "green": "0.467", "blue": "0.467", "alpha": "1.000"])
     ])

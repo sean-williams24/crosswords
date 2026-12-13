@@ -170,11 +170,11 @@ struct HomeGameCardLayoutTests {
 
         for score in [0, 3, 5] {
             let result = HomeGameCardResult(game: game, score: score, backgroundColorScheme: appearance)
-            let isLightAnagram = game == .anagram && appearance == .light
-            let foreground: Color = isLightAnagram ? .anagramHomeCardForeground
+            let isAnagram = game == .anagram
+            let foreground: Color = isAnagram ? .anagramHomeCardForeground
                 : (appearance == .light ? .homeCardScoreLightForeground : expected)
             #expect(result.scoreForeground == foreground)
-            #expect(result.scoreMaximumForeground == (isLightAnagram ? Color.anagramHomeCardForeground : expected).opacity(0.7))
+            #expect(result.scoreMaximumForeground == (isAnagram ? Color.anagramHomeCardForeground : expected).opacity(0.7))
         }
     }
 

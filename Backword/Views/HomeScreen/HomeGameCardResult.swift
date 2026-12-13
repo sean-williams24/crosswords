@@ -41,8 +41,9 @@ struct HomeGameCardResult: View {
     }
 
     var scoreForeground: Color {
+        if game == .anagram { return .anagramHomeCardForeground }
         if (appColorScheme ?? backgroundColorScheme) == .light {
-            return game == .anagram ? .anagramHomeCardForeground : .homeCardScoreLightForeground
+            return .homeCardScoreLightForeground
         }
         return cardForeground
     }
@@ -56,7 +57,7 @@ struct HomeGameCardResult: View {
     }
 
     var scoreMaximumForeground: Color {
-        if game == .anagram && (appColorScheme ?? backgroundColorScheme) == .light {
+        if game == .anagram {
             return Color.anagramHomeCardForeground.opacity(0.7)
         }
         return cardForeground.opacity(0.7)

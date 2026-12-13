@@ -30,8 +30,9 @@ describe("AnagramHomeCard", () => {
       // Gameplay tiles retain their white lettering on burnt orange.
       expect(resolveToken("anagram-on-accent")).toBe("#ffffff");
     } else {
-      expect(background).toBe("color(srgb 0.967 0.434 0.040)");
-      expect(foreground).toBe("#211208");
+      expect(background).toBe(resolveToken("anagram-surface"));
+      expect(background).toBe("#402b21");
+      expect(foreground).toBe("#ffedd9");
     }
     const desktopStyles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
     expect(desktopStyles).toMatch(/html\[data-theme="light"\] \.home-dashboard__games-grid \.home-game-card--anagram\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\);/);
@@ -47,7 +48,7 @@ describe("AnagramHomeCard", () => {
     expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
     if (theme === "light") {
       expect(resolveToken("anagram-accent")).toBe("#b3330a");
-      expect(styles).toMatch(/html\[data-theme="light"\] \.anagram-home-card__identity strong\s*\{[^}]*color:\s*var\(--anagram-accent\);/);
+      expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*color:\s*var\(--anagram-accent\);/);
       expect((luminance(background) + 0.05) / (luminance(resolveToken("anagram-accent")) + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
     expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\);/);

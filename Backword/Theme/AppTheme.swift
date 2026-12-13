@@ -65,12 +65,7 @@ extension Color {
     static let anagramGaveUp = Color("AnagramGaveUp")
     static let anagramHomeCardBackground = Color("AnagramHomeCardBackground")
     static let anagramHomeCardForeground = Color("AnagramHomeCardForeground")
-    static func anagramHomeCardTitle(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .light ? .anagramOrange : .anagramOnOrange
-    }
-    static func anagramHomeCardBadgeForeground(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .light ? .anagramHomeCardForeground : .homeCardBadgeForeground(for: colorScheme)
-    }
+    static let anagramHomeCardTitle = Color.anagramOrange
     static let anagramSurface = Color("AnagramSurface")
     static let anagramInk = Color("AnagramInk")
     static let anagramSecondary = Color("AnagramSecondary")

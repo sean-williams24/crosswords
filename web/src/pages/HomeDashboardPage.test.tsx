@@ -1172,11 +1172,10 @@ describe("web home dashboard", () => {
     expect(styles).toContain(".home-game-card:focus-visible::after { border-color: var(--app-text-primary); }");
   });
 
-  it("uses the answer-cell surface for the light Anagram card and retains its dark orange", () => {
+  it("uses the Anagram surface and ink for Home cards", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toContain('src: url("/fonts/Outfit-Black.ttf") format("truetype");');
-    expect(styles).toContain('--anagram-home-card-accent: color(srgb 0.967 0.434 0.040);');
     expect(styles).toContain('--anagram-home-card-accent: var(--anagram-surface);');
     expect(styles).toMatch(/\.home-game-card--anagram\s*\{[^}]*padding:\s*12px 18px[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*var\(--anagram-home-card-accent\)/);
     expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-home-card-foreground\) 12%, transparent\)/);

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct AnagramPlaceholderCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.colorScheme) private var colorScheme
 
     let isLoading: Bool
     let retry: () -> Void
@@ -41,7 +40,7 @@ struct AnagramPlaceholderCard: View {
     private var title: some View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
-            .foregroundStyle(Color.anagramHomeCardTitle(for: colorScheme))
+            .foregroundStyle(Color.anagramHomeCardTitle)
             .tracking(3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)

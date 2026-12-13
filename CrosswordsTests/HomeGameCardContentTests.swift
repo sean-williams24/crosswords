@@ -115,13 +115,6 @@ struct HomeGameCardContentTests {
         #expect([surface.red, surface.green, surface.blue].allSatisfy { $0 < 0.2 })
     }
 
-    @Test("Anagram Home title and badge colours preserve dark mode", arguments: [ColorScheme.light, .dark])
-    func anagramHomePalette(appearance: ColorScheme) {
-        #expect(Color.anagramHomeCardTitle(for: appearance) == (appearance == .light ? .anagramOrange : .anagramOnOrange))
-        #expect(Color.anagramHomeCardBadgeForeground(for: appearance) == (appearance == .light
-            ? .anagramHomeCardForeground : .homeCardBadgeForeground(for: .dark)))
-    }
-
     @Test("Anagram uses the shared streak button with its own badge colours", arguments: [false, true])
     func anagramStreakButton(solved: Bool) throws {
         let now = try #require(ISO8601DateFormatter().date(from: "2026-10-12T12:00:00Z"))

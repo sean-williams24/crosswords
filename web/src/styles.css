@@ -2607,8 +2607,8 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 :root {
   --anagram-accent: #ffa65c;
   --anagram-gave-up: #f56e43;
-  --anagram-home-card-accent: color(srgb 0.967 0.434 0.040);
-  --anagram-home-card-foreground: var(--anagram-on-accent);
+  --anagram-home-card-accent: var(--anagram-surface);
+  --anagram-home-card-foreground: var(--anagram-ink);
   --anagram-surface: #402b21;
   --anagram-ink: #ffedd9;
   --anagram-on-accent: #211208;
@@ -3676,7 +3676,7 @@ html[data-theme="light"] {
   text-transform: uppercase;
 }
 
-html[data-theme="light"] .anagram-home-card__identity strong {
+.anagram-home-card__identity strong {
   color: var(--anagram-accent);
 }
 

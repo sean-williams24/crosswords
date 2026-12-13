@@ -2,7 +2,6 @@ import SwiftUI
 
 struct AnagramCard: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.colorScheme) private var systemColorScheme
 
     let puzzle: AnagramPuzzle
     let summary: AnagramHomeCardSummary
@@ -43,7 +42,7 @@ struct AnagramCard: View {
     private var identityView: some View {
         Text("ANAGRAM")
             .font(AppFont.clueLabel(appLayout.isiPad ? 28 : 24))
-            .foregroundStyle(Color.anagramHomeCardTitle(for: systemColorScheme))
+            .foregroundStyle(Color.anagramHomeCardTitle)
             .tracking(3)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
@@ -60,7 +59,7 @@ struct AnagramCard: View {
             Text(statusText)
                 .font(AppFont.clueLabel(11))
         }
-        .foregroundStyle(Color.anagramHomeCardBadgeForeground(for: systemColorScheme))
+        .foregroundStyle(Color.anagramHomeCardForeground)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(Color.anagramHomeCardForeground.opacity(0.12))
@@ -71,7 +70,7 @@ struct AnagramCard: View {
         StreakButton(
             streak: summary.streak,
             backgroundTint: .anagramHomeCardForeground,
-            foregroundColor: .anagramHomeCardBadgeForeground(for: systemColorScheme)
+            foregroundColor: .anagramHomeCardForeground
         )
     }
 
