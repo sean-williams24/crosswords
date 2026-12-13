@@ -191,28 +191,6 @@ struct HomeCardStreakLayoutTests {
         #expect(BackwordCardStatusStyle.textStyle == .primary)
     }
 
-    @Test("Light Mode Backword New label uses the In Progress background")
-    func backwordNewStatusBackgroundStyle() {
-        #expect(
-            BackwordCardStatusStyle.backgroundStyle(
-                for: .notStarted,
-                systemColorScheme: .light
-            ) == .inProgress
-        )
-        #expect(
-            BackwordCardStatusStyle.backgroundStyle(
-                for: .inProgress,
-                systemColorScheme: .light
-            ) == .status
-        )
-        #expect(
-            BackwordCardStatusStyle.backgroundStyle(
-                for: .notStarted,
-                systemColorScheme: .dark
-            ) == .status
-        )
-    }
-
     @Test("Daily in-progress status labels use the card's primary text colour")
     func dailyInProgressStatusUsesPrimaryText() {
         #expect(DailyCrosswordCardStatusStyle.textStyle(for: .inProgress) == .primary)

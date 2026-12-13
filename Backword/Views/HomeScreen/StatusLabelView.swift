@@ -8,6 +8,7 @@ struct StatusLabelView: View {
     var textStyle: StatusLabelTextStyle = .statusColor
     var backgroundStyle: StatusLabelBackgroundStyle = .status
     var borderStyle: HomeCardBadgeBorderStyle = .none
+    var backgroundTint: Color? = nil
     var completionColor: Color? = nil
     var foregroundOverride: Color? = nil
 
@@ -24,6 +25,7 @@ struct StatusLabelView: View {
     }
 
     var badgeBackground: Color {
+        if let backgroundTint { return backgroundTint.opacity(0.12) }
         if let completionForeground { return completionForeground.opacity(0.12) }
         switch backgroundStyle {
         case .status: return status.backgroundColor

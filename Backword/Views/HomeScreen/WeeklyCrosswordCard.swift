@@ -94,7 +94,7 @@ struct WeeklyCrosswordCard: View {
                     status: viewModel.weeklyPuzzleStatus,
                     textStyle: WeeklyCrosswordCardStatusStyle.textStyle(for: viewModel.weeklyPuzzleStatus),
                     borderStyle: badgeBorderStyle,
-                    completionColor: .appTextPrimary,
+                    backgroundTint: .appTextPrimary,
                     foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
                 )
             }

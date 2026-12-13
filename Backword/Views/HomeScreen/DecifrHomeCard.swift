@@ -47,7 +47,7 @@ struct DecifrHomeCard: View {
         if status == PuzzleStatus.completedOnTime.label {
             StatusLabelView(
                 status: .completedOnTime,
-                completionColor: .decifrOnRightPlace,
+                backgroundTint: .decifrOnRightPlace,
                 foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         } else {

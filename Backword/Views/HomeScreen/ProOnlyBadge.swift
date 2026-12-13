@@ -9,9 +9,7 @@ struct ProOnlyBadge: View {
 
     var textColor: Color { foregroundColor ?? .homeCardBadgeForeground(for: colorScheme) }
 
-    private var backgroundTint: Color {
-        .homeCardProOnlyForeground(for: colorScheme)
-    }
+    var badgeBackground: Color { Color.appTextPrimary.opacity(0.12) }
 
     var body: some View {
         HStack(spacing: 6) {
@@ -25,7 +23,7 @@ struct ProOnlyBadge: View {
         .foregroundColor(textColor)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(backgroundTint.opacity(0.12))
+        .background(badgeBackground)
         .clipShape(RoundedRectangle(cornerRadius: AppLayout.cardCornerRadius))
         .accessibilityElement(children: .combine)
     }

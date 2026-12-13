@@ -43,6 +43,7 @@ struct HomeStreakBadgeSizingTests {
             #expect(streak.flameColor == color)
             #expect(streak.textColor == color)
             #expect(unlock.textColor == color)
+            #expect(unlock.badgeBackground == StreakButton(streak: 1).badgeBackground)
         }
     }
 
@@ -85,7 +86,7 @@ struct HomeGameCardFooterTests {
         #expect(abs(badgeSize.height - contentSize.height - 10) < 1)
     }
 
-    @Test("Home badge text and icons are white in Light Mode and black in Dark Mode", arguments: [false, true])
+    @Test("Home badge text and icons are white in Light Mode and soft charcoal in Dark Mode", arguments: [false, true])
     func homeBadgeForeground(dark: Bool) {
         let foreground = Color.homeCardBadgeForeground(for: dark ? .dark : .light)
         var components: [CGFloat] = []
@@ -107,7 +108,12 @@ struct HomeGameCardFooterTests {
             }
         }
         #endif
-        #expect(components == (dark ? [0, 0, 0, 1] : [1, 1, 1, 1]))
+        let ink: CGFloat = dark ? 26 / 255 : 1
+        let expected: [CGFloat] = [ink, ink, ink, 1]
+        #expect(components.count == expected.count)
+        for (actual, target) in zip(components, expected) {
+            #expect(abs(actual - target) < 0.0001)
+        }
     }
 
     @Test("Header content stays at the top centre while streak badges stay at the top-right",

@@ -1155,9 +1155,11 @@ move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
 match as Dynamic Type grows. All iOS Home streak and status tags, including
 Unlock, use the shared `homeCardBadgeForeground(for:)`: white text and icons
-in Light Mode and black in Dark Mode. Resolve this from the app appearance
-before applying any card-specific Dark Mode override. Background tints remain independent of this foreground,
-retaining each game's existing tag backgrounds. There are no separate orange-flame, dark-surface, or
+in Light Mode and soft charcoal (`#1A1A1A`) in Dark Mode. Resolve this from the app appearance
+before applying any card-specific Dark Mode override. Background tints remain independent of this foreground. Every status tag,
+including New, In Progress, Solved, Finished, Failed, Gave up and Unlock, uses
+its card’s streak background tint at 12% opacity. Status never changes the
+background colour. There are no separate orange-flame, dark-surface, or
 in-progress streak styles. All streak and status capsules have no border in
 either appearance. Crossword dimensions sit
 toward the preview and move onto a second line when the row needs more room.
@@ -1255,18 +1257,11 @@ content in either appearance. Its background follows the system colour scheme:
 Light Mode uses a flat, opaque pastel lavender, while Dark Mode keeps the
 existing darker purple. The card has no outline in either appearance.
 
-The iOS Light Mode Backword `New` status label uses the `In Progress` label's
-background for contrast against the pastel card. The streak uses the shared
-12% foreground tint. Both have a one-point white outline in Light Mode;
-other Backword statuses retain the shared status-label background.
-
-The same iOS Light Mode white outline applies to the Backword success badge
-and the status and streak badges on both crossword home cards. On web, the
-status and streak pills are borderless, and status icons retain their outlines.
-
-Successful Home badges use the card's contrasting monochrome foreground for
-the label and tick. This applies to `Solved`, `Finished`, and Backword's
-guess-count badge. Archive rows retain their status colours.
+All iOS Home status backgrounds use the same 12% tint as their card's streak,
+regardless of state. Their text and icons are white in Light Mode and soft
+charcoal (`#1A1A1A`) in Dark Mode. Status and streak tags are borderless. Archive rows retain their
+status colours. On web, status and streak pills remain borderless and status
+icons retain their outlines.
 
 Won Backword cells on the Light Mode home card use a white surface fill with
 the Backword game's Correct-green outline and dark primary text. Dark Mode
@@ -2108,13 +2103,12 @@ Backword archive rows keep the guess-count status label after a win. On-time win
 
 ### Backword home-card appearance
 
-The home-screen Backword card resolves its logo and non-completion statuses
-using the Dark Mode palette. The successful badge uses dark text and a dark
-tick on the pastel Light Mode surface and light text and a light tick on the
-Dark Mode surface. The web card has no visible border at rest in either
+The home-screen Backword card resolves its logo using the Dark Mode palette.
+Every status badge matches the streak background and uses the app appearance
+for its text and icon colours. The web card has no visible border at rest in either
 appearance. Its shared focus border remains available for keyboard navigation.
 
-On iOS, the Quick Crossword card retains its Dark Mode content palette and its `#B4B4B8` dimensions label over the gradient in both appearances. Its in-progress status keeps the accent-coloured icon and chip, but uses the primary semantic text colour for its label so it remains light against the dark card.
+On iOS, the Quick Crossword card retains its Dark Mode content palette and its `#B4B4B8` dimensions label over the gradient in both appearances. Its status tags use the same background tint as the streak in every state, with text and icons following the shared Home tag palette.
 
 ## Backword Letter Reveals
 

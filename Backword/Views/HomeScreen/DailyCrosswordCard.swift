@@ -92,7 +92,7 @@ struct DailyCrosswordCard: View {
                 status: viewModel.puzzleStatus,
                 textStyle: DailyCrosswordCardStatusStyle.textStyle(for: viewModel.puzzleStatus),
                 borderStyle: badgeBorderStyle,
-                completionColor: .appTextPrimary,
+                backgroundTint: .appTextPrimary,
                 foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         }

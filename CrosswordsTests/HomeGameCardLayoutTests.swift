@@ -28,20 +28,20 @@ struct HomeGameCardLayoutTests {
     }
 
     @MainActor
-    @Test("Home status text and icons follow the app appearance without changing background tints",
+    @Test("Every Home status matches the streak background and follows the app foreground",
           arguments: [PuzzleStatus.notStarted, .inProgress, .completedOnTime, .completedLate,
                       .wonBackword(3), .wonBackwordOnTime(3), .failedBackword, .gaveUp],
           [ColorScheme.light, .dark])
     func homeBadgeForeground(status: PuzzleStatus, scheme: ColorScheme) {
         let foreground = Color.homeCardBadgeForeground(for: scheme)
-        for tint in [Color.appTextPrimary, .decifrOnRightPlace] {
-            let original = StatusLabelView(status: status, completionColor: tint)
-            let home = StatusLabelView(status: status, completionColor: tint,
-                                       foregroundOverride: foreground)
+        for tint in [Color.appTextPrimary, .decifrOnRightPlace, .anagramOnOrange, .midwordHomeCardForeground] {
+            let streak = StreakButton(streak: 2, backgroundTint: tint)
+            let home = StatusLabelView(status: status, backgroundTint: tint,
+                                       completionColor: .decifrOnRightPlace, foregroundOverride: foreground)
 
             #expect(home.labelForeground == foreground)
             #expect(home.iconForeground == foreground)
-            #expect(home.badgeBackground == original.badgeBackground)
+            #expect(home.badgeBackground == streak.badgeBackground)
         }
     }
 

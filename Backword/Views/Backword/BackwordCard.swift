@@ -84,18 +84,15 @@ struct BackwordCard: View {
                 status: .status(for: progress),
                 textStyle: BackwordCardStatusStyle.textStyle,
                 borderStyle: badgeBorderStyle,
-                completionColor: systemColorScheme == .light ? .decifrOnRightPlace : .appTextPrimary,
+                backgroundTint: .appTextPrimary,
                 foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         } else if !service.isLoading, service.todaysWord != nil, let status {
             StatusLabelView(
                 status: status,
                 textStyle: BackwordCardStatusStyle.textStyle,
-                backgroundStyle: BackwordCardStatusStyle.backgroundStyle(
-                    for: status,
-                    systemColorScheme: systemColorScheme
-                ),
                 borderStyle: badgeBorderStyle,
+                backgroundTint: .appTextPrimary,
                 foregroundOverride: .homeCardBadgeForeground(for: systemColorScheme)
             )
         }
@@ -197,16 +194,6 @@ private extension BackwordCard {
 
 enum BackwordCardStatusStyle {
     static let textStyle: StatusLabelTextStyle = .primary
-
-    static func backgroundStyle(
-        for status: PuzzleStatus,
-        systemColorScheme: ColorScheme
-    ) -> StatusLabelBackgroundStyle {
-        guard systemColorScheme == .light else { return .status }
-        guard case .notStarted = status else { return .status }
-
-        return .inProgress
-    }
 }
 
 private var guessCounter: some View {

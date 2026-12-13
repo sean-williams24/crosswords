@@ -39,7 +39,7 @@ extension Color {
     static let homeCardBrightnessOverlay = Color.white
     static let crosswordHomePreviewTint = Color(white: 107 / 255)
     static func homeCardBadgeForeground(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .light ? .white : .black
+        colorScheme == .light ? .white : Color(white: 26 / 255)
     }
     static let homeCardScoreLightForeground = Color.white
     static let homeArchiveBorder = Color.white
