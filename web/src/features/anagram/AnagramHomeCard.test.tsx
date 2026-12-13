@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AnagramHomeCard } from "./AnagramHomeCard";
 
 describe("AnagramHomeCard", () => {
-  it.each(["light", "dark"])("matches the native %s streak colour for both count and flame", (theme) => {
+  it.each(["light", "dark"])("keeps the %s card text and badges legible on its background", (theme) => {
     render(<MemoryRouter><AnagramHomeCard issueNumber={7} score={null} status={{ label: "New", tone: "new" }} streak={3} /></MemoryRouter>);
     const badge = screen.getByLabelText("3-day streak");
     expect(badge.querySelector("svg")).toHaveAttribute("fill", "none");
@@ -15,14 +15,42 @@ describe("AnagramHomeCard", () => {
     const paletteRules = Array.from(styles.matchAll(/(:root|html\[data-theme="light"\])\s*\{([^}]+)\}/g));
     const palette = paletteRules.find((rule) => rule[1] === (theme === "light" ? 'html[data-theme="light"]' : ":root")
       && rule[2].includes("--anagram-on-accent:"))![2];
-    const foreground = palette.match(/--anagram-on-accent:\s*(#[\da-f]+);/)![1];
-    const nativeAsset = JSON.parse(readFileSync(resolve(process.cwd(), "../Backword/Resources/Assets.xcassets/AnagramOnOrange.colorset/Contents.json"), "utf8"));
-    const nativeColor = nativeAsset.colors.find((entry: { appearances?: { value: string }[] }) =>
-      theme === "dark" ? entry.appearances?.some((appearance) => appearance.value === "dark") : !entry.appearances).color.components;
-    const nativeHex = `#${[nativeColor.red, nativeColor.green, nativeColor.blue]
-      .map((component) => Math.round(Number(component) * 255).toString(16).padStart(2, "0")).join("")}`;
-    expect(foreground).toBe(nativeHex);
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-on-accent\);/);
+    const tokens = Object.fromEntries([...palette.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2]]));
+    const resolveToken = (name: string): string => {
+      const value = tokens[name];
+      const alias = value.match(/^var\(--([\w-]+)\)$/);
+      return alias ? resolveToken(alias[1]) : value;
+    };
+    const background = resolveToken("anagram-home-card-accent");
+    const foreground = resolveToken("anagram-home-card-foreground");
+    if (theme === "light") {
+      expect(background).toBe(resolveToken("anagram-surface"));
+      expect(background).toBe("#ffeddb");
+      expect(foreground).toBe("#5c2614");
+      // Gameplay tiles retain their white lettering on burnt orange.
+      expect(resolveToken("anagram-on-accent")).toBe("#ffffff");
+    } else {
+      expect(background).toBe("color(srgb 0.967 0.434 0.040)");
+      expect(foreground).toBe("#211208");
+    }
+    const desktopStyles = readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8");
+    expect(desktopStyles).toMatch(/html\[data-theme="light"\] \.home-dashboard__games-grid \.home-game-card--anagram\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\);/);
+    const luminance = (color: string) => {
+      const components = color.startsWith("#")
+        ? color.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16) / 255)
+        : color.match(/[\d.]+/g)!.map(Number);
+      return components.reduce((sum, channel, index) => sum + [0.2126, 0.7152, 0.0722][index]
+        * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4), 0);
+    };
+    const light = Math.max(luminance(background), luminance(foreground));
+    const dark = Math.min(luminance(background), luminance(foreground));
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+    if (theme === "light") {
+      expect(resolveToken("anagram-accent")).toBe("#b3330a");
+      expect(styles).toMatch(/html\[data-theme="light"\] \.anagram-home-card__identity strong\s*\{[^}]*color:\s*var\(--anagram-accent\);/);
+      expect((luminance(background) + 0.05) / (luminance(resolveToken("anagram-accent")) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\);/);
     expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak-icon\s*\{[^}]*color:\s*inherit;/);
   });
 

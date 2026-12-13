@@ -2425,6 +2425,12 @@ uses a dedicated semantic background colour so Home can match the web card witho
 changing the orange used by Anagram gameplay, stats, completion, archive, or
 sharing. Its default appearance matches the existing light card orange; its
 dark appearance matches the web Home card's sRGB `0.967, 0.434, 0.040`.
+The web Light Mode Home card instead uses the answer-cell surface (`#FFEDDB`),
+including its loading placeholder. Its Anagram title uses the gameplay title
+accent (`#B3330A`); other text and badges use Anagram ink (`#5C2614`) for contrast
+on the pale background. Dedicated Home foreground tokens keep
+gameplay tile lettering and the Dark Mode card unchanged. iOS retains its
+existing Home card background until that platform is updated separately.
 It shows a score only after completion. The streak counts consecutive on-time solved
 releases and continues from yesterday until today's attempt is completed; a
 give-up or late solve today ends it. The DEBUG review puzzle remains available

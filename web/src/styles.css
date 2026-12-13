@@ -2608,6 +2608,7 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
   --anagram-accent: #ffa65c;
   --anagram-gave-up: #f56e43;
   --anagram-home-card-accent: color(srgb 0.967 0.434 0.040);
+  --anagram-home-card-foreground: var(--anagram-on-accent);
   --anagram-surface: #402b21;
   --anagram-ink: #ffedd9;
   --anagram-on-accent: #211208;
@@ -2618,7 +2619,8 @@ html[data-theme="light"] .weekly-card__status { color: var(--app-text-primary); 
 html[data-theme="light"] {
   --anagram-accent: #b3330a;
   --anagram-gave-up: #9e1e10;
-  --anagram-home-card-accent: color(display-p3 1 0.604 0.331);
+  --anagram-home-card-accent: var(--anagram-surface);
+  --anagram-home-card-foreground: var(--anagram-ink);
   --anagram-surface: #ffeddb;
   --anagram-ink: #5c2614;
   --anagram-on-accent: #ffffff;
@@ -3636,21 +3638,21 @@ html[data-theme="light"] {
   align-items: stretch;
   justify-content: stretch;
   gap: 8px;
-  color: var(--anagram-on-accent);
+  color: var(--anagram-home-card-foreground);
   background: var(--anagram-home-card-accent);
   text-align: left;
 }
 
 .home-game-card--anagram .home-status {
   border: 0;
-  color: var(--anagram-on-accent);
-  background: color-mix(in srgb, var(--anagram-on-accent) 12%, transparent);
+  color: var(--anagram-home-card-foreground);
+  background: color-mix(in srgb, var(--anagram-home-card-foreground) 12%, transparent);
   font-weight: 900;
 }
 
 .home-game-card--anagram .home-game-card__title,
 .home-game-card--anagram .home-game-card__description {
-  color: var(--anagram-on-accent);
+  color: var(--anagram-home-card-foreground);
 }
 
 .anagram-home-card__identity {
@@ -3674,8 +3676,12 @@ html[data-theme="light"] {
   text-transform: uppercase;
 }
 
+html[data-theme="light"] .anagram-home-card__identity strong {
+  color: var(--anagram-accent);
+}
+
 .anagram-home-card__issue {
-  color: var(--anagram-on-accent);
+  color: var(--anagram-home-card-foreground);
   opacity: .84;
   font-size: 12px;
   font-weight: 900;
@@ -3687,16 +3693,16 @@ html[data-theme="light"] {
 }
 
 .home-game-card--anagram .home-game-card__score strong {
-  color: var(--anagram-on-accent);
+  color: var(--anagram-home-card-foreground);
 }
 
 .home-game-card--anagram .home-game-card__score small {
-  color: color-mix(in srgb, var(--anagram-on-accent) 70%, transparent);
+  color: color-mix(in srgb, var(--anagram-home-card-foreground) 70%, transparent);
 }
 
 .home-game-card--anagram .home-game-card__streak {
-  color: var(--anagram-on-accent);
-  background: color-mix(in srgb, var(--anagram-on-accent) 12%, transparent);
+  color: var(--anagram-home-card-foreground);
+  background: color-mix(in srgb, var(--anagram-home-card-foreground) 12%, transparent);
   font-weight: 900;
 }
 

@@ -1172,15 +1172,15 @@ describe("web home dashboard", () => {
     expect(styles).toContain(".home-game-card:focus-visible::after { border-color: var(--app-text-primary); }");
   });
 
-  it("matches the iOS Anagram home-card colours in light and dark mode", () => {
+  it("uses the answer-cell surface for the light Anagram card and retains its dark orange", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toContain('src: url("/fonts/Outfit-Black.ttf") format("truetype");');
     expect(styles).toContain('--anagram-home-card-accent: color(srgb 0.967 0.434 0.040);');
-    expect(styles).toContain('--anagram-home-card-accent: color(display-p3 1 0.604 0.331);');
-    expect(styles).toMatch(/\.home-game-card--anagram\s*\{[^}]*padding:\s*12px 18px[^}]*color:\s*var\(--anagram-on-accent\)[^}]*background:\s*var\(--anagram-home-card-accent\)/);
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--anagram-on-accent\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-on-accent\) 12%, transparent\)/);
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-on-accent\)/);
+    expect(styles).toContain('--anagram-home-card-accent: var(--anagram-surface);');
+    expect(styles).toMatch(/\.home-game-card--anagram\s*\{[^}]*padding:\s*12px 18px[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*var\(--anagram-home-card-accent\)/);
+    expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-home-card-foreground\) 12%, transparent\)/);
+    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\)/);
     expect(styles).toMatch(/\.home-game-card__stats\s*\{[^}]*display:\s*contents;/);
     expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*font-weight:\s*900/);
   });

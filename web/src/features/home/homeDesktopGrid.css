@@ -20,7 +20,7 @@
 }
 .home-dashboard__game .home-game-card--archive:focus-visible { outline-color: var(--app-text-primary); }
 .home-dashboard__games-grid .home-game-card--midword { color: var(--midword-on-accent); }
-html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { color: var(--anagram-ink); }
+html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { color: var(--anagram-home-card-foreground); }
 
 .home-dashboard__game :is(.home-game-card__identity, .weekly-card__identity, .anagram-home-card__identity, .midword-home-card__identity):not(.home-archive-card__identity) {
   align-self: center;
