@@ -1083,7 +1083,7 @@ describe("web home dashboard", () => {
     expect(midwordStyles).toMatch(new RegExp(`\\.midword-home-card__identity img\\s*\\{[^}]*height:\\s*${midwordLogoHeight}px;`));
   });
 
-  it("uses smaller iOS-style streak pills with an orange flame and a white Backword flame in light mode", () => {
+  it("uses smaller iOS-style streak pills with flames matching the shared text colour", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const streakRule = styles.match(/^\.home-game-card__streak\s*\{([^}]+)\}/m)![1];
     expect(streakRule).toContain("min-height: 26px;");
@@ -1091,9 +1091,33 @@ describe("web home dashboard", () => {
     expect(streakRule).toContain("border-radius: 999px;");
     expect(streakRule).toContain("font-size: 11px;");
     expect(streakRule).toContain("background: rgb(99 164 222 / 12%);");
-    expect(styles).toMatch(/\.home-game-card__streak-icon\s*\{[^}]*color:\s*#ff9f0a;/);
-    expect(styles).toMatch(/html\[data-theme="light"\] \.home-game-card--backword \.home-game-card__streak-icon\s*\{[^}]*color:\s*#fff;/);
+    expect(styles).toMatch(/\.home-game-card__streak-icon\s*\{[^}]*color:\s*currentColor;/);
+    expect(streakRule).toContain("color: var(--home-card-badge-foreground);");
     expect(styles).not.toMatch(/html\[data-theme="light"\] \.home-game-card__streak\s*\{[^}]*border:\s*1px/);
+  });
+
+  it.each(["light", "dark"])("uses the iOS %s foreground for every Home card's status and streak", theme => {
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8"));
+    const palette = new Map<string, string>();
+    styles.walkRules(theme === "light" ? 'html[data-theme="light"]' : ":root", rule => {
+      rule.walkDecls(({ prop, value }) => { palette.set(prop, value); });
+    });
+    expect(palette.get("--home-card-badge-foreground")).toBe(theme === "light" ? "#ffffff" : "#efefef");
+
+    for (const filename of ["src/styles.css", "src/features/midword/midword.css", "src/features/home/homeDesktopGrid.css"]) {
+      const stylesheet = parse(readFileSync(resolve(process.cwd(), filename), "utf8"));
+      stylesheet.walkRules(rule => {
+        if (!rule.selectors.some(selector => /\.(?:home-status|home-game-card__streak)(?:[\s:,.{)]|$)/.test(selector))) return;
+        rule.walkDecls("color", declaration => {
+          expect(declaration.value).toBe("var(--home-card-badge-foreground)");
+        });
+      });
+    }
+    const desktopStyles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
+    const badgeSelector = ".home-dashboard__games-grid .home-dashboard__game :is(.home-status, .home-game-card__streak)";
+    const badgeRule = desktopStyles.nodes.find(node => node.type === "rule" && node.selector === badgeSelector);
+    expect(badgeRule?.toString()).toContain("color: var(--home-card-badge-foreground);");
+    expect(badgeRule?.toString()).toContain("background: color-mix(in srgb, var(--home-card-badge-tint) 12%, transparent);");
   });
 
   it("matches the iOS light Backword card surface", () => {
@@ -1160,7 +1184,7 @@ describe("web home dashboard", () => {
     expect(titleRule).toContain("background-clip: text;");
     expect(styles).toMatch(/\.weekly-card__issue\s*\{[^}]*color:\s*color\(srgb 0\.92 0\.72 0\.22 \/ 0\.58\);/);
     expect(styles).toMatch(/\.weekly-card\s*\{[^}]*--app-text-secondary:\s*#777777;[^}]*--app-accent:\s*color\(srgb 0\.2 0\.467 0\.694\);/);
-    expect(styles).toMatch(/\.weekly-card \.home-status--pro-only\s*\{[^}]*color:\s*#fff;/);
+    expect(styles).toMatch(/\.home-status\s*\{[^}]*color:\s*var\(--home-card-badge-foreground\);/);
     expect(styles).not.toContain('html[data-theme="light"] .weekly-card__title');
   });
 
@@ -1178,8 +1202,8 @@ describe("web home dashboard", () => {
     expect(styles).toContain('src: url("/fonts/Outfit-Black.ttf") format("truetype");');
     expect(styles).toContain('--anagram-home-card-accent: var(--anagram-surface);');
     expect(styles).toMatch(/\.home-game-card--anagram\s*\{[^}]*padding:\s*12px 18px[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*var\(--anagram-home-card-accent\)/);
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--anagram-home-card-foreground\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-home-card-foreground\) 12%, transparent\)/);
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\)/);
+    expect(styles).toMatch(/\.home-game-card--anagram \.home-status\s*\{[^}]*border:\s*0[^}]*color:\s*var\(--home-card-badge-foreground\)[^}]*background:\s*color-mix\(in srgb, var\(--anagram-home-card-foreground\) 12%, transparent\)/);
+    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--home-card-badge-foreground\)/);
     expect(styles).toMatch(/\.home-game-card__stats\s*\{[^}]*display:\s*contents;/);
     expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*font-weight:\s*900/);
   });

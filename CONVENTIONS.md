@@ -1162,9 +1162,13 @@ including completed cards. Score height cannot increase the gap between tags.
 Status and earned points share the bottom row when they fit; otherwise points
 move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights
-match as Dynamic Type grows. All iOS Home streak and status tags, including
-Unlock, use the shared `homeCardBadgeForeground(for:)`: white text and icons
+match as Dynamic Type grows. All iOS and web Home streak and status tags, including
+Unlock, use white text and icons
 in Light Mode and subtle off-white (`#EFEFEF`) in Dark Mode, including Anagram.
+iOS uses `homeCardBadgeForeground(for:)`; web uses `--home-card-badge-foreground`
+for all six games and every status, in compact and detailed layouts.
+Web background tints use a separate `--home-card-badge-tint` in the grid so
+changing the text and icon colour preserves each card's existing tint.
 Resolve this from the app appearance
 before applying any card-specific Dark Mode override. Background tints remain independent of this foreground. Every status tag,
 including New, In Progress, Solved, Finished, Failed, Gave up and Unlock, uses
@@ -1236,7 +1240,7 @@ This metallic treatment applies in both themes, with light text colours scoped
 to the card. Keyboard focus adds an outer gold outline.
 The web title uses the same three sRGB gold stops as iOS `AppGradient.pro`,
 clipped to the text. Its dimensions use the native dark secondary gray, the
-Unlock badge uses white, and issue numbers use `SolvedGold` at the same
+Unlock badge uses the shared Home badge foreground, and issue numbers use `SolvedGold` at the same
 58% opacity as iOS. These text colours stay consistent across web themes.
 On iOS, the Unlock label and padlock share a white foreground on this dark card.
 The label uses the Ad-free experience card's Go Pro
@@ -2444,14 +2448,16 @@ dark appearance matches the dark Anagram button surface (`#402B21`) on web.
 The iOS and web Light Mode Home cards use the answer-cell surface (`#FFEDDB`),
 including its loading placeholder. Its Anagram title uses the gameplay title
 accent (`#B3330A`); other text uses Anagram ink (`#5C2614`) for contrast
-on the pale background. Web badges retain this ink; iOS streak and status text
-and icons use the shared white Light Mode foreground. Dedicated Home foreground tokens keep
+on the pale background. On both platforms, streak and status text
+and icons use a white Light Mode foreground. Dedicated Home foreground tokens keep
 gameplay tile lettering unchanged. iOS applies the same
 light palette to loaded, loading, and retry cards, including score text. The
 Anagram Play next button shares this surface and the same readable title. Its
 Dark Mode title uses the gameplay orange, with cream (`#FFEDD9`) for other
-text and scores. iOS streak and status text/icons use the shared off-white
-(`#EFEFEF`) in Dark Mode; web badges retain cream. Both platforms use a 12% foreground tint for badges
+text and scores. Both platforms' streak and status text/icons use off-white
+(`#EFEFEF`) in Dark Mode. Web uses `--home-card-badge-foreground` in
+all card layouts, separately from the card ink used for background tints.
+Both platforms use a 12% foreground tint for badges
 on the dark brown card, including loading and Play next surfaces.
 It shows a score only after completion. The streak counts consecutive on-time solved
 releases and continues from yesterday until today's attempt is completed; a

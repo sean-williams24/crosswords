@@ -7,6 +7,7 @@
 
 .home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive) {
   --home-card-tint: var(--daily-color, var(--app-wotd-title));
+  --home-card-badge-tint: var(--app-text-primary);
   padding: 14px;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "identity streak" "preview preview" "details details";
@@ -20,6 +21,10 @@
 }
 .home-dashboard__game .home-game-card--archive:focus-visible { outline-color: var(--app-text-primary); }
 .home-dashboard__games-grid .home-game-card--midword { color: var(--midword-on-accent); }
+.home-dashboard__games-grid .home-game-card--midword { --home-card-badge-tint: var(--midword-on-accent); }
+.home-dashboard__games-grid .home-game-card--decifr { --home-card-badge-tint: var(--home-solved-foreground); }
+.home-dashboard__games-grid .home-game-card--anagram { --home-card-badge-tint: var(--anagram-home-card-foreground); }
+.home-dashboard__games-grid .weekly-card { --home-card-badge-tint: color(srgb 0.85 0.65 0.25); }
 html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { color: var(--anagram-home-card-foreground); }
 
 .home-dashboard__game :is(.home-game-card__identity, .weekly-card__identity, .anagram-home-card__identity, .midword-home-card__identity):not(.home-archive-card__identity) {
@@ -87,8 +92,8 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
 }
 html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .home-game-card__score.is-perfect strong { color: inherit; }
 .home-dashboard__games-grid .home-dashboard__game :is(.home-status, .home-game-card__streak) {
-  color: inherit;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--home-card-badge-foreground);
+  background: color-mix(in srgb, var(--home-card-badge-tint) 12%, transparent);
 }
 .home-dashboard__game .home-status { padding-inline: 7px; border-radius: 5px; text-align: left; }
 .home-dashboard__game .home-status__icon { flex: none; }

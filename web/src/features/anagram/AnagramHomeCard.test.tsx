@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AnagramHomeCard } from "./AnagramHomeCard";
 
 describe("AnagramHomeCard", () => {
-  it.each(["light", "dark"])("keeps the %s card text and badges legible on its background", (theme) => {
+  it.each(["light", "dark"])("keeps %s card text colours and matches the iOS badge foreground", (theme) => {
     render(<MemoryRouter><AnagramHomeCard issueNumber={7} score={null} status={{ label: "New", tone: "new" }} streak={3} /></MemoryRouter>);
     const badge = screen.getByLabelText("3-day streak");
     expect(badge.querySelector("svg")).toHaveAttribute("fill", "none");
@@ -13,9 +13,8 @@ describe("AnagramHomeCard", () => {
 
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     const paletteRules = Array.from(styles.matchAll(/(:root|html\[data-theme="light"\])\s*\{([^}]+)\}/g));
-    const palette = paletteRules.find((rule) => rule[1] === (theme === "light" ? 'html[data-theme="light"]' : ":root")
-      && rule[2].includes("--anagram-on-accent:"))![2];
-    const tokens = Object.fromEntries([...palette.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2]]));
+    const sharedPalette = paletteRules.filter((rule) => rule[1] === (theme === "light" ? 'html[data-theme="light"]' : ":root")).map((rule) => rule[2]).join("\n");
+    const tokens = Object.fromEntries([...sharedPalette.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2]]));
     const resolveToken = (name: string): string => {
       const value = tokens[name];
       const alias = value.match(/^var\(--([\w-]+)\)$/);
@@ -23,6 +22,7 @@ describe("AnagramHomeCard", () => {
     };
     const background = resolveToken("anagram-home-card-accent");
     const foreground = resolveToken("anagram-home-card-foreground");
+    expect(resolveToken("home-card-badge-foreground")).toBe(theme === "light" ? "#ffffff" : "#efefef");
     if (theme === "light") {
       expect(background).toBe(resolveToken("anagram-surface"));
       expect(background).toBe("#ffeddb");
@@ -51,7 +51,15 @@ describe("AnagramHomeCard", () => {
       expect(styles).toMatch(/\.anagram-home-card__identity strong\s*\{[^}]*color:\s*var\(--anagram-accent\);/);
       expect((luminance(background) + 0.05) / (luminance(resolveToken("anagram-accent")) + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
-    expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak\s*\{[^}]*color:\s*var\(--anagram-home-card-foreground\);/);
+    for (const selector of [".home-status", ".home-game-card__streak"]) {
+      const rule = styles.split(`.home-game-card--anagram ${selector} {`)[1].split("}")[0];
+      expect(rule).toContain("color: var(--home-card-badge-foreground);");
+      expect(rule).toContain("background: color-mix(in srgb, var(--anagram-home-card-foreground) 12%, transparent);");
+    }
+    const desktopBadgeRule = desktopStyles.split(".home-dashboard__games-grid .home-dashboard__game :is(.home-status, .home-game-card__streak) {")[1].split("}")[0];
+    expect(desktopBadgeRule).toContain("color: var(--home-card-badge-foreground);");
+    expect(desktopBadgeRule).toContain("background: color-mix(in srgb, var(--home-card-badge-tint) 12%, transparent);");
+    expect(desktopStyles).toContain(".home-dashboard__games-grid .home-game-card--anagram { --home-card-badge-tint: var(--anagram-home-card-foreground); }");
     expect(styles).toMatch(/\.home-game-card--anagram \.home-game-card__streak-icon\s*\{[^}]*color:\s*inherit;/);
   });
 

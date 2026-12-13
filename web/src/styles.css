@@ -51,6 +51,7 @@
     radial-gradient(ellipse 76% 100% at 110% 26%, #ff4b3d 20%, rgb(239 61 49 / 85%) 45%, transparent 100%),
     linear-gradient(155deg, #342727 4%, #75332d 51%, #a1342d 100%);
   --home-compact-card-height: 95px;
+  --home-card-badge-foreground: #efefef;
   --bw-game-action-height: 44px;
   --game-masthead-height: 4.5rem;
   --game-content-inset: max(1rem, (100% - 68rem) / 2);
@@ -90,6 +91,7 @@
 }
 
 html[data-theme="light"] {
+  --home-card-badge-foreground: #ffffff;
   --app-background: #f5f2eb;
   --app-elevated: #f5f2eb;
   --app-surface: #ffffff;
@@ -2042,9 +2044,9 @@ body {
 .home-game-card__score strong { color: var(--app-accent); font-size: 24px; font-weight: 700; }
 .home-game-card__score.is-perfect strong { color: var(--app-correct); }
 .home-game-card__score small { color: var(--app-text-secondary); font-size: 12px; font-weight: 700; }
-.home-game-card__streak { grid-area: streak; justify-self: end; align-self: start; display: inline-flex; min-height: 26px; padding: 4px 9px; align-items: center; gap: 4px; border: 0; border-radius: 999px; color: #eeeeee; background: rgb(99 164 222 / 12%); font-family: "Outfit", sans-serif; font-size: 11px; font-weight: 900; line-height: 16px; white-space: nowrap; }
-.home-game-card__streak-icon { flex: none; width: 13px; height: 15px; color: #ff9f0a; }
-.weekly-card .home-game-card__streak { color: var(--app-text-primary); background: rgb(var(--app-primary-rgb) / 10%); }
+.home-game-card__streak { grid-area: streak; justify-self: end; align-self: start; display: inline-flex; min-height: 26px; padding: 4px 9px; align-items: center; gap: 4px; border: 0; border-radius: 999px; color: var(--home-card-badge-foreground); background: rgb(99 164 222 / 12%); font-family: "Outfit", sans-serif; font-size: 11px; font-weight: 900; line-height: 16px; white-space: nowrap; }
+.home-game-card__streak-icon { flex: none; width: 13px; height: 15px; color: currentColor; }
+.weekly-card .home-game-card__streak { background: rgb(var(--app-primary-rgb) / 10%); }
 
 .home-status {
   display: inline-flex;
@@ -2053,22 +2055,17 @@ body {
   align-items: center;
   border-radius: 12px;
   background: rgb(var(--app-primary-rgb) / 10%);
-  color: var(--app-text-primary);
+  color: var(--home-card-badge-foreground);
   font-family: "Outfit", sans-serif;
   font-size: 11px;
   font-weight: 700;
 }
 .home-status__icon { display: grid; width: 13px; height: 13px; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; }
-.home-status--new { color: var(--app-text-primary); }
-.home-status--progress { color: #bcd9ef; }
-.home-status--solved { color: var(--home-solved-foreground, var(--app-text-primary)); background: color-mix(in srgb, currentColor 12%, transparent); }
-.home-status--failed { color: #f17a7a; }
+.home-status--solved { background: color-mix(in srgb, var(--home-solved-foreground, var(--app-text-primary)) 12%, transparent); }
 
 .home-game-card--crossword .home-game-card__issue { color: var(--app-text-secondary); }
 .home-game-card--crossword .home-game-card__streak,
 .home-game-card--crossword .home-status { background: rgb(36 16 15 / 56%); }
-.home-game-card--crossword .home-game-card__streak-icon { color: var(--app-accent); }
-.home-game-card--crossword .home-status--failed { color: #ffb6b6; }
 
 .wotd-widget { margin-top: 0; }
 .wotd-widget--preloading { display: none; }
@@ -2189,7 +2186,6 @@ body {
 .weekly-card__identity { grid-area: identity; align-self: center; align-items: center; justify-content: center; gap: 6px; text-align: center; }
 .weekly-card__title { padding-left: 0.18em; color: color(srgb 0.85 0.65 0.25); background: linear-gradient(135deg, color(srgb 0.85 0.65 0.25), color(srgb 0.78 0.52 0.2), color(srgb 0.85 0.65 0.25)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: 0.18em; }
 .weekly-card__issue { color: color(srgb 0.92 0.72 0.22 / 0.58); }
-.weekly-card .home-status--pro-only { color: #fff; }
 .weekly-card { text-decoration: none; }
 .weekly-card__status { display: flex; min-height: 20px; flex-direction: column; align-items: center; gap: 5px; color: var(--app-text-primary); font-size: 12px; text-align: right; }
 
@@ -2458,9 +2454,7 @@ html[data-theme="light"] .home-dashboard-loading-card__line { background: rgb(99
 html[data-theme="light"] .home-game-card--backword {
   background: color(display-p3 0.670 0.655 0.845);
 }
-html[data-theme="light"] .home-game-card--backword .home-game-card__streak-icon { color: #fff; }
-html[data-theme="light"] .home-game-card--backword .home-status:where(:not(.home-status--solved)) { color: #eeeeee; background: rgb(255 255 255 / 10%); }
-html[data-theme="light"] .home-game-card--backword .home-status--progress { color: #bcd9ef; }
+html[data-theme="light"] .home-game-card--backword .home-status:where(:not(.home-status--solved)) { background: rgb(255 255 255 / 10%); }
 html[data-theme="light"] .home-game-card--backword .home-game-card__issue,
 html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }
 html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }
@@ -3645,7 +3639,7 @@ html[data-theme="light"] {
 
 .home-game-card--anagram .home-status {
   border: 0;
-  color: var(--anagram-home-card-foreground);
+  color: var(--home-card-badge-foreground);
   background: color-mix(in srgb, var(--anagram-home-card-foreground) 12%, transparent);
   font-weight: 900;
 }
@@ -3701,7 +3695,7 @@ html[data-theme="light"] {
 }
 
 .home-game-card--anagram .home-game-card__streak {
-  color: var(--anagram-home-card-foreground);
+  color: var(--home-card-badge-foreground);
   background: color-mix(in srgb, var(--anagram-home-card-foreground) 12%, transparent);
   font-weight: 900;
 }
