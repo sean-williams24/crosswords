@@ -70,6 +70,10 @@ struct BackwordInstructionsContentView: View {
                     )
                     Text(section.step.text(for: mode))
                         .fixedSize(horizontal: false, vertical: true)
+                    if section.step == .connectedLetters {
+                        Text("Letters in the wrong position aren’t highlighted, even if they’re in the answer.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let example = section.example {
                         BackwordRevealExamplesView(section: example)
                     }

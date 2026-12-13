@@ -24,6 +24,16 @@ struct BackwordInstructionsTests {
         #expect(!content.contains("appTextSecondary"))
     }
 
+    @Test("Misplaced-letter explanation follows the locked-letter rule before its example")
+    func misplacedLetterExplanation() throws {
+        let content = try source("BackwordInstructionsContentView")
+        let rule = try #require(content.range(of: "Text(section.step.text(for: mode))"))
+        let explanation = try #require(content.range(of: "Letters in the wrong position aren’t highlighted, even if they’re in the answer."))
+        let example = try #require(content.range(of: "if let example = section.example"))
+        #expect(rule.upperBound < explanation.lowerBound)
+        #expect(explanation.upperBound < example.lowerBound)
+    }
+
     @Test("Example cards use semantic colours and keep the bonus walkthrough")
     func exampleCards() throws {
         let content = try source("BackwordRevealExamplesView")

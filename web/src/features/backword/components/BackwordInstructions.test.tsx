@@ -27,6 +27,13 @@ describe("Backword instruction sections", () => {
     expect(scoring).toHaveTextContent("rolling 14-day rating");
   });
 
+  it.each(["easy", "normal"] as const)("explains misplaced letters beneath the locked-letter rule in %s mode", (mode) => {
+    render(<BackwordInstructions {...props} mode={mode} />);
+    const rule = screen.getByText("Get a letter in the right spot and it stays locked in");
+    expect(rule.nextElementSibling).toHaveTextContent("Letters in the wrong position aren’t highlighted, even if they’re in the answer.");
+    expect(rule.nextElementSibling?.nextElementSibling).toHaveClass("bw-reveal-example");
+  });
+
   it("keeps mode changes interactive and hides free-letter examples in Hard Mode", async () => {
     const onModeChange = vi.fn();
     const view = render(<BackwordInstructions {...props} onModeChange={onModeChange} />);

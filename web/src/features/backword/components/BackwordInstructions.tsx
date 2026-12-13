@@ -42,6 +42,7 @@ export function BackwordInstructions({ mode, onClose, onModeChange, showsRulesUp
 
         <InstructionSection icon="example" title="Lock in the letters">
           <p>{backwordOnboardingText("connectedLetters", mode)}</p>
+          <p>Letters in the wrong position aren’t highlighted, even if they’re in the answer.</p>
           <BackwordRevealExamples kind="exactMatch" />
         </InstructionSection>
 
