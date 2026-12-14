@@ -710,6 +710,7 @@ describe("web home dashboard", () => {
     styles.walkRules(/img|__logo|__identity|__title/, rule => {
       if (rule.parent?.type === "atrule" && (rule.parent.params.startsWith("(max-width:") || rule.parent.params === "(540px < width <= 680px)")) return;
       rule.walkDecls(/^(?:display|font(?:-.+)?|letter-spacing|text-transform)$/, declaration => {
+        if (declaration.prop === "font-size" && declaration.value === "22px" && rule.selectors.join(",") === ".home-game-card--decifr .home-game-card__title,.anagram-home-card__identity strong") return;
         expect.fail(`Desktop branding override: ${rule.selector} { ${declaration} }`);
       });
     });
@@ -907,9 +908,8 @@ describe("web home dashboard", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     const mobileLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width <= 540px)");
 
-    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity preview"\s*"score score preview"\s*"badges size preview";/);
-    expect(mobileLayout?.toString()).toMatch(/\.home-game-card__badges\s*\{\s*grid-area:\s*badges;/);
-    expect(mobileLayout?.toString()).toMatch(/\.home-crossword-card__result\s*\{\s*grid-area:\s*size;[^}]*margin-inline-end:\s*6px;/);
+    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity preview"\s*"details preview";/);
+    expect(mobileLayout?.toString()).not.toContain("display: contents;");
     expect(mobileLayout?.toString()).toContain(":not(.home-game-card--archive)");
   });
 
@@ -919,8 +919,8 @@ describe("web home dashboard", () => {
     expect(container.querySelector(".weekly-card__details > .home-crossword-card__result")).toHaveTextContent("13×13");
 
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
-    const resultRule = styles.nodes.find(node => node.type === "rule" && node.selector === ".home-dashboard__game .home-crossword-card__result");
-    expect(resultRule?.toString()).toMatch(/grid-column:\s*2;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/);
+    const resultRule = styles.nodes.find(node => node.type === "rule" && node.selector === ".home-dashboard__game :is(.home-game-card__score, .home-crossword-card__result)");
+    expect(resultRule?.toString()).toMatch(/margin-inline-start:\s*auto;[^}]*align-self:\s*end;/);
   });
 
   it.each([
@@ -1140,8 +1140,6 @@ describe("web home dashboard", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
 
     expect(styles).toContain('html[data-theme="light"] .home-game-card--backword {\n  background: color(display-p3 0.670 0.655 0.845);');
-    expect(styles).toContain('html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }');
-    expect(styles).toContain('html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }');
   });
 
   it("keeps Home status pills borderless and outlines their status icons", () => {

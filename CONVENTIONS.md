@@ -1154,8 +1154,7 @@ all widths, including loading placeholders and the unavailable Word of the Day.
 At widths of 540px and below, Word of the Day comes first, followed by Decifr
 (when available), Backword, Quick Crossword, Archive, Midword, Anagram, and
 Pro Crossword in one column. The title or logo sits at the top of the
-leading side, with the issue number and earned score underneath when
-available. The visible logo and title edges align with the issue number.
+leading side, with the issue number underneath when available. The visible logo and title edges align with the issue number.
 Status and streak use the same vertical footer group as wider cards, and crossword grid size or
 final points share that row beside the trailing preview.
 Archive matches the compact Word of the Day card’s 95px height. Loading
@@ -2141,12 +2140,23 @@ score, including zero. The locked Pro card shows dimensions. On iOS, cards ask
 `HomeViewModel` to refresh the saved `UserProgress` when they appear, and Pro
 Crossword uses `UserStats.currentStreak(isWeekly: true)` for its streak.
 
-iOS Home earned-points numbers are white in Light Mode, including on cards
+iOS and web Home earned-points numbers are white in Light Mode, including on cards
 that force a dark palette internally. Dark Mode retains each card's existing
 score foreground, except Anagram uses its cream Home foreground. Anagram
 uses brown ink in Light Mode for points and the denominator at 70% opacity. Other denominators
 keep their original card colour at 70% opacity in both appearances. A perfect
 score uses the same palette as other scores.
+
+Web points share the native footer placement at every width: trailing beside
+status, wrapping to a trailing-aligned row below when necessary. The 24px
+number and 12px denominator are vertically centred with a 4px gap. Backword's
+Light Mode denominator uses Decifr ink; its Dark Mode denominator and both
+crosswords use dark primary text. Decifr and Midword use Decifr ink for the
+Dark Mode number and the denominator in both themes. Perfect scores retain
+the same colours as other scores. Compact cards leave 12px between their
+leading content and preview. Points numbers trim Outfit's 0.13em baseline
+space with unit line height. Grid dimensions use unit line height without a
+negative bottom margin, which would drop these smaller labels below the preview.
 
 The Backword card shows its score once `BackwordProgress.isComplete`, because
 Backword awards points at the end of a game. Its completed word or guess

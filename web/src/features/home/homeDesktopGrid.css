@@ -6,6 +6,8 @@
 .home-dashboard__games-grid {
   --home-card-focus: var(--app-text-primary);
   --home-card-issue-foreground: #eeeeee;
+  --home-card-score-foreground: #eeeeee;
+  --home-card-score-maximum-foreground: #eeeeee;
 }
 
 .home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive) {
@@ -32,6 +34,17 @@
 .home-dashboard__games-grid .home-game-card--midword { --home-card-issue-foreground: var(--midword-home-foreground); }
 .home-dashboard__games-grid .home-game-card--anagram { --home-card-issue-foreground: var(--anagram-home-card-foreground); }
 .home-dashboard__games-grid .weekly-card { --home-card-issue-foreground: color(srgb 0.92 0.72 0.22); }
+html[data-theme="light"] .home-dashboard__games-grid { --home-card-score-foreground: #ffffff; }
+.home-dashboard__games-grid :is(.home-game-card--decifr, .home-game-card--midword) {
+  --home-card-score-foreground: #231735;
+  --home-card-score-maximum-foreground: #231735;
+}
+html[data-theme="light"] .home-dashboard__games-grid :is(.home-game-card--decifr, .home-game-card--midword) { --home-card-score-foreground: #ffffff; }
+html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword { --home-card-score-maximum-foreground: #231735; }
+.home-dashboard__games-grid .home-game-card--anagram {
+  --home-card-score-foreground: var(--anagram-home-card-foreground);
+  --home-card-score-maximum-foreground: var(--anagram-home-card-foreground);
+}
 html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { color: var(--anagram-home-card-foreground); }
 
 .home-dashboard__game :is(.home-game-card__identity, .weekly-card__identity, .anagram-home-card__identity, .midword-home-card__identity):not(.home-archive-card__identity) {
@@ -80,12 +93,15 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
 }
 
 .home-dashboard__game :is(.home-game-card__details, .weekly-card__details, .anagram-home-card__details, .midword-home-card__details) {
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
-  gap: 5px;
+  gap: 4px;
 }
 .home-game-card__badges {
   display: flex;
+  order: -1;
+  flex: none;
   grid-area: badges;
   grid-column: 1;
   grid-row: 1;
@@ -99,24 +115,29 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
   flex: none;
   align-self: start;
 }
-.home-dashboard__game .home-game-card__score { grid-column: 2; white-space: nowrap; }
-.home-dashboard__game .home-crossword-card__result {
-  grid-column: 2;
-  grid-row: 1;
+.home-dashboard__game :is(.home-game-card__score, .home-crossword-card__result) {
+  flex: none;
+  margin-inline-start: auto;
   align-self: end;
-  justify-self: end;
   white-space: nowrap;
 }
-.home-dashboard__games-grid .home-dashboard__game .home-game-card__score strong { font-size: 19px; }
-.home-dashboard__games-grid .home-dashboard__game :is(.home-game-card__score strong, .home-game-card__score small) {
-  color: inherit;
+.home-dashboard__games-grid .home-dashboard__game .home-game-card__score {
+  gap: 4px;
+  align-items: center;
+}
+.home-dashboard__games-grid .home-dashboard__game .home-game-card__score strong {
+  color: var(--home-card-score-foreground);
+  font-size: 24px;
+  opacity: 1;
+}
+.home-dashboard__games-grid .home-dashboard__game .home-game-card__score small {
+  color: color-mix(in srgb, var(--home-card-score-maximum-foreground) 70%, transparent);
   opacity: 1;
 }
 .home-dashboard__games-grid .home-dashboard__game .home-game-card__issue {
   color: color-mix(in srgb, var(--home-card-issue-foreground) 58%, transparent);
   opacity: 1;
 }
-html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .home-game-card__score.is-perfect strong { color: inherit; }
 .home-dashboard__games-grid .home-dashboard__game :is(.home-status, .home-game-card__streak) {
   color: var(--home-card-badge-foreground);
   background: color-mix(in srgb, var(--home-card-badge-tint) 12%, transparent);
@@ -247,34 +268,27 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .
 @media (width <= 540px) {
   .home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive) {
     padding: 12px;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, min(42%, 184px));
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(42%, 184px));
     grid-template-areas:
-      "identity identity preview"
-      "score score preview"
-      "badges size preview";
-    grid-template-rows: auto 1fr auto;
-    gap: 4px 6px;
+      "identity preview"
+      "details preview";
+    grid-template-rows: auto 1fr;
+    gap: 4px 12px;
   }
   .home-dashboard__game :is(.home-game-card__identity, .weekly-card__identity, .anagram-home-card__identity, .midword-home-card__identity):not(.home-archive-card__identity) {
     align-self: start;
   }
-  .home-dashboard__game :is(.home-game-card__details, .weekly-card__details, .anagram-home-card__details, .midword-home-card__details) {
-    display: contents;
-  }
-  .home-dashboard__game .home-game-card__score {
-    grid-area: score;
-    align-self: start;
-    justify-self: start;
-  }
-  .home-game-card__badges {
-    grid-area: badges;
-  }
-  .home-dashboard__game .home-crossword-card__result {
-    grid-area: size;
-    margin-inline-end: 6px;
-  }
   .home-crossword-card__result .home-crossword-card__size {
+    display: block;
     font-size: .75rem;
+    line-height: 1;
+    margin-block-end: 0;
+  }
+  /* Trim only the larger points number; the compact dimensions need no offset. */
+  .home-dashboard__game .home-game-card__score strong {
+    display: block;
+    line-height: 1;
+    margin-block-end: -.13em;
   }
   .home-game-preview--decifr .home-game-preview__board { width: min(100%, 104px); }
 }
