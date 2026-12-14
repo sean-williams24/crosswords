@@ -53,4 +53,33 @@ describe("HomeGameBadges", () => {
     expect(badgeRules[0].get("gap")).toBe("4px");
     for (const rule of badgeRules.slice(1)) expect(rule.has("gap")).toBe(false);
   });
+
+  it("keeps titles at the top and moves narrow tall-card streaks beside the issue", () => {
+    const styles = parse(readFileSync("src/features/home/homeDesktopGrid.css", "utf8"));
+    const tall = styles.nodes.find(node => node.type === "atrule" && node.params === "(width > 540px)");
+    expect(tall?.toString()).toContain('grid-template-areas: "identity streak" "issue issue" "preview preview" "details details";');
+    expect(tall?.toString()).toMatch(/\.home-game-card__heading > :not\(\.home-game-card__issue\)\s*\{\s*grid-area: identity;\s*align-self: start;/);
+    expect(tall?.toString()).toMatch(/\.home-dashboard__game \.home-game-card__issue\s*\{\s*grid-area: issue;\s*align-self: center;/);
+    expect(tall?.toString()).toMatch(/\.home-dashboard__game \.home-game-card__streak\s*\{\s*grid-area: streak;/);
+    const narrow = styles.nodes.find(node => node.type === "atrule" && node.params === "(540px < width <= 800px)");
+    expect(narrow?.toString()).toContain('grid-template-areas: "identity identity" "issue streak" "preview preview" "details details";');
+    expect(narrow?.toString()).toContain("grid-template-rows: max-content 34px var(--home-card-preview-height) minmax(36px, 1fr);");
+    expect(narrow?.toString()).toMatch(/\.home-dashboard__game :is\(\.home-game-card__issue, \.home-game-card__streak\)\s*\{\s*align-self: end;/);
+    expect(narrow?.toString()).not.toContain("padding-block-start");
+  });
+
+  it("gives the issue label and lowered streak the same gap above the preview", () => {
+    const styles = parse(readFileSync("src/features/home/homeDesktopGrid.css", "utf8"));
+    const tall = styles.nodes.find(node => node.type === "atrule" && node.params === "(width > 540px)");
+    const narrow = styles.nodes.find(node => node.type === "atrule" && node.params === "(540px < width <= 800px)");
+    expect(tall?.toString()).toContain("row-gap: 4px;");
+    if (narrow?.type !== "atrule") throw new Error("Missing narrow card layout");
+    const alignment = new Map<string, string>();
+    narrow.walkRules(".home-dashboard__game :is(.home-game-card__issue, .home-game-card__streak)", rule => {
+      rule.walkDecls(({ prop, value }) => { alignment.set(prop, value); });
+    });
+    expect(alignment.get("align-self")).toBe("end");
+    expect(alignment.has("margin-bottom")).toBe(false);
+    expect(alignment.has("transform")).toBe(false);
+  });
 });

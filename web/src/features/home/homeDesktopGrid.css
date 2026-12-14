@@ -4,6 +4,7 @@
 .home-dashboard__game--unavailable { pointer-events: none; }
 
 .home-dashboard__games-grid {
+  --home-card-preview-height: 120px;
   --home-card-focus: var(--app-text-primary);
   --home-card-issue-foreground: #eeeeee;
   --home-card-score-foreground: #eeeeee;
@@ -153,6 +154,10 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
   --preview-columns: 5;
   --preview-cell-radius: 3px;
   display: grid;
+  width: 100%;
+  height: var(--home-card-preview-height);
+  min-width: 0;
+  align-self: center;
   grid-area: preview;
   place-items: center;
   padding: 8px;
@@ -169,6 +174,7 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
 :is(.home-game-preview--crossword, .home-game-preview--weekly) {
   --preview-tint: #6b6b6b;
   --preview-ink: #eee;
+  --preview-surface: color-mix(in srgb, var(--preview-tint) 10%, black);
 }
 .home-game-preview--decifr { --preview-columns: 6; }
 .home-game-preview--anagram { --preview-columns: 7; }
@@ -198,7 +204,18 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
 }
 :is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell {
   position: relative;
-  border-radius: 1px;
+  border-color: color-mix(in srgb, var(--preview-tint) 35%, transparent);
+  border-radius: 2px;
+  background: black;
+}
+:is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell[data-fill] {
+  border-color: color-mix(in srgb, var(--preview-tint) 85%, transparent);
+}
+:is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell[data-fill="shaded"] {
+  background: color-mix(in srgb, var(--preview-tint) 25%, var(--preview-surface));
+}
+:is(.home-game-preview--crossword, .home-game-preview--weekly) .home-game-preview__cell[data-fill="highlight"] {
+  background: var(--preview-tint);
 }
 .home-game-preview__clue-number {
   position: absolute;
@@ -304,13 +321,64 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--anagram { 
 
 @media (width > 540px) {
   .home-dashboard__content { width: min(100% - 48px, 804px); }
-  .home-dashboard__daily-layout { --home-game-row-height: 276px; }
+  .home-dashboard__daily-layout { --home-game-row-height: 304px; }
+  .home-dashboard__games-grid { --home-card-preview-height: 156px; }
+  .home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive) {
+    grid-template-areas: "identity streak" "issue issue" "preview preview" "details details";
+    grid-template-rows: max-content 26px var(--home-card-preview-height) minmax(36px, 1fr);
+    row-gap: 4px;
+  }
+  /* Share the card's rows so the streak can move beside the issue number. */
+  .home-dashboard__game :is(.home-game-card__identity, .weekly-card__identity, .anagram-home-card__identity, .midword-home-card__identity):not(.home-archive-card__identity),
+  .home-dashboard__game .home-game-card__heading,
+  .home-dashboard__game :is(.home-game-card__details, .weekly-card__details, .anagram-home-card__details, .midword-home-card__details),
+  .home-dashboard__game .home-game-card__badges {
+    display: contents;
+  }
+  .home-dashboard__game .home-game-card__heading > :not(.home-game-card__issue) {
+    grid-area: identity;
+    align-self: start;
+    justify-self: start;
+  }
+  .home-dashboard__game .home-game-card__issue {
+    grid-area: issue;
+    align-self: center;
+    justify-self: start;
+  }
+  .home-dashboard__game .home-game-card__streak {
+    grid-area: streak;
+    align-self: start;
+    justify-self: end;
+  }
+  .home-dashboard__game .home-status {
+    grid-area: details;
+    grid-column: 1;
+    align-self: end;
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .home-dashboard__game :is(.home-game-card__score, .home-crossword-card__result) {
+    grid-area: details;
+    grid-column: 2;
+    justify-self: end;
+  }
   .home-dashboard__daily-layout,
   .home-dashboard__games-grid { gap: 16px; }
   .home-dashboard__content .wotd-detail {
     padding: 24px;
     gap: 24px;
     overflow-wrap: anywhere;
+  }
+}
+
+@media (540px < width <= 800px) {
+  .home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive) {
+    grid-template-areas: "identity identity" "issue streak" "preview preview" "details details";
+    grid-template-rows: max-content 34px var(--home-card-preview-height) minmax(36px, 1fr);
+  }
+  .home-dashboard__game :is(.home-game-card__issue, .home-game-card__streak) {
+    align-self: end;
   }
 }
 

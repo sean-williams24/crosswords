@@ -617,11 +617,11 @@ describe("web home dashboard", () => {
 
     expect(previewDisplayRules).toEqual([[undefined, "grid"]]);
     const detailedLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width > 540px)");
-    expect(detailedLayout?.toString()).toContain("--home-game-row-height: 276px;");
+    expect(detailedLayout?.toString()).toContain("--home-game-row-height: 304px;");
     expect(styles.toString()).toContain('grid-template-areas: "identity identity" "preview preview" "details details";');
   });
 
-  it("keeps every title above the preview with streaks grouped in the footer", () => {
+  it("keeps every title above the preview and wraps crossword titles between words", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     const titleSelector = ".home-game-card__heading > :is(.home-game-card--crossword .home-game-card__title, .weekly-card__title)";
     const titleRule = styles.nodes.find(node => node.type === "rule" && node.selector === titleSelector);
@@ -710,6 +710,7 @@ describe("web home dashboard", () => {
     styles.walkRules(/img|__logo|__identity|__title/, rule => {
       if (rule.parent?.type === "atrule" && (rule.parent.params.startsWith("(max-width:") || rule.parent.params === "(540px < width <= 680px)")) return;
       rule.walkDecls(/^(?:display|font(?:-.+)?|letter-spacing|text-transform)$/, declaration => {
+        if (declaration.prop === "display" && declaration.value === "contents") return;
         if (declaration.prop === "font-size" && declaration.value === "22px" && rule.selectors.join(",") === ".home-game-card--decifr .home-game-card__title,.anagram-home-card__identity strong") return;
         expect.fail(`Desktop branding override: ${rule.selector} { ${declaration} }`);
       });

@@ -1112,7 +1112,7 @@ reserve the collapsed Word of the Day position.
 An unavailable Decifr puzzle retains a non-interactive slot at these widths.
 Anagram retains its slot while the issue number is unavailable.
 At 1136px and wider, the rows containing games match heights with a 304px
-minimum. Above 540px and below 1136px, the detailed game cards have a 276px
+minimum. Above 540px and below 1136px, the detailed game cards have a 304px
 minimum and the three-column grid is capped at 804px.
 The game cards use decorative board previews made from fixed sample cells
 independent of the day's puzzle and saved progress. Backword shows the PACKAGE clue, the
@@ -1124,6 +1124,10 @@ Quick and Pro Crossword number the starts of Across and Down entries in their
 sample grids, scanning left to right and top to bottom like the playable grids.
 Their preview panels, cells, and clue numbers use a shared greyscale palette
 on iOS and web in both appearances. The surrounding cards use their game colours.
+Web crossword previews match the native grey tint at 85% opacity for open-cell
+borders and 35% for black-cell borders, with 2px cell corners. Open cells use
+the tint at 25% over the dark panel, highlighted cells use the full tint, and
+black cells stay black. The panel uses the tint at 10% over black in both themes.
 On iOS, each preview clue number sits inside the cell's top-leading corner.
 Its font size and inset scale with the cell so two-digit numbers fit on compact cards.
 Midword uses the gameplay board layout with FLASH above the solved LIGHT row
@@ -1142,12 +1146,22 @@ Preview labels use 12px text with normal letter spacing; Backword's `Clue:`
 prefix shares its clue's colour and uses only the normal word space. Preview
 ink stays off-white in both themes, with Decifr feedback retaining its own ink.
 On wider screens, game
-branding and the issue number sit above the preview. Streak and status form a
-leading-aligned footer group, with the streak directly above status and a fixed
-4px gap independent of score height. Earned points sit at the trailing edge. Quick and Pro
+branding and the issue number sit above the preview. All six web preview panels
+fill their card's content width and use the same fixed height: 156px above
+540px and 120px in the compact layout. Heading, status, score, and streak content
+cannot stretch or shrink the panels. Detailed cards share separate title and
+issue rows. The title row fits its content rather than stretching or reserving
+blank height; the issue row is 26px. The footer has a 36px minimum and absorbs
+any spare card height below the preview. Positive streaks sit in the top trailing corner above 800px.
+Between 540px and 800px, the title keeps the full top row and the streak moves
+to the trailing edge of the issue row. This row grows to 34px, adding 8px of
+breathing room below the title. The issue label and lowered streak align
+at their bottom edges, sharing the same 4px gap above the preview panel.
+Status stays at
+the leading footer edge. Earned points sit at the trailing edge. Quick and Pro
 Crossword show the grid size at the trailing edge until a solve or give-up,
 then use that slot for the final points, including zero.
-Titles use the full heading width. Quick and Pro Crossword titles wrap only
+Quick and Pro Crossword titles wrap only
 between words at every width.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
@@ -1155,7 +1169,8 @@ At widths of 540px and below, Word of the Day comes first, followed by Decifr
 (when available), Backword, Quick Crossword, Archive, Midword, Anagram, and
 Pro Crossword in one column. The title or logo sits at the top of the
 leading side, with the issue number underneath when available. The visible logo and title edges align with the issue number.
-Status and streak use the same vertical footer group as wider cards, and crossword grid size or
+Status and streak form a leading-aligned vertical footer group with a fixed
+4px gap, and crossword grid size or
 final points share that row beside the trailing preview.
 Archive matches the compact Word of the Day card’s 95px height. Loading
 placeholders follow the same order.
@@ -1209,8 +1224,11 @@ appearance. Align the popover to the streak badge’s leading edge so its text
 extends into the card instead of past the screen edge, including in RTL layouts. Anagram's streak badge and game-opening button are separate controls.
 Web streak and status tags share 11px Outfit Black type, a 16px line height,
 5px vertical and 10px horizontal padding, 12px corners, and 13px icons.
-`HomeGameBadges` keeps them together in the footer on every card, including
-Pro Unlock. The streak uses Lucide's outline Flame SVG with `currentColor`,
+`HomeGameBadges` groups them in the markup on every card, including
+Pro Unlock. Compact cards keep both in the footer; detailed cards use
+`display: contents` on their heading and badge wrappers to place the title,
+issue, streak, status, and result in shared card grid rows.
+The streak uses Lucide's outline Flame SVG with `currentColor`,
 matching the count and status foreground. Its ISC license ships at `/licenses/lucide.txt`.
 Anagram's web flame inherits its count colour: brown ink in Light Mode
 and the shared off-white in Dark Mode.
