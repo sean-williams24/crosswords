@@ -24,19 +24,27 @@ describe("HomeGamePreview sizing", () => {
       expect(container.querySelector(`.home-game-preview--${game}`)).toHaveClass("home-game-preview");
       const panel = declarations(".home-game-preview");
       expect(panel.get("width")).toBe("100%");
+      expect(panel.get("box-sizing")).toBe("border-box");
       expect(panel.get("height")).toBe("var(--home-card-preview-height)");
-      expect(panel.get("align-self")).toBe("center");
+      expect(panel.get("align-self")).toBe("start");
       expect(declarations(".home-dashboard__games-grid").get("--home-card-preview-height")).toBe("120px");
       expect(declarations(".home-dashboard__games-grid", "(width > 540px)").get("--home-card-preview-height")).toBe("156px");
       const card = declarations('.home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive)', "(width > 540px)");
-      expect(card.get("grid-template-rows")).toBe("max-content 26px var(--home-card-preview-height) minmax(36px, 1fr)");
+      expect(card.get("grid-template-rows")).toBe("var(--home-card-title-height, 48px) 26px var(--home-card-preview-height) minmax(36px, 1fr)");
     }
   );
 });
 
-it("sizes detailed headings to their content and keeps spare height below the preview", () => {
+it("compensates for the Pro card border so preview widths and insets match other games", () => {
+  const selector = '.home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive)';
+  expect(declarations(".home-dashboard__games-grid .weekly-card").get("--home-card-border-width")).toBe("2px");
+  expect(declarations(selector).get("padding")).toBe("calc(14px - var(--home-card-border-width, 0px))");
+  expect(declarations(selector, "(width <= 540px)").get("padding")).toBe("calc(12px - var(--home-card-border-width, 0px))");
+});
+
+it("shares the measured title height across detailed cards and keeps spare height below the preview", () => {
   const card = declarations('.home-dashboard__games-grid :is(.home-game-card, .weekly-card):not(.home-game-card--archive)', "(width > 540px)");
-  expect(card.get("grid-template-rows")).toBe("max-content 26px var(--home-card-preview-height) minmax(36px, 1fr)");
+  expect(card.get("grid-template-rows")).toBe("var(--home-card-title-height, 48px) 26px var(--home-card-preview-height) minmax(36px, 1fr)");
   expect(card.get("row-gap")).toBe("4px");
 });
 

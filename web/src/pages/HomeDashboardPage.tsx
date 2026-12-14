@@ -20,6 +20,7 @@ import { crosswordDashboardStatus, weeklyCrosswordDashboardStatus } from "../fea
 import { createCrosswordStorage } from "../features/crossword/storage";
 import { DailyGameCard } from "../features/home/DailyGameCard";
 import { useHomeGameIssueNumbers } from "../features/home/useHomeGameIssueNumbers";
+import { useHomeCardPreviewAlignment } from "../features/home/useHomeCardPreviewAlignment";
 import { WordOfTheDayCard, type WordOfTheDayLoadState } from "../features/wotd/components/WordOfTheDayCard";
 import { Footer } from "../components/Footer";
 import { AuthButton } from "../features/auth/AuthButton";
@@ -59,6 +60,8 @@ function refreshHomeProgress(userId: string, key: string) {
 }
 
 export function HomeDashboardPage() {
+  const gamesGrid = useRef<HTMLDivElement>(null);
+  useHomeCardPreviewAlignment(gamesGrid);
   const navigate = useNavigate();
   const { entitlement, ready, user } = useAuth();
   const homeSyncKey = user ? homeSyncStorageKey(user) : null;
@@ -205,7 +208,7 @@ export function HomeDashboardPage() {
             className={isLoading ? "wotd-widget--preloading" : ""}
             onLoadStateChange={setWordOfTheDayState}
           />
-          <div className="home-dashboard__games-grid" onClickCapture={beginDailyGame}>
+          <div className="home-dashboard__games-grid" onClickCapture={beginDailyGame} ref={gamesGrid}>
             {isLoading ? (
               <>
                 <HomeDashboardLoadingCard variant="decifr" />

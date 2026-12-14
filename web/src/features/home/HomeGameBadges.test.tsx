@@ -63,7 +63,7 @@ describe("HomeGameBadges", () => {
     expect(tall?.toString()).toMatch(/\.home-dashboard__game \.home-game-card__streak\s*\{\s*grid-area: streak;/);
     const narrow = styles.nodes.find(node => node.type === "atrule" && node.params === "(540px < width <= 800px)");
     expect(narrow?.toString()).toContain('grid-template-areas: "identity identity" "issue streak" "preview preview" "details details";');
-    expect(narrow?.toString()).toContain("grid-template-rows: max-content 34px var(--home-card-preview-height) minmax(36px, 1fr);");
+    expect(narrow?.toString()).toContain("grid-template-rows: var(--home-card-title-height, 48px) 34px var(--home-card-preview-height) minmax(36px, 1fr);");
     expect(narrow?.toString()).toMatch(/\.home-dashboard__game :is\(\.home-game-card__issue, \.home-game-card__streak\)\s*\{\s*align-self: end;/);
     expect(narrow?.toString()).not.toContain("padding-block-start");
   });

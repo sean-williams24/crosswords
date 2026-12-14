@@ -1150,8 +1150,15 @@ branding and the issue number sit above the preview. All six web preview panels
 fill their card's content width and use the same fixed height: 156px above
 540px and 120px in the compact layout. Heading, status, score, and streak content
 cannot stretch or shrink the panels. Detailed cards share separate title and
-issue rows. The title row fits its content rather than stretching or reserving
-blank height; the issue row is 26px. The footer has a 36px minimum and absorbs
+issue rows. All six title rows share the tallest measured natural title height,
+including cards in separate rows. Measurement accounts for trimmed logo margins
+and updates as cards load, fonts change, and the viewport resizes. The shared
+height can shrink again; it does not stretch with the card. This keeps every
+preview at the same offset within its card. The issue row is 26px.
+The Pro card subtracts its two-point border from the shared card padding so
+its preview has the same width and inset as the five borderless cards.
+Compact previews align to the top of their grid area so taller footer content
+cannot shift their position. The footer has a 36px minimum and absorbs
 any spare card height below the preview. Positive streaks sit in the top trailing corner above 800px.
 Between 540px and 800px, the title keeps the full top row and the streak moves
 to the trailing edge of the issue row. This row grows to 34px, adding 8px of
