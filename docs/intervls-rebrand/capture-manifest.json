@@ -32,13 +32,13 @@
     {
       "key": "home",
       "file": "upload-ready/iphone-6.1-6.3/01-home-1206x2622.png",
-      "headline": "Four free daily games",
+      "headline": "Five free daily games",
       "width": 1206,
       "height": 2622,
       "source": "sources/home.png",
       "status": "ready_for_review",
-      "captured_at": "2026-11-04",
-      "source_sha256": "e513960a45961cce58a887196ffb11edb7f28594ce945e06d146c9866ee14af4"
+      "captured_at": "2026-12-13",
+      "source_sha256": "9a871cddbc8555ff5a24e78e22e1c799edebdc459cbc8614f91d2033e9d5caf8"
     },
     {
       "key": "ipad",
@@ -48,8 +48,8 @@
       "height": 2752,
       "source": "sources/ipad.png",
       "status": "ready_for_review",
-      "captured_at": "2026-11-04",
-      "source_sha256": "5ac0c7df27b382c95452ef21d35c6ea35bb6e8b74a2ac873b01e40b6bf1d8574"
+      "captured_at": "2026-12-13",
+      "source_sha256": "114aa0e53806418105c684383a4b7f07ccd8d72e549e0a0edc478752db427b1f"
     },
     {
       "key": "anagram",
@@ -86,6 +86,17 @@
       "height": 2622,
       "source": "sources/rating.png",
       "status": "awaiting_fresh_capture"
+    },
+    {
+      "key": "decifr",
+      "file": "upload-ready/iphone-6.1-6.3/10-decifr-1206x2622.png",
+      "headline": "Crack the six-letter word",
+      "width": 1206,
+      "height": 2622,
+      "source": "sources/decifr.png",
+      "status": "ready_for_review",
+      "captured_at": "2026-12-13",
+      "source_sha256": "2645145c502c080f99682f1e522f264e8f39b5d81da403ed93ead017d722551b"
     }
   ],
   "website_assets": [

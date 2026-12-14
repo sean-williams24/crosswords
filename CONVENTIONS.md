@@ -1126,7 +1126,12 @@ sample answer DECIFR. Three empty rows fade toward the top of the board. The det
 each game's background and the Pro Crossword border.
 Web Home card text titles, including Archive, use 16 CSS pixels at all widths.
 Archive uses the same icon at all widths.
-The preview panel uses a dark surface in both themes. On wider screens, game
+The preview panel uses a dark surface in both themes. Game preview labels and
+letters use Outfit Black, matching iOS's `AppFont.clueLabel`.
+Preview labels use 12px text with normal letter spacing; Backword's `Clue:`
+prefix shares its clue's colour and uses only the normal word space. Preview
+ink stays off-white in both themes, with Decifr feedback retaining its own ink.
+On wider screens, game
 branding and the issue number sit above the preview, with the streak beside
 the heading. Status and earned points appear in the footer. Quick and Pro
 Crossword show the grid size at the trailing edge until a solve or give-up,
@@ -2626,6 +2631,13 @@ same native iPhone dimensions, palette and 52px headline capital height.
 Each original screen is downsampled once with its aspect ratio retained;
 never regenerate the app UI or enlarge a smaller promotional composition.
 Make future copy/layout changes in the renderer and rerender from `sources/`.
+
+The current Intervls Home and Decifr refresh lives in `output/app-store/intervls/`,
+with reproducible `render-iphone.swift` and `render-ipad.swift` renderers there.
+Its December 2026 Home caption says “Five free daily games” to include Decifr;
+the iPad caption remains “Free daily word games / to challenge your mind”.
+Decifr uses `10-decifr-1206x2622.png`, preserving existing placement filenames.
+`docs/intervls-rebrand/capture-manifest.json` tracks these captures and review status.
 
 ## App Store Review Prompt
 

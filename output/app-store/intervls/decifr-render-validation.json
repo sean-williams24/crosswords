@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-13",
+  "width": 1206,
+  "height": 2622,
+  "source_width": 1170,
+  "source_height": 2532,
+  "source_sha256": "2645145c502c080f99682f1e522f264e8f39b5d81da403ed93ead017d722551b",
+  "export_sha256": "1d94c036e0ff1c225acc5211054bfec4cf520bcd91f829f11a0fcfab2ff9ddc7",
+  "source_bytes_preserved": true,
+  "master_matches_export": true,
+  "export_has_alpha": false,
+  "screen_scale": 0.7846153846153846,
+  "visual_review": "passed",
+  "export_profile": "sRGB",
+  "verification": "passed",
+  "focused_test": "AppStoreScreenshotAssetsTests.refreshedUpload",
+  "test_result": "passed"
+}

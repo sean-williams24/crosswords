@@ -102,7 +102,7 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .
 .home-game-preview {
   --preview-tint: var(--home-card-tint);
   --preview-surface: color-mix(in srgb, var(--preview-tint) 8%, black);
-  --preview-ink: color-mix(in srgb, var(--preview-tint) 36%, white);
+  --preview-ink: #efefef;
   --preview-columns: 5;
   --preview-cell-radius: 3px;
   display: grid;
@@ -113,6 +113,11 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .
   color: var(--preview-ink);
   background: var(--preview-surface);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+.home-game-preview :is(.home-game-preview__cell, .home-game-preview__clue-number, .bw-clue, .bw-letter-cell, .midword-prompt, .midword-letter-row > span) {
+  font-family: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: normal;
 }
 :is(.home-game-preview--crossword, .home-game-preview--weekly) {
   --preview-tint: #6b6b6b;
@@ -179,7 +184,8 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .
   justify-items: center;
   gap: 8px;
 }
-.home-game-preview--backword .bw-clue { margin: 0; font-size: .875rem; }
+.home-game-preview--backword .bw-clue { margin: 0; font-size: .75rem; }
+.home-game-preview--backword .bw-clue span { margin-right: 0; color: inherit; }
 .home-game-preview--backword .bw-guess-counter { width: min(100%, 104px); gap: 4px; }
 .home-game-preview--backword .bw-guess-counter span { min-width: 0; height: 6px; border-radius: 2px; }
 .home-game-preview--backword .bw-letter-row {
@@ -202,7 +208,7 @@ html[data-theme="light"] .home-dashboard__games-grid .home-game-card--backword .
   row-gap: 8px;
   font-family: var(--midword-font);
 }
-.home-game-preview--midword .midword-prompt { font-size: .875rem; line-height: 1.2; }
+.home-game-preview--midword .midword-prompt { font-size: .75rem; line-height: 1.2; }
 .home-game-preview--midword .midword-letter-row { width: min(100%, var(--midword-preview-row-width)); gap: 4px; }
 .home-game-preview--midword .midword-letter-row > span { border-radius: var(--preview-cell-radius); font-size: 1rem; }
 

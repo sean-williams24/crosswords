@@ -1,23 +1,34 @@
 # Intervls App Store artwork
 
-## iPhone Home — 4 November 2026
+Refreshed 13 December 2026 from the three supplied captures. Ready for review.
 
-[Upload PNG](upload-ready/iphone-6.1-6.3/01-home-1206x2622.png): **1206 × 2622**, opaque sRGB. Awaiting Sean’s review.
+| Placement | Upload PNG | Headline |
+| --- | --- | --- |
+| iPhone Home | [1206 × 2622 PNG](upload-ready/iphone-6.1-6.3/01-home-1206x2622.png) | Five free / daily games |
+| iPhone Decifr | [1206 × 2622 PNG](upload-ready/iphone-6.1-6.3/10-decifr-1206x2622.png) | Crack the six-letter word |
+| iPad Home | [2064 × 2752 PNG](upload-ready/ipad-13/05-ipad-2064x2752.png) | Free daily word games / to challenge your mind |
 
-Uses the supplied 1170 × 2532 Home capture unchanged in `sources/home.png`. The caption remains “Four free” / “daily games”, with the existing Outfit Bold typography, blue-to-navy background and matte black phone.
+Original captures are preserved byte-for-byte in `sources/`: Home and Decifr
+are 1170 × 2532; iPad is 2064 × 2752. Native Core Graphics renderers retain the
+approved blue-to-navy background, matte black devices and Outfit Bold headlines.
+Each screenshot is downsampled once, with its aspect ratio preserved. The iPad
+renderer masks the simulator resize handle over empty background in the corner.
+No image generation was used.
 
-Rendered with the native `../2026-10-19/render-iphone.swift` workflow, using a temporary copy with only the Home source entry changed to `source: "home.png", sourceWidth: 1170, sourceHeight: 2532`. Run that copy with this folder as its asset root and `home` as the selected key. The source is downsampled once at scale 918/1170; its aspect ratio is preserved. No image-generation tool was used.
+To reproduce from the repository root:
 
-`generated/home.png` is byte-identical to the upload PNG. `home-render-validation.json` records source/export hashes, dimensions and color checks. Native verification confirms the background, headline and phone frame are pixel-identical to the previous artwork outside the display. The PNG was visually inspected. No iOS builds or simulator checks were run.
+```sh
+swift output/app-store/intervls/render-iphone.swift "$PWD/output/app-store/intervls" home decifr
+swift output/app-store/intervls/render-ipad.swift "$PWD/output/app-store/intervls"
+```
 
-The historical October set is unchanged. iPhone Home and iPad Home have been refreshed here; other App Store placements remain pending review in `docs/intervls-rebrand/capture-manifest.json`.
+Each `generated/` master matches its upload PNG. The per-placement validation
+JSON files record dimensions, hashes, source preservation and visual review.
+`CrosswordsTests/AppStoreScreenshotAssetsTests.swift` checks export dimensions,
+opaque sRGB encoding, matching masters and manifest source hashes.
 
-## iPad Home — 4 November 2026
-
-[Upload PNG](upload-ready/ipad-13/05-ipad-2064x2752.png): **2064 × 2752**, opaque sRGB. Awaiting Sean’s review.
-
-The supplied full-resolution 2064 × 2752 capture is preserved unchanged in `sources/ipad.png`. The new artwork keeps the approved blue-to-navy gradient, matte black tablet, Outfit Bold font and device placement. Its headline uses the approved copy: “Free daily word games” / “to challenge your mind”.
-
-Rendered using a temporary copy of `../2026-10-19/render-ipad.swift` with only `captions` changed to `["Free daily word games", "to challenge your mind"]`, and this folder passed as the asset root. The screenshot is downsampled once to 1560 × 2080 with its aspect ratio retained. The existing corner mask removes the simulator resize handle from the exported composition; the original capture is untouched. No image-generation tool was used.
-
-`generated/ipad.png` is byte-identical to the upload PNG. `ipad-render-validation.json` records source/export hashes, dimensions, headline centering, removal of the simulator handle, and seven color checks. The background and tablet frame are pixel-identical to the historical artwork outside the screenshot and revised headline. The finished PNG was visually inspected. No iOS build or simulator checks were run.
+Previous November originals and exports are retained locally under the ignored
+`previous-exports/2026-11-04/` folder. The historical October set is unchanged.
+Other placements remain pending fresh captures in
+`docs/intervls-rebrand/capture-manifest.json`. No app build or simulator was run;
+these files have not been uploaded to App Store Connect or committed.
