@@ -3,7 +3,7 @@ import { CrosswordHomeCardResult } from "./CrosswordHomeCardResult";
 import { DashboardStatusLabel } from "./DashboardStatusLabel";
 import { HomeGameCardHeading } from "./HomeGameCardHeading";
 import { HomeGamePreview } from "./HomeGamePreview";
-import { HomeGameStreak } from "./HomeGameStreak";
+import { HomeGameBadges } from "./HomeGameBadges";
 import type { DashboardStatus } from "./backwordStatus";
 
 type WeeklyCrosswordHomeCardProps = {
@@ -21,7 +21,6 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
       className="weekly-card"
       to={isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword"}
     >
-      <HomeGameStreak streak={streak} unit="week" />
       <span className="weekly-card__identity">
         <HomeGameCardHeading issueNumber={issueNumber} issueClassName="weekly-card__issue">
           <span className="weekly-card__title">PRO CROSSWORD</span>
@@ -29,9 +28,9 @@ export function WeeklyCrosswordHomeCard({ isPro, issueNumber, score, status, str
       </span>
       <HomeGamePreview game="weekly" />
       <span className="weekly-card__details">
-        <span className="weekly-card__status">
+        <HomeGameBadges streak={streak} unit="week">
           {isPro ? <DashboardStatusLabel status={status} /> : <span className="home-status home-status--pro-only">Unlock</span>}
-        </span>
+        </HomeGameBadges>
         <CrosswordHomeCardResult score={isPro ? score : null} size="13×13" tone={status.tone} />
       </span>
     </Link>

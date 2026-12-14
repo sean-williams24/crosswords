@@ -1,4 +1,4 @@
-import { HomeGameStreak } from "./HomeGameStreak";
+import { HomeGameBadges } from "./HomeGameBadges";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { DashboardStatus } from "./backwordStatus";
@@ -36,7 +36,6 @@ export function DailyGameCard({
   const isCrossword = className === "home-game-card--crossword";
   return (
     <Link aria-label={issueNumber === null ? title : `${title}, issue #${issueNumber}`} className={`home-game-card ${className}`} to={destination}>
-      <HomeGameStreak streak={streak} />
       <div className="home-game-card__identity">
         <HomeGameCardHeading issueNumber={issueNumber}>
           {children ?? <span className="home-game-card__title">{title}</span>}
@@ -49,7 +48,9 @@ export function DailyGameCard({
             {score !== null && score !== undefined ? <HomeGameScore score={score} /> : null}
           </div>
         ) : null}
-        <DashboardStatusLabel status={status} />
+        <HomeGameBadges streak={streak}>
+          <DashboardStatusLabel status={status} />
+        </HomeGameBadges>
         {isCrossword ? <CrosswordHomeCardResult score={score} size={description} tone={status.tone} />
           : description ? <p className="home-game-card__description">{description}</p> : null}
       </div>

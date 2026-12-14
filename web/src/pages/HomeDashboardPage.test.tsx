@@ -336,7 +336,7 @@ describe("web home dashboard", () => {
     const { container } = renderDashboard();
     for (const selector of [".home-game-card--backword", ".home-game-card--crossword", ".home-game-card--anagram", ".home-game-card--midword", ".weekly-card"]) {
       const card = container.querySelector(selector)!;
-      const streak = card.querySelector(":scope > .home-game-card__streak");
+      const streak = card.querySelector(".home-game-card__badges > .home-game-card__streak");
       expect(streak).toBeNull();
       expect(card.querySelector("[class$='__identity'] .home-game-card__streak")).toBeNull();
       expect(card.querySelector("[class$='__details'] .home-game-card__streak")).toBeNull();
@@ -359,8 +359,8 @@ describe("web home dashboard", () => {
     const archiveDate = localDateOffset(today, -1);
     midwordStorage.saveProgress({ ...emptyMidwordProgress(archiveDate), guesses: ["NOTE"], outcome: "won", completedAt: new Date().toISOString(), releaseDateScore: 0 });
     const { container } = renderDashboard();
-    expect(container.querySelector(".home-game-card--backword > .home-game-card__streak")).toHaveTextContent("2");
-    expect(container.querySelector(".home-game-card--midword > .home-game-card__streak")).toHaveTextContent("1");
+    expect(container.querySelector(".home-game-card--backword .home-game-card__badges > .home-game-card__streak")).toHaveTextContent("2");
+    expect(container.querySelector(".home-game-card--midword .home-game-card__badges > .home-game-card__streak")).toHaveTextContent("1");
   });
 
   it("syncs every account game after sign-in and refreshes the home cards", async () => {
@@ -401,7 +401,7 @@ describe("web home dashboard", () => {
     ]);
     expect(await screen.findByLabelText("Status: 2 guesses")).toBeInTheDocument();
     const backwordCard = screen.getAllByRole("link").find((link) => link.getAttribute("href") === "/backword")!;
-    expect(backwordCard.querySelector(":scope > .home-game-card__streak")).toHaveTextContent("1");
+    expect(backwordCard.querySelector(".home-game-card__badges > .home-game-card__streak")).toHaveTextContent("1");
   });
 
   it("animates the rating bar as a sync indicator until Home progress is refreshed", async () => {
@@ -618,27 +618,16 @@ describe("web home dashboard", () => {
     expect(previewDisplayRules).toEqual([[undefined, "grid"]]);
     const detailedLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width > 540px)");
     expect(detailedLayout?.toString()).toContain("--home-game-row-height: 276px;");
-    expect(styles.toString()).toContain('grid-template-areas: "identity streak" "preview preview" "details details";');
+    expect(styles.toString()).toContain('grid-template-areas: "identity identity" "preview preview" "details details";');
   });
 
-  it("gives titles the full heading width when narrow detailed cards show a streak", () => {
-    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
-    const narrowLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(540px < width <= 680px)");
-
-    expect(narrowLayout?.toString()).toMatch(/:has\(> \.home-game-card__streak\)\s*\{[^}]*grid-template-areas:\s*"identity" "preview" "details";/);
-    expect(narrowLayout?.toString()).toMatch(/\.home-game-card__streak\s*\{\s*grid-area:\s*identity;\s*align-self:\s*end;/);
-  });
-
-  it("wraps crossword titles only between words and gives them the full heading width above the streak", () => {
+  it("keeps every title above the preview with streaks grouped in the footer", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     const titleSelector = ".home-game-card__heading > :is(.home-game-card--crossword .home-game-card__title, .weekly-card__title)";
     const titleRule = styles.nodes.find(node => node.type === "rule" && node.selector === titleSelector);
     expect(titleRule?.toString()).toContain("overflow-wrap: normal;");
-
-    const wideLayout = styles.nodes.find(node => node.type === "atrule" && node.params === "(width > 680px)");
-    const crosswordCards = ":is(.home-game-card--crossword, .weekly-card)";
-    expect(wideLayout?.toString()).toContain(`${crosswordCards}:has(> .home-game-card__streak) {\n    grid-template-areas: "identity identity" "preview preview" "details details";`);
-    expect(wideLayout?.toString()).toContain(`${crosswordCards} > .home-game-card__streak {\n    grid-area: identity;\n    align-self: end;`);
+    expect(styles.toString()).not.toContain("grid-area: identity;\n    align-self: end;");
+    expect(styles.toString()).toContain('grid-template-areas: "identity identity" "preview preview" "details details";');
   });
 
   it("moves the crosswords and Archive below full-width WOTD when expanded on wide desktops", () => {
@@ -726,10 +715,10 @@ describe("web home dashboard", () => {
     });
   });
 
-  it("uses 16px for every Home card text title across breakpoints", () => {
+  it("uses matching 22px Decifr and Anagram Home card text titles across breakpoints", () => {
     const selectors = [".home-game-card__title", ".weekly-card__title", ".anagram-home-card__identity strong"];
     const titleSizes: { selectors: string[]; size: string }[] = [];
-    for (const stylesheet of ["src/styles.css", "src/features/home/homeDesktopGrid.css"]) {
+    for (const stylesheet of ["src/styles.css", "src/features/sixLetter/sixLetter.css", "src/features/home/homeDesktopGrid.css"]) {
       const styles = parse(readFileSync(resolve(process.cwd(), stylesheet), "utf8"));
       styles.walkRules(rule => {
         if (!selectors.some(selector => rule.selector.includes(selector))) return;
@@ -739,7 +728,35 @@ describe("web home dashboard", () => {
         });
       });
     }
-    expect(titleSizes).toEqual([{ selectors, size: "16px" }]);
+    expect(titleSizes).toEqual([
+      { selectors, size: "16px" },
+      { selectors: [".home-game-card--decifr .home-game-card__title", ".anagram-home-card__identity strong"], size: "22px" }
+    ]);
+  });
+
+  it.each([false, true])("matches the iOS Decifr Home title ink and tracking (puzzle available: %s)", available => {
+    testDecifr.hasPuzzle = available;
+    const { container } = renderDashboard();
+    expect(container.querySelector(".home-game-card--decifr .home-game-card__title")).toHaveTextContent("Decifr");
+
+    const nativeCard = readFileSync(resolve(process.cwd(), "../Backword/Views/HomeScreen/DecifrHomeCard.swift"), "utf8");
+    const nativeTheme = readFileSync(resolve(process.cwd(), "../Backword/Theme/AppTheme.swift"), "utf8");
+    const tracking = nativeCard.match(/\.tracking\((\d+)\)/)![1];
+    expect(nativeCard).toContain(".foregroundStyle(Color.decifrOnRightPlace)");
+    const nativeInk = nativeTheme.match(/static let decifrOnRightPlace = Color\(red: (\d+) \/ 255, green: (\d+) \/ 255, blue: (\d+) \/ 255\)/)!;
+    const hex = "#" + nativeInk.slice(1).map(channel => Number(channel).toString(16).padStart(2, "0")).join("");
+    const styles = parse(readFileSync(resolve(process.cwd(), "src/features/sixLetter/sixLetter.css"), "utf8"));
+    const title = new Map<string, string>();
+    styles.walkRules(".home-game-card--decifr .home-game-card__title", rule => {
+      expect(rule.parent?.type).toBe("root");
+      rule.walkDecls(({ prop, value }) => { title.set(prop, value); });
+    });
+    expect(title.get("letter-spacing")).toBe(`${tracking}px`);
+    expect(title.get("color")).toBe("var(--home-solved-foreground)");
+    styles.walkRules(".home-game-card--decifr", rule => {
+      const ink = rule.nodes.find(node => node.type === "decl" && node.prop === "--home-solved-foreground");
+      expect(ink?.type === "decl" && ink.value).toBe(hex);
+    });
   });
 
   it("renders six decorative previews without revealing the current Decifr answer", () => {
@@ -890,8 +907,8 @@ describe("web home dashboard", () => {
     const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
     const mobileLayout = styles.nodes.find((node) => node.type === "atrule" && node.params === "(width <= 540px)");
 
-    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity identity preview"\s*"score score score preview"\s*"status streak size preview";/);
-    expect(mobileLayout?.toString()).toMatch(/\.weekly-card__status\s*\{\s*grid-area:\s*status;/);
+    expect(mobileLayout?.toString()).toMatch(/grid-template-areas:\s*"identity identity preview"\s*"score score preview"\s*"badges size preview";/);
+    expect(mobileLayout?.toString()).toMatch(/\.home-game-card__badges\s*\{\s*grid-area:\s*badges;/);
     expect(mobileLayout?.toString()).toMatch(/\.home-crossword-card__result\s*\{\s*grid-area:\s*size;[^}]*margin-inline-end:\s*6px;/);
     expect(mobileLayout?.toString()).toContain(":not(.home-game-card--archive)");
   });
@@ -984,11 +1001,11 @@ describe("web home dashboard", () => {
     const proScore = proCard.querySelector(".weekly-card__details > .home-crossword-card__result > .home-game-card__score");
     expect(proScore).toHaveTextContent("3/ 5");
     expect(proScore).toHaveClass("home-game-card__score");
-    expect(proCard.querySelector(".weekly-card__details")?.querySelector(".weekly-card__status")).toHaveClass("weekly-card__status");
+    expect(proCard.querySelector(".weekly-card__details .home-game-card__badges .home-status")).toBeInTheDocument();
     expect(proCard.querySelector(".home-game-card__heading > .weekly-card__issue")).toBeInTheDocument();
-    expect(proCard.querySelector(":scope > .home-game-card__streak")).toBeInTheDocument();
+    expect(proCard.querySelector(".home-game-card__badges > .home-game-card__streak")).toBeInTheDocument();
     expect(within(proCard).queryByText("13×13")).not.toBeInTheDocument();
-    expect(proCard.querySelector(".weekly-card__details .home-game-card__streak")).not.toBeInTheDocument();
+    expect(proCard.querySelector(".weekly-card__details .home-game-card__streak")).toBeInTheDocument();
   });
 
   it("uses the menu upgrade treatment for the account link", () => {
@@ -1085,15 +1102,14 @@ describe("web home dashboard", () => {
 
   it("uses smaller iOS-style streak pills with flames matching the shared text colour", () => {
     const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
-    const streakRule = styles.match(/^\.home-game-card__streak\s*\{([^}]+)\}/m)![1];
-    expect(streakRule).toContain("min-height: 26px;");
-    expect(streakRule).toContain("padding: 4px 9px;");
-    expect(streakRule).toContain("border-radius: 999px;");
-    expect(streakRule).toContain("font-size: 11px;");
-    expect(streakRule).toContain("background: rgb(99 164 222 / 12%);");
+    const badgeRule = styles.match(/^\.home-status,\n\.home-game-card__streak\s*\{([^}]+)\}/m)![1];
+    expect(badgeRule).toContain("padding: 5px 10px;");
+    expect(badgeRule).toContain("border-radius: 12px;");
+    expect(badgeRule).toContain("font-size: 11px;");
+    expect(badgeRule).toContain("font-weight: 900;");
+    expect(badgeRule).toContain("line-height: 16px;");
+    expect(badgeRule).toContain("color: var(--home-card-badge-foreground);");
     expect(styles).toMatch(/\.home-game-card__streak-icon\s*\{[^}]*color:\s*currentColor;/);
-    expect(streakRule).toContain("color: var(--home-card-badge-foreground);");
-    expect(styles).not.toMatch(/html\[data-theme="light"\] \.home-game-card__streak\s*\{[^}]*border:\s*1px/);
   });
 
   it.each(["light", "dark"])("uses the iOS %s foreground for every Home card's status and streak", theme => {

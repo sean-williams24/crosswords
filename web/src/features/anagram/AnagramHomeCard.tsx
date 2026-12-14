@@ -1,4 +1,4 @@
-import { HomeGameStreak } from "../home/HomeGameStreak";
+import { HomeGameBadges } from "../home/HomeGameBadges";
 import { Link } from "react-router-dom";
 import { DashboardStatusLabel } from "../home/DashboardStatusLabel";
 import { HomeGameCardHeading } from "../home/HomeGameCardHeading";
@@ -10,7 +10,6 @@ export function AnagramHomeCard({ issueNumber, status, score, streak }: {
   issueNumber: number | null; status: DashboardStatus; score: number | null; streak: number;
 }) {
   return <Link aria-label={issueNumber === null ? "Anagram" : `Anagram, issue #${issueNumber}`} className="home-game-card home-game-card--anagram" to="/anagram">
-    <HomeGameStreak streak={streak} />
     <div className="anagram-home-card__identity">
       <HomeGameCardHeading issueNumber={issueNumber} issueClassName="anagram-home-card__issue">
         <strong>ANAGRAM</strong>
@@ -21,7 +20,9 @@ export function AnagramHomeCard({ issueNumber, status, score, streak }: {
       {score !== null ? <div className="home-game-card__stats anagram-home-card__stats">
         {score !== null ? <HomeGameScore score={score} /> : null}
       </div> : null}
-      <DashboardStatusLabel status={status} />
+      <HomeGameBadges streak={streak}>
+        <DashboardStatusLabel status={status} />
+      </HomeGameBadges>
     </div>
   </Link>;
 }

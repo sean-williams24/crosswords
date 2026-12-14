@@ -89,7 +89,7 @@ describe("AnagramHomeCard", () => {
     expect(letters.sort()).toEqual([..."ANAGRAM"].sort());
   });
 
-  it.each([0, 3])("keeps a %i-day streak at the card level and points with the bottom status", (streak) => {
+  it.each([0, 3])("keeps a %i-day streak above status alongside points in the footer", (streak) => {
     render(
       <MemoryRouter>
         <AnagramHomeCard
@@ -113,7 +113,7 @@ describe("AnagramHomeCard", () => {
     expect(within(stats as HTMLElement).getByText("4")).toBeInTheDocument();
     expect(within(stats as HTMLElement).queryByLabelText("3-day streak")).not.toBeInTheDocument();
     if (streak > 0) {
-      expect(within(card).getByLabelText(`${streak}-day streak`).parentElement).toBe(card);
+      expect(within(card).getByLabelText(`${streak}-day streak`).parentElement).toBe(card.querySelector(".home-game-card__badges"));
     } else {
       expect(card.querySelector(".home-game-card__streak")).not.toBeInTheDocument();
     }

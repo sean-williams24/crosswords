@@ -33,7 +33,7 @@ describe("DailyGameCard", () => {
   });
 
   it.each(["home-game-card--backword", "home-game-card--crossword"] as const)(
-    "keeps streak outside the centred status footer in %s",
+    "groups streak above status in the footer in %s",
     (className) => {
       render(
         <MemoryRouter>
@@ -58,8 +58,9 @@ describe("DailyGameCard", () => {
         expect(details.firstElementChild).toHaveClass("home-game-card__stats");
         expect(within(details.firstElementChild as HTMLElement).getByText("0")).toBeInTheDocument();
       }
-      expect(within(details).queryByLabelText("3-day streak")).not.toBeInTheDocument();
-      expect(within(card).getByLabelText("3-day streak").parentElement).toBe(card);
+      const streak = within(details).getByLabelText("3-day streak");
+      expect(streak.parentElement).toHaveClass("home-game-card__badges");
+      expect(streak.nextElementSibling).toBe(screen.getByLabelText("Status: In Progress"));
       expect(details.querySelector(".home-status")).toBe(screen.getByLabelText("Status: In Progress"));
     }
   );

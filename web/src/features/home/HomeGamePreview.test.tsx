@@ -6,15 +6,24 @@ import { HomeGamePreview } from "./HomeGamePreview";
 
 const styles = parse(readFileSync(resolve(process.cwd(), "src/features/home/homeDesktopGrid.css"), "utf8"));
 
-function declarations(selector: string) {
+function declarations(selector: string, media: string | null = null) {
   const values = new Map<string, string>();
   styles.walkRules(selector, (rule) => {
+    if (media === null && rule.parent?.type !== "root") return;
+    if (media !== null && (rule.parent?.type !== "atrule" || rule.parent.params !== media)) return;
     rule.walkDecls(({ prop, value }) => { values.set(prop, value); });
   });
   return values;
 }
 
 describe("HomeGamePreview typography", () => {
+  it("uses slightly smaller cell letters in Decifr and Backword previews at each breakpoint", () => {
+    expect(declarations(".home-game-preview--decifr .home-game-preview__cell").get("font-size")).toBe("13px");
+    expect(declarations(".home-game-preview--backword .bw-letter-cell").get("font-size")).toBe(".875rem");
+    const compactCells = ".home-game-preview--decifr .home-game-preview__cell,\n  .home-game-preview--backword .bw-letter-cell";
+    expect(declarations(compactCells, "(max-width: 480px)").get("font-size")).toBe(".6875rem");
+  });
+
   it.each(["decifr", "backword", "midword", "anagram", "crossword", "weekly"] as const)(
     "uses the native Outfit Black face for %s preview text",
     (game) => {

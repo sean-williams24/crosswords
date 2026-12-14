@@ -303,6 +303,11 @@
   color: var(--home-solved-foreground);
 }
 
+.home-game-card--decifr .home-game-card__title {
+  color: var(--home-solved-foreground);
+  letter-spacing: 3px;
+}
+
 .archive-entry-card--decifr {
   background: color-mix(in srgb, var(--app-surface) 85%, #9b80c7);
 }

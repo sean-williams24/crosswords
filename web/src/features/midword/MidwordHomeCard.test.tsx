@@ -66,13 +66,13 @@ describe("MidwordHomeCard", () => {
       .toBe(within(card).getByLabelText("Status: New"));
   });
 
-  it.each([0, 3])("keeps a %i-day streak outside the centred logo and footer", (streak) => {
+  it.each([0, 3])("keeps a %i-day streak above status in the footer", (streak) => {
     render(<MemoryRouter><MidwordHomeCard issueNumber={11} progress={emptyProgress("2026-10-11")} streak={streak} /></MemoryRouter>);
     const card = screen.getByRole("link", { name: "Midword, issue #11" });
     const badge = within(card).queryByLabelText(`${streak}-day streak`);
     if (streak > 0) {
       expect(badge).toHaveTextContent(String(streak));
-      expect(badge?.parentElement).toBe(card);
+      expect(badge?.parentElement).toBe(card.querySelector(".home-game-card__badges"));
     } else {
       expect(badge).not.toBeInTheDocument();
       expect(card.querySelector(".home-game-card__streak")).toBeNull();

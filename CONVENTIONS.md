@@ -493,6 +493,14 @@ Decifr's Home cards number each calendar day from its first release.
 December 7, 2026 is issue #1. The puzzle's release date supplies the number
 even from an offline cache, and a missed release leaves a gap in the sequence.
 
+Home issue labels on iOS and web use their card's native foreground at 58%
+opacity, independently of the title, score, and status tags. Backword and Quick
+Crossword keep the native dark primary (`#EEEEEE`) in both themes. Decifr uses
+its purple ink, Pro Crossword uses SolvedGold, and Midword and Anagram resolve
+their dedicated Home foreground for the current appearance. Web uses
+`--home-card-issue-foreground` and applies the 58% tint once, retaining full
+element opacity in compact and detailed cards.
+
 ## Midword
 
 Midword shows two words vertically. The player supplies one 3–6-letter word
@@ -1124,7 +1132,9 @@ past the tile row on wide cards and move inward to its edges as the card narrows
 Decifr uses the gameplay feedback for DIRECT, DEICER, and DECIFR against the
 sample answer DECIFR. Three empty rows fade toward the top of the board. The detailed cards use
 each game's background and the Pro Crossword border.
-Web Home card text titles, including Archive, use 16 CSS pixels at all widths.
+Web Home card text titles, including Archive, use 16 CSS pixels at all widths,
+except Decifr and Anagram share a slightly larger 22px title. Decifr retains
+iOS's 3px tracking and purple ink (`#231735`) in both themes.
 Archive uses the same icon at all widths.
 The preview panel uses a dark surface in both themes. Game preview labels and
 letters use Outfit Black, matching iOS's `AppFont.clueLabel`.
@@ -1132,14 +1142,13 @@ Preview labels use 12px text with normal letter spacing; Backword's `Clue:`
 prefix shares its clue's colour and uses only the normal word space. Preview
 ink stays off-white in both themes, with Decifr feedback retaining its own ink.
 On wider screens, game
-branding and the issue number sit above the preview, with the streak beside
-the heading. Status and earned points appear in the footer. Quick and Pro
+branding and the issue number sit above the preview. Streak and status form a
+leading-aligned footer group, with the streak directly above status and a fixed
+4px gap independent of score height. Earned points sit at the trailing edge. Quick and Pro
 Crossword show the grid size at the trailing edge until a solve or give-up,
-then use that slot for the final points, including zero. Above 540px through
-680px, the streak sits beside the issue label so the title can use the full
-card width.
-On wider layouts, Quick and Pro Crossword also place the streak beside the
-issue label. Their titles wrap only between words at every width.
+then use that slot for the final points, including zero.
+Titles use the full heading width. Quick and Pro Crossword titles wrap only
+between words at every width.
 The game, Archive, and Word of the Day cards use a 6px outer corner radius at
 all widths, including loading placeholders and the unavailable Word of the Day.
 At widths of 540px and below, Word of the Day comes first, followed by Decifr
@@ -1147,7 +1156,7 @@ At widths of 540px and below, Word of the Day comes first, followed by Decifr
 Pro Crossword in one column. The title or logo sits at the top of the
 leading side, with the issue number and earned score underneath when
 available. The visible logo and title edges align with the issue number.
-Status and streak sit side by side at the bottom, and crossword grid size or
+Status and streak use the same vertical footer group as wider cards, and crossword grid size or
 final points share that row beside the trailing preview.
 Archive matches the compact Word of the Day card’s 95px height. Loading
 placeholders follow the same order.
@@ -1199,14 +1208,13 @@ use the bottom edge of their visible artwork. Tapping a streak badge
 shows a popover using the dark surface and its light primary text in either
 appearance. Align the popover to the streak badge’s leading edge so its text
 extends into the card instead of past the screen edge, including in RTL layouts. Anagram's streak badge and game-opening button are separate controls.
-Web badges share `HomeGameStreak`: a compact 26px
-pill, bold 11px count, Lucide's outline Flame SVG, and subtle tinted background.
-The flame uses `currentColor` for its stroke, retaining the orange default and
-game-specific CSS colours. Its ISC license ships at `/licenses/lucide.txt`.
-Backword's web streak flame is white in Light Mode and keeps the orange default
-in Dark Mode.
-Anagram's web flame inherits its count colour: near-black in Dark Mode
-and white in Light Mode, using the shared Anagram on-accent palette.
+Web streak and status tags share 11px Outfit Black type, a 16px line height,
+5px vertical and 10px horizontal padding, 12px corners, and 13px icons.
+`HomeGameBadges` keeps them together in the footer on every card, including
+Pro Unlock. The streak uses Lucide's outline Flame SVG with `currentColor`,
+matching the count and status foreground. Its ISC license ships at `/licenses/lucide.txt`.
+Anagram's web flame inherits its count colour: brown ink in Light Mode
+and the shared off-white in Dark Mode.
 They have no outline in either theme; game-specific count colours remain legible
 on Anagram, Midword, and Pro cards. Backword and Midword use the same account-scoped release-day
 statistics as their Stats screens. Weekly crossword counts consecutive release
@@ -1282,9 +1290,8 @@ Light Mode uses a flat, opaque pastel lavender, while Dark Mode keeps the
 existing darker purple. The card has no outline in either appearance.
 
 All iOS Home status backgrounds use the same 12% tint as their card's streak,
-regardless of state. Their text and icons are white in Light Mode and soft
-charcoal (`#1A1A1A`) in Dark Mode, except Anagram uses brown ink in Light Mode
-and cream in Dark Mode against its themed surface. Status and streak tags are borderless. Archive rows retain their
+regardless of state. Their text and icons are white in Light Mode and off-white
+(`#EFEFEF`) in Dark Mode, except Anagram uses brown ink in Light Mode. Status and streak tags are borderless. Archive rows retain their
 status colours. On web, status and streak pills remain borderless and status
 icons retain their outlines.
 

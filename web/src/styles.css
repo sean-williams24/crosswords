@@ -2044,21 +2044,24 @@ body {
 .home-game-card__score strong { color: var(--app-accent); font-size: 24px; font-weight: 700; }
 .home-game-card__score.is-perfect strong { color: var(--app-correct); }
 .home-game-card__score small { color: var(--app-text-secondary); font-size: 12px; font-weight: 700; }
-.home-game-card__streak { grid-area: streak; justify-self: end; align-self: start; display: inline-flex; min-height: 26px; padding: 4px 9px; align-items: center; gap: 4px; border: 0; border-radius: 999px; color: var(--home-card-badge-foreground); background: rgb(99 164 222 / 12%); font-family: "Outfit", sans-serif; font-size: 11px; font-weight: 900; line-height: 16px; white-space: nowrap; }
-.home-game-card__streak-icon { flex: none; width: 13px; height: 15px; color: currentColor; }
-.weekly-card .home-game-card__streak { background: rgb(var(--app-primary-rgb) / 10%); }
+.home-game-card__streak { grid-area: streak; justify-self: end; align-self: start; }
+.home-game-card__streak-icon { flex: none; width: 13px; height: 13px; color: currentColor; }
 
-.home-status {
+.home-status,
+.home-game-card__streak {
   display: inline-flex;
   gap: 4px;
   padding: 5px 10px;
   align-items: center;
+  border: 0;
   border-radius: 12px;
-  background: rgb(var(--app-primary-rgb) / 10%);
+  background: rgb(var(--app-primary-rgb) / 12%);
   color: var(--home-card-badge-foreground);
   font-family: "Outfit", sans-serif;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 900;
+  line-height: 16px;
+  white-space: nowrap;
 }
 .home-status__icon { display: grid; width: 13px; height: 13px; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; }
 .home-status--solved { background: color-mix(in srgb, var(--home-solved-foreground, var(--app-text-primary)) 12%, transparent); }
@@ -2455,7 +2458,6 @@ html[data-theme="light"] .home-game-card--backword {
   background: color(display-p3 0.670 0.655 0.845);
 }
 html[data-theme="light"] .home-game-card--backword .home-status:where(:not(.home-status--solved)) { background: rgb(255 255 255 / 10%); }
-html[data-theme="light"] .home-game-card--backword .home-game-card__issue,
 html[data-theme="light"] .home-game-card--backword .home-game-card__score small { color: rgb(255 255 255 / 58%); }
 html[data-theme="light"] .home-game-card--backword .home-game-card__score.is-perfect strong { color: #c6f6b5; }
 html[data-theme="light"] .home-game-card--crossword { background: var(--quick-crossword-gradient); }
