@@ -107,6 +107,8 @@
 		7DA93B8B0000000000000002 /* HomeGamePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000002 /* HomeGamePreview.swift */; };
 		7DA93B8B0000000000000003 /* HomeGamePreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000003 /* HomeGamePreviewCard.swift */; };
 		7DA93B8B0000000000000004 /* HomeGamePreviewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */; };
+		F7DA12140000000000000004 /* HomeGameDetailedCardHeading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DA12140000000000000003 /* HomeGameDetailedCardHeading.swift */; };
+		F7DA12140000000000000002 /* HomeGameDetailedHeadingLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DA12140000000000000001 /* HomeGameDetailedHeadingLayout.swift */; };
 		7DA93B8B0000000000000005 /* HomeGameLogoLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */; };
 		7DA93B8B0000000000000006 /* HomeGameCardResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000006 /* HomeGameCardResult.swift */; };
 		7DA93B8B0000000000000007 /* HomeGameCardHeading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA93B8A0000000000000007 /* HomeGameCardHeading.swift */; };
@@ -276,6 +278,7 @@
 		B77DC0300000000000000001 /* ../CrosswordsTests/LetterRowSizingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0300000000000000002 /* ../CrosswordsTests/LetterRowSizingTests.swift */; };
 		B77DC0400000000000000001 /* ../CrosswordsTests/HomeGameCardContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0400000000000000002 /* ../CrosswordsTests/HomeGameCardContentTests.swift */; };
 		B77DC0500000000000000001 /* ../CrosswordsTests/HomeGameCardLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0500000000000000002 /* ../CrosswordsTests/HomeGameCardLayoutTests.swift */; };
+		F7DA12140000000000000006 /* ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DA12140000000000000005 /* ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift */; };
 		B77DC0600000000000000001 /* ../CrosswordsTests/HomeGameCardFooterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0600000000000000002 /* ../CrosswordsTests/HomeGameCardFooterTests.swift */; };
 		B77DC0700000000000000001 /* ../CrosswordsTests/BackwordInstructionColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0700000000000000002 /* ../CrosswordsTests/BackwordInstructionColorTests.swift */; };
 		B77DC0800000000000000001 /* ../CrosswordsTests/MidwordDebugResetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77DC0800000000000000002 /* ../CrosswordsTests/MidwordDebugResetTests.swift */; };
@@ -452,6 +455,8 @@
 		7DA93B8A0000000000000002 /* HomeGamePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreview.swift; sourceTree = "<group>"; };
 		7DA93B8A0000000000000003 /* HomeGamePreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreviewCard.swift; sourceTree = "<group>"; };
 		7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGamePreviewLayout.swift; sourceTree = "<group>"; };
+		F7DA12140000000000000003 /* HomeGameDetailedCardHeading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameDetailedCardHeading.swift; sourceTree = "<group>"; };
+		F7DA12140000000000000001 /* HomeGameDetailedHeadingLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameDetailedHeadingLayout.swift; sourceTree = "<group>"; };
 		7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameLogoLayout.swift; sourceTree = "<group>"; };
 		7DA93B8A0000000000000006 /* HomeGameCardResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardResult.swift; sourceTree = "<group>"; };
 		7DA93B8A0000000000000007 /* HomeGameCardHeading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGameCardHeading.swift; sourceTree = "<group>"; };
@@ -621,6 +626,7 @@
 		B77DC0300000000000000002 /* ../CrosswordsTests/LetterRowSizingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/LetterRowSizingTests.swift; sourceTree = "<group>"; };
 		B77DC0400000000000000002 /* ../CrosswordsTests/HomeGameCardContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeGameCardContentTests.swift; sourceTree = "<group>"; };
 		B77DC0500000000000000002 /* ../CrosswordsTests/HomeGameCardLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeGameCardLayoutTests.swift; sourceTree = "<group>"; };
+		F7DA12140000000000000005 /* ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift; sourceTree = "<group>"; };
 		B77DC0600000000000000002 /* ../CrosswordsTests/HomeGameCardFooterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/HomeGameCardFooterTests.swift; sourceTree = "<group>"; };
 		B77DC0700000000000000002 /* ../CrosswordsTests/BackwordInstructionColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/BackwordInstructionColorTests.swift; sourceTree = "<group>"; };
 		B77DC0800000000000000002 /* ../CrosswordsTests/MidwordDebugResetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/MidwordDebugResetTests.swift; sourceTree = "<group>"; };
@@ -789,6 +795,7 @@
 				F4E000033017000000000001 /* ../CrosswordsTests/HomeGameCardsGridTests.swift */,
 				C04D00020000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift */,
 				B77DC0500000000000000002 /* ../CrosswordsTests/HomeGameCardLayoutTests.swift */,
+				F7DA12140000000000000005 /* ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift */,
 				F3A000073016000000000001 /* ../CrosswordsTests/HomeArchiveCardTests.swift */,
 				F3A000053016000000000001 /* ../CrosswordsTests/HomeDashboardViewTests.swift */,
 				B77DC0600000000000000002 /* ../CrosswordsTests/HomeGameCardFooterTests.swift */,
@@ -1025,6 +1032,8 @@
 				F4E000013017000000000001 /* HomeGameCardsGrid.swift */,
 				F10000000000000000000005 /* HomeGameCardLayout.swift */,
 				7DA93B8A0000000000000004 /* HomeGamePreviewLayout.swift */,
+				F7DA12140000000000000003 /* HomeGameDetailedCardHeading.swift */,
+				F7DA12140000000000000001 /* HomeGameDetailedHeadingLayout.swift */,
 				7DA93B8A0000000000000005 /* HomeGameLogoLayout.swift */,
 				7DA93B8A0000000000000006 /* HomeGameCardResult.swift */,
 				7DA93B8A0000000000000007 /* HomeGameCardHeading.swift */,
@@ -1398,6 +1407,7 @@
 				F4E000043017000000000001 /* ../CrosswordsTests/HomeGameCardsGridTests.swift in Sources */,
 				C04D00010000000000000001 /* ../CrosswordsTests/CompletedBackwordCardLayoutTests.swift in Sources */,
 				B77DC0500000000000000001 /* ../CrosswordsTests/HomeGameCardLayoutTests.swift in Sources */,
+				F7DA12140000000000000006 /* ../CrosswordsTests/HomeGameDetailedHeadingLayoutTests.swift in Sources */,
 				F3A000083016000000000001 /* ../CrosswordsTests/HomeArchiveCardTests.swift in Sources */,
 				F3A000063016000000000001 /* ../CrosswordsTests/HomeDashboardViewTests.swift in Sources */,
 				B77DC0600000000000000001 /* ../CrosswordsTests/HomeGameCardFooterTests.swift in Sources */,
@@ -1579,6 +1589,8 @@
 				F4E000023017000000000001 /* HomeGameCardsGrid.swift in Sources */,
 				F10000000000000000000006 /* HomeGameCardLayout.swift in Sources */,
 				7DA93B8B0000000000000004 /* HomeGamePreviewLayout.swift in Sources */,
+				F7DA12140000000000000004 /* HomeGameDetailedCardHeading.swift in Sources */,
+				F7DA12140000000000000002 /* HomeGameDetailedHeadingLayout.swift in Sources */,
 				7DA93B8B0000000000000005 /* HomeGameLogoLayout.swift in Sources */,
 				7DA93B8B0000000000000006 /* HomeGameCardResult.swift in Sources */,
 				7DA93B8B0000000000000007 /* HomeGameCardHeading.swift in Sources */,

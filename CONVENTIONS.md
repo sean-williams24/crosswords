@@ -1187,6 +1187,20 @@ or visible logo and issue number align above the footer. In the horizontal
 layout, a positive streak sits directly above the status at the leading edge.
 The two tags form one group with a fixed four-point gap on every game card,
 including completed cards. Score height cannot increase the gap between tags.
+Detailed iPad cards put a positive streak in the heading's trailing top corner
+when the title's natural width fits beside it. Otherwise the title keeps the
+full first row, and the streak moves beside the issue number. The lowered row
+keeps at least 12 points below the title; the issue label and streak share a
+bottom edge and the same four-point gap above the preview. The grid measures
+the natural height of all six headings and shares the tallest height across
+both rows, aligning every preview at the same offset within its card. This
+height can shrink again after a width or text-size change; the measuring copy
+always ignores the shared height. Titles stay at the top and issue labels at
+the bottom of this shared header. Every detailed preview fills the available
+content width with an uncompressed 180-point height. Backword completion
+details sit below the preview with the status and results, so completing a
+game cannot shift its preview. Spare card height stays below the preview. Horizontal and accessibility
+stacked cards retain their existing badge grouping.
 Status and earned points share the bottom row when they fit; otherwise points
 move onto a trailing-aligned row below the status. Streaks use the status tag's
 11-point type, caption2 icon, padding, and corner radius so their capsule heights

@@ -46,13 +46,25 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
     }
 
     private var verticalCard: some View {
-        VStack(alignment: .leading, spacing: AppLayout.homeGamePreviewSpacing) {
-            heading(alignment: .leading)
-            completionDetails()
-            HomeGamePreview(game: game, maximumBoardWidth: AppLayout.homeGamePreviewLargeBoardWidth)
-                .frame(height: AppLayout.homeGamePreviewLargeHeight)
-            Spacer(minLength: 0)
-            footer
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: AppLayout.homeGameDetailedIssuePreviewSpacing) {
+                HomeGameDetailedCardHeading(usesLogo: game == .backword || game == .midword) {
+                    identity()
+                } issue: {
+                    issue()
+                } streak: {
+                    streak()
+                }
+                HomeGamePreview(game: game, maximumBoardWidth: AppLayout.homeGamePreviewLargeBoardWidth)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: AppLayout.homeGamePreviewLargeHeight)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: AppLayout.homeGamePreviewSpacing)
+            VStack(alignment: .leading, spacing: AnagramHomeCardLayout.identitySpacing) {
+                completionDetails()
+                footer
+            }
         }
         .padding(.horizontal, AnagramHomeCardLayout.horizontalPadding)
         .padding(.vertical, AnagramHomeCardLayout.verticalPadding)
@@ -89,7 +101,9 @@ struct HomeGamePreviewCard<Identity: View, Issue: View, Status: View, Streak: Vi
 
     private var badges: some View {
         VStack(alignment: .leading, spacing: AppLayout.homeCardBadgeSpacing) {
-            streak()
+            if !usesVerticalPreview {
+                streak()
+            }
             status()
         }
         .fixedSize(horizontal: false, vertical: true)

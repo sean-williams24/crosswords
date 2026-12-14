@@ -296,6 +296,8 @@ struct AppLayout {
     static let midwordHomeCardLogoHeight: CGFloat = 40
     static let homeCardLetterCellSize: CGFloat = 32
     static let homeGameTitleIssueSpacing: CGFloat = 10
+    static let homeGameDetailedTitleStreakSpacing: CGFloat = 12
+    static let homeGameDetailedIssuePreviewSpacing: CGFloat = 4
     static let homeGamePreviewSpacing: CGFloat = 12
     static let homeGamePreviewInset: CGFloat = 7
     static let homeGamePreviewCornerRadius: CGFloat = 6

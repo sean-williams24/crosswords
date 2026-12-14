@@ -3,6 +3,7 @@ import SwiftUI
 /// Measures every card at its column width before assigning one shared height.
 struct HomeGameCardsGrid<Content: View>: View {
     @Environment(\.layoutDirection) private var layoutDirection
+    @State private var detailedHeadingHeight: CGFloat = 0
     var columns = 2
     let spacing: CGFloat
     @ViewBuilder var content: () -> Content
@@ -12,6 +13,10 @@ struct HomeGameCardsGrid<Content: View>: View {
             content()
         }
         .environment(\.homeCardFillsProposedHeight, true)
+        .environment(\.homeGameDetailedHeadingHeight, detailedHeadingHeight)
+        .onPreferenceChange(HomeGameDetailedHeadingHeightPreference.self) { height in
+            detailedHeadingHeight = height
+        }
     }
 }
 
