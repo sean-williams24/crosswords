@@ -74,11 +74,11 @@ export function SixLetterGame({ round, dispatch, inputBlocked, celebrating, onNe
 
   return (
     <section aria-label="Guess board" className="six-letter-layout">
-      <div className="game-title-spacing six-letter-intro">
-        <h1>Decifr</h1>
-        <p aria-live="polite">{subtitle}</p>
-      </div>
       <div className="six-letter-game-content" ref={gameContent}>
+        <div className="game-title-spacing six-letter-intro">
+          <h1>Decifr</h1>
+          <p aria-live="polite">{subtitle}</p>
+        </div>
         <div className="six-letter-play-area" ref={playArea} tabIndex={-1}>
           <div aria-label="Guesses used" className="bw-guess-counter six-letter-attempts" role="status">
             <p className="sr-only">{guessesUsed} of {attemptLimit} guesses used</p>

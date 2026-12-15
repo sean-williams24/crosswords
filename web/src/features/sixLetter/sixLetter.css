@@ -26,11 +26,12 @@
 }
 
 .six-letter-main {
-  width: calc(100% - 2 * var(--game-content-inset));
+  width: 100%;
   margin-inline: auto;
 }
 
 .six-letter-intro {
+  flex-shrink: 0;
   width: min(100%, 29rem);
   margin-inline: auto;
   margin-block-end: 1.25rem;
@@ -65,6 +66,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  padding-inline: var(--game-content-inset);
   padding-bottom: 2.375rem;
   overflow-y: auto;
   scroll-padding-bottom: 2.375rem;
@@ -79,7 +81,7 @@
 .six-letter-play-area:focus { outline: none; }
 
 .six-letter-controls {
-  width: min(100%, var(--bw-keyboard-max-width));
+  width: min(calc(100% - 2 * var(--game-content-inset)), var(--bw-keyboard-max-width));
   margin-inline: auto;
   padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
 }
@@ -288,7 +290,7 @@
 .six-letter-instructions-example .six-letter-cell { font-size: 1rem; }
 
 .six-letter-unavailable {
-  width: min(100%, 29rem);
+  width: min(calc(100% - 2 * var(--game-content-inset)), 29rem);
   margin: 4rem auto;
   color: var(--app-text-primary);
 }

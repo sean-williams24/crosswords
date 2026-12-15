@@ -71,12 +71,15 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   await user.click(keyboard.getByRole("button", { name: "Delete letter" }));
   await user.click(keyboard.getByRole("button", { name: /^R,/ }));
   await user.click(screen.getByRole("button", { name: "Submit" }));
-  expect(subtitle).toHaveTextContent("You found LETTER in 2 guesses.");
+  expect(subtitle).toHaveTextContent("You found LETTER in 2 guesses");
   expectGuessesUsed(2);
   expect(screen.queryByRole("group", { name: /^Current guess/ })).toBeNull();
 
   const scrollArea = screen.getByRole("list", { name: "Submitted guesses" })
     .closest(".six-letter-game-content") as HTMLDivElement;
+  expect(scrollArea).toContainElement(screen.getByRole("heading", { name: "Decifr" }));
+  expect(scrollArea).toContainElement(subtitle as HTMLElement);
+  expect(scrollArea).not.toContainElement(screen.getByRole("group", { name: "Letter keyboard" }));
   Object.defineProperty(scrollArea, "clientHeight", { value: 600 });
   scrollArea.scrollTop = 400;
   const results = await screen.findByRole("dialog", { name: "Solved!" }, { timeout: 2500 });
@@ -88,7 +91,7 @@ it("accepts both keyboards, exposes letter feedback in text and clears it on the
   expect(screen.getByRole("group", { name: "Current guess, empty" })).not.toHaveClass("six-letter-draft--reveal");
   expect(screen.getByRole("button", { name: "L", exact: true })).toBeEnabled();
   await user.keyboard("planet{Enter}");
-  expect(screen.getByText("You found PLANET in 1 guess.")).toBeInTheDocument();
+  expect(screen.getByText("You found PLANET in 1 guess")).toBeInTheDocument();
   expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getByRole("listitem"))
     .toHaveClass("six-letter-row--win");
 });

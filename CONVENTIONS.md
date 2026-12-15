@@ -1627,8 +1627,12 @@ Incomplete and duplicate guess messages still appear below the draft.
 
 ### Decifr board rows
 
-The title and subtitle stay above the scrolling board on both platforms. A
-completed round replaces the subtitle with the answer and, for a win, the guess
+On the web, the title and subtitle scroll with the board while the keyboard
+stays docked below it, in daily, Archive, and practice rounds. The scroll container
+spans the page so its scrollbar sits flush against the page edge; horizontal
+spacing belongs to its content and the docked controls. The intro retains
+its full height when space is limited. On iOS, the title and subtitle stay above
+the scrolling board. A completed round replaces the subtitle with the answer and, for a win, the guess
 count. Starting the next practice puzzle restores the instructions.
 
 The daily and practice boards on both platforms always render six attempt rows.

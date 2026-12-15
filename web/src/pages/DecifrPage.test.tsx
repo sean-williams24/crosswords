@@ -193,7 +193,7 @@ it("reveals a failed Decifr answer and offers result sharing", async () => {
   expect(screen.getAllByText("The word was LETTER.")).toHaveLength(1);
 });
 
-it("centres the compact game board and title", async () => {
+it("scrolls the centred title and board at the page edge above the inset docked keyboard", async () => {
   const stylesheet = document.createElement("style");
   stylesheet.textContent = readFileSync("src/features/sixLetter/sixLetter.css", "utf8");
   document.head.append(stylesheet);
@@ -210,13 +210,21 @@ it("centres the compact game board and title", async () => {
     expect(getComputedStyle(subtitle).fontSize).toBe("clamp(.8125rem, 1.6vw, .875rem)");
 
     const draft = screen.getByRole("group", { name: "Current guess, empty" });
-    expect(draft.closest(".six-letter-game-content")).not.toContainElement(intro);
+    const scrollArea = draft.closest(".six-letter-game-content")!;
+    expect(getComputedStyle(screen.getByRole("main")).width).toBe("100%");
+    expect(getComputedStyle(scrollArea).paddingInline).toBe("var(--game-content-inset)");
+    expect(scrollArea).toContainElement(intro);
+    expect(getComputedStyle(scrollArea).overflowY).toBe("auto");
+    expect(getComputedStyle(intro).flexShrink).toBe("0");
+    expect(scrollArea).not.toContainElement(screen.getByRole("group", { name: "Letter keyboard" }));
     const board = draft.closest(".six-letter-board")!;
     expect(Number(getComputedStyle(board).getPropertyValue("--six-letter-unused-opacity"))).toBe(.2);
     const playArea = draft.closest(".six-letter-play-area")!;
     expect(getComputedStyle(playArea).width).toBe("min(96%, 22rem)");
     expect(getComputedStyle(draft.children[0]).fontSize).toBe("clamp(1rem, 3.2vw, 1.5rem)");
     const keyboard = within(screen.getByRole("group", { name: "Letter keyboard" }));
+    expect(getComputedStyle(screen.getByRole("group", { name: "Letter keyboard" }).closest(".six-letter-controls")!).width)
+      .toBe("min(calc(100% - 2 * var(--game-content-inset)), var(--bw-keyboard-max-width))");
     expect(getComputedStyle(keyboard.getByRole("button", { name: "Q" })).fontSize).toBe("clamp(.8125rem, 3.2vw, .9375rem)");
   } finally {
     stylesheet.remove();
@@ -312,8 +320,8 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
   const subtitle = screen.getByRole("heading", { name: "Decifr" }).nextElementSibling;
   expect(subtitle).toHaveTextContent("Find the hidden word in six guesses");
   await user.keyboard("letter{Enter}");
-  expect(subtitle).toHaveTextContent("You found LETTER in 1 guess.");
-  expect(screen.getAllByText("You found LETTER in 1 guess.")).toHaveLength(1);
+  expect(subtitle).toHaveTextContent("You found LETTER in 1 guess");
+  expect(screen.getAllByText("You found LETTER in 1 guess")).toHaveLength(1);
   expect(game.container.querySelector(".six-letter-row--win")).toBeInTheDocument();
   expect(screen.queryByRole("dialog", { name: "Solved!" })).not.toBeInTheDocument();
   expect(server.requests).toEqual([]);
@@ -330,7 +338,7 @@ it("shows the Home card to guests and lets them finish without signing in", asyn
     expect.stringContaining("TODAYSOLVED"), "5", "1"
   ]);
   expect(restored.container.querySelector("main .six-letter-row--win")).not.toBeInTheDocument();
-  expect(screen.getByText("You found LETTER in 1 guess.")).toBeInTheDocument();
+  expect(screen.getByText("You found LETTER in 1 guess")).toBeInTheDocument();
 });
 
 it("shows the issue number for a Decifr Home card using its existing offline puzzle cache", async () => {
@@ -420,7 +428,7 @@ it("restores a completion from another device and offers one daily attempt", asy
   expect(screen.queryByRole("button", { name: "Next puzzle" })).toBeNull();
   await user.click(results.getByRole("button", { name: /back to game/i }));
   expect(screen.getByRole("heading", { name: "Decifr" }).nextElementSibling)
-    .toHaveTextContent("You found LETTER in 2 guesses.");
+    .toHaveTextContent("You found LETTER in 2 guesses");
   expect(within(screen.getByRole("list", { name: "Submitted guesses" })).getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("button", { name: "L, Right place" })).toBeDisabled();
   expect(server.requests).toEqual([]);
@@ -444,7 +452,7 @@ it("resumes an offline round after reload and uploads it once tomorrow is opened
   await waitFor(() => expect(screen.getByRole("status", { name: "Guesses used" })).toHaveTextContent("0 of 6"));
   await waitFor(() => expect(server.saved.get("player:2026-12-07")?.guesses).toEqual(["TELLER"]));
   await user.keyboard("planet{Enter}");
-  expect(screen.getByText("You found PLANET in 1 guess.")).toBeInTheDocument();
+  expect(screen.getByText("You found PLANET in 1 guess")).toBeInTheDocument();
   expect(server.requests).toEqual(["player:2026-12-07", "player:2026-12-08"]);
 });
 
