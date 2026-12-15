@@ -21,13 +21,7 @@ struct DecifrBoardView: View {
                 spacing: AppLayout.backwordLetterCellSpacing
             )
 
-            VStack(spacing: sizing.spacing) {
-                introduction
-                    .frame(maxWidth: AppLayout.decifrBoardMaxWidth)
-                    .padding(.horizontal, AppLayout.screenPadding)
-                    .padding(.top, AppLayout.screenPadding)
-                scrollableBoard(sizing: sizing)
-            }
+            scrollableBoard(sizing: sizing)
         }
     }
 
@@ -35,9 +29,11 @@ struct DecifrBoardView: View {
         ScrollViewReader { proxy in
             BottomFadingScrollView {
                 VStack(spacing: sizing.spacing) {
+                    introduction
+                        .padding(.top, AppLayout.screenPadding)
+                        .id(ScrollTarget.top)
                     attempts
                         .padding(.vertical, AppLayout.backwordLetterCellSpacing)
-                        .id(ScrollTarget.top)
                     ForEach(guesses) { guess in
                         DecifrBoardRow(
                             word: guess.word,

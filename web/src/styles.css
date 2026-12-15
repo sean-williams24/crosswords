@@ -724,7 +724,19 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   height: 100svh;
   height: 100dvh;
 }
+/* Backword's title and issue scroll with the clue and guess history. */
+.backword-title { gap: 6px; }
+.backword-title h1 { margin: 0; }
+.backword-issue {
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-family: "Outfit", sans-serif;
+  font-size: .8125rem;
+  line-height: 1.2;
+  text-align: center;
+}
 .bw-page--backword-game .bw-game-main {
+  padding-top: 0;
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
 }

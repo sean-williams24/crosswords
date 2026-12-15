@@ -130,15 +130,45 @@ describe("Backword browser game", () => {
   it("uses the iOS logo asset and provides the game navigation menu", async () => {
     renderGame();
 
-    const logo = await screen.findByRole("img", { name: "Backword" });
+    await screen.findByText("FORTRESS");
+    const logo = screen.getByRole("img", { name: "Backword" });
     expect(logo).toHaveAttribute("src", "/brand/backword-logo.png");
     expect(logo).toHaveClass("bw-logo--large");
     const masthead = screen.getByRole("banner");
-    expect(masthead.nextElementSibling).toHaveClass("game-title-spacing");
-    expect(masthead.nextElementSibling).toContainElement(logo);
+    const main = screen.getByRole("main");
+    expect(masthead.nextElementSibling).toBe(main);
+    expect(main.firstElementChild).toHaveClass("game-title-spacing");
+    expect(main.firstElementChild).toContainElement(logo);
+    expect(main.firstElementChild).toContainElement(screen.getByText("Puzzle #7"));
     expect(within(masthead).getByRole("navigation", { name: "Backword actions" })).toBeInTheDocument();
     expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
     expect(within(masthead).getByRole("button", { name: "Open game menu" })).toBeInTheDocument();
+  });
+
+  it.each(["active", "completed", "archive"])("scrolls the logo and issue with the clue for %s games while keeping navigation and controls outside", async state => {
+    const date = state === "archive" ? localDateOffset(localDateString(), -1) : localDateString();
+    const storage = createBackwordStorage();
+    storage.markInstructionsSeen(storage.loadSettings());
+    if (state === "completed") {
+      storage.saveProgress({ ...emptyProgress(date), guesses: ["CASTLE"], outcome: "won", completedAt: new Date().toISOString() });
+    }
+    if (state === "archive") {
+      render(<MemoryRouter initialEntries={[`/backword/${date}`]}><Routes>
+        <Route path="/backword/:date" element={<BackwordPage />} />
+      </Routes></MemoryRouter>);
+    } else renderGame();
+    await screen.findByText("FORTRESS");
+    const main = screen.getByRole("main");
+    const shell = within(main.parentElement!);
+    const title = within(main).getByRole("heading", { name: "Backword" }).closest(".backword-title")!;
+    expect(main.firstElementChild).toBe(title);
+    expect(title).toContainElement(within(main).getByText("Puzzle #7"));
+    expect(screen.getAllByRole("img", { name: "Backword", exact: true })).toHaveLength(1);
+    expect(title.compareDocumentPosition(within(main).getByText("FORTRESS")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(main).not.toContainElement(shell.getByRole("banner"));
+    expect(main).not.toContainElement(shell.getByRole("group", { name: "Backword keyboard" }));
+    expect(main).not.toContainElement(shell.getByLabelText(/of 70 Backword points/));
+    expect(repositoryDates.values).toContain(date);
   });
 
   it("explains the game below the logo and above the clue", async () => {
@@ -329,6 +359,9 @@ describe("Backword browser game", () => {
       expect(getComputedStyle(shell).height).toBe("100dvh");
       expect(getComputedStyle(shell).flexShrink).toBe("0");
       expect(getComputedStyle(main!).overflowY).toBe("auto");
+      expect(getComputedStyle(main!).paddingTop).toBe("0px");
+      expect(main!.firstElementChild).toContainElement(screen.getByText("Puzzle #7"));
+      expect(main!.firstElementChild).toContainElement(screen.getByRole("img", { name: "Backword" }));
       expect(getComputedStyle(main!).paddingBottom).toBe("40px");
       const fade = Array.from(style.sheet!.cssRules).find(rule =>
         rule instanceof CSSStyleRule && rule.selectorText === ".bw-game-controls--fade::before"

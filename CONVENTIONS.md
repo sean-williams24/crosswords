@@ -569,8 +569,9 @@ so the button's trailing edge matches the outermost keys at every screen width.
 Midword gameplay, stats, and completion cap Dynamic Type at XXX Large
 size through `GameDynamicTypeContainer`. The cap applies above child views so
 custom fonts and `@ScaledMetric` dimensions use the same bounded environment;
-smaller system text sizes remain supported. The gameplay header and keyboard
-stay pinned while puzzle content scrolls, including at accessibility settings.
+smaller system text sizes remain supported. On iOS, the Midword logo and issue
+number scroll with the timer, board, and guess history. The navigation row,
+rating bar, and keyboard stay pinned, including at accessibility settings.
 
 Midword input and completion rows never scroll horizontally.
 `FittedLetterRow` shrinks square cells and their gaps proportionally to fit the
@@ -684,8 +685,9 @@ unlimited guesses, letter hints, and timed scoring as iOS.
 The browser uses the current native Midword colour assets and wordmarks,
 including appearance-specific backgrounds, borders, and Home-card foregrounds.
 During active and completed gameplay, the game shell fills the dynamic viewport.
-The header, puzzle number, progress bar, and keyboard retain their space while
-the board, timer, and previous guesses scroll in the remaining area. A 32px
+The masthead, progress bar, and keyboard retain their space while the Midword
+title, puzzle number, board, timer, and previous guesses scroll in the remaining
+area. The introduction keeps its title and puzzle number above the Start panel. A 32px
 background gradient above the web controls fades content at the keyboard edge;
 it ignores pointer input so the history remains scrollable. iOS uses an opacity
 mask on its gameplay scroll view for the same fade. Both leave enough bottom
@@ -1627,13 +1629,15 @@ Incomplete and duplicate guess messages still appear below the draft.
 
 ### Decifr board rows
 
-On the web, the title and subtitle scroll with the board while the keyboard
+On both platforms, the title and subtitle scroll with the board while the keyboard
 stays docked below it, in daily, Archive, and practice rounds. The scroll container
 spans the page so its scrollbar sits flush against the page edge; horizontal
 spacing belongs to its content and the docked controls. The intro retains
-its full height when space is limited. On iOS, the title and subtitle stay above
-the scrolling board. A completed round replaces the subtitle with the answer and, for a win, the guess
-count. Starting the next practice puzzle restores the instructions.
+its full height when space is limited. On iOS, horizontal padding is inside the
+full-width scroll view so the indicator stays at the page edge. Starting a new
+practice round scrolls back to the title. A completed round replaces the subtitle
+with the answer and, for a win, the guess count. Starting the next practice
+puzzle restores the instructions.
 
 The daily and practice boards on both platforms always render six attempt rows.
 Submitted guesses show their feedback, and the current guess has a highlighted
@@ -1704,7 +1708,9 @@ project needs the initial SQL seed before the workflow can replenish it.
 Backword and Midword fade the bottom 32 points of the iOS gameplay scroll view
 and 32 pixels above the web score bar. Both leave room to scroll the final
 guess fully above the fade. On the web, guess history scrolls inside the
-viewport-height game shell above the keyboard.
+viewport-height game shell above the keyboard. Backword's web logo and puzzle
+number sit at the top of this scrolling content with the clue and guesses;
+the masthead, score bar, and keyboard remain outside it.
 
 The browser Backword game lives at `/backword` and uses the game header and
 shared site footer. Its game dashboard lives at `/`, while
@@ -3416,8 +3422,9 @@ and the introduction panels are vertically centered in the available game
 space. On iOS, `GameStartScreen`
 keeps Anagram's header outside the centered, scrollable `GameStartContainer`.
 On iOS, Midword centers its logo below the navigation row with the issue label
-directly beneath it. Its introduction contains only the centered panel, so pressing
-Start does not move or duplicate either header element.
+directly beneath it. Its introduction contains only the centered panel. After
+Start, the same logo and issue label move into the gameplay scroll view above
+the timer, without duplicating either header element.
 The iOS Start screens for Anagram and Midword show only Back in the navigation
 row. Puzzle actions appear after Start. Statistics and How to play remain
 available on completed puzzles, including older Midword saves without a start time.

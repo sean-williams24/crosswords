@@ -17,6 +17,7 @@ import { createMidwordRepository } from "../features/midword/repository";
 import { createMidwordStorage } from "../features/midword/storage";
 import { canRevealHint, hintedPrefix, hintPenaltySeconds, revealHint, midwordStats, submitGuess, startProgress, elapsedSeconds, giveUp, emptyProgress, type MidwordPuzzle } from "../features/midword/engine";
 import { validMidwordGuesses } from "../features/midword/validGuesses";
+import { MidwordTitle } from "../features/midword/MidwordTitle";
 import { MidwordBoard } from "../features/midword/MidwordBoard";
 import { MidwordDialog } from "../features/midword/MidwordDialog";
 import { midwordCloudRecord, queueAndDebounce } from "../features/sync/progressSync";
@@ -205,11 +206,9 @@ function MidwordGame({ date, accessReady = true, dailyReleaseDate }: { date: str
         <GameActionButton action="stats" aria-label="Midword stats" onClick={() => setSheet("stats")} />
         <GameActionButton action="rules" onClick={() => setSheet("instructions")} />
       </GameMasthead>
-      <div className="game-title-spacing bw-game-title midword-title">
-        <h1 className="bw-logo-lockup bw-logo-lockup--large"><img alt="Midword" className="bw-logo bw-logo--large" src="/brand/midword-logo.png" /></h1>
-        <p className="midword-issue">{puzzle ? `Puzzle #${puzzle.puzzleNumber}` : "\u00a0"}</p>
-      </div>
+      {!hasGameControls ? <MidwordTitle puzzleNumber={puzzle?.puzzleNumber} /> : null}
       <main className={`midword-main${showsStart ? " timed-game-start-layout" : ""}`}>
+        {hasGameControls ? <MidwordTitle puzzleNumber={puzzle?.puzzleNumber} /> : null}
         {showsStart ? <TimedGameStartCard game="midword" loading={!accessReady || !puzzle}
           headings={["Find the connection.", "Complete both words."]}
           explanation="Find the missing middle word that ends the top word and starts the bottom word. Your clock starts when you press Start and pauses when you leave the game. Solve in under 30 seconds for five points."

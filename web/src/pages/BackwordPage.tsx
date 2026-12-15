@@ -7,6 +7,7 @@ import { BackwordInfoBanner } from "../features/backword/components/BackwordInfo
 import { BackwordInstructions } from "../features/backword/components/BackwordInstructions";
 import { BackwordKeyboard } from "../features/backword/components/BackwordKeyboard";
 import { BackwordLogo } from "../features/backword/components/BackwordLogo";
+import { BackwordTitle } from "../features/backword/components/BackwordTitle";
 import { BackwordOnboardingCards } from "../features/backword/components/BackwordOnboardingCards";
 import { BackwordStats } from "../features/backword/components/BackwordStats";
 import { Footer } from "../components/Footer";
@@ -341,7 +342,7 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
             ) : null}
           </span>
         </GameMasthead>
-        <div className="game-title-spacing bw-game-title"><BackwordLogo large /></div>
+        {loading || !word ? <BackwordTitle /> : null}
 
         {loading ? <StatusPanel title="Loading today’s Backword…" /> : null}
         {!loading && error ? (
@@ -355,6 +356,7 @@ function BackwordGame({ archiveDate }: { archiveDate: string | null }) {
         {!loading && word ? (
           <>
             <main className="bw-game-main">
+              <BackwordTitle puzzleNumber={word.puzzleNumber} />
               {progress.outcome === "inProgress" && (hidden.length === 0
                 ? <p className="bw-game-explainer">All letters are revealed.<br />Tap Submit to finish.</p>
                 : !hasPlayedForSevenDays && <p className="bw-game-explainer">{BACKWORD_GUESS_PROMPT}</p>

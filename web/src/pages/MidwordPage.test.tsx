@@ -239,6 +239,8 @@ describe("Midword browser gameplay", () => {
     expect(screen.queryByRole("navigation", { name: "Midword actions" })).not.toBeInTheDocument();
     await user.click(start);
     expect(screen.getByRole("main")).not.toHaveClass("timed-game-start-layout");
+    expect(screen.getByRole("main").firstElementChild).toContainElement(screen.getByRole("heading", { name: "Midword" }));
+    expect(screen.getAllByText("Puzzle #11")).toHaveLength(1);
     const actions = within(screen.getByRole("navigation", { name: "Midword actions" }));
     expect(actions.getByRole("button", { name: "Give up" })).toBeVisible();
     expect(actions.getByRole("button", { name: "Midword stats" })).toBeVisible();
@@ -261,10 +263,10 @@ describe("Midword browser gameplay", () => {
     document.head.append(styles);
     try {
       renderGame();
+      const issue = await screen.findByText("Puzzle #11");
       const logo = screen.getByRole("img", { name: "Midword" });
       const masthead = screen.getByRole("banner");
       const title = logo.closest(".midword-title")!;
-      const issue = await screen.findByText("Puzzle #11");
       const actions = screen.getByRole("navigation", { name: "Midword actions" });
       const timer = screen.getByRole("timer", { name: "Elapsed time" });
       const main = screen.getByRole("main");
@@ -272,19 +274,45 @@ describe("Midword browser gameplay", () => {
       expect(logo.parentElement).toHaveClass("bw-logo-lockup", "bw-logo-lockup--large");
       expect(within(masthead).getByRole("link", { name: "Intervls home" })).toHaveAttribute("href", "/");
       expect(masthead).toContainElement(actions);
-      expect(masthead.nextElementSibling).toBe(title);
+      expect(masthead.nextElementSibling).toBe(main);
+      expect(main).not.toContainElement(masthead);
       expect(title).toHaveClass("game-title-spacing");
       expect(logo.parentElement?.nextElementSibling).toBe(issue);
-      expect(title.nextElementSibling).toBe(main);
-      expect(main.firstElementChild).toBe(timer);
-      expect(getComputedStyle(title).paddingBottom).toBe("12px");
-      expect(getComputedStyle(main).paddingTop).toBe("8px");
+      expect(main.firstElementChild).toBe(title);
+      expect(title.nextElementSibling).toBe(timer);
+      expect(getComputedStyle(title).paddingBottom).toBe("0px");
+      expect(getComputedStyle(main).paddingTop).toBe("0px");
       expect(timer).toHaveClass("game-timer");
       expect(timer.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
       expect(getComputedStyle(timer).justifyContent).toBe("center");
       expect(getComputedStyle(timer.querySelector("strong")!).fontWeight).toBe("700");
       expect(timer).toHaveTextContent(/^\d+:\d{2}$/);
     } finally { styles.remove(); }
+  });
+  it.each(["active", "completed", "archive"])("scrolls the title and issue with the board for %s games while keeping controls outside", async state => {
+    const date = state === "archive" ? localDateOffset(localDateString(), -1) : localDateString();
+    if (state === "archive") mocks.auth.entitlement = { isPro: true };
+    if (state === "completed") {
+      const progress = submitGuess(startProgress(emptyProgress(date)), puzzle(date), "NOTE", () => true).progress;
+      createMidwordStorage().saveProgress(progress);
+    }
+    renderGame(state === "archive" ? `/midword/${date}` : "/midword");
+    await screen.findByRole("region", { name: "Midword board" });
+    const main = screen.getByRole("main");
+    const title = within(main).getByRole("heading", { name: "Midword" }).closest(".midword-title")!;
+    expect(main.firstElementChild).toBe(title);
+    expect(title).toContainElement(within(main).getByText("Puzzle #11"));
+    expect(title.nextElementSibling).toBe(within(main).getByRole("timer"));
+    expect(screen.getAllByRole("heading", { name: "Midword" })).toHaveLength(1);
+    const shell = within(main.parentElement!);
+    const masthead = shell.getByRole("banner");
+    const keyboard = shell.getByRole("group", { name: "Midword keyboard" });
+    const score = shell.getByLabelText(/of 70 Midword points/);
+    expect(main).not.toContainElement(masthead);
+    expect(main).not.toContainElement(keyboard);
+    expect(main).not.toContainElement(score);
+    expect(main.parentElement).toContainElement(keyboard);
+    expect(main.parentElement).toContainElement(score);
   });
   it("uses the shared keyboard-width rating bar with a visible zero-score fill and no Today label", async () => {
     renderGame();

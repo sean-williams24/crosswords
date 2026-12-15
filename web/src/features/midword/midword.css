@@ -58,7 +58,7 @@ html[data-theme="dark"] .midword-title h1::after {
   overflow: visible;
 }
 .midword-main > * { flex-shrink: 0; }
-/* The board and history scroll inside the gameplay viewport. */
+/* The title, issue, board, and history scroll inside the gameplay viewport. */
 .midword-page--game .midword-shell {
   height: 100svh;
   height: 100dvh;
@@ -67,10 +67,11 @@ html[data-theme="dark"] .midword-title h1::after {
 .midword-page--game .midword-main {
   flex: 1 1 0;
   overflow-y: auto;
-  padding-top: 8px;
+  padding-top: 0;
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
 }
+.midword-page--game .midword-title { padding-bottom: 0; }
 .midword-issue {
   margin: 0;
   color: var(--midword-muted);

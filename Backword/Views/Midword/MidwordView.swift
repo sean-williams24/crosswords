@@ -33,15 +33,15 @@ struct MidwordView: View {
         GameDynamicTypeContainer {
             VStack(spacing: 0) {
                 navBar
-                MidwordLogo()
-                Text("Puzzle #\(viewModel.puzzle.puzzleNumber)")
-                    .font(AppFont.caption())
-                    .foregroundStyle(Color.appTextSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 12)
                 if viewModel.showsGameplay {
-                    BottomFadingScrollView { gameContent }
+                    BottomFadingScrollView {
+                        VStack(spacing: 0) {
+                            puzzleHeader
+                            gameContent
+                        }
+                    }
                 } else {
+                    puzzleHeader
                     MidwordStartView(
                         answerLength: viewModel.puzzle.answer.count,
                         onStart: { viewModel.start() }
@@ -123,6 +123,17 @@ struct MidwordView: View {
             }
             .presentationDetents([.fraction(0.85)])
             .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var puzzleHeader: some View {
+        VStack(spacing: 0) {
+            MidwordLogo()
+            Text("Puzzle #\(viewModel.puzzle.puzzleNumber)")
+                .font(AppFont.caption())
+                .foregroundStyle(Color.appTextSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 12)
         }
     }
 

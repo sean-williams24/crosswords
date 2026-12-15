@@ -94,6 +94,7 @@
 		59FFCB5AA08D85E66F1EA0DB /* DailyChallengeSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362D2D4894EDDE74EF4570D2 /* DailyChallengeSnapshot.swift */; };
 		6113351E253762AC9BB6A8E0 /* BackwordViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A234FBA2F3CD340B6DB2C102 /* BackwordViewModelTests.swift */; };
 		66546E75B7234D649AB594F8 /* ../CrosswordsTests/BackwordInstructionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77EF65A1304043AA9A8CDF3D /* ../CrosswordsTests/BackwordInstructionsTests.swift */; };
+		F6150001301F000000000001 /* ../CrosswordsTests/MidwordScrollLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6150002301F000000000001 /* ../CrosswordsTests/MidwordScrollLayoutTests.swift */; };
 		6AA64C192BEEF7710023A110 /* WordBankTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AA64C182BEEF7710023A110 /* WordBankTests.swift */; };
 		6B0F8E2B5B724322AE390E5B /* GameViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91C21DA95E2C4F219E2947D0 /* GameViewModelTests.swift */; };
 		70FDEC9954ABAD6370C542F4 /* RatingBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9165B37268686C367CEB6523 /* RatingBarView.swift */; };
@@ -222,6 +223,7 @@
 		A5F010000000000000000112 /* DecifrInstructionsExampleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000012 /* DecifrInstructionsExampleView.swift */; };
 		A5F010000000000000000113 /* DecifrNavigationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000013 /* DecifrNavigationBar.swift */; };
 		A5F010000000000000000114 /* ../CrosswordsTests/DecifrNavigationBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000014 /* ../CrosswordsTests/DecifrNavigationBarTests.swift */; };
+		A5F010000000000000000126 /* ../CrosswordsTests/DecifrBoardLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000026 /* ../CrosswordsTests/DecifrBoardLayoutTests.swift */; };
 		A5F010000000000000000125 /* ../CrosswordsTests/DecifrInstructionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F010000000000000000025 /* ../CrosswordsTests/DecifrInstructionsTests.swift */; };
 		A5F01000000000000000118 /* DecifrArchiveRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F01000000000000000018 /* DecifrArchiveRow.swift */; };
 		A5F020000000000000000101 /* DecifrStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F020000000000000000001 /* DecifrStats.swift */; };
@@ -448,6 +450,7 @@
 		741EF0B3C1470452272529E1 /* CompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionView.swift; sourceTree = "<group>"; };
 		777B57F63E3A1AD53802C0F6 /* DailyChallengeCelebrationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeCelebrationViewModel.swift; sourceTree = "<group>"; };
 		77EF65A1304043AA9A8CDF3D /* ../CrosswordsTests/BackwordInstructionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/BackwordInstructionsTests.swift; sourceTree = "<group>"; };
+		F6150002301F000000000001 /* ../CrosswordsTests/MidwordScrollLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/MidwordScrollLayoutTests.swift; sourceTree = "<group>"; };
 		78FB91A4266664E312011B33 /* Puzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzle.swift; sourceTree = "<group>"; };
 		7CFE3BE7131C4A71B3845485 /* WOTDDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WOTDDetailView.swift; sourceTree = "<group>"; };
 		7D68E5D9B55DF552855C5B33 /* WordOfTheDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordOfTheDay.swift; sourceTree = "<group>"; };
@@ -572,6 +575,7 @@
 		A5F010000000000000000012 /* DecifrInstructionsExampleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrInstructionsExampleView.swift; sourceTree = "<group>"; };
 		A5F010000000000000000013 /* DecifrNavigationBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrNavigationBar.swift; sourceTree = "<group>"; };
 		A5F010000000000000000014 /* ../CrosswordsTests/DecifrNavigationBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DecifrNavigationBarTests.swift; sourceTree = "<group>"; };
+		A5F010000000000000000026 /* ../CrosswordsTests/DecifrBoardLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DecifrBoardLayoutTests.swift; sourceTree = "<group>"; };
 		A5F010000000000000000025 /* ../CrosswordsTests/DecifrInstructionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CrosswordsTests/DecifrInstructionsTests.swift; sourceTree = "<group>"; };
 		A5F01000000000000000018 /* DecifrArchiveRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrArchiveRow.swift; sourceTree = "<group>"; };
 		A5F020000000000000000001 /* DecifrStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrStats.swift; sourceTree = "<group>"; };
@@ -776,8 +780,10 @@
 				F4F000093020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift */,
 				A5F010000000000000000007 /* ../CrosswordsTests/DecifrViewModelTests.swift */,
 				A5F010000000000000000014 /* ../CrosswordsTests/DecifrNavigationBarTests.swift */,
+				A5F010000000000000000026 /* ../CrosswordsTests/DecifrBoardLayoutTests.swift */,
 				A5F010000000000000000025 /* ../CrosswordsTests/DecifrInstructionsTests.swift */,
 				77EF65A1304043AA9A8CDF3D /* ../CrosswordsTests/BackwordInstructionsTests.swift */,
+				F6150002301F000000000001 /* ../CrosswordsTests/MidwordScrollLayoutTests.swift */,
 				D3E9C95148F64F0FBD23DB89 /* ../CrosswordsTests/RatingBreakdownTableLayoutTests.swift */,
 				84AF7EAB975C48628BE39EFF /* ../CrosswordsTests/GuessDistributionViewTests.swift */,
 				A11CC012300A000000000001 /* ../CrosswordsTests/PlayerAccountNavigationTests.swift */,
@@ -1388,8 +1394,10 @@
 				F4F0000A3020000000000001 /* ../CrosswordsTests/ViewHostingTestSupport.swift in Sources */,
 				A5F010000000000000000107 /* ../CrosswordsTests/DecifrViewModelTests.swift in Sources */,
 				A5F010000000000000000114 /* ../CrosswordsTests/DecifrNavigationBarTests.swift in Sources */,
+				A5F010000000000000000126 /* ../CrosswordsTests/DecifrBoardLayoutTests.swift in Sources */,
 				A5F010000000000000000125 /* ../CrosswordsTests/DecifrInstructionsTests.swift in Sources */,
 				66546E75B7234D649AB594F8 /* ../CrosswordsTests/BackwordInstructionsTests.swift in Sources */,
+				F6150001301F000000000001 /* ../CrosswordsTests/MidwordScrollLayoutTests.swift in Sources */,
 				4D73F75F81F64094AD12CD4D /* ../CrosswordsTests/RatingBreakdownTableLayoutTests.swift in Sources */,
 				79CA6D619B3A486FB48EF44D /* ../CrosswordsTests/GuessDistributionViewTests.swift in Sources */,
 				A11CC013300A000000000001 /* ../CrosswordsTests/PlayerAccountNavigationTests.swift in Sources */,
