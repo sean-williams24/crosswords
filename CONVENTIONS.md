@@ -138,6 +138,13 @@ Keep retired public paths crawlable so Google can see their 404 responses.
 
 ---
 
+## Daily Games to Play Domain Verification
+
+Keep the supplied `dailygamestoplay-verification` meta tag in `web/index.html`'s
+static `<head>` so the directory can verify `intervls.com` without running JavaScript.
+
+---
+
 ## Midword Statistics
 
 On iOS, completed Midword games show a compact share control above the rating

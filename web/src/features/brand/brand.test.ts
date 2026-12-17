@@ -30,6 +30,12 @@ describe("Intervls URLs and release protection", () => {
     const html = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), "index.html"), "utf8"), "text/html");
     expect(html.querySelector('link[rel="canonical"]')).toBeNull();
   });
+  it("includes the Daily Games to Play verification in the static HTML head", () => {
+    const html = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), "index.html"), "utf8"), "text/html");
+    const tags = html.head.querySelectorAll('meta[name="dailygamestoplay-verification"]');
+    expect(tags).toHaveLength(1);
+    expect(tags[0].getAttribute("content")).toBe("dai-0cd5b3c3975521527cca1ed9");
+  });
   it("recognizes both historical origins without treating Intervls as legacy", () => {
     expect(isLegacyOrigin("https://www.playbackword.com")).toBe(true);
     expect(isLegacyOrigin("https://playbackword.com")).toBe(true);
