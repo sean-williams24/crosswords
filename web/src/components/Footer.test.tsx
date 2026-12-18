@@ -79,6 +79,16 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Download Intervls on the App Store from footer" })).toBeInTheDocument();
   });
 
+  it("credits relaydle with a plain directory link in the footer", () => {
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    const link = within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" });
+
+    expect(link).toHaveAttribute("href", "https://relaydle.com/");
+    expect(link.rel.split(/\s+/)).not.toContain("nofollow");
+  });
+
   it("places the coral Intervls wordmark directly above the copyright", () => {
     render(<MemoryRouter><Footer /></MemoryRouter>);
 

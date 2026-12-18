@@ -145,6 +145,14 @@ static `<head>` so the directory can verify `intervls.com` without running JavaS
 
 ---
 
+## Game Directory Credits
+
+The shared web footer credits relaydle with its supplied text link to
+`https://relaydle.com/`. Keep it as a plain link without `rel="nofollow"` so
+players and search engines can follow it to the directory.
+
+---
+
 ## Midword Statistics
 
 On iOS, completed Midword games show a compact share control above the rating

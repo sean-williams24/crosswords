@@ -80,6 +80,11 @@ export function Footer() {
           <AppStoreBadge placement="footer" />
         </div>
       </div>
+      <p className="mx-auto mt-8 max-w-6xl text-center">
+        <a className="transition hover:text-textPrimary" href="https://relaydle.com/">
+          Listed on relaydle, the daily games directory
+        </a>
+      </p>
     </footer>
   );
 }
