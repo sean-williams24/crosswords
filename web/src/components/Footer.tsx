@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useMatch } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthProvider";
 import { AppStoreBadge } from "./AppStoreBadge";
 import { FooterSocialLinks } from "./FooterSocialLinks";
@@ -6,6 +6,9 @@ import { siteConfig } from "../lib/siteConfig";
 
 export function Footer() {
   const { entitlement, user } = useAuth();
+  const isBackwordPage = useMatch("/backword/:date?") !== null;
+  const isDecifrPage = useMatch("/decifr/:date?") !== null;
+  const isQuickCrosswordPage = useMatch("/crossword/:date?") !== null;
   const weeklyCrosswordDestination = entitlement?.isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword";
   const archiveDestination = entitlement?.isPro ? "/archive" : "/pro?return_to=%2Farchive";
   const linkGroups = [
@@ -80,11 +83,32 @@ export function Footer() {
           <AppStoreBadge placement="footer" />
         </div>
       </div>
-      <p className="mx-auto mt-8 max-w-6xl text-center">
+      <div className="site-footer__directory-credits mx-auto mt-8 gap-4 text-center">
+        {isDecifrPage && (
+          <div className="site-footer__rating-badge">
+            <a href="https://dailygamestoplay.com/games/decifr" rel="noopener"><img src="https://dailygamestoplay.com/badge/decifr.svg?style=rate&amp;theme=auto" alt="Rate Decifr on Daily Games to Play" height="54" /></a>
+          </div>
+        )}
+        {isQuickCrosswordPage && (
+          <div className="site-footer__rating-badge">
+            <a href="https://dailygamestoplay.com/games/quick-crossword" rel="noopener"><img src="https://dailygamestoplay.com/badge/quick-crossword.svg?style=rate&amp;theme=auto" alt="Rate Quick Crossword on Daily Games to Play" height="54" /></a>
+          </div>
+        )}
+        {isBackwordPage && (
+          <a className="site-footer__directory-badge-link" href="https://dailygamestoplay.com/games/backword" target="_blank" rel="noopener">
+            <img
+              className="site-footer__directory-badge"
+              src="https://dailygamestoplay.com/badge/backword-dark.svg"
+              alt="Backword on Daily Games to Play"
+              width={260}
+              height={60}
+            />
+          </a>
+        )}
         <a className="transition hover:text-textPrimary" href="https://relaydle.com/">
           Listed on relaydle, the daily games directory
         </a>
-      </p>
+      </div>
     </footer>
   );
 }

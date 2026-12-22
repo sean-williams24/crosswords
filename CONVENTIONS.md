@@ -147,6 +147,30 @@ static `<head>` so the directory can verify `intervls.com` without running JavaS
 
 ## Game Directory Credits
 
+Only the Backword page footer (`/backword` and dated `/backword/:date` routes)
+displays the supplied Daily Games to Play Backword dark badge. It is centered
+above the relaydle credit at 80% of the text credit's width, preserving
+the badge's 13:3 aspect ratio. The text sets the shared grid's intrinsic width;
+the absolutely positioned badge fills its link and overrides the footer's default
+36px image height. It links to
+`https://dailygamestoplay.com/games/backword` in a new tab with `rel="noopener"`.
+
+Only the Decifr page footer (`/decifr` and dated `/decifr/:date` routes) displays
+the supplied Daily Games to Play rating badge above the relaydle credit. Preserve
+the supplied markup and live SVG URL (`https://dailygamestoplay.com/badge/decifr.svg?style=rate&theme=auto`).
+Keep its height at 54px and width automatic, overriding the shared footer image
+height. Its plain link opens `https://dailygamestoplay.com/games/decifr` in the same
+tab with `rel="noopener"` and no `nofollow`.
+
+Only Quick Crossword footers (`/crossword` and dated `/crossword/:date` routes)
+display the supplied Quick Crossword rating badge above the relaydle credit.
+Preserve its markup and live SVG URL
+(`https://dailygamestoplay.com/badge/quick-crossword.svg?style=rate&theme=auto`),
+with a 54px height and automatic width, using the same rating badge styles as
+Decifr. Its plain link opens `https://dailygamestoplay.com/games/quick-crossword`
+in the same tab with `rel="noopener"` and no `nofollow`. Pro Crossword pages
+do not show this badge.
+
 The shared web footer credits relaydle with its supplied text link to
 `https://relaydle.com/`. Keep it as a plain link without `rel="nofollow"` so
 players and search engines can follow it to the directory.

@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -77,6 +78,131 @@ describe("Footer", () => {
     }
 
     expect(screen.getByRole("link", { name: "Download Intervls on the App Store from footer" })).toBeInTheDocument();
+  });
+
+  it.each(["/backword", "/backword/", "/backword/2026-12-22", "/backword?source=home"])("places the Daily Games to Play badge above the relaydle credit on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    const badgeLink = within(footer).getByRole("link", { name: "Backword on Daily Games to Play" });
+    const badge = within(badgeLink).getByRole("img", { name: "Backword on Daily Games to Play" });
+    const relaydle = within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" });
+
+    expect(badgeLink).toHaveAttribute("href", "https://dailygamestoplay.com/games/backword");
+    expect(badgeLink).toHaveAttribute("target", "_blank");
+    expect(badgeLink).toHaveAttribute("rel", "noopener");
+    expect(badge).toHaveAttribute("src", "https://dailygamestoplay.com/badge/backword-dark.svg");
+    expect(badge).toHaveAttribute("width", "260");
+    expect(badge).toHaveAttribute("height", "60");
+    expect(badgeLink.nextElementSibling).toBe(relaydle);
+  });
+
+  it.each(["/", "/decifr", "/crossword", "/weekly-crossword", "/midword", "/anagram", "/archive", "/stats", "/pro", "/info", "/backword-other"])("omits the Backword badge and keeps the relaydle credit on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).queryByRole("link", { name: "Backword on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole("img", { name: "Backword on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" })).toBeInTheDocument();
+  });
+
+  it.each(["/decifr", "/decifr/", "/decifr/2026-12-22", "/decifr?source=home"])("preserves the supplied Decifr badge markup above the relaydle credit on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    const link = within(footer).getByRole("link", { name: "Rate Decifr on Daily Games to Play" });
+    const badge = within(link).getByRole("img", { name: "Rate Decifr on Daily Games to Play" });
+    const relaydle = within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" });
+
+    const suppliedMarkup = document.createElement("template");
+    suppliedMarkup.innerHTML = '<a href="https://dailygamestoplay.com/games/decifr" rel="noopener"><img src="https://dailygamestoplay.com/badge/decifr.svg?style=rate&amp;theme=auto" alt="Rate Decifr on Daily Games to Play" height="54"></a>';
+    expect(link.isEqualNode(suppliedMarkup.content.firstElementChild)).toBe(true);
+    expect(badge).toBeVisible();
+    expect(link).not.toHaveAttribute("target");
+    expect(link.rel.split(/\s+/)).not.toContain("nofollow");
+    expect(link.parentElement?.nextElementSibling).toBe(relaydle);
+  });
+
+  it.each(["/", "/backword", "/backword/2026-12-22", "/crossword", "/weekly-crossword", "/midword", "/anagram", "/archive", "/stats", "/pro", "/info", "/decifr-other"])("omits the Decifr badge on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).queryByRole("link", { name: "Rate Decifr on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole("img", { name: "Rate Decifr on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" })).toBeInTheDocument();
+  });
+
+  it.each(["/crossword", "/crossword/", "/crossword/2026-12-22", "/crossword?source=home"])("preserves the supplied Quick Crossword badge markup above the relaydle credit on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    const link = within(footer).getByRole("link", { name: "Rate Quick Crossword on Daily Games to Play" });
+    const badge = within(link).getByRole("img", { name: "Rate Quick Crossword on Daily Games to Play" });
+    const relaydle = within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" });
+
+    const suppliedMarkup = document.createElement("template");
+    suppliedMarkup.innerHTML = '<a href="https://dailygamestoplay.com/games/quick-crossword" rel="noopener"><img src="https://dailygamestoplay.com/badge/quick-crossword.svg?style=rate&amp;theme=auto" alt="Rate Quick Crossword on Daily Games to Play" height="54"></a>';
+    expect(link.isEqualNode(suppliedMarkup.content.firstElementChild)).toBe(true);
+    expect(badge).toBeVisible();
+    expect(link).not.toHaveAttribute("target");
+    expect(link.rel.split(/\s+/)).not.toContain("nofollow");
+    expect(link.parentElement?.nextElementSibling).toBe(relaydle);
+  });
+
+  it.each(["/", "/backword", "/backword/2026-12-22", "/decifr", "/decifr/2026-12-22", "/weekly-crossword", "/weekly-crossword/2026-12-20", "/midword", "/anagram", "/archive", "/stats", "/pro", "/info", "/crossword-other"])("omits the Quick Crossword badge on %s", (path) => {
+    render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).queryByRole("link", { name: "Rate Quick Crossword on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole("img", { name: "Rate Quick Crossword on Daily Games to Play" })).not.toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "Listed on relaydle, the daily games directory" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["/decifr", "Rate Decifr on Daily Games to Play"],
+    ["/crossword", "Rate Quick Crossword on Daily Games to Play"]
+  ])("keeps the rating badge at its own 54px height and automatic width on %s", (path, name) => {
+    const stylesheet = document.createElement("style");
+    stylesheet.textContent = readFileSync("src/styles.css", "utf8");
+    document.head.append(stylesheet);
+
+    try {
+      render(<MemoryRouter initialEntries={[path]}><Footer /></MemoryRouter>);
+      const badge = screen.getByRole("img", { name });
+
+      expect(getComputedStyle(badge).height).toBe("54px");
+      expect(getComputedStyle(badge).width).toBe("auto");
+      expect(getComputedStyle(badge.parentElement!.parentElement!).justifySelf).toBe("center");
+    } finally {
+      stylesheet.remove();
+    }
+  });
+
+  it("centers the badge at 80% of the text credit width instead of the shared 36px image height", () => {
+    const stylesheet = document.createElement("style");
+    stylesheet.textContent = readFileSync("src/styles.css", "utf8");
+    document.head.append(stylesheet);
+
+    try {
+      render(<MemoryRouter initialEntries={["/backword"]}><Footer /></MemoryRouter>);
+      const badge = screen.getByRole("img", { name: "Backword on Daily Games to Play" });
+      const badgeLink = screen.getByRole("link", { name: "Backword on Daily Games to Play" });
+      const credits = badgeLink.parentElement!;
+
+      expect(getComputedStyle(credits).display).toBe("grid");
+      expect(getComputedStyle(credits).gridTemplateColumns).toBe("minmax(0, 1fr)");
+      expect(getComputedStyle(credits).width).toBe("max-content");
+      expect(getComputedStyle(credits).maxWidth).toBe("100%");
+      expect(getComputedStyle(badgeLink).position).toBe("relative");
+      expect(getComputedStyle(badgeLink).aspectRatio).toBe("13 / 3");
+      expect(getComputedStyle(badgeLink).width).toBe("80%");
+      expect(getComputedStyle(badgeLink).justifySelf).toBe("center");
+      expect(getComputedStyle(badge).position).toBe("absolute");
+      expect(getComputedStyle(badge).width).toBe("100%");
+      expect(getComputedStyle(badge).height).toBe("100%");
+    } finally {
+      stylesheet.remove();
+    }
   });
 
   it("credits relaydle with a plain directory link in the footer", () => {
