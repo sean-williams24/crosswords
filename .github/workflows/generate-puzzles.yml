@@ -5,6 +5,10 @@ on:
     - cron: "0 8 * * 1"   # Every Monday at 08:00 UTC
   workflow_dispatch:       # Manual trigger
 
+concurrency:
+  group: crossword-publishing
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -84,7 +88,15 @@ jobs:
             --output generated_puzzles \
             --exclude-words /tmp/used_words.json
 
+      - name: Verify published schedule coverage
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 Backend/check_schedule_coverage.py --game crossword
+
       - name: Upload generated puzzle JSON artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: daily-crossword-json-${{ steps.dates.outputs.start }}

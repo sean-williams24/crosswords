@@ -40,6 +40,13 @@ jobs:
             --output /tmp/anagram-replenishment.json \
             --report /tmp/anagram-review-report.json
 
+      - name: Verify published schedule coverage
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 Backend/check_schedule_coverage.py --game anagram
+
       - name: Upload curation evidence
         if: always()
         uses: actions/upload-artifact@v4

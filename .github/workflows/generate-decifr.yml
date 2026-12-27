@@ -46,6 +46,13 @@ jobs:
             mode=--publish
           fi
           python -u Backend/automate_decifr.py "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify published schedule coverage
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 Backend/check_schedule_coverage.py --game decifr
+
       - name: Report generation failure
         if: failure()
         uses: actions/github-script@v7

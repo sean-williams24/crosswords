@@ -36,6 +36,13 @@ jobs:
           python Backend/automate_midword.py --publish --target-days 21 \
             --output "$RUNNER_TEMP/midword-puzzles.json" \
             --report "$RUNNER_TEMP/midword-report.json"
+      - name: Verify published schedule coverage
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 Backend/check_schedule_coverage.py --game midword
+
       - name: Upload generated puzzles and review evidence
         if: always()
         uses: actions/upload-artifact@v4

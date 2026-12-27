@@ -5,6 +5,10 @@ on:
     - cron: "0 6 * * 1"   # Every Monday at 06:00 UTC
   workflow_dispatch:       # Manual trigger
 
+concurrency:
+  group: weekly-publishing
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -99,6 +103,13 @@ jobs:
             --max-runtime-seconds 20700 \
             --output generated_weekly_puzzles \
             --exclude-words /tmp/used_words.json
+
+      - name: Verify published schedule coverage
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 Backend/check_schedule_coverage.py --game weekly
 
       - name: Upload generated weekly puzzle JSON artifact
         if: ${{ always() && steps.check.outputs.enough == 'false' }}

@@ -2140,6 +2140,38 @@ short-word bank remains viable.
 - Each puzzle in a batch records its answers into a `batch_used` set.
 - Every subsequent puzzle in the same batch adds `batch_used` to the exclusion set, so no word appears twice within a single generation run regardless of the Supabase history.
 
+### Supabase release coverage safeguards
+
+Every game publishing workflow runs `Backend/check_schedule_coverage.py` after
+its generation step, including after failed/partial uploads and buffer-full
+skips. The check reads only dates back from Supabase, paging until an empty
+page rather than trusting upload counts or a single API page. It checks every
+daily release through the furthest scheduled date, or every Sunday for Weekly
+Crossword. Missing dates and unreadable/empty schedules fail the workflow and
+appear in its step summary. A manual Decifr dry run also audits the live schedule.
+
+Coverage includes dates still active in UTC−12 and the date already active in
+UTC+14 (the current Sunday for Weekly). The check starts no earlier than the
+first stored release so games awaiting their initial launch are supported.
+An exhausted schedule fails even when no future rows remain. This verifies
+continuity, independently of each game's existing replenishment buffer policy;
+it does not certify content quality, issue numbering or a minimum future buffer.
+
+`audit-schedules.yml` independently checks all seven tables daily at 11:15 UTC
+and can be dispatched manually. It reports every affected game even if another
+table cannot be read, and creates or updates one failure issue with missing
+dates and a run link. This catches gaps when publishing is disabled, skipped,
+or never starts. It does not mutate Supabase or generate replacement content.
+Repair reported dates explicitly without replacing existing released answers,
+then rerun the audit. Existing issues remain open for review after recovery.
+
+Publishing runs are serialized per game. Daily Crossword stops with a nonzero
+exit on generation, validation or upload failure instead of skipping that date;
+Backword stops inserting on its first failed slot and its existing count check
+fails the run. Successful earlier inserts remain in place. Rerun generation
+after addressing the failure; do not assume a green upload count proves that
+the rest of the schedule is contiguous.
+
 ### Supabase edit sync and generation artifacts
 
 Generated daily and weekly crossword payloads are uploaded as GitHub Actions artifacts as well as inserted into Supabase. These JSON artifacts preserve the original generated `text`/`hint` values before any manual Supabase edits, making later word-bank sync review easier.

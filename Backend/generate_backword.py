@@ -533,6 +533,7 @@ def upload_words(
             uploaded += 1
         except Exception as e:
             print(f"  ✗ Failed to upload {entry_date}: {e}", file=sys.stderr)
+            break  # Never publish later dates after a failed slot.
 
     return uploaded
 

@@ -936,6 +936,8 @@ def main():
         help="Path to JSON file containing list of words to exclude (recently used)"
     )
     args = parser.parse_args()
+    if args.count < 1:
+        parser.error("--count must be at least 1")
 
     # Load exclusion list if provided
     exclude: set[str] = set()
@@ -981,14 +983,14 @@ def main():
             excluded_template_indices=batch_used_template_indices,
         )
         if raw is None:
-            print("  Generation failed: could not fill grid")
-            continue
+            print("  Generation failed: could not fill grid; stopping before later dates")
+            sys.exit(1)
 
         batch_used_template_indices.add(raw["_template_index"])
 
         if not validate_puzzle(raw):
-            print("  Validation failed, skipping.")
-            continue
+            print("  Validation failed; stopping before later dates.")
+            sys.exit(1)
 
         payload = build_puzzle_payload(raw, puzzle_number, puzzle_date)
 
@@ -1009,6 +1011,7 @@ def main():
                 upload_to_supabase(payload)
             except Exception as e:
                 print(f"  Upload failed: {e}")
+                sys.exit(1)
         else:
             print("  (dry run — not uploading)")
 
