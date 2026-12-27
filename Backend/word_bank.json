@@ -152267,11 +152267,10 @@
     },
     {
         "word": "ENTRIES",
-        "text": "Submissions or items entered",
+        "text": "Items submitted for consideration",
         "hint": "List components in a contest",
         "hard_text": "Acts of putting information into a record",
         "clues": [
-            "Items submitted for consideration",
             "Records added to a database",
             "Contributions to a competition or list"
         ]

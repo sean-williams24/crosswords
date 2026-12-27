@@ -553292,8 +553292,8 @@
     {
       "answer": "ENTRIES",
       "field": "text",
-      "clue": "Submissions or items entered",
-      "fingerprint": "c7a6fec68a69b3c0034f18febd8408ad3a913d79e7f32a1dc826745e630a67a5",
+      "clue": "Items submitted for consideration",
+      "fingerprint": "4e050dbd647f6577f0d8b805f3a2a76a562d74775d7b2892644f230ac898f52b",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -553308,24 +553308,16 @@
     {
       "answer": "ENTRIES",
       "field": "clues[0]",
-      "clue": "Items submitted for consideration",
-      "fingerprint": "8f98b3b580381b0e73c1596613d7f0f495a4170802f2cd58d5804ec3fd747bea",
+      "clue": "Records added to a database",
+      "fingerprint": "ffbcdc5b60b4f1e58a8696098f02deb7e481297e88e37cb69e7d3884f63bcca9",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "ENTRIES",
       "field": "clues[1]",
-      "clue": "Records added to a database",
-      "fingerprint": "023e4a4feca4a5c8401ce3efa7c3c92345f86f7193ad409eb49cf735241a2810",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "ENTRIES",
-      "field": "clues[2]",
       "clue": "Contributions to a competition or list",
-      "fingerprint": "d36ddb39f95c9580a991585990395893040f670f988ff0be76625b5069d2f4ac",
+      "fingerprint": "4ded7105af91139434a5993cbccdf5c67d4efdbc1a948d1e790701c533ad5fb5",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
