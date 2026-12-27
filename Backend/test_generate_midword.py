@@ -23,7 +23,8 @@ class MidwordGeneratorTests(unittest.TestCase):
         midword_types = allowed_types(migration_dir / "20261001_add_midword.sql")
         schema_types = allowed_types(Path(__file__).parent / "supabase" / "schema.sql")
         self.assertEqual(midword_types, anagram_types | {"midword"})
-        self.assertEqual(schema_types, midword_types)
+        # Later migrations may add game types; the current schema must retain these.
+        self.assertLessEqual(midword_types, schema_types)
 
     def test_migration_declares_midword_data_api_access(self):
         migration = (Path(__file__).parent / "supabase" / "migrations" /
