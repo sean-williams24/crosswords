@@ -883292,8 +883292,8 @@
     {
       "answer": "BEE",
       "field": "text",
-      "clue": "Letter whose NATO phonetic word is Bravo",
-      "fingerprint": "55542780014d80141d64035ab62357b2269f20948863ecd04d3d110e8a1abdab",
+      "clue": "Pollinating insect famous for hives",
+      "fingerprint": "8924abb08697681b79e420ba36e5ebc447b6530de9d7189b48423b01f6e0f184",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
@@ -883308,24 +883308,16 @@
     {
       "answer": "BEE",
       "field": "clues[0]",
-      "clue": "Pollinating insect famous for hives",
-      "fingerprint": "cc2d30c581329a54800ccad55f861521635c3c536f2b4900e940cebb48b6d7cb",
+      "clue": "Insect known for its sweet output?",
+      "fingerprint": "d0261a3bd06eb84df7f2f82ea92763b9fa80a1368a5010ae84328c3035d2b995",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
     {
       "answer": "BEE",
       "field": "clues[1]",
-      "clue": "Insect known for its sweet output?",
-      "fingerprint": "95866f32d365c0c40f341897199406127574d415cdb5c63790c0bfc0a1904376",
-      "provenance": "deterministic",
-      "auditStatus": "deterministic_safe"
-    },
-    {
-      "answer": "BEE",
-      "field": "clues[2]",
       "clue": "Buzzing worker of the floral world?",
-      "fingerprint": "9a28059461f602c401f623b541c38022c1728eb46bd822a8ee275d8d6f715f84",
+      "fingerprint": "b3dcc5274cc668ada195de17f98e904d125fa49534a003f1fb4bbbba032c1acc",
       "provenance": "deterministic",
       "auditStatus": "deterministic_safe"
     },
