@@ -10,6 +10,7 @@ Backend/.env
 Backend/*.py
 !Backend/crossword_answer_similarity.py
 !Backend/check_schedule_coverage.py
+!Backend/next_crossword_release.py
 !Backend/generate_puzzle.py
 !Backend/generate_weekly_puzzle.py
 !Backend/generate_wotd.py

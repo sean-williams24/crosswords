@@ -29,21 +29,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          python3 -c "
-          from supabase import create_client
-          from datetime import date, timedelta
-          import os
-          sb = create_client(os.environ['SUPABASE_URL'], os.environ['SUPABASE_KEY'])
-          rows = sb.table('puzzles').select('date,puzzle_number').order('date', desc=True).limit(1).execute()
-          if rows.data:
-              last = date.fromisoformat(rows.data[0]['date'])
-              num = rows.data[0]['puzzle_number']
-              print(f'start={(last + timedelta(days=1)).isoformat()}')
-              print(f'start_number={num + 1}')
-          else:
-              print(f'start={(date.today() + timedelta(days=1)).isoformat()}')
-              print(f'start_number=1')
-          " >> "$GITHUB_OUTPUT"
+          python3 Backend/next_crossword_release.py >> "$GITHUB_OUTPUT"
 
       - name: Fetch recently-used words
         id: used_words

@@ -2110,6 +2110,16 @@ Events pass through the existing consent gate without queuing or replay.
 - **Clue selection:** uses `text` as the main clue; picks randomly from `clues[]` as the in-game hint (falls back to `hint` if `clues` is empty).
 - **Scheduling:** generated weekly in batches of 7 via the `generate-puzzles` GitHub Actions workflow.
 
+#### Daily release date and issue number
+
+`Backend/next_crossword_release.py` chooses the next date as the latest stored
+date plus one day, and the next issue number as the highest stored
+`puzzle_number` plus one. These are separate descending, single-row queries:
+rescheduling a puzzle can put the highest number on an earlier date. Never
+derive both values from the latest dated row or renumber released puzzles.
+An empty table starts tomorrow at issue 1. Read failures stop publishing rather
+than falling back to an assumed date or number.
+
 ### Weekly crossword (13×13)
 
 - **Grid:** 13×13, ~35 clues, `is_free: false` (pro-only)
