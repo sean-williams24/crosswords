@@ -2395,6 +2395,14 @@ all exact matches in that guess, using semantic correct green for the letter and
 accent blue for its border. The optional iOS Pro letter-feedback setting may also
 highlight letters that occur anywhere in the answer.
 
+Backword gameplay and history match Decifr's cell sizing on each platform.
+iOS uses the same 68-point preferred cells, 8-point gaps, and 20-point horizontal
+inset, fitting cells and gaps together on narrow screens. The web uses Decifr's
+`min(96%, 22rem)` play-area width and responsive gaps with six equal columns.
+The web answer wrapper owns that width; its input row fills it. Sizing only
+the nested row lets the wrapper shrink to its text and collapses the cells.
+Home previews, instruction examples, and completion sheets keep their own sizing.
+
 The history shows misses in reverse order of submission. On a solve, the main
 letter row alone displays the winning guess. A first-guess solve has no history.
 

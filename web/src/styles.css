@@ -736,6 +736,7 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
   text-align: center;
 }
 .bw-page--backword-game .bw-game-main {
+  padding-inline: var(--game-content-inset);
   padding-top: 0;
   padding-bottom: 40px;
   scroll-padding-bottom: 40px;
@@ -906,6 +907,23 @@ html[data-theme="light"] .bw-game-action--crossword-hint[data-revealed="true"] {
 }
 
 .bw-guess-row > .is-correct { border-color: rgb(var(--bw-cell-accent-rgb) / 75%); color: var(--bw-correct); }
+
+/* Match Decifr's play-area width and fitted six-column rows. */
+.bw-page--backword-game .bw-answer-input,
+.bw-page--backword-game .bw-guess-history {
+  width: min(96%, 22rem);
+}
+
+.bw-page--backword-game .bw-letter-row,
+.bw-page--backword-game .bw-guess-row {
+  --bw-tile-size: 100%;
+  --bw-tile-gap: clamp(.25rem, 1.3vw, .4375rem);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bw-page--backword-game .bw-letter-row,
+.bw-page--backword-game .bw-guess-row { width: 100%; }
 
 .bw-info-banner__icon {
   width: 16px;

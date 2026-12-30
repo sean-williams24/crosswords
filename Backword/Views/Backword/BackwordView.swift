@@ -373,40 +373,41 @@ struct BackwordView: View {
         let bonusRevealedIndices = viewModel.bonusRevealedIndices
         let correctRevealedIndices = viewModel.correctRevealedIndices
         let wordChars = Array(viewModel.word.word.uppercased())
-        let size = appLayout.backwordLetterCellSize
+        return FittedLetterRow(
+            count: 6,
+            preferredCellSize: appLayout.backwordLetterCellSize,
+            spacing: AppLayout.backwordLetterCellSpacing
+        ) { i, size in
+            if viewModel.isWon {
+                // Show full correct word in green
+                BackwordLetterCell(
+                    letter: wordChars[i],
+                    isCorrect: true,
+                    size: size
+                )
+                .animation(.spring(response: 0.4, dampingFraction: 0.6).delay(Double(i) * 0.06), value: viewModel.isWon)
+            } else {
+                let revealed = revealedLetters[i]
+                let isBonus = bonusRevealedIndices.contains(i)
+                let inputIndex = unrevealedIndices.firstIndex(of: i)
+                let isInputCell = inputIndex != nil && !viewModel.isComplete
+                let inputChar: Character? = isInputCell ? (inputIndex! < inputChars.count ? inputChars[inputIndex!] : nil) : nil
+                let showCursor = isInputCell && inputIndex! == inputChars.count
 
-        return HStack(spacing: AppLayout.backwordLetterCellSpacing) {
-            ForEach(0..<6, id: \.self) { i in
-                if viewModel.isWon {
-                    // Show full correct word in green
-                    BackwordLetterCell(
-                        letter: wordChars[i],
-                        isCorrect: true,
-                        size: size
-                    )
-                    .animation(.spring(response: 0.4, dampingFraction: 0.6).delay(Double(i) * 0.06), value: viewModel.isWon)
-                } else {
-                    let revealed = revealedLetters[i]
-                    let isBonus = bonusRevealedIndices.contains(i)
-                    let inputIndex = unrevealedIndices.firstIndex(of: i)
-                    let isInputCell = inputIndex != nil && !viewModel.isComplete
-                    let inputChar: Character? = isInputCell ? (inputIndex! < inputChars.count ? inputChars[inputIndex!] : nil) : nil
-                    let showCursor = isInputCell && inputIndex! == inputChars.count
-
-                    BackwordLetterCell(
-                        letter: revealed,
-                        inputLetter: inputChar,
-                        isCursor: showCursor,
-                        isNew: viewModel.newlyRevealedIndices.contains(i),
-                        isCorrect: correctRevealedIndices.contains(i),
-                        isFailed: viewModel.isFailed,
-                        size: size,
-                        isBonus: isBonus
-                    )
-                    .animation(isBonus ? nil : .spring(response: 0.4, dampingFraction: 0.6), value: revealed != nil)
-                }
+                BackwordLetterCell(
+                    letter: revealed,
+                    inputLetter: inputChar,
+                    isCursor: showCursor,
+                    isNew: viewModel.newlyRevealedIndices.contains(i),
+                    isCorrect: correctRevealedIndices.contains(i),
+                    isFailed: viewModel.isFailed,
+                    size: size,
+                    isBonus: isBonus
+                )
+                .animation(isBonus ? nil : .spring(response: 0.4, dampingFraction: 0.6), value: revealed != nil)
             }
         }
+        .padding(.horizontal, AppLayout.screenPadding)
         .contentShape(Rectangle())
     }
 
@@ -469,6 +470,7 @@ struct BackwordView: View {
                     )
                 }
             }
+            .padding(.horizontal, AppLayout.screenPadding)
             .frame(maxWidth: .infinity, alignment: .center)
         }
     }

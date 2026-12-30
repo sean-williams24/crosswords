@@ -458,7 +458,7 @@ struct AppLayout {
     }
 
     var backwordLetterCellSize: CGFloat {
-        isiPad ? 84 : 44
+        AppLayout.decifrPreferredCellSize
     }
 
     var cardHeight: CGFloat {

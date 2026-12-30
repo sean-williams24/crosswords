@@ -8,9 +8,10 @@ import UIKit
 struct LetterRowSizingTests {
     @MainActor
     @Test("Backword history uses the live board's tile size and spacing",
-          arguments: [UserInterfaceSizeClass.compact, .regular])
-    func backwordHistoryMatchesLiveBoard(sizeClass: UserInterfaceSizeClass) {
+          arguments: [UserInterfaceSizeClass.compact, .regular], [CGFloat(280), 353, 640])
+    func backwordHistoryMatchesLiveBoard(sizeClass: UserInterfaceSizeClass, width: CGFloat) {
         let cellSize = AppLayout(sizeClass: sizeClass).backwordLetterCellSize
+        #expect(cellSize == AppLayout.decifrPreferredCellSize)
         let row = BackwordGuessRow(
             guess: "CASTLE",
             matchingLetters: [],
@@ -20,10 +21,27 @@ struct LetterRowSizingTests {
             cellSize: cellSize
         )
         let fitted = UIHostingController(rootView: row)
-            .sizeThatFits(in: CGSize(width: 640, height: 200))
+            .sizeThatFits(in: CGSize(width: width, height: 200))
 
-        #expect(abs(fitted.width - (6 * cellSize + 5 * AppLayout.backwordLetterCellSpacing)) < 0.5)
+        #expect(abs(fitted.width - width) < 0.5)
         #expect(abs(fitted.height - cellSize) < 0.5)
+    }
+
+    @Test("Backword uses Decifr's larger preferred cells and fits phone widths")
+    func backwordCellSizing() {
+        #expect(AppLayout(sizeClass: .compact).backwordLetterCellSize == 68)
+        #expect(AppLayout(sizeClass: .regular).backwordLetterCellSize == 68)
+        for width: CGFloat in [320, 393, 768] {
+            let availableWidth = width - 2 * AppLayout.screenPadding
+            let sizing = LetterRowSizing(
+                count: 6, availableWidth: availableWidth,
+                preferredCellSize: AppLayout(sizeClass: .compact).backwordLetterCellSize,
+                spacing: AppLayout.backwordLetterCellSpacing
+            )
+            if width > 320 { #expect(sizing.cellSize > 44) }
+            #expect(sizing.cellSize <= AppLayout.decifrPreferredCellSize)
+            #expect(6 * sizing.cellSize + 5 * sizing.spacing <= availableWidth + 0.001)
+        }
     }
 
     @Test("All supported word lengths fit narrow screens and larger cell sizes", arguments: 3...6)

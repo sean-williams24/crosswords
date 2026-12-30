@@ -9,15 +9,18 @@ struct BackwordGuessRow: View {
     let cellSize: CGFloat
 
     var body: some View {
-        HStack(spacing: AppLayout.backwordLetterCellSpacing) {
-            ForEach(Array(guess.uppercased().enumerated()), id: \.offset) { index, char in
-                chipView(char: char, isCorrectlyPositioned: correctlyPositionedIndices.contains(index))
-            }
+        let letters = Array(guess.uppercased())
+        return FittedLetterRow(
+            count: letters.count,
+            preferredCellSize: cellSize,
+            spacing: AppLayout.backwordLetterCellSpacing
+        ) { index, size in
+            chipView(char: letters[index], isCorrectlyPositioned: correctlyPositionedIndices.contains(index), size: size)
         }
     }
 
     @ViewBuilder
-    private func chipView(char: Character, isCorrectlyPositioned: Bool) -> some View {
+    private func chipView(char: Character, isCorrectlyPositioned: Bool, size: CGFloat) -> some View {
         let isMatch = showFeedback && matchingLetters.contains(char)
 
         ZStack {
@@ -35,7 +38,7 @@ struct BackwordGuessRow: View {
                 .font(AppFont.gridLetter(16))
                 .foregroundColor(isWinningGuess || isCorrectlyPositioned ? .appCorrect : .appTextPrimary)
         }
-        .frame(width: cellSize, height: cellSize)
+        .frame(width: size, height: size)
     }
 
     private func chipBackground(isMatch: Bool) -> Color {
