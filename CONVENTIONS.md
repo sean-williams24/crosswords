@@ -1299,8 +1299,8 @@ on Anagram, Midword, and Pro cards. Backword and Midword use the same account-sc
 statistics as their Stats screens. Weekly crossword counts consecutive release
 weeks. Normal Home cards keep Anagram and Midword's compact height of 144
 points on iPhone and 194 on iPad. Cards can grow for completion details and
-larger text. Backword's completed answer falls back to text when the letter
-cells cannot fit.
+larger text. On web, Backword's completed answer falls back to text when the
+letter cells cannot fit. iOS omits the solved answer from every Home card layout.
 
 Web cards and their loading placeholders use a 144px minimum height to match
 compact iOS cards; longer content can grow them. On iOS, Midword's Home logo
@@ -1373,10 +1373,6 @@ regardless of state. Their text and icons are white in Light Mode and off-white
 (`#EFEFEF`) in Dark Mode, except Anagram uses brown ink in Light Mode. Status and streak tags are borderless. Archive rows retain their
 status colours. On web, status and streak pills remain borderless and status
 icons retain their outlines.
-
-Won Backword cells on the Light Mode home card use a white surface fill with
-the Backword game's Correct-green outline and dark primary text. Dark Mode
-continues to use the in-game correct-cell appearance.
 
 ## App Appearance
 
@@ -2289,8 +2285,11 @@ space with unit line height. Grid dimensions use unit line height without a
 negative bottom margin, which would drop these smaller labels below the preview.
 
 The Backword card shows its score once `BackwordProgress.isComplete`, because
-Backword awards points at the end of a game. Its completed word or guess
-indicators sit beneath the issue number in the preview layout.
+Backword awards points at the end of a game. On iOS, the solved-word cells
+and their plain-text fallback are omitted in detailed, compact, and accessibility
+Home cards. Keep the decorative sample board, guess-count status, and final
+score; failed attempts retain their guess indicators. Web cards retain their
+completed-word display.
 
 Backword archive rows keep the guess-count status label after a win. On-time wins use the same solved gold as on-time crossword archive completions, while wins finished on a later local release date use the normal correct green. Only Backwords completed on their local release date contribute points or update Backword statistics; archive completions remain visible in progress but score zero.
 

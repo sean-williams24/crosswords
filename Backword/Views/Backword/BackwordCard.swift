@@ -4,8 +4,6 @@ struct BackwordCard: View {
     @Environment(\.horizontalSizeClass) var sizeClass
     @Environment(\.colorScheme) private var systemColorScheme
     @EnvironmentObject private var statsService: BackwordStatsService
-    @ScaledMetric private var spacing: CGFloat = 10
-    @ObservedObject private var settings = AppSettings.shared
     @ObservedObject var service: BackwordService
     let progress: BackwordProgress?
     var showBackword: () -> Void
@@ -61,9 +59,7 @@ struct BackwordCard: View {
                 foregroundColor: .homeCardBadgeForeground(for: systemColorScheme)
             )
         } completionDetails: {
-            if let progress, progress.isComplete {
-                completedPuzzleContent(progress: progress)
-            }
+            completionDetails
         }
         .environment(\.colorScheme, BackwordAppearance.colorScheme)
         .background(DailyHomeCardBackground(game: .backword))
@@ -126,61 +122,11 @@ struct BackwordCard: View {
         }
     }
 
-    private var guessInfoText: String {
-        guard let progress, !progress.guesses.isEmpty else {
-            return "Guess the 6-letter word"
-        }
-        return "\(progress.guesses.count) / 5 guesses"
-    }
-
     @ViewBuilder
-    private var todaysWordView: some View {
-        if let word = service.todaysWord {
-            HStack(spacing: 6) {
-                let letters = Array(word.word)
-                if progress?.isWon == true {
-                    ForEach(0..<6, id: \.self) { i in
-                        BackwordLetterCell(
-                            letter: letters[i],
-                            isCorrect: true,
-                            size: AppLayout.homeCardLetterCellSize,
-                            correctCellStyle: BackwordCardAppearance.correctCellStyle(
-                                for: systemColorScheme
-                            )
-                        )
-                    }
-                } else {
-                    let revealed = BackwordViewModel.revealedIndices(
-                        for: progress,
-                        word: word.word,
-                        mode: settings.backwordMode
-                    )
-                    ForEach(0..<6, id: \.self) { i in
-                        BackwordLetterCell(
-                            letter: revealed.contains(i) ? letters[i] : nil,
-                            size: AppLayout.homeCardLetterCellSize
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func completedPuzzleContent(progress: BackwordProgress) -> some View {
-        if progress.isFailed {
+    var completionDetails: some View {
+        if progress?.isFailed == true {
             guessCounter
                 .accessibilityHidden(true)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                todaysWordView
-                if let word = service.todaysWord, progress.isWon {
-                    Text(word.word.uppercased())
-                        .font(AppFont.clueLabel(AppLayout.homeCardIssueNumberFontSize))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-            }
         }
     }
 
