@@ -1646,6 +1646,17 @@ The fixed CANNED guess against CANDLE uses the game’s feedback
 logic to show a right-place letter, a displaced letter, and an extra copy of a
 letter. Only the daily rules include the rating points table.
 
+### iOS Decifr haptics
+
+Daily, Archive, and practice Decifr share the existing gameplay haptic patterns.
+Accepted letter entry and non-empty deletion play a light impact. Each accepted
+non-terminal guess plays the stronger guess-progress impact; a winning guess or
+final miss plays only the win or loss pattern. Incomplete, duplicate, and invalid
+submissions play incorrect-guess feedback without consuming an attempt. Ignored
+letter input, empty deletion, actions after completion, and restored progress
+stay silent. Feedback belongs to the ViewModel so reopening results or replaying
+the winning animation does not repeat it.
+
 ### iOS Decifr navigation
 
 Daily and practice Decifr use the in-game navigation row with a back chevron,

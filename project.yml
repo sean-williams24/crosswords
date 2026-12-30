@@ -65,6 +65,7 @@ targets:
       - path: CrosswordsTests/TimedMidwordTests.swift
       - path: CrosswordsTests/BackwordInstructionsTests.swift
       - path: CrosswordsTests/DecifrViewModelTests.swift
+      - path: CrosswordsTests/DecifrGameplayHapticsTests.swift
       - path: CrosswordsTests/DecifrNavigationBarTests.swift
       - path: CrosswordsTests/DecifrBoardLayoutTests.swift
       - path: CrosswordsTests/ScoringRuleViewTests.swift

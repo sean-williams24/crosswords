@@ -33,6 +33,7 @@ final class DecifrViewModel: ObservableObject {
 
     private var answerIndex = 0
     private let isValidWord: (String) -> Bool
+    private let haptics: HapticsPlaying
     private let puzzle: DecifrDailyPuzzle?
     private let onSubmission: ([String]) -> Void
     private let pause: @MainActor (Duration) async throws -> Void
@@ -43,9 +44,11 @@ final class DecifrViewModel: ObservableObject {
 
     init(
         isValidWord: @escaping (String) -> Bool = WordValidator.isValidEnglishWord,
+        haptics: HapticsPlaying = HapticsEngine(),
         pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.isValidWord = isValidWord
+        self.haptics = haptics
         self.pause = pause
         puzzle = nil
         onSubmission = { _ in }
@@ -55,12 +58,14 @@ final class DecifrViewModel: ObservableObject {
         puzzle: DecifrDailyPuzzle,
         progress: DecifrProgress?,
         isValidWord: ((String) -> Bool)? = nil,
+        haptics: HapticsPlaying = HapticsEngine(),
         pause: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         onSubmission: @escaping ([String]) -> Void
     ) {
         self.puzzle = puzzle
         self.onSubmission = onSubmission
         self.isValidWord = isValidWord ?? DecifrService.acceptsGuess
+        self.haptics = haptics
         self.pause = pause
         restore(progress)
     }
@@ -138,6 +143,7 @@ final class DecifrViewModel: ObservableObject {
         hasInput = true
         draft.append(letter)
         setValidationFeedback(nil)
+        haptics.play(.letterEntered)
     }
 
     func deleteLetter() {
@@ -145,6 +151,7 @@ final class DecifrViewModel: ObservableObject {
         if !draft.isEmpty {
             hasInput = true
             draft.removeLast()
+            haptics.play(.letterEntered)
         }
         setValidationFeedback(nil)
     }
@@ -155,15 +162,18 @@ final class DecifrViewModel: ObservableObject {
         guard outcome == .playing else { return nil }
         guard canSubmit else {
             setValidationFeedback(.incomplete)
+            haptics.play(.backwordGuessIncorrect)
             return nil
         }
         guard !guesses.contains(where: { $0.word == draft }) else {
             setValidationFeedback(.duplicate)
+            haptics.play(.backwordGuessIncorrect)
             return nil
         }
         let isWinning = draft == answer
         guard isWinning || ((!isPractice || Set(draft).count > 1) && isValidWord(draft)) else {
             setValidationFeedback(.invalidWord)
+            haptics.play(.backwordGuessIncorrect)
             return nil
         }
 
@@ -171,6 +181,11 @@ final class DecifrViewModel: ObservableObject {
         guesses.append(guess)
         draft = ""
         setValidationFeedback(nil)
+        switch outcome {
+        case .playing: haptics.play(.backwordGuessProgress)
+        case .won: haptics.play(.backwordGameWon)
+        case .lost: haptics.play(.backwordGameLost)
+        }
         onSubmission(guesses.map(\.word))
         return isWinning ? guess : nil
     }
