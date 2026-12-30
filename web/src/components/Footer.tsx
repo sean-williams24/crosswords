@@ -9,6 +9,8 @@ export function Footer() {
   const isBackwordPage = useMatch("/backword/:date?") !== null;
   const isDecifrPage = useMatch("/decifr/:date?") !== null;
   const isQuickCrosswordPage = useMatch("/crossword/:date?") !== null;
+  const isMidwordPage = useMatch("/midword/:date?") !== null;
+  const isAnagramPage = useMatch("/anagram/:date?") !== null;
   const weeklyCrosswordDestination = entitlement?.isPro ? "/weekly-crossword" : "/pro?return_to=%2Fweekly-crossword";
   const archiveDestination = entitlement?.isPro ? "/archive" : "/pro?return_to=%2Farchive";
   const linkGroups = [
@@ -92,6 +94,16 @@ export function Footer() {
         {isQuickCrosswordPage && (
           <div className="site-footer__rating-badge">
             <a href="https://dailygamestoplay.com/games/quick-crossword" rel="noopener"><img src="https://dailygamestoplay.com/badge/quick-crossword.svg?style=rate&amp;theme=auto" alt="Rate Quick Crossword on Daily Games to Play" height="54" /></a>
+          </div>
+        )}
+        {isMidwordPage && (
+          <div className="site-footer__rating-badge">
+            <a href="https://dailygamestoplay.com/games/midword" rel="noopener"><img src="https://dailygamestoplay.com/badge/midword.svg?style=rate&amp;theme=auto" alt="Rate Midword on Daily Games to Play" height="54" /></a>
+          </div>
+        )}
+        {isAnagramPage && (
+          <div className="site-footer__rating-badge">
+            <a href="https://dailygamestoplay.com/games/anagram-intervls" rel="noopener"><img src="https://dailygamestoplay.com/badge/anagram-intervls.svg?style=rate&amp;theme=auto" alt="Rate Anagram on Daily Games to Play" height="54" /></a>
           </div>
         )}
         {isBackwordPage && (

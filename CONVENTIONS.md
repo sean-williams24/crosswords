@@ -171,6 +171,20 @@ Decifr. Its plain link opens `https://dailygamestoplay.com/games/quick-crossword
 in the same tab with `rel="noopener"` and no `nofollow`. Pro Crossword pages
 do not show this badge.
 
+Only Midword footers (`/midword` and dated `/midword/:date` routes) display the
+supplied Midword rating badge above the relaydle credit. Preserve its markup
+and live SVG URL (`https://dailygamestoplay.com/badge/midword.svg?style=rate&theme=auto`),
+with a 54px height and automatic width using the shared rating badge styles.
+Its plain link opens `https://dailygamestoplay.com/games/midword` in the same
+tab with `rel="noopener"` and no `nofollow`.
+
+Only Anagram footers (`/anagram` and dated `/anagram/:date` routes) display the
+supplied Anagram rating badge above the relaydle credit. Preserve its markup
+and live SVG URL (`https://dailygamestoplay.com/badge/anagram-intervls.svg?style=rate&theme=auto`),
+with a 54px height and automatic width using the shared rating badge styles.
+Its plain link opens `https://dailygamestoplay.com/games/anagram-intervls` in
+the same tab with `rel="noopener"` and no `nofollow`.
+
 The shared web footer credits relaydle with its supplied text link to
 `https://relaydle.com/`. Keep it as a plain link without `rel="nofollow"` so
 players and search engines can follow it to the directory.
