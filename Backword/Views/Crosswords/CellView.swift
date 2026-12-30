@@ -32,7 +32,7 @@ struct CellView: View {
                 if let number = cell.clueNumber {
                     Text("\(number)")
                         .font(clueFont)
-                        .foregroundColor(.appTextSecondary)
+                        .foregroundColor(clueNumberColor)
                         .padding(.leading, isProPuzzle ? 1 : 2)
                         .padding(.top, isProPuzzle ? 0 : 1)
                 }
@@ -91,6 +91,10 @@ struct CellView: View {
     }
 
     // MARK: - Colors
+
+    var clueNumberColor: Color {
+        viewModel.isSelected(row: row, col: col) ? .appOnAccent : .appTextSecondary
+    }
 
     private var cellBackground: Color {
         if viewModel.isGaveUpRevealed(row: row, col: col) {

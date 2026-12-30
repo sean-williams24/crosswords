@@ -6,6 +6,15 @@ struct DecifrNavigationBar: View {
     var showStats: (() -> Void)? = nil
     var isStatsDisabled = false
     var showRules: (() -> Void)? = nil
+    @Binding var showsInfoTip: Bool
+
+    init(showStats: (() -> Void)? = nil, isStatsDisabled: Bool = false,
+         showRules: (() -> Void)? = nil, showsInfoTip: Binding<Bool> = .constant(false)) {
+        self.showStats = showStats
+        self.isStatsDisabled = isStatsDisabled
+        self.showRules = showRules
+        self._showsInfoTip = showsInfoTip
+    }
 
     private var appLayout: AppLayout { AppLayout(sizeClass: sizeClass) }
 
@@ -19,6 +28,12 @@ struct DecifrNavigationBar: View {
             }
             if let showRules {
                 iconButton("info.circle", label: "How to Play", action: showRules)
+                    .popover(isPresented: $showsInfoTip, arrowEdge: .top) {
+                        Text("Tap here anytime for the rules and scoring.")
+                            .font(AppFont.body())
+                            .padding()
+                            .presentationCompactAdaptation(.popover)
+                    }
             }
         }
         .font(AppFont.body(appLayout.iconGlyphSize))

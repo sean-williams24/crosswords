@@ -2237,6 +2237,12 @@ Backend/.venv/bin/python3 Backend/repair_weekly_duplicate_clues.py apply
 
 The workflow is review-first: `export` and `validate` never mutate Supabase, and `apply` re-fetches every ready row and fails closed if either the Supabase clue or selected word-bank source changed. Missing word-bank answers remain unresolved in the report and are never updated automatically. Successful repairs also set `textSourceField: "clues"` and the matching `textSourceIndex` for future traceability.
 
+## Crossword Selected Cell Number
+
+On iOS, only the selected crossword cell's clue number uses `appOnAccent`
+(white in light and dark mode). Other numbers retain `appTextSecondary`,
+including numbers in the active word. This applies to Quick and Pro crosswords.
+
 ## Crossword Correct Highlight Locking
 
 When `AppSettings.crosswordCorrectHighlight` is enabled, cells belonging to completed crossword clues are treated as locked input. `GameViewModel` must reject deletion and typed replacement for those cells, because the green highlight is the user's signal that the answer has been accepted and should no longer be editable. Retyping the same letter already in a locked cell is allowed as navigation input and advances to the next cell without changing the answer.
@@ -3585,3 +3591,19 @@ snapshots may cover the same play. The selected completion owns its duration.
 Same-outcome copies of the same completion can supply a missing duration.
 Deploy `20261206204500_track_active_play_time.sql` before releasing clients so
 cross-device merges use the saved active duration for timed scoring.
+
+
+## Decifr first-visit instructions
+
+On iOS and web, the first playable Decifr entry automatically opens How to Play.
+Loading, unavailable puzzles, and blocked archive routes do not consume this
+introduction. Dismissing the rules acknowledges them locally and then shows a
+popover/tooltip anchored to the info button: “Tap here anytime for the rules and
+scoring.” Dismissing that hint acknowledges it separately. These flags belong to
+the installation/browser, across accounts and puzzle dates. An interrupted rules
+presentation remains eligible; an undismissed hint can resume on a later visit
+without reopening the rules. Manual rules remain available and do not replay an
+acknowledged hint. The web menu and other dialogs hide the hint; iOS waits for
+popover dismissal before opening a requested sheet. Restored completion sheets
+take precedence over the hint, which appears after they close. Debug practice
+screens do not automatically start this daily-game introduction.

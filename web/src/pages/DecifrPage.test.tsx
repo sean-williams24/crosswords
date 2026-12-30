@@ -88,6 +88,8 @@ beforeEach(() => {
   server.requests.length = 0;
   server.puzzleRequests.length = 0;
   localStorage.clear();
+  localStorage.setItem("intervls:decifr:instructionsSeen", "true");
+  localStorage.setItem("intervls:decifr:infoTipSeen", "true");
 });
 
 afterEach(() => {
@@ -482,4 +484,89 @@ it("reuses the public puzzle without showing another account’s guesses", async
   expect(screen.getByRole("group", { name: "Letter keyboard" })).toBeInTheDocument();
   expect(screen.getByRole("status", { name: "Guesses used" })).toHaveTextContent("0 of 6");
   expect(screen.queryByRole("list", { name: "Submitted guesses" })).toBeNull();
+});
+
+
+it("opens rules once on first entry, then points to info and remembers dismissal across accounts and dates", async () => {
+  localStorage.removeItem("intervls:decifr:instructionsSeen");
+  localStorage.removeItem("intervls:decifr:infoTipSeen");
+  const user = userEvent.setup();
+  const first = render(page());
+  const rules = await screen.findByRole("dialog", { name: "How to Play" });
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.keyboard("letter{Enter}");
+  expect(server.requests).toEqual([]);
+  await user.click(within(rules).getByRole("button", { name: "Close How to Play" }));
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Tap here anytime for the rules and scoring.");
+  expect(screen.getByRole("button", { name: "Rules" })).toHaveAttribute("aria-describedby", "decifr-info-tip");
+  expect(screen.getByRole("button", { name: "Rules" })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Close tooltip" }));
+  first.unmount();
+
+  server.account = "another-player";
+  vi.setSystemTime(new Date(2026, 11, 8, 12));
+  render(page());
+  await screen.findByRole("group", { name: "Letter keyboard" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Rules" }));
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+});
+
+it.each(["Escape", "backdrop"])("remembers first-use rules dismissed with %s and hides the tip behind the menu", async (method) => {
+  localStorage.removeItem("intervls:decifr:instructionsSeen");
+  localStorage.removeItem("intervls:decifr:infoTipSeen");
+  const user = userEvent.setup();
+  const first = render(page());
+  await screen.findByRole("dialog", { name: "How to Play" });
+  if (method === "Escape") await user.keyboard("{Escape}");
+  else fireEvent.click(screen.getByRole("dialog", { name: "How to Play" }).parentElement!);
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  // A keyboard-triggered menu must also hide the hint, without relying on pointer dismissal.
+  fireEvent.click(screen.getByRole("button", { name: "Open game menu" }));
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  first.unmount();
+  render(page());
+  await screen.findByRole("group", { name: "Letter keyboard" });
+  expect(screen.queryByRole("dialog", { name: "How to Play" })).not.toBeInTheDocument();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+});
+
+
+it("waits for an available puzzle and retries rules when the first visit was interrupted", async () => {
+  localStorage.removeItem("intervls:decifr:instructionsSeen");
+  localStorage.removeItem("intervls:decifr:infoTipSeen");
+  vi.setSystemTime(new Date(2026, 11, 9, 12));
+  const unavailable = render(page());
+  await screen.findByText("Today’s puzzle is unavailable.");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(localStorage.getItem("intervls:decifr:instructionsSeen")).toBeNull();
+  unavailable.unmount();
+  vi.setSystemTime(new Date(2026, 11, 7, 12));
+  const interrupted = render(page());
+  await screen.findByRole("dialog", { name: "How to Play" });
+  interrupted.unmount();
+  render(page());
+  expect(await screen.findByRole("dialog", { name: "How to Play" })).toBeInTheDocument();
+});
+
+it("defers the info hint until a restored completion dialog closes", async () => {
+  localStorage.removeItem("intervls:decifr:instructionsSeen");
+  localStorage.removeItem("intervls:decifr:infoTipSeen");
+  server.saved.set("player:2026-12-07", {
+    schemaVersion: 1, date: "2026-12-07", guesses: ["LETTER"], updatedAt: "2026-12-07T08:00:00Z"
+  });
+  const user = userEvent.setup();
+  render(page());
+  await screen.findByRole("dialog", { name: "How to Play" });
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  await user.keyboard("{Escape}");
+  const completion = await screen.findByRole("dialog", { name: "Solved!" });
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.click(within(completion).getByRole("button", { name: /back to game/i }));
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
 });

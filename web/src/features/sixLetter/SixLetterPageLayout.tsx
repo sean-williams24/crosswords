@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { InfoTooltip } from "../../components/InfoTooltip";
 import { Footer } from "../../components/Footer";
 import { GameActionButton } from "../../components/GameActionButton";
 import { GameMasthead } from "../../components/GameMasthead";
@@ -9,6 +10,7 @@ import { SixLetterCompletion } from "./SixLetterCompletion";
 import { SixLetterGame } from "./SixLetterGame";
 import { SixLetterInstructions } from "./SixLetterInstructions";
 import { attemptLimit, type Action, type Round } from "./round";
+import { useDecifrOnboarding } from "./useDecifrOnboarding";
 import { winRevealDurationMs } from "./winReveal";
 
 const completionPauseMs = 220;
@@ -24,11 +26,13 @@ type SixLetterPageLayoutProps = {
 
 export function SixLetterPageLayout({ game, stats, dailyReleaseDate, issueNumber, shareResult, children }: SixLetterPageLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(false);
+  const onboarding = useDecifrOnboarding(Boolean(game && dailyReleaseDate));
+  const { showInstructions, openInstructions, closeInstructions } = onboarding;
   const [showStats, setShowStats] = useState(false);
   const [revealFinished, setRevealFinished] = useState(false);
   const [completionDismissed, setCompletionDismissed] = useState(false);
   const instructionsTrigger = useRef<HTMLButtonElement>(null);
+  const instructionsWereOpen = useRef(false);
   const statsTrigger = useRef<HTMLButtonElement>(null);
   const statsWasOpen = useRef(false);
   const round = game?.round;
@@ -55,7 +59,8 @@ export function SixLetterPageLayout({ game, stats, dailyReleaseDate, issueNumber
   }, []);
 
   useEffect(() => {
-    if (!showInstructions) instructionsTrigger.current?.focus();
+    if (!showInstructions && instructionsWereOpen.current) instructionsTrigger.current?.focus();
+    instructionsWereOpen.current = showInstructions;
   }, [showInstructions]);
 
   useEffect(() => {
@@ -93,16 +98,19 @@ export function SixLetterPageLayout({ game, stats, dailyReleaseDate, issueNumber
           menu={{ isOpen: menuOpen, onClose: () => setMenuOpen(false), onOpen: () => setMenuOpen(true) }}>
           {!celebrating && (finished || stats) ? <GameActionButton action="stats" aria-haspopup="dialog" aria-label="Decifr stats"
             onClick={() => finished ? setCompletionDismissed(false) : setShowStats(true)} ref={statsTrigger} /> : null}
-          <GameActionButton action="rules" aria-haspopup="dialog" onClick={(event) => {
-            instructionsTrigger.current = event.currentTarget;
-            setShowInstructions(true);
-          }} />
+          <span className="bw-info-tip-anchor">
+            <GameActionButton action="rules" aria-haspopup="dialog" ref={instructionsTrigger}
+              aria-describedby={onboarding.showTip && !inputBlocked ? "decifr-info-tip" : undefined} onClick={openInstructions} />
+            {onboarding.showTip && !inputBlocked ? <InfoTooltip
+              description="Tap here anytime for the rules and scoring."
+              id="decifr-info-tip" onDismiss={onboarding.dismissTip} /> : null}
+          </span>
         </GameMasthead>
         <main className="six-letter-main" inert={inputBlocked}>
           {game ? <SixLetterGame celebrating={celebrating} dispatch={game.dispatch} inputBlocked={inputBlocked}
             onNextPuzzle={completionDismissed ? nextPuzzle : undefined} round={game.round} /> : children}
         </main>
-        {showInstructions ? <SixLetterInstructions isPractice={round?.answerIndex != null} onClose={() => setShowInstructions(false)} /> : null}
+        {showInstructions ? <SixLetterInstructions isPractice={round?.answerIndex != null} onClose={closeInstructions} /> : null}
         {showStats && stats ? <BackwordStats gameName="Decifr" guessLimit={attemptLimit} onClose={closeStats} stats={stats} /> : null}
         {showCompletion && round ? <SixLetterCompletion dailyReleaseDate={dailyReleaseDate} issueNumber={issueNumber} onClose={closeCompletion}
           onNextPuzzle={nextPuzzle} round={round} shareResult={shareResult} stats={stats} /> : null}

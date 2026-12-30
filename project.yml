@@ -65,6 +65,7 @@ targets:
       - path: CrosswordsTests/TimedMidwordTests.swift
       - path: CrosswordsTests/BackwordInstructionsTests.swift
       - path: CrosswordsTests/DecifrViewModelTests.swift
+      - path: CrosswordsTests/DecifrOnboardingTests.swift
       - path: CrosswordsTests/DecifrGameplayHapticsTests.swift
       - path: CrosswordsTests/DecifrNavigationBarTests.swift
       - path: CrosswordsTests/DecifrBoardLayoutTests.swift
@@ -77,6 +78,7 @@ targets:
       - path: CrosswordsTests/GuessDistributionViewTests.swift
       - path: CrosswordsTests/AccentColorAssetTests.swift
       - path: CrosswordsTests/StatsHomeBarColorTests.swift
+      - path: CrosswordsTests/CrosswordCellColorTests.swift
       - path: CrosswordsTests/PlayerAccountNavigationTests.swift
       - path: CrosswordsTests/ViewHostingTestSupport.swift
     dependencies:

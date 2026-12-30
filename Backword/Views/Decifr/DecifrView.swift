@@ -10,7 +10,9 @@ struct DecifrView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var viewModel: DecifrViewModel
     var daily: DecifrDayViewModel? = nil
+    @StateObject private var onboarding = DecifrOnboardingViewModel()
     @State private var sheet: Sheet?
+    @State private var pendingSheet: Sheet?
     @State private var showsCompletion = false
     @State private var completionPending = false
     @State private var returnHome = false
@@ -22,7 +24,11 @@ struct DecifrView: View {
                 DecifrNavigationBar(
                     showStats: daily == nil ? nil : openStats,
                     isStatsDisabled: winningGuessID != nil && !reduceMotion,
-                    showRules: { sheet = .rules }
+                    showRules: { requestSheet(.rules) },
+                    showsInfoTip: Binding(
+                        get: { onboarding.showsInfoTip },
+                        set: { if !$0 { onboarding.dismissInfoTip() } }
+                    )
                 )
                 DecifrBoardView(
                     guesses: viewModel.guesses,
@@ -41,7 +47,10 @@ struct DecifrView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .enableSwipeBack()
-        .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
+        .sheet(item: $sheet, onDismiss: {
+            onboarding.rulesDidDismiss()
+            sheetDidDismiss()
+        }) { sheet in
             if sheet == .rules {
                 DecifrInstructionsView(isPractice: viewModel.isPractice)
                     .presentationDetents([.fraction(0.85)])
@@ -58,15 +67,45 @@ struct DecifrView: View {
                 }
             }
         }
+        .onAppear {
+            if daily != nil, onboarding.begin() { sheet = .rules }
+        }
+        .task(id: pendingSheet) {
+            guard let requested = pendingSheet else { return }
+            do { try await Task.sleep(for: .milliseconds(350)) }
+            catch { return }
+            pendingSheet = nil
+            presentSheet(requested)
+        }
+        .task(id: sheet == nil && !showsCompletion && pendingSheet == nil && onboarding.instructionsSeen) {
+            guard sheet == nil, !showsCompletion, pendingSheet == nil, onboarding.instructionsSeen else { return }
+            // Allow the sheet dismissal animation to finish before presenting a popover.
+            do { try await Task.sleep(for: .milliseconds(350)) }
+            catch { return }
+            onboarding.presentInfoTip()
+        }
         .task(id: viewModel.outcome) { await showCompletion() }
     }
 
-    private func openStats() {
-        if viewModel.outcome == .playing {
-            sheet = .stats
+    private func requestSheet(_ requested: Sheet) {
+        if onboarding.showsInfoTip {
+            onboarding.dismissInfoTip()
+            pendingSheet = requested
         } else {
-            showsCompletion = true
+            presentSheet(requested)
         }
+    }
+
+    private func presentSheet(_ requested: Sheet) {
+        if requested == .stats && viewModel.outcome != .playing {
+            showsCompletion = true
+        } else {
+            sheet = requested
+        }
+    }
+
+    private func openStats() {
+        requestSheet(.stats)
     }
 
     private func showCompletion() async {
