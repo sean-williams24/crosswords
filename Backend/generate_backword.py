@@ -8,7 +8,7 @@ Generates 6-letter daily words for the Backword game and uploads them to Supabas
 
 Pipeline:
   1. Extract 6-letter words from wordfreq (frequency-ranked, mid-frequency band)
-  2. Enrich with GPT-4o-mini: add clue
+  2. Enrich with GPT-6 Luna: add clue
   3. Upload to Supabase `backword_words` table
 
 Usage:
@@ -165,16 +165,17 @@ REJECT a word (set "reject": true) if it is:
   - Not a standalone common English noun, verb, or adjective
 
 If rejected, still include all fields but "clue" may be empty.
-Return ONLY a JSON array, no other text."""
+Return ONLY a JSON object with a "words" array containing one object per input word, no other text."""
 
 ENRICH_USER = """Enrich these words: {words}
 
-Return a JSON array like:
-[
-  {{"word": "CASTLE", "reject": false, "clue": "CHESS"}},
-  {{"word": "SHARON", "reject": true, "clue": ""}},
-  ...
-]"""
+Return a JSON object like:
+{{
+  "words": [
+    {{"word": "CASTLE", "reject": false, "clue": "CHESS"}},
+    {{"word": "SHARON", "reject": true, "clue": ""}}
+  ]
+}}"""
 
 VALIDATE_SYSTEM = """You are a strict Backword clue reviewer.
 Each item has a 6-letter answer and a proposed one-word clue.
@@ -319,6 +320,9 @@ def enrich_words(words: list[str], model: str, api_key: str) -> list[dict]:
         try:
             response = client.chat.completions.create(
                 model=model,
+                # Luna defaults to reasoning; disable it to retain temperature
+                # support and avoid extra reasoning costs. Preserve overrides.
+                **({"reasoning_effort": "none"} if model == "gpt-6-luna" else {}),
                 messages=[
                     {"role": "system", "content": ENRICH_SYSTEM},
                     {"role": "user", "content": ENRICH_USER.format(words=words_str)},
@@ -561,7 +565,7 @@ def parse_args():
     p.add_argument("--count",   type=int, default=14,   help="Number of words to generate (default: 14)")
     p.add_argument("--date",    type=str, default=None, help="Start date yyyy-MM-dd (default: day after last upload)")
     p.add_argument("--dry-run", action="store_true",    help="Generate without uploading to Supabase")
-    p.add_argument("--model",     type=str, default="gpt-4o-mini", help="OpenAI enrichment model (default: gpt-4o-mini)")
+    p.add_argument("--model",     type=str, default="gpt-6-luna", help="OpenAI enrichment model (default: gpt-6-luna)")
     p.add_argument("--validator-model", type=str, default="gpt-5.4", help="OpenAI clue validation model (default: gpt-5.4)")
     p.add_argument("--max-attempts", type=int, default=8, help="Maximum candidate batches to try before failing (default: 8)")
     p.add_argument("--candidate-batch-size", type=int, default=None, help="Words to enrich per attempt (default: count × 3)")

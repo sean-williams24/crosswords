@@ -277,7 +277,7 @@ def generate_words_with_llm(
     max_retries: int = 3,
     theme: str = "general contemporary vocabulary",
 ) -> list[dict]:
-    """Use GPT-4o-mini to generate WOTD entries."""
+    """Use GPT-6 Luna to generate WOTD entries."""
     try:
         import openai
     except ImportError:
@@ -299,9 +299,11 @@ def generate_words_with_llm(
     )
 
     for attempt in range(1, max_retries + 1):
-        print(f"  Calling GPT-4o-mini for {count} words (try {attempt}/{max_retries})...")
+        print(f"  Calling GPT-6 Luna for {count} words (try {attempt}/{max_retries})...")
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
+            # Avoid default reasoning costs and keep temperature supported.
+            reasoning_effort="none",
             messages=[
                 {"role": "system", "content": _SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},

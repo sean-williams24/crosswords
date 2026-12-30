@@ -2408,6 +2408,25 @@ letter row alone displays the winning guess. A first-guess solve has no history.
 
 Backword rule changes use an integer rules version stored separately from the app version. New players see the current rules through normal onboarding and record that version when onboarding is dismissed. Returning players whose stored version is older automatically receive a one-time `Rules Updated` callout in the How to Play sheet on their next Backword entry; the version is recorded only when that sheet is dismissed. Manually opening How to Play never changes announcement state. Debug settings keep first-time onboarding reset separate from replaying the returning-player rules update.
 
+## Scheduled Generation Model Selection
+
+Word of the Day generation and Backword enrichment use `gpt-6-luna` in place
+of `gpt-4o-mini`, whose API shutdown is scheduled for 14 January 2027.
+The GitHub Actions workflows use these Python defaults without model overrides.
+See OpenAI's [deprecation schedule](https://developers.openai.com/api/docs/deprecations).
+
+These Luna calls explicitly set `reasoning_effort="none"` to avoid the default
+reasoning token costs and retain support for the existing temperature settings.
+They continue using Chat Completions and JSON object responses. Backword's
+`--model` override remains available; the Luna-specific reasoning setting is
+only sent when that model is selected. Backword validation and the other game
+reviewers retain their existing models and quality gates.
+
+Backword enrichment prompts explicitly request an object with a `words` array
+to match `response_format={"type": "json_object"}`. A live Luna migration test
+returned an error object when the earlier prompts asked for a top-level array
+instead. Keep the system prompt, user example, and API response format aligned.
+
 ## Backword Generation Quality Gate
 
 Backword generation validates every one-word answer/clue pair with a semantic
