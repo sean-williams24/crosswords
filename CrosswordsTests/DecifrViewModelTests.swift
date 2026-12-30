@@ -208,17 +208,20 @@ struct DecifrViewModelTests {
         #expect(model.draft.isEmpty)
         #expect(model.boardMessage == nil)
         submit("TELLER", to: model)
-        #expect(model.boardMessage == "You’ve already tried that word")
+        #expect(model.subtitle == "You’ve already tried that word")
+        #expect(model.boardMessage == nil)
         #expect(model.invalidWordMessage == nil)
         #expect(model.draft == "TELLER")
         #expect(model.guesses.map(\.word) == ["TELLER"])
     }
 
-    @Test("The invalid-word subtitle clears after two seconds without changing the draft", .timeLimit(.minutes(1)))
-    func dismissesInvalidWordSubtitle() async {
+    @Test("Rejected-word subtitles clear after two seconds without changing the draft",
+          .timeLimit(.minutes(1)), arguments: [false, true])
+    func dismissesRejectedWordSubtitle(duplicate: Bool) async {
         var pauses: [Duration] = []
         let puzzle = DecifrDailyPuzzle(date: "2026-12-07", answer: "LETTER")
-        let model = DecifrViewModel(puzzle: puzzle, progress: nil, isValidWord: { _ in false }, pause: { duration in
+        let progress = DecifrProgress(date: puzzle.date, guesses: ["TELLER"], updatedAt: "2026-12-07T08:00:00Z")
+        let model = DecifrViewModel(puzzle: puzzle, progress: progress, isValidWord: { _ in false }, pause: { duration in
             pauses.append(duration)
         }) { _ in
             Issue.record("A rejected guess must not be saved")
@@ -230,18 +233,39 @@ struct DecifrViewModelTests {
             continuation.finish()
         }
 
-        submit("ZZZZZZ", to: model)
-        #expect(model.subtitle == "Not a valid word")
+        let word = duplicate ? "TELLER" : "ZZZZZZ"
+        submit(word, to: model)
+        #expect(model.subtitle == (duplicate ? "You’ve already tried that word" : "Not a valid word"))
         #expect(model.boardMessage == nil)
 
         for await _ in changes {
-            if model.invalidWordMessage == nil { break }
+            if model.subtitle == "Find the hidden word in six guesses" { break }
         }
 
         #expect(pauses == [.seconds(2)])
         #expect(model.subtitle == "Find the hidden word in six guesses")
-        #expect(model.draft == "ZZZZZZ")
-        #expect(model.guesses.isEmpty)
+        #expect(model.draft == word)
+        #expect(model.guesses.map(\.word) == ["TELLER"])
+    }
+
+    @Test("Editing a repeated guess immediately restores the instructions")
+    func editingDuplicateRestoresSubtitle() {
+        let model = DecifrViewModel(isValidWord: { _ in true })
+        submit("TELLER", to: model)
+        submit("TELLER", to: model)
+
+        #expect(model.subtitle == "You’ve already tried that word")
+        #expect(model.boardMessage == nil)
+        model.deleteLetter()
+        #expect(model.subtitle == "Find the hidden word in six guesses")
+        #expect(model.draft == "TELLE")
+        #expect(model.guesses.map(\.word) == ["TELLER"])
+
+        model.enterLetter("R")
+        model.submitGuess()
+        #expect(model.subtitle == "You’ve already tried that word")
+        #expect(model.boardMessage == nil)
+        #expect(model.guesses.map(\.word) == ["TELLER"])
     }
 
     @Test("Unused board rows fill the remaining attempts before and after an early win")

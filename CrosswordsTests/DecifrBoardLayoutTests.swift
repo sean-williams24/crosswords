@@ -6,6 +6,29 @@ import UIKit
 @MainActor
 @Suite("Decifr board scrolling")
 struct DecifrBoardLayoutTests {
+    @Test("Instructions and validation messages keep the same subtitle width",
+          arguments: [CGFloat(280), 353, 500], [false, true])
+    func subtitleKeepsWidth(width: CGFloat, reduceMotion: Bool) {
+        let messages = [
+            "Find the hidden word in six guesses",
+            "You’ve already tried that word",
+            "Not a valid word",
+            "Find the hidden word in six guesses"
+        ]
+        let host = UIHostingController(rootView:
+            DecifrSubtitleView(text: messages[0], showsInvalidWord: false)
+                .environment(\._accessibilityReduceMotion, reduceMotion)
+        )
+
+        for message in messages {
+            host.rootView = DecifrSubtitleView(text: message, showsInvalidWord: message == "Not a valid word")
+                .environment(\._accessibilityReduceMotion, reduceMotion)
+            let size = host.sizeThatFits(in: CGSize(width: width, height: 1_000))
+            #expect(abs(size.width - width) < 1)
+            #expect(size.height > 0)
+        }
+    }
+
     @Test("The scroll viewport reaches the page edges and includes the introduction",
           arguments: [CGFloat(320), 393, 768], [CGFloat(240), 600])
     func viewportFillsBoard(width: CGFloat, height: CGFloat) throws {

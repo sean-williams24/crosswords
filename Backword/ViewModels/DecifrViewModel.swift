@@ -91,8 +91,7 @@ final class DecifrViewModel: ObservableObject {
     var boardMessage: String? {
         switch validationFeedback {
         case .incomplete: "Enter six letters."
-        case .duplicate: "You’ve already tried that word"
-        case .invalidWord, nil: nil
+        case .duplicate, .invalidWord, nil: nil
         }
     }
 
@@ -117,6 +116,7 @@ final class DecifrViewModel: ObservableObject {
 
     var subtitle: String {
         switch outcome {
+        case .playing where validationFeedback == .duplicate: "You’ve already tried that word"
         case .playing: invalidWordMessage ?? "Find the hidden word in six guesses"
         case .won where guesses.count == 1: "You found \(answer) in 1 guess."
         case .won: "You found \(answer) in \(guesses.count) guesses"
@@ -202,7 +202,7 @@ final class DecifrViewModel: ObservableObject {
         feedbackDismissalTask?.cancel()
         feedbackDismissalTask = nil
         validationFeedback = feedback
-        guard feedback == .invalidWord else { return }
+        guard feedback == .invalidWord || feedback == .duplicate else { return }
 
         feedbackDismissalTask = Task { [weak self, pause] in
             do {

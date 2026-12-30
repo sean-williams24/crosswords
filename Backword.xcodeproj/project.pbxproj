@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D3C1F0000000000000000002 /* DecifrSubtitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C1F0000000000000000001 /* DecifrSubtitleView.swift */; };
 		02C1A6E50078D9539A02B6DE /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD9FF2FC2ECF11EDD31D930 /* PuzzleView.swift */; };
 		03ACF849F3B34FEBEB85B85D /* DailyChallengeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A43901A456AE111FBA9C021 /* DailyChallengeStore.swift */; };
 		049A8A912FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */; };
@@ -360,6 +361,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D3C1F0000000000000000001 /* DecifrSubtitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecifrSubtitleView.swift; sourceTree = "<group>"; };
 		038A68C6C4BF20D72379BD11 /* Backword.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Backword.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		049A8A902FF6392D00A3D921 /* AdFreeExperienceButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdFreeExperienceButtonTests.swift; sourceTree = "<group>"; };
 		04ADAE902FFD100000000001 /* AdExplainerPresentationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdExplainerPresentationPolicyTests.swift; sourceTree = "<group>"; };
@@ -1113,6 +1115,7 @@
 				A5F010000000000000000003 /* DecifrView.swift */,
 				A5F010000000000000000013 /* DecifrNavigationBar.swift */,
 				A5F010000000000000000004 /* DecifrBoardView.swift */,
+				D3C1F0000000000000000001 /* DecifrSubtitleView.swift */,
 				A5F010000000000000000005 /* DecifrBoardRow.swift */,
 				A5F010000000000000000011 /* DecifrWinningTile.swift */,
 				A5F010000000000000000006 /* DecifrInstructionsView.swift */,
@@ -1522,6 +1525,7 @@
 				A5F010000000000000000103 /* DecifrView.swift in Sources */,
 				A5F010000000000000000113 /* DecifrNavigationBar.swift in Sources */,
 				A5F010000000000000000104 /* DecifrBoardView.swift in Sources */,
+				D3C1F0000000000000000002 /* DecifrSubtitleView.swift in Sources */,
 				A5F010000000000000000105 /* DecifrBoardRow.swift in Sources */,
 				A5F010000000000000000111 /* DecifrWinningTile.swift in Sources */,
 				A5F010000000000000000106 /* DecifrInstructionsView.swift in Sources */,

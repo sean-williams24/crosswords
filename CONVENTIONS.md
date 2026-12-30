@@ -1667,11 +1667,13 @@ completion, the Stats button reopens the result.
 On iOS, daily and Archive rounds show the earned points in the completion
 sheet. After a practice round ends, Next puzzle appears above the keyboard.
 
-An invalid word temporarily replaces the iOS subtitle and crossfades back after
-two seconds.
-Editing the draft restores the subtitle immediately, and retrying the invalid
+Invalid and duplicate words temporarily replace the iOS subtitle and crossfade
+back after two seconds. The duplicate message is “You’ve already tried that word”.
+Editing the draft restores the subtitle immediately, and retrying the rejected
 word restarts the timer. Reduce Motion swaps the text without animation.
-Incomplete and duplicate guess messages still appear below the draft.
+The subtitle uses a full-width centred frame and crossfades separate text views,
+so changing message lengths never animates the label's horizontal position.
+Incomplete guess messages still appear below the draft.
 
 ### Decifr board rows
 

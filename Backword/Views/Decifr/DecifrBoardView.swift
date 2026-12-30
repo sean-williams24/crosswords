@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DecifrBoardView: View {
     private enum ScrollTarget { case top, latest }
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let guesses: [DecifrGuess]
     let draft: String?
@@ -94,11 +93,7 @@ struct DecifrBoardView: View {
             Text("Decifr")
                 .font(AppFont.header())
                 .accessibilityAddTraits(.isHeader)
-            Text(subtitle)
-                .font(AppFont.body())
-                .foregroundStyle(Color.appTextPrimary.opacity(showsInvalidWord ? 1 : 0.75))
-                .contentTransition(.opacity)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: subtitle)
+            DecifrSubtitleView(text: subtitle, showsInvalidWord: showsInvalidWord)
         }
         .multilineTextAlignment(.center)
     }
