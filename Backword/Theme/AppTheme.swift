@@ -77,7 +77,7 @@ extension Color {
             : Color(red: 208 / 255, green: 182 / 255, blue: 255 / 255)
     }
     static let decifrOnRightPlace = Color(red: 35 / 255, green: 23 / 255, blue: 53 / 255)
-    static let decifrElsewhere = Color(red: 255 / 255, green: 191 / 255, blue: 181 / 255)
+    static let decifrElsewhere = Color(red: 255 / 255, green: 111 / 255, blue: 97 / 255)
     static let decifrOnElsewhere = Color(red: 72 / 255, green: 39 / 255, blue: 35 / 255)
     static let decifrNoMatch = Color("DecifrNoMatch")
     static let homeDailyBackword = Color("HomeDailyBackword")

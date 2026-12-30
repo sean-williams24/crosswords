@@ -1560,7 +1560,9 @@ Mark exact positions first. Allocate remaining copies of a letter to displaced
 guesses from left to right. An extra copy has no remaining match even if
 another copy of that letter matched. The keyboard retains the strongest
 feedback seen for each letter. A valid guess fills its cells with pastel purple,
-pastel coral, or neutral feedback.
+Living Coral (`#FF6F61`, sRGB 255/111/97), or neutral feedback. Daily and practice
+Decifr use this coral for misplaced letters on iOS and web in both appearances,
+including keyboard feedback, How to Play examples, and Home previews.
 Six Backword-style capsules show the number of accepted guesses above the grid
 using the same purple as correct-position letters. The cells use Anagram's
 bold Outfit typeface. The colour key lives in the How to Play sheet, opened

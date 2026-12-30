@@ -3,6 +3,19 @@ import Testing
 
 @Suite("Decifr instructions")
 struct DecifrInstructionsTests {
+    @Test("Misplaced letters use Living Coral across iOS and web")
+    func livingCoralFeedback() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .resolvingSymlinksInPath()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let theme = try String(contentsOf: root.appendingPathComponent("Backword/Theme/AppTheme.swift"), encoding: .utf8)
+        #expect(theme.contains("static let decifrElsewhere = Color(red: 255 / 255, green: 111 / 255, blue: 97 / 255)"))
+        #expect(theme.contains("case .elsewhere: .decifrElsewhere"))
+        let styles = try String(contentsOf: root.appendingPathComponent("web/src/features/sixLetter/sixLetter.css"), encoding: .utf8)
+        #expect(styles.contains("--six-letter-elsewhere: #ff6f61;"))
+    }
+
     @Test("The purple explanation includes all three correctly placed letters")
     func purpleExplanationIncludesCAN() throws {
         let exampleSource = URL(fileURLWithPath: #filePath)
